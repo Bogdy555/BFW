@@ -906,12 +906,12 @@ BFW::Rasterizer::Program::~Program()
 
 const bool BFW::Rasterizer::Program::IsValid() const
 {
-	if (!VertexShader || !FragmentShader || !ThreadsCountVertexShader || !ThreadsCountGeometryShader || !ThreadsCountFragmentShader)
+	if (!VertexShader || !FragmentShader || !ThreadsCountVertexShader || !ThreadsCountFragmentShader)
 	{
 		return false;
 	}
 
-	if ((GeometryShaderInShapeType != _PointShapeType && GeometryShaderInShapeType != _LineShapeType && GeometryShaderInShapeType != _TriangleShapeType) || (GeometryShaderInShapeType == _PointShapeType && GeometryShaderOutShapeType != _PointShapeType) || (GeometryShaderInShapeType == _LineShapeType && GeometryShaderOutShapeType != _LineStripShapeType) || (GeometryShaderInShapeType == _TriangleShapeType && GeometryShaderOutShapeType != _TriangleStripShapeType))
+	if (GeometryShader && (!ThreadsCountGeometryShader || (GeometryShaderInShapeType != _PointShapeType && GeometryShaderInShapeType != _LineShapeType && GeometryShaderInShapeType != _TriangleShapeType) || (GeometryShaderInShapeType == _PointShapeType && GeometryShaderOutShapeType != _PointShapeType) || (GeometryShaderInShapeType == _LineShapeType && GeometryShaderOutShapeType != _LineStripShapeType) || (GeometryShaderInShapeType == _TriangleShapeType && GeometryShaderOutShapeType != _TriangleStripShapeType)))
 	{
 		return false;
 	}
@@ -932,7 +932,7 @@ const bool BFW::Rasterizer::Program::IsValid() const
 
 		while (UniformBlocks[_Index][_CharIndex] != '\0')
 		{
-			if (std::isspace((unsigned BFW_CHAR_TYPE_A)(UniformBlocks[_Index][_CharIndex])))
+			if (std::isspace((const unsigned BFW_CHAR_TYPE_A)(UniformBlocks[_Index][_CharIndex])))
 			{
 				return false;
 			}
@@ -1093,7 +1093,7 @@ BFW::Rasterizer::TextureSDR::~TextureSDR()
 
 void BFW::Rasterizer::TextureSDR::Data(const size_t _Level, const size_t _Width, const size_t _Height, const size_t _ChannelsCount, const uint8_t* _Data)
 {
-	if (_Level > TextureChain.GetSize() || !_Width || !_Height || !_ChannelsCount || _ChannelsCount > 4 || (_Level > 0 && (TextureChain[_Level - 1].GetWidth() <= _Width || TextureChain[_Level - 1].GetHeight() <= _Height)))
+	if (_Level > TextureChain.GetSize() || !_Width || !_Height || !_ChannelsCount || _ChannelsCount > 4 || (_Level > 0 && (TextureChain[_Level - 1].GetWidth() <= _Width || TextureChain[_Level - 1].GetHeight() <= _Height)) || (_Level < TextureChain.GetSize() - 1 && (TextureChain[_Level + 1].GetWidth() >= _Width || TextureChain[_Level + 1].GetHeight() >= _Height)))
 	{
 		LastError = true;
 		return;
@@ -1333,7 +1333,7 @@ BFW::Rasterizer::TextureHDR::~TextureHDR()
 
 void BFW::Rasterizer::TextureHDR::Data(const size_t _Level, const size_t _Width, const size_t _Height, const size_t _ChannelsCount, const float* _Data)
 {
-	if (_Level > TextureChain.GetSize() || !_Width || !_Height || !_ChannelsCount || _ChannelsCount > 4)
+	if (_Level > TextureChain.GetSize() || !_Width || !_Height || !_ChannelsCount || _ChannelsCount > 4 || (_Level > 0 && (TextureChain[_Level - 1].GetWidth() <= _Width || TextureChain[_Level - 1].GetHeight() <= _Height)) || (_Level < TextureChain.GetSize() - 1 && (TextureChain[_Level + 1].GetWidth() >= _Width || TextureChain[_Level + 1].GetHeight() >= _Height)))
 	{
 		LastError = true;
 		return;
@@ -1990,7 +1990,17 @@ void BFW::Rasterizer::FrameBuffer::DetachDepth()
 
 const bool BFW::Rasterizer::FrameBuffer::IsValid() const
 {
-	return ColorSDR != nullptr || ColorHDR != nullptr;
+	if (ColorSDR && Depth && (ColorSDR->TextureChain[ColorMip].GetWidth() != Depth->TextureChain[DepthMip].GetWidth() || ColorSDR->TextureChain[ColorMip].GetHeight() != Depth->TextureChain[DepthMip].GetHeight()))
+	{
+		return false;
+	}
+
+	if (ColorHDR && Depth && (ColorHDR->TextureChain[ColorMip].GetWidth() != Depth->TextureChain[DepthMip].GetWidth() || ColorHDR->TextureChain[ColorMip].GetHeight() != Depth->TextureChain[DepthMip].GetHeight()))
+	{
+		return false;
+	}
+
+	return ColorSDR != nullptr || ColorHDR != nullptr || Depth != nullptr;
 }
 
 void BFW::Rasterizer::FrameBuffer::ReadSDR(const intptr_t _PositionX, const intptr_t _PositionY, const size_t _Width, const size_t _Height, const size_t _ChannelsCount, uint8_t* _Data)
