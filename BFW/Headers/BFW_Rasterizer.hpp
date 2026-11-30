@@ -51,15 +51,15 @@ namespace BFW
 			_BackCubeMapFace = 5
 		};
 
-		enum BFW_API Shapes : const uint8_t
+		enum BFW_API ShapeTypes : const uint8_t
 		{
-			_PointShape = 0,
-			_LineShape = 1,
-			_LineStripShape = 2,
-			_LineLoopShape = 3,
-			_TriangleShape = 4,
-			_TriangleStripShape = 5,
-			_TriangleFanShape = 6
+			_PointShapeType = 0,
+			_LineShapeType = 1,
+			_LineStripShapeType = 2,
+			_LineLoopShapeType = 3,
+			_TriangleShapeType = 4,
+			_TriangleStripShapeType = 5,
+			_TriangleFanShapeType = 6
 		};
 
 		enum BFW_API CullingTypes : const uint8_t
@@ -103,6 +103,9 @@ namespace BFW
 
 		private:
 
+			friend VertexArray;
+			friend Context;
+
 			Vector<uint8_t> DataVector;
 
 		};
@@ -124,6 +127,8 @@ namespace BFW
 			IndexBuffer& operator= (IndexBuffer&& _Other) noexcept;
 
 		private:
+
+			friend Context;
 
 			Vector<uint32_t> DataVector;
 
@@ -195,9 +200,51 @@ namespace BFW
 
 		private:
 
+			friend Context;
+
 			const IndexBuffer* IBO;
 			Vector<bool> EnabledEntries;
 			Vector<VertexArrayEntry> Entries;
+
+		};
+
+		struct Vertex
+		{
+
+			Math::Vec4 Position;
+			UniquePointer<float> Varyings;
+			UniquePointer<uint8_t> Flats;
+
+			Vertex();
+			Vertex(const Vertex& _Other) = default;
+			Vertex(Vertex&& _Other) noexcept;
+			Vertex& operator= (const Vertex& _Other) = default;
+			Vertex& operator= (Vertex&& _Other) noexcept;
+
+		};
+
+		class BFW_API GeometryShaderOutput
+		{
+
+		public:
+
+			GeometryShaderOutput();
+			GeometryShaderOutput(const GeometryShaderOutput& _Other);
+			GeometryShaderOutput(GeometryShaderOutput&& _Other) noexcept;
+			~GeometryShaderOutput();
+
+			void EmitVertex(const Vertex& _Vertex);
+			void EndPrimitive();
+
+			GeometryShaderOutput& operator= (const GeometryShaderOutput& _Other);
+			GeometryShaderOutput& operator= (GeometryShaderOutput&& _Other) noexcept;
+
+		private:
+
+			friend Context;
+
+			Vector<Vertex> EmittedVertices;
+			Vector<size_t> EmittedPrimitives;
 
 		};
 
@@ -273,6 +320,11 @@ namespace BFW
 			VertexShaderFnc VertexShader;
 			GeometryShaderFnc GeometryShader;
 			FragmentShaderFnc FragmentShader;
+			size_t ThreadsCountVertexShader;
+			size_t ThreadsCountGeometryShader;
+			size_t ThreadsCountFragmentShader;
+			uint8_t GeometryShaderInShapeType;
+			uint8_t GeometryShaderOutShapeType;
 			size_t VaryingsVertexToGeometry;
 			size_t FlatsVertexToGeometry;
 			size_t VaryingsGeometryToFragment;
@@ -335,6 +387,7 @@ namespace BFW
 
 			friend CubeTextureSDR;
 			friend FrameBuffer;
+			friend Context;
 
 			Vector<Assets::BitMap> TextureChain;
 			uint8_t XFilteringType;
@@ -370,6 +423,7 @@ namespace BFW
 
 			friend CubeTextureHDR;
 			friend FrameBuffer;
+			friend Context;
 
 			Vector<Assets::Hdr> TextureChain;
 			uint8_t XFilteringType;
@@ -422,6 +476,7 @@ namespace BFW
 		private:
 
 			friend FrameBuffer;
+			friend Context;
 
 			Vector<TextureSDR> Textures;
 
@@ -448,6 +503,7 @@ namespace BFW
 		private:
 
 			friend FrameBuffer;
+			friend Context;
 
 			Vector<TextureHDR> Textures;
 
@@ -506,8 +562,8 @@ namespace BFW
 			void ClearColor(FrameBuffer& _FBO);
 			void ClearDepth(FrameBuffer& _FBO);
 
-			void DrawArrays(const uint8_t _Shape, const size_t _First, const size_t _Count, const VertexArray& _VAO, const Program& _Program, FrameBuffer& _FBO);
-			void DrawElements(const uint8_t _Shape, const size_t _Count, const void* _Indices, const VertexArray& _VAO, const Program& _Program, FrameBuffer& _FBO);
+			void DrawArrays(const uint8_t _ShapeType, const size_t _First, const size_t _Count, const VertexArray& _VAO, const Program& _Program, FrameBuffer& _FBO);
+			void DrawElements(const uint8_t _ShapeType, const size_t _Count, const void* _Indices, const VertexArray& _VAO, const Program& _Program, FrameBuffer& _FBO);
 
 			const Math::Vec4 Sample(const uint64_t _GUID, const Math::Vec2& _TextureCoords, const float _MipLevel = 0.0f) const;
 			const Math::Vec4 Sample(const uint64_t _GUID, const Math::Vec3& _Direction, const float _MipLevel = 0.0f) const;
@@ -531,11 +587,11 @@ namespace BFW
 
 		private:
 
-			void VertexPass();
-			void GeometryPass();
+			const Trie<Vertex> VertexPass(const VertexArray& _VAO, const IndexBuffer& _IBO, const Program& _Program, const Vector<const void*>& _UniformBuffers);
+			const Vector<Shape> GeometryPass(const uint8_t _ShapeType, uint8_t& _NewShapeType, const Trie<Vertex>& _Vertices, const IndexBuffer& _IBO, const Program& _Program, const Vector<const void*>& _UniformBuffers);
 			void ClippingPass();
 			void CullingPass();
-			void RasterizingPass();
+			void RasterizingPass(const Program& _Program, const Vector<const void*>& _UniformBuffers);
 
 			const Context* Parent;
 
@@ -558,7 +614,6 @@ namespace BFW
 
 			Vector<const UniformBuffer*> UniformBufferBindings;
 			Vector<size_t> UniformBufferBindingOffsets;
-			Vector<size_t> UniformBufferBindingSizes;
 
 		};
 

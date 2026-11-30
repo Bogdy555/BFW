@@ -211,7 +211,7 @@ namespace BFW
 
 		enum BFW_API CubeMapFaces : const size_t;
 
-		enum BFW_API Shapes : const uint8_t;
+		enum BFW_API ShapeTypes : const uint8_t;
 
 		enum BFW_API CullingTypes : const uint8_t;
 
@@ -229,11 +229,11 @@ namespace BFW
 
 		class BFW_API VertexArray;
 
-		typedef const Math::Vec4 (*VertexShaderFnc)(); ...; // ia in calcul tot opengl support ul incluzand flat vao si uniform buffers
+		struct BFW_API Vertex;
 
-		typedef void (*GeometryShaderFnc)(); ...; // ia in calcul tot opengl support ul
+		typedef Vector<Vertex> Shape;
 
-		typedef void (*FragmentShaderFnc)(); ...; // ia in calcul tot opengl support ul
+		class BFW_API GeometryShaderOutput;
 
 		class BFW_API Uniform;
 
@@ -254,6 +254,12 @@ namespace BFW
 		class BFW_API FrameBuffer;
 
 		class BFW_API Context;
+
+		typedef const Math::Vec4 (*VertexShaderFnc)(const void* _Vertex, void* _Varyings, void* _Flats, const Trie<Uniform, BFW_CHAR_TYPE_A>& _Uniforms, const Vector<const void*>& _UniformBuffers, const Context& _Context);
+
+		typedef void (*GeometryShaderFnc)(const Shape& _Shape, GeometryShaderOutput& _Output, const Trie<Uniform, BFW_CHAR_TYPE_A>& _Uniforms, const Vector<const void*>& _UniformBuffers, const Context& _Context); ...; // ia in calcul tot opengl support ul
+
+		typedef void (*FragmentShaderFnc)(const Trie<Uniform, BFW_CHAR_TYPE_A>& _Uniforms, const Vector<const void*>& _UniformBuffers, const Context& _Context); ...; // ia in calcul tot opengl support ul
 
 	}
 

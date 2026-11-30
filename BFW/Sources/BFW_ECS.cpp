@@ -2410,6 +2410,8 @@ void BFW::ECS::Scene::LateUpdate(RunTime::Application& _Application, RunTime::Me
 			_Entity = &_Parent->EmplaceChild((Entity&&)(SpawnQueue[_SpawnIndex]));
 		}
 
+		Vector<Entity*> _Order;
+
 		_Queue.PushBack(_Entity);
 
 		while (_Queue.GetSize())
@@ -2417,21 +2419,26 @@ void BFW::ECS::Scene::LateUpdate(RunTime::Application& _Application, RunTime::Me
 			Entity* _Current = _Queue[_Queue.GetSize() - 1];
 			_Queue.Erase(_Queue.GetSize() - 1);
 
-			if ((ScriptComponent*)(_Current->GetScript()) != nullptr)
-			{
-				try
-				{
-					_Current->GetScript()->OnSetup(*_Current, _Application, _Menu, _Manager, *this);
-				}
-				catch (...)
-				{
-					_Errors.PushBack(_Current->GetName() + BFW_STRING_PREFIX(" (") + _Current->GetGUID() + BFW_STRING_PREFIX(") crashed on setup!"));
-				}
-			}
+			_Order.PushBack(_Current);
 
 			for (size_t _Child = 0; _Child < _Current->GetChildrenSize(); _Child++)
 			{
 				_Queue.PushBack(&_Current->GetChild(_Current->GetChildrenSize() - 1 - _Child));
+			}
+		}
+
+		for (size_t _CurrentIndex = 0; _CurrentIndex < _Order.GetSize(); _CurrentIndex++)
+		{
+			if ((ScriptComponent*)(_Order[_Order.GetSize() - 1 - _CurrentIndex]->GetScript()) != nullptr)
+			{
+				try
+				{
+					_Order[_Order.GetSize() - 1 - _CurrentIndex]->GetScript()->OnSetup(*_Order[_Order.GetSize() - 1 - _CurrentIndex], _Application, _Menu, _Manager, *this);
+				}
+				catch (...)
+				{
+					_Errors.PushBack(_Order[_Order.GetSize() - 1 - _CurrentIndex]->GetName() + BFW_STRING_PREFIX(" (") + _Order[_Order.GetSize() - 1 - _CurrentIndex]->GetGUID() + BFW_STRING_PREFIX(") crashed on setup!"));
+				}
 			}
 		}
 
