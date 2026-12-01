@@ -2228,17 +2228,17 @@ BFW::Rasterizer::FrameBuffer& BFW::Rasterizer::FrameBuffer::operator= (FrameBuff
 
 
 
-BFW::Rasterizer::Context::Context(const Context* _Parent) : Parent(_Parent), ClearColorValue(), ClearDepthValue(1.0f), ViewPortX(0), ViewPortY(0), ViewPortWidth(0), ViewPortHeight(0), CullingType(_NoCullingType), DepthTestingType(_NoDepthTestingType), BlendingType(_NoBlendingType), TextureGUIDs(), Textures(), CubeTextureGUIDs(), CubeTextures(), UniformBufferBindings(), UniformBufferBindingOffsets()
+BFW::Rasterizer::Context::Context(const Context* _Parent) : Parent(_Parent), ClearColorValue(), ClearDepthValue(1.0f), ViewPortX(0), ViewPortY(0), ViewPortWidth(0), ViewPortHeight(0), CullingType(_NoCullingType), DepthTestingType(_NoDepthTestingType), BlendingType(_NoBlendingType), PointSize(1.0f), LineWidth(1.0f), TextureGUIDs(), Textures(), CubeTextureGUIDs(), CubeTextures(), UniformBufferBindings(), UniformBufferBindingOffsets()
 {
 
 }
 
-BFW::Rasterizer::Context::Context(const Context& _Other) : Parent(&_Other), ClearColorValue(_Other.ClearColorValue), ClearDepthValue(_Other.ClearDepthValue), ViewPortX(_Other.ViewPortX), ViewPortY(_Other.ViewPortY), ViewPortWidth(_Other.ViewPortWidth), ViewPortHeight(_Other.ViewPortHeight), CullingType(_Other.CullingType), DepthTestingType(_Other.DepthTestingType), BlendingType(_Other.BlendingType), TextureGUIDs(), Textures(), CubeTextureGUIDs(), CubeTextures(), UniformBufferBindings(_Other.UniformBufferBindings), UniformBufferBindingOffsets(_Other.UniformBufferBindingOffsets)
+BFW::Rasterizer::Context::Context(const Context& _Other) : Parent(&_Other), ClearColorValue(_Other.ClearColorValue), ClearDepthValue(_Other.ClearDepthValue), ViewPortX(_Other.ViewPortX), ViewPortY(_Other.ViewPortY), ViewPortWidth(_Other.ViewPortWidth), ViewPortHeight(_Other.ViewPortHeight), CullingType(_Other.CullingType), DepthTestingType(_Other.DepthTestingType), BlendingType(_Other.BlendingType), PointSize(_Other.PointSize), LineWidth(_Other.LineWidth), TextureGUIDs(), Textures(), CubeTextureGUIDs(), CubeTextures(), UniformBufferBindings(_Other.UniformBufferBindings), UniformBufferBindingOffsets(_Other.UniformBufferBindingOffsets)
 {
 
 }
 
-BFW::Rasterizer::Context::Context(Context&& _Other) noexcept : Parent(_Other.Parent), ClearColorValue((Math::Vec4&&)(_Other.ClearColorValue)), ClearDepthValue(_Other.ClearDepthValue), ViewPortX(_Other.ViewPortX), ViewPortY(_Other.ViewPortY), ViewPortWidth(_Other.ViewPortWidth), ViewPortHeight(_Other.ViewPortHeight), CullingType(_Other.CullingType), DepthTestingType(_Other.DepthTestingType), BlendingType(_Other.BlendingType), TextureGUIDs((Vector<uint64_t>&&)(_Other.TextureGUIDs)), Textures((Trie<const Texture*>&&)(_Other.Textures)), CubeTextureGUIDs((Vector<uint64_t>&&)(_Other.CubeTextureGUIDs)), CubeTextures((Trie<const CubeTexture*>&&)(_Other.CubeTextures)), UniformBufferBindings((Vector<const UniformBuffer*>&&)(_Other.UniformBufferBindings)), UniformBufferBindingOffsets((Vector<size_t>&&)(_Other.UniformBufferBindingOffsets))
+BFW::Rasterizer::Context::Context(Context&& _Other) noexcept : Parent(_Other.Parent), ClearColorValue((Math::Vec4&&)(_Other.ClearColorValue)), ClearDepthValue(_Other.ClearDepthValue), ViewPortX(_Other.ViewPortX), ViewPortY(_Other.ViewPortY), ViewPortWidth(_Other.ViewPortWidth), ViewPortHeight(_Other.ViewPortHeight), CullingType(_Other.CullingType), DepthTestingType(_Other.DepthTestingType), BlendingType(_Other.BlendingType), PointSize(_Other.PointSize), LineWidth(_Other.LineWidth), TextureGUIDs((Vector<uint64_t>&&)(_Other.TextureGUIDs)), Textures((Trie<const Texture*>&&)(_Other.Textures)), CubeTextureGUIDs((Vector<uint64_t>&&)(_Other.CubeTextureGUIDs)), CubeTextures((Trie<const CubeTexture*>&&)(_Other.CubeTextures)), UniformBufferBindings((Vector<const UniformBuffer*>&&)(_Other.UniformBufferBindings)), UniformBufferBindingOffsets((Vector<size_t>&&)(_Other.UniformBufferBindingOffsets))
 {
 	_Other.Parent = nullptr;
 	_Other.ClearDepthValue = 1.0f;
@@ -2249,6 +2249,8 @@ BFW::Rasterizer::Context::Context(Context&& _Other) noexcept : Parent(_Other.Par
 	_Other.CullingType = _NoCullingType;
 	_Other.DepthTestingType = _NoDepthTestingType;
 	_Other.BlendingType = _NoBlendingType;
+	_Other.PointSize = 1.0f;
+	_Other.LineWidth = 1.0f;
 }
 
 BFW::Rasterizer::Context::~Context()
@@ -2355,9 +2357,9 @@ void BFW::Rasterizer::Context::ClearDepth(FrameBuffer& _FBO)
 	}
 }
 
-void BFW::Rasterizer::Context::DrawArrays(const uint8_t _ShapeType, const size_t _First, const size_t _Count, const VertexArray& _VAO, const Program& _Program, FrameBuffer& _FBO)
+void BFW::Rasterizer::Context::DrawArrays(const uint8_t _ShapeType, const uint32_t _First, const size_t _Count, const size_t _InstanceCount, const VertexArray& _VAO, const Program& _Program, FrameBuffer& _FBO)
 {
-	if (_ShapeType > _TriangleFanShapeType || !_Program.IsValid() || !_FBO.IsValid())
+	if (_ShapeType > _TriangleFanShapeType || _InstanceCount < 1 || !_Program.IsValid() || !_FBO.IsValid())
 	{
 		LastError = true;
 		return;
@@ -2367,7 +2369,7 @@ void BFW::Rasterizer::Context::DrawArrays(const uint8_t _ShapeType, const size_t
 
 	_IBO.Data(_Count, nullptr);
 
-	for (size_t _Index = 0; _Index < _Count; _Index++)
+	for (uint32_t _Index = 0; _Index < _Count; _Index++)
 	{
 		_IBO.DataVector[_Index] = _Index + _First;
 	}
@@ -2387,27 +2389,31 @@ void BFW::Rasterizer::Context::DrawArrays(const uint8_t _ShapeType, const size_t
 		_UniformBuffers.PushBack(UniformBufferBindings[*_Binding]->DataVector.GetData() + UniformBufferBindingOffsets[*_Binding]);
 	}
 
-	Trie<Vertex> _Vertices = VertexPass(_VAO, _IBO, _Program, _UniformBuffers);
-
-	uint8_t _NewShapeType = _ShapeType;
-	Vector<Shape> _Shapes = GeometryPass(_ShapeType, _NewShapeType, _Vertices, _IBO, _Program, _UniformBuffers);
-
-	if (LastError)
+	for (size_t _Instance = 0; _Instance < _InstanceCount; _Instance++)
 	{
-		return;
+		Trie<Vertex> _Vertices = VertexPass(_VAO, _IBO, _First, _Program, _UniformBuffers, _Instance);
+
+		uint8_t _NewShapeType = _ShapeType;
+		Vector<Shape> _Shapes = GeometryPass(_ShapeType, _NewShapeType, _Vertices, _IBO, _Program, _UniformBuffers, _Instance);
+
+		if (LastError)
+		{
+			return;
+		}
+
+		_Shapes = (Vector<Shape>&&)(ClippingPass(_NewShapeType, _Shapes));
+
+		Vector<bool> _ValidShapes = CullingPass(_NewShapeType, _Shapes);
+
+		RasterizingPass(_NewShapeType, _Shapes, _ValidShapes, _Program, _UniformBuffers, _FBO, _Instance);
 	}
-
-	_Shapes = (Vector<Shape>&&)(ClippingPass(_NewShapeType, _Shapes));
-
-	Vector<bool> _ValidShapes = CullingPass(_NewShapeType, _Shapes);
-
-	...;
 }
 
-void BFW::Rasterizer::Context::DrawElements(const uint8_t _ShapeType, const size_t _Count, const void* _Indices, const VertexArray& _VAO, const Program& _Program, FrameBuffer& _FBO)
+void BFW::Rasterizer::Context::DrawElements(const uint8_t _ShapeType, const size_t _Count, const void* _Indices, const size_t _InstanceCount, const VertexArray& _VAO, const Program& _Program, FrameBuffer& _FBO)
 {
 	if (_ShapeType > _TriangleFanShapeType ||
 		(size_t)(_Indices) % 4 != 0 ||
+		_InstanceCount < 1 ||
 		(!_VAO.IBO && !_Indices) ||
 		(_VAO.IBO && _VAO.IBO->DataVector.GetSize() * 4 < (size_t)(_Indices) + _Count * 4) ||
 		!_Program.IsValid() ||
@@ -2451,21 +2457,24 @@ void BFW::Rasterizer::Context::DrawElements(const uint8_t _ShapeType, const size
 		_UniformBuffers.PushBack(UniformBufferBindings[*_Binding]->DataVector.GetData() + UniformBufferBindingOffsets[*_Binding]);
 	}
 
-	Trie<Vertex> _Vertices = VertexPass(_VAO, _IBO, _Program, _UniformBuffers);
-
-	uint8_t _NewShapeType = _ShapeType;
-	Vector<Shape> _Shapes = GeometryPass(_ShapeType, _NewShapeType, _Vertices, _IBO, _Program, _UniformBuffers);
-
-	if (LastError)
+	for (size_t _Instance = 0; _Instance < _InstanceCount; _Instance++)
 	{
-		return;
+		Trie<Vertex> _Vertices = VertexPass(_VAO, _IBO, 0, _Program, _UniformBuffers, _Instance);
+
+		uint8_t _NewShapeType = _ShapeType;
+		Vector<Shape> _Shapes = GeometryPass(_ShapeType, _NewShapeType, _Vertices, _IBO, _Program, _UniformBuffers, _Instance);
+
+		if (LastError)
+		{
+			return;
+		}
+
+		_Shapes = (Vector<Shape>&&)(ClippingPass(_NewShapeType, _Shapes));
+
+		Vector<bool> _ValidShapes = CullingPass(_NewShapeType, _Shapes);
+
+		RasterizingPass(_NewShapeType, _Shapes, _ValidShapes, _Program, _UniformBuffers, _FBO, _Instance);
 	}
-
-	_Shapes = (Vector<Shape>&&)(ClippingPass(_NewShapeType, _Shapes));
-
-	Vector<bool> _ValidShapes = CullingPass(_NewShapeType, _Shapes);
-
-	...;
 }
 
 const BFW::Math::Vec4 BFW::Rasterizer::Context::Sample(const uint64_t _GUID, const Math::Vec2& _TextureCoords, const float _MipLevel) const
@@ -2550,6 +2559,16 @@ const bool BFW::Rasterizer::Context::SetBlendingType(const uint8_t _BlendingType
 	BlendingType = _BlendingType;
 
 	return true;
+}
+
+void BFW::Rasterizer::Context::SetPointSize(const float _PointSize)
+{
+	PointSize = _PointSize;
+}
+
+void BFW::Rasterizer::Context::SetLineWidth(const float _LineWidth)
+{
+	LineWidth = _LineWidth;
 }
 
 void BFW::Rasterizer::Context::SetTextureGUID(const Texture* _Texture, const uint64_t _GUID)
@@ -2650,6 +2669,8 @@ BFW::Rasterizer::Context& BFW::Rasterizer::Context::operator= (const Context& _O
 	CullingType = _Other.CullingType;
 	DepthTestingType = _Other.DepthTestingType;
 	BlendingType = _Other.BlendingType;
+	PointSize = _Other.PointSize;
+	LineWidth = _Other.LineWidth;
 	TextureGUIDs.Clear();
 	Textures.Clear();
 	CubeTextureGUIDs.Clear();
@@ -2687,6 +2708,8 @@ BFW::Rasterizer::Context& BFW::Rasterizer::Context::operator= (Context&& _Other)
 	CullingType = _Other.CullingType;
 	DepthTestingType = _Other.DepthTestingType;
 	BlendingType = _Other.BlendingType;
+	PointSize = _Other.PointSize;
+	LineWidth = _Other.LineWidth;
 	TextureGUIDs = (Vector<uint64_t>&&)(_Other.TextureGUIDs);
 	Textures = (Trie<const Texture*>&&)(_Other.Textures);
 	CubeTextureGUIDs = (Vector<uint64_t>&&)(_Other.CubeTextureGUIDs);
@@ -2703,11 +2726,13 @@ BFW::Rasterizer::Context& BFW::Rasterizer::Context::operator= (Context&& _Other)
 	_Other.CullingType = _NoCullingType;
 	_Other.DepthTestingType = _NoDepthTestingType;
 	_Other.BlendingType = _NoBlendingType;
+	_Other.PointSize = 1.0f;
+	_Other.LineWidth = 1.0f;
 
 	return *this;
 }
 
-const BFW::Trie<BFW::Rasterizer::Vertex> BFW::Rasterizer::Context::VertexPass(const VertexArray& _VAO, const IndexBuffer& _IBO, const Program& _Program, const Vector<const void*>& _UniformBuffers)
+const BFW::Trie<BFW::Rasterizer::Vertex> BFW::Rasterizer::Context::VertexPass(const VertexArray& _VAO, const IndexBuffer& _IBO, const uint32_t _First, const Program& _Program, const Vector<const void*>& _UniformBuffers, const size_t _Instance)
 {
 	Vector<uint32_t> _IBOEntries;
 
@@ -2749,7 +2774,7 @@ const BFW::Trie<BFW::Rasterizer::Vertex> BFW::Rasterizer::Context::VertexPass(co
 		(
 			std::thread
 			(
-				[](const size_t _ThreadIndex, const size_t _ThreadsCount, Trie<Vertex>& _Result, const VertexArray& _VAO, const Vector<size_t>& _Sizes, const Vector<uint32_t>& _IBOEntries, const Program& _Program, const Vector<const void*>& _UniformBuffers, const Context& _Context)
+				[](const size_t _ThreadIndex, const size_t _ThreadsCount, Trie<Vertex>& _Result, const VertexArray& _VAO, const Vector<size_t>& _Sizes, const Vector<uint32_t>& _IBOEntries, const uint32_t _First, const Program& _Program, const Vector<const void*>& _UniformBuffers, const Context& _Context, const size_t _Instance)
 				{
 					for (size_t _IBOEntry = _IBOEntries.GetSize() * _ThreadIndex / _ThreadsCount; _IBOEntry < _IBOEntries.GetSize() * (_ThreadIndex + 1) / _ThreadsCount; _IBOEntry++)
 					{
@@ -2792,7 +2817,7 @@ const BFW::Trie<BFW::Rasterizer::Vertex> BFW::Rasterizer::Context::VertexPass(co
 
 						try
 						{
-							_Vertex.Position = _Program.VertexShader(_VertexData.GetData(), _Vertex.Varyings.GetData(), _Vertex.Flats.GetData(), _Program.Uniforms, _UniformBuffers, _Context);
+							_Vertex.Position = _Program.VertexShader(_VertexData.GetData(), _IBOEntries[_IBOEntry] - _First, _Vertex.Varyings.GetData(), _Vertex.Flats.GetData(), _Program.Uniforms, _UniformBuffers, _Context, _Instance);
 						}
 						catch (...)
 						{
@@ -2800,7 +2825,7 @@ const BFW::Trie<BFW::Rasterizer::Vertex> BFW::Rasterizer::Context::VertexPass(co
 						}
 					}
 				},
-				_ThreadIndex, _Program.ThreadsCountVertexShader, std::ref(_Result), std::ref(_VAO), std::ref(_Sizes), std::ref(_IBOEntries), std::ref(_Program), std::ref(_UniformBuffers), std::ref(*this)
+				_ThreadIndex, _Program.ThreadsCountVertexShader, std::ref(_Result), std::ref(_VAO), std::ref(_Sizes), std::ref(_IBOEntries), _First, std::ref(_Program), std::ref(_UniformBuffers), std::ref(*this), _Instance
 			)
 		);
 	}
@@ -2813,7 +2838,7 @@ const BFW::Trie<BFW::Rasterizer::Vertex> BFW::Rasterizer::Context::VertexPass(co
 	return _Result;
 }
 
-const BFW::Vector<BFW::Rasterizer::Shape> BFW::Rasterizer::Context::GeometryPass(const uint8_t _ShapeType, uint8_t& _NewShapeType, const Trie<Vertex>& _Vertices, const IndexBuffer& _IBO, const Program& _Program, const Vector<const void*>& _UniformBuffers)
+const BFW::Vector<BFW::Rasterizer::Shape> BFW::Rasterizer::Context::GeometryPass(const uint8_t _ShapeType, uint8_t& _NewShapeType, const Trie<Vertex>& _Vertices, const IndexBuffer& _IBO, const Program& _Program, const Vector<const void*>& _UniformBuffers, const size_t _Instance)
 {
 	uint8_t _GeometryShaderInShapeType = _PointShapeType;
 	Vector<Shape> _Shapes;
@@ -2937,7 +2962,7 @@ const BFW::Vector<BFW::Rasterizer::Shape> BFW::Rasterizer::Context::GeometryPass
 		(
 			std::thread
 			(
-				[](const size_t _ThreadIndex, const size_t _ThreadsCount, Vector<Shape>& _Result, const Vector<Shape>& _Shapes, const Program& _Program, const Vector<const void*>& _UniformBuffers, const Context& _Context)
+				[](const size_t _ThreadIndex, const size_t _ThreadsCount, Vector<Shape>& _Result, const Vector<Shape>& _Shapes, const Program& _Program, const Vector<const void*>& _UniformBuffers, const Context& _Context, const size_t _Instance)
 				{
 					for (size_t _ShapeIndex = _Shapes.GetSize() * _ThreadIndex / _ThreadsCount; _ShapeIndex < _Shapes.GetSize() * (_ThreadIndex + 1) / _ThreadsCount; _ShapeIndex++)
 					{
@@ -2945,7 +2970,7 @@ const BFW::Vector<BFW::Rasterizer::Shape> BFW::Rasterizer::Context::GeometryPass
 
 						try
 						{
-							_Program.GeometryShader(_Shapes[_ShapeIndex], _GeometryShaderOutput, _Program.Uniforms, _UniformBuffers, _Context);
+							_Program.GeometryShader(_Shapes[_ShapeIndex], _GeometryShaderOutput, _Program.Uniforms, _UniformBuffers, _Context, _Instance);
 						}
 						catch (...)
 						{
@@ -3012,7 +3037,7 @@ const BFW::Vector<BFW::Rasterizer::Shape> BFW::Rasterizer::Context::GeometryPass
 						}
 					}
 				},
-				_ThreadIndex, _Program.ThreadsCountGeometryShader, std::ref(_Results[_ThreadIndex]), std::ref(_Shapes), std::ref(_Program), std::ref(_UniformBuffers), std::ref(*this)
+				_ThreadIndex, _Program.ThreadsCountGeometryShader, std::ref(_Results[_ThreadIndex]), std::ref(_Shapes), std::ref(_Program), std::ref(_UniformBuffers), std::ref(*this), _Instance
 			)
 		);
 	}
@@ -3405,7 +3430,44 @@ const BFW::Vector<bool> BFW::Rasterizer::Context::CullingPass(const uint8_t _Sha
 	return _Result;
 }
 
-void BFW::Rasterizer::Context::RasterizingPass(const Program& _Program, const Vector<const void*>& _UniformBuffers)
+void BFW::Rasterizer::Context::RasterizingPass(const uint8_t _ShapeType, const Vector<Shape>& _Shapes, const Vector<bool>& _ValidShapes, const Program& _Program, const Vector<const void*>& _UniformBuffers, FrameBuffer& _FBO, const size_t _Instance)
 {
-	...;
+	if (_ShapeType == _PointShapeType)
+	{
+		for (size_t _ShapeIndex = 0; _ShapeIndex < _Shapes.GetSize(); _ShapeIndex++)
+		{
+			if (!_ValidShapes[_ShapeIndex])
+			{
+				continue;
+			}
+
+
+		}
+	}
+
+	if (_ShapeType == _LineShapeType)
+	{
+		for (size_t _ShapeIndex = 0; _ShapeIndex < _Shapes.GetSize(); _ShapeIndex++)
+		{
+			if (!_ValidShapes[_ShapeIndex])
+			{
+				continue;
+			}
+
+
+		}
+	}
+
+	if (_ShapeType == _TriangleShapeType)
+	{
+		for (size_t _ShapeIndex = 0; _ShapeIndex < _Shapes.GetSize(); _ShapeIndex++)
+		{
+			if (!_ValidShapes[_ShapeIndex])
+			{
+				continue;
+			}
+
+
+		}
+	}
 }

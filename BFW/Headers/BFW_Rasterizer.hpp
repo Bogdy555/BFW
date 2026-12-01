@@ -568,8 +568,8 @@ namespace BFW
 			void ClearColor(FrameBuffer& _FBO);
 			void ClearDepth(FrameBuffer& _FBO);
 
-			void DrawArrays(const uint8_t _ShapeType, const size_t _First, const size_t _Count, const VertexArray& _VAO, const Program& _Program, FrameBuffer& _FBO);
-			void DrawElements(const uint8_t _ShapeType, const size_t _Count, const void* _Indices, const VertexArray& _VAO, const Program& _Program, FrameBuffer& _FBO);
+			void DrawArrays(const uint8_t _ShapeType, const uint32_t _First, const size_t _Count, const size_t _InstanceCount, const VertexArray& _VAO, const Program& _Program, FrameBuffer& _FBO);
+			void DrawElements(const uint8_t _ShapeType, const size_t _Count, const void* _Indices, const size_t _InstanceCount, const VertexArray& _VAO, const Program& _Program, FrameBuffer& _FBO);
 
 			const Math::Vec4 Sample(const uint64_t _GUID, const Math::Vec2& _TextureCoords, const float _MipLevel = 0.0f) const;
 			const Math::Vec4 Sample(const uint64_t _GUID, const Math::Vec3& _Direction, const float _MipLevel = 0.0f) const;
@@ -583,6 +583,9 @@ namespace BFW
 			const bool SetDepthTestingType(const uint8_t _DepthTestingType);
 			const bool SetBlendingType(const uint8_t _BlendingType);
 
+			void SetPointSize(const float _PointSize);
+			void SetLineWidth(const float _LineWidth);
+
 			void SetTextureGUID(const Texture* _Texture, const uint64_t _GUID);
 			void SetCubeTextureGUID(const CubeTexture* _Texture, const uint64_t _GUID);
 
@@ -593,11 +596,11 @@ namespace BFW
 
 		private:
 
-			const Trie<Vertex> VertexPass(const VertexArray& _VAO, const IndexBuffer& _IBO, const Program& _Program, const Vector<const void*>& _UniformBuffers);
-			const Vector<Shape> GeometryPass(const uint8_t _ShapeType, uint8_t& _NewShapeType, const Trie<Vertex>& _Vertices, const IndexBuffer& _IBO, const Program& _Program, const Vector<const void*>& _UniformBuffers);
+			const Trie<Vertex> VertexPass(const VertexArray& _VAO, const IndexBuffer& _IBO, const uint32_t _First, const Program& _Program, const Vector<const void*>& _UniformBuffers, const size_t _Instance);
+			const Vector<Shape> GeometryPass(const uint8_t _ShapeType, uint8_t& _NewShapeType, const Trie<Vertex>& _Vertices, const IndexBuffer& _IBO, const Program& _Program, const Vector<const void*>& _UniformBuffers, const size_t _Instance);
 			const Vector<Shape> ClippingPass(const uint8_t _ShapeType, Vector<Shape>& _Shapes);
 			const Vector<bool> CullingPass(const uint8_t _ShapeType, const Vector<Shape>& _Shapes);
-			void RasterizingPass(const Program& _Program, const Vector<const void*>& _UniformBuffers);
+			void RasterizingPass(const uint8_t _ShapeType, const Vector<Shape>& _Shapes, const Vector<bool>& _ValidShapes, const Program& _Program, const Vector<const void*>& _UniformBuffers, FrameBuffer& _FBO, const size_t _Instance);
 
 			const Context* Parent;
 
@@ -612,6 +615,9 @@ namespace BFW
 			uint8_t CullingType;
 			uint8_t DepthTestingType;
 			uint8_t BlendingType;
+
+			float PointSize;
+			float LineWidth;
 
 			Vector<uint64_t> TextureGUIDs;
 			Trie<const Texture*> Textures;
