@@ -259,7 +259,7 @@ namespace BFW
 
 		typedef void (*GeometryShaderFnc)(const Shape& _Shape, GeometryShaderOutput& _Output, const Trie<Uniform, BFW_CHAR_TYPE_A>& _Uniforms, const Vector<const void*>& _UniformBuffers, const Context& _Context, const size_t _Instance);
 
-		typedef void (*FragmentShaderFnc)(const Trie<Uniform, BFW_CHAR_TYPE_A>& _Uniforms, const Vector<const void*>& _UniformBuffers, const Context& _Context, const size_t _Instance); ...; // ia in calcul tot opengl support ul, &discard &color &depth
+		typedef const bool (*FragmentShaderFnc)(const void* _Varyings, const void* _Flats, const Math::Vec4& _FragCoord, const bool _FrontFacing, Math::Vec4& _Color, float& _Depth, const Trie<Uniform, BFW_CHAR_TYPE_A>& _Uniforms, const Vector<const void*>& _UniformBuffers, const Context& _Context, const size_t _Instance);
 
 	}
 
