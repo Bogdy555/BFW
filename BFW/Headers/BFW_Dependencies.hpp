@@ -257,9 +257,9 @@ namespace BFW
 
 		typedef const Math::Vec4 (*VertexShaderFnc)(const void* _Vertex, void* _Varyings, void* _Flats, const Trie<Uniform, BFW_CHAR_TYPE_A>& _Uniforms, const Vector<const void*>& _UniformBuffers, const Context& _Context);
 
-		typedef void (*GeometryShaderFnc)(const Shape& _Shape, GeometryShaderOutput& _Output, const Trie<Uniform, BFW_CHAR_TYPE_A>& _Uniforms, const Vector<const void*>& _UniformBuffers, const Context& _Context); ...; // ia in calcul tot opengl support ul
+		typedef void (*GeometryShaderFnc)(const Shape& _Shape, GeometryShaderOutput& _Output, const Trie<Uniform, BFW_CHAR_TYPE_A>& _Uniforms, const Vector<const void*>& _UniformBuffers, const Context& _Context);
 
-		typedef void (*FragmentShaderFnc)(const Trie<Uniform, BFW_CHAR_TYPE_A>& _Uniforms, const Vector<const void*>& _UniformBuffers, const Context& _Context); ...; // ia in calcul tot opengl support ul
+		typedef void (*FragmentShaderFnc)(const Trie<Uniform, BFW_CHAR_TYPE_A>& _Uniforms, const Vector<const void*>& _UniformBuffers, const Context& _Context); ...; // ia in calcul tot opengl support ul, &discard &color &depth
 
 	}
 

@@ -2351,6 +2351,10 @@ void BFW::Rasterizer::Context::DrawArrays(const uint8_t _ShapeType, const size_t
 		return;
 	}
 
+	_Shapes = (Vector<Shape>&&)(ClippingPass(_NewShapeType, _Shapes));
+
+	Vector<bool> _ValidShapes = CullingPass(_NewShapeType, _Shapes);
+
 	...;
 }
 
@@ -2410,6 +2414,10 @@ void BFW::Rasterizer::Context::DrawElements(const uint8_t _ShapeType, const size
 	{
 		return;
 	}
+
+	_Shapes = (Vector<Shape>&&)(ClippingPass(_NewShapeType, _Shapes));
+
+	Vector<bool> _ValidShapes = CullingPass(_NewShapeType, _Shapes);
 
 	...;
 }
@@ -2996,14 +3004,84 @@ const BFW::Vector<BFW::Rasterizer::Shape> BFW::Rasterizer::Context::GeometryPass
 	return _Shapes;
 }
 
-void BFW::Rasterizer::Context::ClippingPass()
+const BFW::Vector<BFW::Rasterizer::Shape> BFW::Rasterizer::Context::ClippingPass(const uint8_t _ShapeType, const Vector<Shape>& _Shapes)
 {
 	...;
+
+	return _Shapes;
 }
 
-void BFW::Rasterizer::Context::CullingPass()
+const BFW::Vector<bool> BFW::Rasterizer::Context::CullingPass(const uint8_t _ShapeType, const Vector<Shape>& _Shapes)
 {
-	...;
+	Vector<bool> _Result(_Shapes.GetSize());
+
+	for (size_t _Index = 0; _Index < _Result.GetSize(); _Index++)
+	{
+		_Result[_Index] = true;
+	}
+
+	if (_ShapeType != _TriangleShapeType)
+	{
+		return _Result;
+	}
+
+	switch (CullingType)
+	{
+	case _NoCullingType:
+	{
+		for (size_t _Index = 0; _Index < _Shapes.GetSize(); _Index++)
+		{
+			Vector<Math::Vec3> _Positions =
+			{
+				Math::Vec3(_Shapes[_Index][0].Position) / _Shapes[_Index][0].Position.w,
+				Math::Vec3(_Shapes[_Index][1].Position) / _Shapes[_Index][1].Position.w,
+				Math::Vec3(_Shapes[_Index][2].Position) / _Shapes[_Index][2].Position.w
+			};
+
+			_Result[_Index] = Math::Vec3::Cross(_Positions[1] - _Positions[0], _Positions[2] - _Positions[0]).z != 0.0f;
+		}
+
+		break;
+	}
+	case _ClockWiseCullingType:
+	{
+		for (size_t _Index = 0; _Index < _Shapes.GetSize(); _Index++)
+		{
+			Vector<Math::Vec3> _Positions =
+			{
+				Math::Vec3(_Shapes[_Index][0].Position) / _Shapes[_Index][0].Position.w,
+				Math::Vec3(_Shapes[_Index][1].Position) / _Shapes[_Index][1].Position.w,
+				Math::Vec3(_Shapes[_Index][2].Position) / _Shapes[_Index][2].Position.w
+			};
+
+			_Result[_Index] = Math::Vec3::Cross(_Positions[1] - _Positions[0], _Positions[2] - _Positions[0]).z > 0.0f;
+		}
+
+		break;
+	}
+	case _CounterClockWiseCullingType:
+	{
+		for (size_t _Index = 0; _Index < _Shapes.GetSize(); _Index++)
+		{
+			Vector<Math::Vec3> _Positions =
+			{
+				Math::Vec3(_Shapes[_Index][0].Position) / _Shapes[_Index][0].Position.w,
+				Math::Vec3(_Shapes[_Index][1].Position) / _Shapes[_Index][1].Position.w,
+				Math::Vec3(_Shapes[_Index][2].Position) / _Shapes[_Index][2].Position.w
+			};
+
+			_Result[_Index] = Math::Vec3::Cross(_Positions[1] - _Positions[0], _Positions[2] - _Positions[0]).z < 0.0f;
+		}
+
+		break;
+	}
+	default:
+	{
+		break;
+	}
+	}
+
+	return _Result;
 }
 
 void BFW::Rasterizer::Context::RasterizingPass(const Program& _Program, const Vector<const void*>& _UniformBuffers)

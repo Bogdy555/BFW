@@ -589,8 +589,8 @@ namespace BFW
 
 			const Trie<Vertex> VertexPass(const VertexArray& _VAO, const IndexBuffer& _IBO, const Program& _Program, const Vector<const void*>& _UniformBuffers);
 			const Vector<Shape> GeometryPass(const uint8_t _ShapeType, uint8_t& _NewShapeType, const Trie<Vertex>& _Vertices, const IndexBuffer& _IBO, const Program& _Program, const Vector<const void*>& _UniformBuffers);
-			void ClippingPass();
-			void CullingPass();
+			const Vector<Shape> ClippingPass(const uint8_t _ShapeType, const Vector<Shape>& _Shapes);
+			const Vector<bool> CullingPass(const uint8_t _ShapeType, const Vector<Shape>& _Shapes);
 			void RasterizingPass(const Program& _Program, const Vector<const void*>& _UniformBuffers);
 
 			const Context* Parent;
