@@ -2579,6 +2579,22 @@ void BFW::Rasterizer::Context::SetTextureGUID(const Texture* _Texture, const uin
 		return;
 	}
 
+	if (!_Texture)
+	{
+		Textures.Erase(BFW_TO_STRING(_GUID).c_str());
+
+		for (size_t _Index = 0; _Index < TextureGUIDs.GetSize(); _Index++)
+		{
+			if (TextureGUIDs[_Index] == _GUID)
+			{
+				TextureGUIDs.Erase(_Index);
+				break;
+			}
+		}
+
+		return;
+	}
+
 	Textures.Push(BFW_TO_STRING(_GUID).c_str(), _Texture);
 
 	for (size_t _Index = 0; _Index < TextureGUIDs.GetSize(); _Index++)
@@ -2597,6 +2613,22 @@ void BFW::Rasterizer::Context::SetCubeTextureGUID(const CubeTexture* _Texture, c
 	if (!_GUID)
 	{
 		LastError = true;
+		return;
+	}
+
+	if (!_Texture)
+	{
+		CubeTextures.Erase(BFW_TO_STRING(_GUID).c_str());
+
+		for (size_t _Index = 0; _Index < CubeTextureGUIDs.GetSize(); _Index++)
+		{
+			if (CubeTextureGUIDs[_Index] == _GUID)
+			{
+				CubeTextureGUIDs.Erase(_Index);
+				break;
+			}
+		}
+
 		return;
 	}
 
@@ -3441,7 +3473,7 @@ void BFW::Rasterizer::Context::RasterizingPass(const uint8_t _ShapeType, const V
 				continue;
 			}
 
-
+			...;
 		}
 	}
 
@@ -3454,7 +3486,7 @@ void BFW::Rasterizer::Context::RasterizingPass(const uint8_t _ShapeType, const V
 				continue;
 			}
 
-
+			...;
 		}
 	}
 
@@ -3467,7 +3499,7 @@ void BFW::Rasterizer::Context::RasterizingPass(const uint8_t _ShapeType, const V
 				continue;
 			}
 
-
+			...;
 		}
 	}
 }
