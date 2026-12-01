@@ -48,12 +48,40 @@ BFW_EXTERN template class BFW_API std::chrono::time_point<std::chrono::system_cl
 
 #endif
 
+BFW_EXTERN template class BFW_API BFW::Vector<bool>;
+BFW_EXTERN template class BFW_API BFW::Vector<float>;
+BFW_EXTERN template class BFW_API BFW::Vector<int8_t>;
 BFW_EXTERN template class BFW_API BFW::Vector<uint8_t>;
+BFW_EXTERN template class BFW_API BFW::Vector<int16_t>;
+BFW_EXTERN template class BFW_API BFW::Vector<uint16_t>;
+BFW_EXTERN template class BFW_API BFW::Vector<int32_t>;
+BFW_EXTERN template class BFW_API BFW::Vector<uint32_t>;
+BFW_EXTERN template class BFW_API BFW::Vector<int64_t>;
+BFW_EXTERN template class BFW_API BFW::Vector<uint64_t>;
+BFW_EXTERN template class BFW_API BFW::Vector<intptr_t>;
 BFW_EXTERN template class BFW_API BFW::Vector<size_t>;
 BFW_EXTERN template class BFW_API BFW::Vector<BFW_CHAR_TYPE_A>;
 BFW_EXTERN template class BFW_API BFW::Vector<BFW_CHAR_TYPE_W>;
 BFW_EXTERN template class BFW_API BFW::Vector<BFW_STRING_TYPE_A>;
 BFW_EXTERN template class BFW_API BFW::Vector<BFW_STRING_TYPE_W>;
+
+BFW_EXTERN template class BFW_API BFW::UniquePointer<bool>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<float>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<int8_t>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<uint8_t>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<int16_t>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<uint16_t>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<int32_t>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<uint32_t>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<int64_t>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<uint64_t>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<intptr_t>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<size_t>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<BFW_CHAR_TYPE_A>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<BFW_CHAR_TYPE_W>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<BFW_STRING_TYPE_A>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<BFW_STRING_TYPE_W>;
+
 BFW_EXTERN template class BFW_API BFW::UniquePointer<uint64_t>;
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<uint64_t>>;
 BFW_EXTERN template class BFW_API BFW::Trie<uint64_t>;
@@ -66,6 +94,9 @@ BFW_EXTERN template class BFW_API BFW::Trie<BFW_STRING_TYPE_W>;
 BFW_EXTERN template class BFW_API BFW::UniquePointer<bool>;
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<bool>>;
 BFW_EXTERN template class BFW_API BFW::Trie<bool>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<size_t>;
+BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<size_t, BFW_CHAR_TYPE_A>>;
+BFW_EXTERN template class BFW_API BFW::Trie<size_t, BFW_CHAR_TYPE_A>;
 
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::Debug::HeapPointer>;
 
@@ -184,6 +215,23 @@ BFW_EXTERN template class BFW_API BFW::Vector<BFW::ECS::CameraComponent>;
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::ECS::LightComponent>;
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::ECS::ScriptComponent>;
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::SafePointer<BFW::ECS::Entity>>;
+
+BFW_EXTERN template class BFW_API BFW::Vector<BFW::Rasterizer::VertexArrayEntry>;
+BFW_EXTERN template class BFW_API BFW::Vector<BFW::Rasterizer::Vertex>;
+BFW_EXTERN template class BFW_API BFW::Vector<BFW::Assets::BitMap>;
+BFW_EXTERN template class BFW_API BFW::Vector<BFW::Assets::Hdr>;
+BFW_EXTERN template class BFW_API BFW::Vector<BFW::Rasterizer::TextureSDR>;
+BFW_EXTERN template class BFW_API BFW::Vector<BFW::Rasterizer::TextureHDR>;
+BFW_EXTERN template class BFW_API BFW::Vector<const BFW::Rasterizer::UniformBuffer*>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<BFW::Rasterizer::Uniform>;
+BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<BFW::Rasterizer::Uniform, BFW_CHAR_TYPE_A>>;
+BFW_EXTERN template class BFW_API BFW::Trie<BFW::Rasterizer::Uniform, BFW_CHAR_TYPE_A>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<const BFW::Rasterizer::Texture*>;
+BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<const BFW::Rasterizer::Texture*>>;
+BFW_EXTERN template class BFW_API BFW::Trie<const BFW::Rasterizer::Texture*>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<const BFW::Rasterizer::CubeTexture*>;
+BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<const BFW::Rasterizer::CubeTexture*>>;
+BFW_EXTERN template class BFW_API BFW::Trie<const BFW::Rasterizer::CubeTexture*>;
 
 #endif
 
