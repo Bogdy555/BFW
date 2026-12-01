@@ -465,9 +465,33 @@ BFW::Rasterizer::Vertex::Vertex() : Position(), Varyings(), Flats()
 
 }
 
+BFW::Rasterizer::Vertex::Vertex(const Vertex& _Other) : Position(_Other.Position), Varyings(_Other.Varyings), Flats(_Other.Flats)
+{
+
+}
+
 BFW::Rasterizer::Vertex::Vertex(Vertex&& _Other) noexcept : Position((Math::Vec4&&)(_Other.Position)), Varyings((UniquePointer<float>&&)(_Other.Varyings)), Flats((UniquePointer<uint8_t>&&)(_Other.Flats))
 {
 
+}
+
+BFW::Rasterizer::Vertex::~Vertex()
+{
+
+}
+
+BFW::Rasterizer::Vertex& BFW::Rasterizer::Vertex::operator= (const Vertex& _Other)
+{
+	if (this == &_Other)
+	{
+		return *this;
+	}
+
+	Position = _Other.Position;
+	Varyings = _Other.Varyings;
+	Flats = _Other.Flats;
+
+	return *this;
 }
 
 BFW::Rasterizer::Vertex& BFW::Rasterizer::Vertex::operator= (Vertex&& _Other) noexcept
@@ -482,6 +506,28 @@ BFW::Rasterizer::Vertex& BFW::Rasterizer::Vertex::operator= (Vertex&& _Other) no
 	Flats = (UniquePointer<uint8_t>&&)(_Other.Flats);
 
 	return *this;
+}
+
+const BFW::Rasterizer::Vertex BFW::Rasterizer::Vertex::Mix(const Vertex& _AVertex, const Vertex& _BVertex, const float _Percentage)
+{
+	if (_AVertex.Varyings.GetSize() != _BVertex.Varyings.GetSize() || _AVertex.Flats.GetSize() != _BVertex.Flats.GetSize())
+	{
+		throw nullptr;
+	}
+
+	Vertex _Result = _AVertex;
+
+	for (size_t _Index = 0; _Index < 4; _Index++)
+	{
+		_Result.Position[_Index] = _AVertex.Position[_Index] * (1.0f - _Percentage) + _BVertex.Position[_Index] * _Percentage;
+	}
+
+	for (size_t _Index = 0; _Index < _AVertex.Varyings.GetSize(); _Index++)
+	{
+		_Result.Varyings[_Index] = _AVertex.Varyings[_Index] * (1.0f - _Percentage) + _BVertex.Varyings[_Index] * _Percentage;
+	}
+
+	return _Result;
 }
 
 
@@ -3004,11 +3050,286 @@ const BFW::Vector<BFW::Rasterizer::Shape> BFW::Rasterizer::Context::GeometryPass
 	return _Shapes;
 }
 
-const BFW::Vector<BFW::Rasterizer::Shape> BFW::Rasterizer::Context::ClippingPass(const uint8_t _ShapeType, const Vector<Shape>& _Shapes)
+const BFW::Vector<BFW::Rasterizer::Shape> BFW::Rasterizer::Context::ClippingPass(const uint8_t _ShapeType, Vector<Shape>& _Shapes)
 {
-	...;
+	Vector<Shape> _Result;
 
-	return _Shapes;
+	if (_ShapeType == _PointShapeType)
+	{
+		Vector<Shape> _NearResult;
+
+		for (size_t _Shape = 0; _Shape < _Shapes.GetSize(); _Shape++)
+		{
+			bool _Inside0 = _Shapes[_Shape][0].Position.z >= -_Shapes[_Shape][0].Position.w;
+
+			uint8_t _CountInside = (uint8_t)(_Inside0);
+
+			if (_CountInside == 0)
+			{
+				continue;
+			}
+
+			_NearResult.PushBack(_Shapes[_Shape]);
+		}
+
+		for (size_t _Shape = 0; _Shape < _NearResult.GetSize(); _Shape++)
+		{
+			bool _Inside0 = _NearResult[_Shape][0].Position.z <= _NearResult[_Shape][0].Position.w;
+
+			uint8_t _CountInside = (uint8_t)(_Inside0);
+
+			if (_CountInside == 0)
+			{
+				continue;
+			}
+
+			_Result.PushBack(_NearResult[_Shape]);
+		}
+	}
+
+	if (_ShapeType == _LineShapeType)
+	{
+		Vector<Shape> _NearResult;
+
+		for (size_t _Shape = 0; _Shape < _Shapes.GetSize(); _Shape++)
+		{
+			bool _Inside0 = _Shapes[_Shape][0].Position.z >= -_Shapes[_Shape][0].Position.w;
+			bool _Inside1 = _Shapes[_Shape][1].Position.z >= -_Shapes[_Shape][1].Position.w;
+
+			uint8_t _CountInside = (uint8_t)(_Inside0) + (uint8_t)(_Inside1);
+
+			if (_CountInside == 0)
+			{
+				continue;
+			}
+
+			if (_CountInside == 2)
+			{
+				_NearResult.PushBack(_Shapes[_Shape]);
+				continue;
+			}
+
+			if (_Inside0 && !_Inside1)
+			{
+				float _T1 = (_Shapes[_Shape][1].Position.z + _Shapes[_Shape][1].Position.w) / (_Shapes[_Shape][1].Position.z - _Shapes[_Shape][0].Position.z + _Shapes[_Shape][1].Position.w - _Shapes[_Shape][0].Position.w);
+				_NearResult.PushBack({ _Shapes[_Shape][0], Vertex::Mix(_Shapes[_Shape][1], _Shapes[_Shape][0], _T1) });
+				continue;
+			}
+
+			float _T0 = (_Shapes[_Shape][0].Position.z + _Shapes[_Shape][0].Position.w) / (_Shapes[_Shape][0].Position.z - _Shapes[_Shape][1].Position.z + _Shapes[_Shape][0].Position.w - _Shapes[_Shape][1].Position.w);
+			_NearResult.PushBack({ Vertex::Mix(_Shapes[_Shape][0], _Shapes[_Shape][1], _T0), _Shapes[_Shape][1] });
+		}
+
+		for (size_t _Shape = 0; _Shape < _NearResult.GetSize(); _Shape++)
+		{
+			bool _Inside0 = _NearResult[_Shape][0].Position.z <= _NearResult[_Shape][0].Position.w;
+			bool _Inside1 = _NearResult[_Shape][1].Position.z <= _NearResult[_Shape][1].Position.w;
+
+			uint8_t _CountInside = (uint8_t)(_Inside0) + (uint8_t)(_Inside1);
+
+			if (_CountInside == 0)
+			{
+				continue;
+			}
+
+			if (_CountInside == 2)
+			{
+				_Result.PushBack(_NearResult[_Shape]);
+				continue;
+			}
+
+			if (_Inside0 && !_Inside1)
+			{
+				float _T1 = (_NearResult[_Shape][1].Position.z - _NearResult[_Shape][1].Position.w) / (_NearResult[_Shape][1].Position.z - _NearResult[_Shape][0].Position.z - _NearResult[_Shape][1].Position.w + _NearResult[_Shape][0].Position.w);
+				_Result.PushBack({ _NearResult[_Shape][0], Vertex::Mix(_NearResult[_Shape][1], _NearResult[_Shape][0], _T1) });
+				continue;
+			}
+
+			float _T0 = (_NearResult[_Shape][0].Position.z - _NearResult[_Shape][0].Position.w) / (_NearResult[_Shape][0].Position.z - _NearResult[_Shape][1].Position.z - _NearResult[_Shape][0].Position.w + _NearResult[_Shape][1].Position.w);
+			_Result.PushBack({ Vertex::Mix(_NearResult[_Shape][0], _NearResult[_Shape][1], _T0), _NearResult[_Shape][1] });
+		}
+	}
+
+	if (_ShapeType == _TriangleShapeType)
+	{
+		Vector<Shape> _NearResult;
+
+		for (size_t _Shape = 0; _Shape < _Shapes.GetSize(); _Shape++)
+		{
+			bool _Inside0 = _Shapes[_Shape][0].Position.z >= -_Shapes[_Shape][0].Position.w;
+			bool _Inside1 = _Shapes[_Shape][1].Position.z >= -_Shapes[_Shape][1].Position.w;
+			bool _Inside2 = _Shapes[_Shape][2].Position.z >= -_Shapes[_Shape][2].Position.w;
+
+			uint8_t _CountInside = (uint8_t)(_Inside0) + (uint8_t)(_Inside1) + (uint8_t)(_Inside2);
+
+			if (_CountInside == 0)
+			{
+				continue;
+			}
+
+			if (_CountInside == 3)
+			{
+				_NearResult.PushBack(_Shapes[_Shape]);
+				continue;
+			}
+
+			if (_CountInside == 1)
+			{
+				if (_Inside0)
+				{
+					float _T1 = (_Shapes[_Shape][1].Position.z + _Shapes[_Shape][1].Position.w) / (_Shapes[_Shape][1].Position.z - _Shapes[_Shape][0].Position.z + _Shapes[_Shape][1].Position.w - _Shapes[_Shape][0].Position.w);
+					float _T2 = (_Shapes[_Shape][2].Position.z + _Shapes[_Shape][2].Position.w) / (_Shapes[_Shape][2].Position.z - _Shapes[_Shape][0].Position.z + _Shapes[_Shape][2].Position.w - _Shapes[_Shape][0].Position.w);
+					_NearResult.PushBack({ _Shapes[_Shape][0], Vertex::Mix(_Shapes[_Shape][1], _Shapes[_Shape][0], _T1), Vertex::Mix(_Shapes[_Shape][2], _Shapes[_Shape][0], _T2) });
+				}
+
+				if (_Inside1)
+				{
+					float _T0 = (_Shapes[_Shape][0].Position.z + _Shapes[_Shape][0].Position.w) / (_Shapes[_Shape][0].Position.z - _Shapes[_Shape][1].Position.z + _Shapes[_Shape][0].Position.w - _Shapes[_Shape][1].Position.w);
+					float _T2 = (_Shapes[_Shape][2].Position.z + _Shapes[_Shape][2].Position.w) / (_Shapes[_Shape][2].Position.z - _Shapes[_Shape][1].Position.z + _Shapes[_Shape][2].Position.w - _Shapes[_Shape][1].Position.w);
+					_NearResult.PushBack({ Vertex::Mix(_Shapes[_Shape][0], _Shapes[_Shape][1], _T0), _Shapes[_Shape][1], Vertex::Mix(_Shapes[_Shape][2], _Shapes[_Shape][1], _T2) });
+				}
+
+				if (_Inside2)
+				{
+					float _T0 = (_Shapes[_Shape][0].Position.z + _Shapes[_Shape][0].Position.w) / (_Shapes[_Shape][0].Position.z - _Shapes[_Shape][2].Position.z + _Shapes[_Shape][0].Position.w - _Shapes[_Shape][2].Position.w);
+					float _T1 = (_Shapes[_Shape][1].Position.z + _Shapes[_Shape][1].Position.w) / (_Shapes[_Shape][1].Position.z - _Shapes[_Shape][2].Position.z + _Shapes[_Shape][1].Position.w - _Shapes[_Shape][2].Position.w);
+					_NearResult.PushBack({ Vertex::Mix(_Shapes[_Shape][0], _Shapes[_Shape][2], _T0), Vertex::Mix(_Shapes[_Shape][1], _Shapes[_Shape][2], _T1), _Shapes[_Shape][2] });
+				}
+
+				continue;
+			}
+
+			if (_CountInside == 2)
+			{
+				if (!_Inside0)
+				{
+					float _T1 = (_Shapes[_Shape][0].Position.z + _Shapes[_Shape][0].Position.w) / (_Shapes[_Shape][0].Position.z - _Shapes[_Shape][1].Position.z + _Shapes[_Shape][0].Position.w - _Shapes[_Shape][1].Position.w);
+					float _T2 = (_Shapes[_Shape][0].Position.z + _Shapes[_Shape][0].Position.w) / (_Shapes[_Shape][0].Position.z - _Shapes[_Shape][2].Position.z + _Shapes[_Shape][0].Position.w - _Shapes[_Shape][2].Position.w);
+
+					Vertex _Mix1 = Vertex::Mix(_Shapes[_Shape][0], _Shapes[_Shape][1], _T1);
+					Vertex _Mix2 = Vertex::Mix(_Shapes[_Shape][0], _Shapes[_Shape][2], _T2);
+
+					_NearResult.PushBack({ _Mix1, _Shapes[_Shape][1], _Shapes[_Shape][2] });
+					_NearResult.PushBack({ _Mix2, _Mix1, _Shapes[_Shape][2] });
+				}
+
+				if (!_Inside1)
+				{
+					float _T0 = (_Shapes[_Shape][1].Position.z + _Shapes[_Shape][1].Position.w) / (_Shapes[_Shape][1].Position.z - _Shapes[_Shape][0].Position.z + _Shapes[_Shape][1].Position.w - _Shapes[_Shape][0].Position.w);
+					float _T2 = (_Shapes[_Shape][1].Position.z + _Shapes[_Shape][1].Position.w) / (_Shapes[_Shape][1].Position.z - _Shapes[_Shape][2].Position.z + _Shapes[_Shape][1].Position.w - _Shapes[_Shape][2].Position.w);
+
+					Vertex _Mix0 = Vertex::Mix(_Shapes[_Shape][1], _Shapes[_Shape][0], _T0);
+					Vertex _Mix2 = Vertex::Mix(_Shapes[_Shape][1], _Shapes[_Shape][2], _T2);
+
+					_NearResult.PushBack({ _Shapes[_Shape][0], _Mix0, _Shapes[_Shape][2] });
+					_NearResult.PushBack({ _Mix0, _Mix2, _Shapes[_Shape][2] });
+				}
+
+				if (!_Inside2)
+				{
+					float _T0 = (_Shapes[_Shape][2].Position.z + _Shapes[_Shape][2].Position.w) / (_Shapes[_Shape][2].Position.z - _Shapes[_Shape][0].Position.z + _Shapes[_Shape][2].Position.w - _Shapes[_Shape][0].Position.w);
+					float _T1 = (_Shapes[_Shape][2].Position.z + _Shapes[_Shape][2].Position.w) / (_Shapes[_Shape][2].Position.z - _Shapes[_Shape][1].Position.z + _Shapes[_Shape][2].Position.w - _Shapes[_Shape][1].Position.w);
+
+					Vertex _Mix0 = Vertex::Mix(_Shapes[_Shape][2], _Shapes[_Shape][0], _T0);
+					Vertex _Mix1 = Vertex::Mix(_Shapes[_Shape][2], _Shapes[_Shape][1], _T1);
+
+					_NearResult.PushBack({ _Shapes[_Shape][0], _Shapes[_Shape][1], _Mix0 });
+					_NearResult.PushBack({ _Mix0, _Shapes[_Shape][1], _Mix1 });
+				}
+
+				continue;
+			}
+		}
+
+		for (size_t _Shape = 0; _Shape < _NearResult.GetSize(); _Shape++)
+		{
+			bool _Inside0 = _NearResult[_Shape][0].Position.z <= _NearResult[_Shape][0].Position.w;
+			bool _Inside1 = _NearResult[_Shape][1].Position.z <= _NearResult[_Shape][1].Position.w;
+			bool _Inside2 = _NearResult[_Shape][2].Position.z <= _NearResult[_Shape][2].Position.w;
+
+			uint8_t _CountInside = (uint8_t)(_Inside0) + (uint8_t)(_Inside1) + (uint8_t)(_Inside2);
+
+			if (_CountInside == 0)
+			{
+				continue;
+			}
+
+			if (_CountInside == 3)
+			{
+				_Result.PushBack(_NearResult[_Shape]);
+				continue;
+			}
+
+			if (_CountInside == 1)
+			{
+				if (_Inside0)
+				{
+					float _T1 = (_NearResult[_Shape][1].Position.z - _NearResult[_Shape][1].Position.w) / (_NearResult[_Shape][1].Position.z - _NearResult[_Shape][0].Position.z - _NearResult[_Shape][1].Position.w + _NearResult[_Shape][0].Position.w);
+					float _T2 = (_NearResult[_Shape][2].Position.z - _NearResult[_Shape][2].Position.w) / (_NearResult[_Shape][2].Position.z - _NearResult[_Shape][0].Position.z - _NearResult[_Shape][2].Position.w + _NearResult[_Shape][0].Position.w);
+					_Result.PushBack({ _NearResult[_Shape][0], Vertex::Mix(_NearResult[_Shape][1], _NearResult[_Shape][0], _T1), Vertex::Mix(_NearResult[_Shape][2], _NearResult[_Shape][0], _T2) });
+				}
+
+				if (_Inside1)
+				{
+					float _T0 = (_NearResult[_Shape][0].Position.z - _NearResult[_Shape][0].Position.w) / (_NearResult[_Shape][0].Position.z - _NearResult[_Shape][1].Position.z - _NearResult[_Shape][0].Position.w + _NearResult[_Shape][1].Position.w);
+					float _T2 = (_NearResult[_Shape][2].Position.z - _NearResult[_Shape][2].Position.w) / (_NearResult[_Shape][2].Position.z - _NearResult[_Shape][1].Position.z - _NearResult[_Shape][2].Position.w + _NearResult[_Shape][1].Position.w);
+					_Result.PushBack({ Vertex::Mix(_NearResult[_Shape][0], _NearResult[_Shape][1], _T0), _NearResult[_Shape][1], Vertex::Mix(_NearResult[_Shape][2], _NearResult[_Shape][1], _T2) });
+				}
+
+				if (_Inside2)
+				{
+					float _T0 = (_NearResult[_Shape][0].Position.z - _NearResult[_Shape][0].Position.w) / (_NearResult[_Shape][0].Position.z - _NearResult[_Shape][2].Position.z - _NearResult[_Shape][0].Position.w + _NearResult[_Shape][2].Position.w);
+					float _T1 = (_NearResult[_Shape][1].Position.z - _NearResult[_Shape][1].Position.w) / (_NearResult[_Shape][1].Position.z - _NearResult[_Shape][2].Position.z - _NearResult[_Shape][1].Position.w + _NearResult[_Shape][2].Position.w);
+					_Result.PushBack({ Vertex::Mix(_NearResult[_Shape][0], _NearResult[_Shape][2], _T0), Vertex::Mix(_NearResult[_Shape][1], _NearResult[_Shape][2], _T1), _NearResult[_Shape][2] });
+				}
+
+				continue;
+			}
+
+			if (_CountInside == 2)
+			{
+				if (!_Inside0)
+				{
+					float _T1 = (_NearResult[_Shape][0].Position.z - _NearResult[_Shape][0].Position.w) / (_NearResult[_Shape][0].Position.z - _NearResult[_Shape][1].Position.z - _NearResult[_Shape][0].Position.w + _NearResult[_Shape][1].Position.w);
+					float _T2 = (_NearResult[_Shape][0].Position.z - _NearResult[_Shape][0].Position.w) / (_NearResult[_Shape][0].Position.z - _NearResult[_Shape][2].Position.z - _NearResult[_Shape][0].Position.w + _NearResult[_Shape][2].Position.w);
+
+					Vertex _Mix1 = Vertex::Mix(_NearResult[_Shape][0], _NearResult[_Shape][1], _T1);
+					Vertex _Mix2 = Vertex::Mix(_NearResult[_Shape][0], _NearResult[_Shape][2], _T2);
+
+					_Result.PushBack({ _Mix1, _NearResult[_Shape][1], _NearResult[_Shape][2] });
+					_Result.PushBack({ _Mix2, _Mix1, _NearResult[_Shape][2] });
+				}
+
+				if (!_Inside1)
+				{
+					float _T0 = (_NearResult[_Shape][1].Position.z - _NearResult[_Shape][1].Position.w) / (_NearResult[_Shape][1].Position.z - _NearResult[_Shape][0].Position.z - _NearResult[_Shape][1].Position.w + _NearResult[_Shape][0].Position.w);
+					float _T2 = (_NearResult[_Shape][1].Position.z - _NearResult[_Shape][1].Position.w) / (_NearResult[_Shape][1].Position.z - _NearResult[_Shape][2].Position.z - _NearResult[_Shape][1].Position.w + _NearResult[_Shape][2].Position.w);
+
+					Vertex _Mix0 = Vertex::Mix(_NearResult[_Shape][1], _NearResult[_Shape][0], _T0);
+					Vertex _Mix2 = Vertex::Mix(_NearResult[_Shape][1], _NearResult[_Shape][2], _T2);
+
+					_Result.PushBack({ _NearResult[_Shape][0], _Mix0, _NearResult[_Shape][2] });
+					_Result.PushBack({ _Mix0, _Mix2, _NearResult[_Shape][2] });
+				}
+
+				if (!_Inside2)
+				{
+					float _T0 = (_NearResult[_Shape][2].Position.z - _NearResult[_Shape][2].Position.w) / (_NearResult[_Shape][2].Position.z - _NearResult[_Shape][0].Position.z - _NearResult[_Shape][2].Position.w + _NearResult[_Shape][0].Position.w);
+					float _T1 = (_NearResult[_Shape][2].Position.z - _NearResult[_Shape][2].Position.w) / (_NearResult[_Shape][2].Position.z - _NearResult[_Shape][1].Position.z - _NearResult[_Shape][2].Position.w + _NearResult[_Shape][1].Position.w);
+
+					Vertex _Mix0 = Vertex::Mix(_NearResult[_Shape][2], _NearResult[_Shape][0], _T0);
+					Vertex _Mix1 = Vertex::Mix(_NearResult[_Shape][2], _NearResult[_Shape][1], _T1);
+
+					_Result.PushBack({ _NearResult[_Shape][0], _NearResult[_Shape][1], _Mix0 });
+					_Result.PushBack({ _Mix0, _NearResult[_Shape][1], _Mix1 });
+				}
+
+				continue;
+			}
+		}
+	}
+
+	return _Result;
 }
 
 const BFW::Vector<bool> BFW::Rasterizer::Context::CullingPass(const uint8_t _ShapeType, const Vector<Shape>& _Shapes)

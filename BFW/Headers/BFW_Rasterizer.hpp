@@ -208,18 +208,24 @@ namespace BFW
 
 		};
 
-		struct Vertex
+		class BFW_API Vertex
 		{
+
+		public:
 
 			Math::Vec4 Position;
 			UniquePointer<float> Varyings;
 			UniquePointer<uint8_t> Flats;
 
 			Vertex();
-			Vertex(const Vertex& _Other) = default;
+			Vertex(const Vertex& _Other);
 			Vertex(Vertex&& _Other) noexcept;
-			Vertex& operator= (const Vertex& _Other) = default;
+			~Vertex();
+
+			Vertex& operator= (const Vertex& _Other);
 			Vertex& operator= (Vertex&& _Other) noexcept;
+
+			static const Vertex Mix(const Vertex& _AVertex, const Vertex& _BVertex, const float _Percentage);
 
 		};
 
@@ -589,7 +595,7 @@ namespace BFW
 
 			const Trie<Vertex> VertexPass(const VertexArray& _VAO, const IndexBuffer& _IBO, const Program& _Program, const Vector<const void*>& _UniformBuffers);
 			const Vector<Shape> GeometryPass(const uint8_t _ShapeType, uint8_t& _NewShapeType, const Trie<Vertex>& _Vertices, const IndexBuffer& _IBO, const Program& _Program, const Vector<const void*>& _UniformBuffers);
-			const Vector<Shape> ClippingPass(const uint8_t _ShapeType, const Vector<Shape>& _Shapes);
+			const Vector<Shape> ClippingPass(const uint8_t _ShapeType, Vector<Shape>& _Shapes);
 			const Vector<bool> CullingPass(const uint8_t _ShapeType, const Vector<Shape>& _Shapes);
 			void RasterizingPass(const Program& _Program, const Vector<const void*>& _UniformBuffers);
 

@@ -229,7 +229,7 @@ namespace BFW
 
 		class BFW_API VertexArray;
 
-		struct BFW_API Vertex;
+		class BFW_API Vertex;
 
 		typedef Vector<Vertex> Shape;
 
