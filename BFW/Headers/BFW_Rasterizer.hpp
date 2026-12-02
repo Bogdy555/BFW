@@ -858,7 +858,6 @@ namespace BFW
 			Vector<uint64_t> ContextsGUIDs;
 
 			static thread_local SharedPointer<VBOStorage> BoundVBO;
-			static thread_local SharedPointer<IBOStorage> BoundIBO;
 			static thread_local SharedPointer<UBOStorage> BoundUBO;
 			static thread_local SharedPointer<VAOStorage> BoundVAO;
 			static thread_local SharedPointer<ProgramStorage> BoundProgram;

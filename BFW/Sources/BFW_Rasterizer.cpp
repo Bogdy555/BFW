@@ -20,7 +20,6 @@ static thread_local bool LastError = false;
 
 
 thread_local BFW::SharedPointer<BFW::Rasterizer::VBOStorage> BFW::Rasterizer::Driver::BoundVBO;
-thread_local BFW::SharedPointer<BFW::Rasterizer::IBOStorage> BFW::Rasterizer::Driver::BoundIBO;
 thread_local BFW::SharedPointer<BFW::Rasterizer::UBOStorage> BFW::Rasterizer::Driver::BoundUBO;
 thread_local BFW::SharedPointer<BFW::Rasterizer::VAOStorage> BFW::Rasterizer::Driver::BoundVAO;
 thread_local BFW::SharedPointer<BFW::Rasterizer::ProgramStorage> BFW::Rasterizer::Driver::BoundProgram;
@@ -4028,8 +4027,6 @@ void BFW::Rasterizer::Driver::BindIndexBuffer(const uint64_t _GUID)
 			LastError = true;
 			return;
 		}
-
-		BoundIBO.Release();
 		return;
 	}
 
@@ -4052,8 +4049,6 @@ void BFW::Rasterizer::Driver::BindIndexBuffer(const uint64_t _GUID)
 			LastError = true;
 			return;
 		}
-
-		BoundIBO = *_IBO;
 	}
 	else
 	{
@@ -4071,15 +4066,26 @@ void BFW::Rasterizer::Driver::IndexBufferData(const size_t _Size, const uint32_t
 		return;
 	}
 
-	if (!(IBOStorage*)(BoundIBO))
+	if (!(VAOStorage*)(BoundVAO))
 	{
 		LastError = true;
 		return;
 	}
 
-	BoundIBO->Mutex->lock();
-	BoundIBO->Data->Data(_Size, _Data);
-	BoundIBO->Mutex->unlock();
+	BoundVAO->Mutex->lock();
+
+	if (!(IBOStorage*)(BoundVAO->IBO))
+	{
+		BoundVAO->Mutex->unlock();
+		LastError = true;
+		return;
+	}
+
+	BoundVAO->IBO->Mutex->lock();
+	BoundVAO->IBO->Data->Data(_Size, _Data);
+	BoundVAO->IBO->Mutex->unlock();
+
+	BoundVAO->Mutex->unlock();
 }
 
 void BFW::Rasterizer::Driver::IndexBufferSubData(const size_t _Offset, const size_t _Size, const uint32_t* _Data)
@@ -4090,15 +4096,26 @@ void BFW::Rasterizer::Driver::IndexBufferSubData(const size_t _Offset, const siz
 		return;
 	}
 
-	if (!(IBOStorage*)(BoundIBO))
+	if (!(VAOStorage*)(BoundVAO))
 	{
 		LastError = true;
 		return;
 	}
 
-	BoundIBO->Mutex->lock();
-	BoundIBO->Data->SubData(_Offset, _Size, _Data);
-	BoundIBO->Mutex->unlock();
+	BoundVAO->Mutex->lock();
+
+	if (!(IBOStorage*)(BoundVAO->IBO))
+	{
+		BoundVAO->Mutex->unlock();
+		LastError = true;
+		return;
+	}
+
+	BoundVAO->IBO->Mutex->lock();
+	BoundVAO->IBO->Data->SubData(_Offset, _Size, _Data);
+	BoundVAO->IBO->Mutex->unlock();
+
+	BoundVAO->Mutex->unlock();
 }
 
 const uint64_t BFW::Rasterizer::Driver::GenerateUniformBuffer()
@@ -4285,7 +4302,6 @@ void BFW::Rasterizer::Driver::BindVertexArray(const uint64_t _GUID)
 
 	if (_VAO && (*_VAO)->CheckContextOwnership((ContextStorage*)(BoundContext)))
 	{
-		BoundIBO = (*_VAO)->IBO;
 		BoundVAO = *_VAO;
 	}
 	else
