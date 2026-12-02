@@ -2544,9 +2544,9 @@ const BFW::Math::Vec4 BFW::Rasterizer::Context::Sample(const uint64_t _GUID, con
 	return CubeTextures[BFW_TO_STRING(_GUID).c_str()]->Sample(_Direction, _MipLevel);
 }
 
-void BFW::Rasterizer::Context::SetClearColorValue(const Math::Vec4& _ClearColorValue)
+void BFW::Rasterizer::Context::SetClearColorValue(const float _XVal, const float _YVal, const float _ZVal, const float _WVal)
 {
-	ClearColorValue = _ClearColorValue;
+	ClearColorValue = Math::Vec4(_XVal, _YVal, _ZVal, _WVal);
 }
 
 void BFW::Rasterizer::Context::SetClearDepthValue(const float _ClearDepthValue)

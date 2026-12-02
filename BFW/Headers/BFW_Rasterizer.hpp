@@ -19,7 +19,7 @@ namespace BFW
 			_FloatDataType = 0,
 			_8BitIntDataType = 1,
 			_8BitUnsignedIntDataType = 2,
-			_16IntDataType = 3,
+			_16BitIntDataType = 3,
 			_16BitUnsignedIntDataType = 4,
 			_32BitIntDataType = 5,
 			_32BitUnsignedIntDataType = 6,
@@ -576,7 +576,7 @@ namespace BFW
 			const Math::Vec4 Sample(const uint64_t _GUID, const Math::Vec2& _TextureCoords, const float _MipLevel = 0.0f) const;
 			const Math::Vec4 Sample(const uint64_t _GUID, const Math::Vec3& _Direction, const float _MipLevel = 0.0f) const;
 
-			void SetClearColorValue(const Math::Vec4& _ClearColorValue);
+			void SetClearColorValue(const float _XVal, const float _YVal, const float _ZVal, const float _WVal);
 			void SetClearDepthValue(const float _ClearDepthValue);
 
 			void SetViewPort(const intptr_t _ViewPortX, const intptr_t _ViewPortY, const size_t _ViewPortWidth, const size_t _ViewPortHeight);
@@ -804,7 +804,25 @@ namespace BFW
 			void FrameBufferReadHDR(const intptr_t _PositionX, const intptr_t _PositionY, const size_t _Width, const size_t _Height, const size_t _ChannelsCount, float* _Data);
 			void FrameBufferReadDepth(const intptr_t _PositionX, const intptr_t _PositionY, const size_t _Width, const size_t _Height, float* _Data);
 
-			...; // context
+			const uint64_t GenerateContext(const uint64_t _Parent);
+			void DeleteContext(const uint64_t _GUID);
+			const bool BindContext(const uint64_t _GUID);
+			void Clear();
+			void ClearColor();
+			void ClearDepth();
+			void DrawArrays(const uint8_t _ShapeType, const uint32_t _First, const size_t _Count, const size_t _InstanceCount);
+			void DrawElements(const uint8_t _ShapeType, const size_t _Count, const void* _Indices, const size_t _InstanceCount);
+			void SetClearColorValue(const float _XVal, const float _YVal, const float _ZVal, const float _WVal);
+			void SetClearDepthValue(const float _ClearDepthValue);
+			void SetViewPort(const intptr_t _ViewPortX, const intptr_t _ViewPortY, const size_t _ViewPortWidth, const size_t _ViewPortHeight);
+			const bool SetCullingType(const uint8_t _CullingType);
+			const bool SetDepthTestingType(const uint8_t _DepthTestingType);
+			const bool SetBlendingType(const uint8_t _BlendingType);
+			void SetPointSize(const float _PointSize);
+			void SetLineWidth(const float _LineWidth);
+			void SetTextureGUID(const uint64_t _Texture, const uint64_t _GUID);
+			void SetCubeTextureGUID(const uint64_t _Texture, const uint64_t _GUID);
+			void SetUniformBufferBinding(const size_t _Slot, const uint64_t _UniformBufferBinding, const size_t _UniformBufferBindingOffset, const size_t _UniformBufferBindingSize);
 
 			Driver& operator= (const Driver& _Other) = delete;
 			Driver& operator= (Driver&& _Other) noexcept;
