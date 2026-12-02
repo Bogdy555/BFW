@@ -3934,7 +3934,9 @@ void BFW::Rasterizer::Driver::VertexBufferData(const size_t _Size, const uint8_t
 		return;
 	}
 
+	BoundVBO->Mutex->lock();
 	BoundVBO->Data->Data(_Size, _Data);
+	BoundVBO->Mutex->unlock();
 }
 
 void BFW::Rasterizer::Driver::VertexBufferSubData(const size_t _Offset, const size_t _Size, const uint8_t* _Data)
@@ -3951,7 +3953,9 @@ void BFW::Rasterizer::Driver::VertexBufferSubData(const size_t _Offset, const si
 		return;
 	}
 
+	BoundVBO->Mutex->lock();
 	BoundVBO->Data->SubData(_Offset, _Size, _Data);
+	BoundVBO->Mutex->unlock();
 }
 
 const uint64_t BFW::Rasterizer::Driver::GenerateIndexBuffer()
@@ -4073,7 +4077,9 @@ void BFW::Rasterizer::Driver::IndexBufferData(const size_t _Size, const uint32_t
 		return;
 	}
 
+	BoundIBO->Mutex->lock();
 	BoundIBO->Data->Data(_Size, _Data);
+	BoundIBO->Mutex->unlock();
 }
 
 void BFW::Rasterizer::Driver::IndexBufferSubData(const size_t _Offset, const size_t _Size, const uint32_t* _Data)
@@ -4090,7 +4096,9 @@ void BFW::Rasterizer::Driver::IndexBufferSubData(const size_t _Offset, const siz
 		return;
 	}
 
+	BoundIBO->Mutex->lock();
 	BoundIBO->Data->SubData(_Offset, _Size, _Data);
+	BoundIBO->Mutex->unlock();
 }
 
 const uint64_t BFW::Rasterizer::Driver::GenerateUniformBuffer()
@@ -4185,7 +4193,9 @@ void BFW::Rasterizer::Driver::UniformBufferData(const size_t _Size, const uint8_
 		return;
 	}
 
+	BoundUBO->Mutex->lock();
 	BoundUBO->Data->Data(_Size, _Data);
+	BoundUBO->Mutex->unlock();
 }
 
 void BFW::Rasterizer::Driver::UniformBufferSubData(const size_t _Offset, const size_t _Size, const uint8_t* _Data)
@@ -4202,7 +4212,9 @@ void BFW::Rasterizer::Driver::UniformBufferSubData(const size_t _Offset, const s
 		return;
 	}
 
+	BoundUBO->Mutex->lock();
 	BoundUBO->Data->SubData(_Offset, _Size, _Data);
+	BoundUBO->Mutex->unlock();
 }
 
 const uint64_t BFW::Rasterizer::Driver::GenerateVertexArray()
@@ -4298,7 +4310,9 @@ void BFW::Rasterizer::Driver::EnableVertexAttributeArray(const size_t _Index)
 		return;
 	}
 
+	BoundVAO->Mutex->lock();
 	BoundVAO->Data->EnableAttribute(_Index);
+	BoundVAO->Mutex->unlock();
 }
 
 void BFW::Rasterizer::Driver::DisableVertexAttributeArray(const size_t _Index)
@@ -4315,7 +4329,9 @@ void BFW::Rasterizer::Driver::DisableVertexAttributeArray(const size_t _Index)
 		return;
 	}
 
+	BoundVAO->Mutex->lock();
 	BoundVAO->Data->DisableAttribute(_Index);
+	BoundVAO->Mutex->unlock();
 }
 
 void BFW::Rasterizer::Driver::VertexAttributePointer(const size_t _Index, const size_t _Count, const uint8_t _DataType, const bool _Normalize, const size_t _Stride, const size_t _Offset)
@@ -4332,6 +4348,8 @@ void BFW::Rasterizer::Driver::VertexAttributePointer(const size_t _Index, const 
 		return;
 	}
 
+	BoundVAO->Mutex->lock();
+
 	if (_Index < BoundVAO->Data->Entries.GetSize())
 	{
 		for (size_t _VBOsIndex = 0; _VBOsIndex < BoundVAO->VBOs.GetSize(); _VBOsIndex++)
@@ -4347,6 +4365,7 @@ void BFW::Rasterizer::Driver::VertexAttributePointer(const size_t _Index, const 
 	if (!(VBOStorage*)(BoundVBO))
 	{
 		BoundVAO->Data->AttributePointer(_Index, VertexArrayEntry(nullptr, _Count, _DataType, _Normalize, _Stride, _Offset));
+		BoundVAO->Mutex->unlock();
 		return;
 	}
 
@@ -4357,6 +4376,8 @@ void BFW::Rasterizer::Driver::VertexAttributePointer(const size_t _Index, const 
 	{
 		BoundVAO->VBOs.Erase(BoundVAO->VBOs.GetSize() - 1);
 	}
+
+	BoundVAO->Mutex->unlock();
 }
 
 const uint64_t BFW::Rasterizer::Driver::GenerateProgram()
@@ -4472,7 +4493,9 @@ void BFW::Rasterizer::Driver::Uniform1f(const BFW_CHAR_TYPE_A* _Name, const floa
 		return;
 	}
 
+	BoundProgram->Mutex->lock();
 	BoundProgram->Data->Uniforms.Emplace(_Name, Uniform()).Set1f(_XVal);
+	BoundProgram->Mutex->unlock();
 }
 
 void BFW::Rasterizer::Driver::Uniform2f(const BFW_CHAR_TYPE_A* _Name, const float _XVal, const float _YVal)
@@ -4495,7 +4518,9 @@ void BFW::Rasterizer::Driver::Uniform2f(const BFW_CHAR_TYPE_A* _Name, const floa
 		return;
 	}
 
+	BoundProgram->Mutex->lock();
 	BoundProgram->Data->Uniforms.Emplace(_Name, Uniform()).Set2f(_XVal, _YVal);
+	BoundProgram->Mutex->unlock();
 }
 
 void BFW::Rasterizer::Driver::Uniform3f(const BFW_CHAR_TYPE_A* _Name, const float _XVal, const float _YVal, const float _ZVal)
@@ -4518,7 +4543,9 @@ void BFW::Rasterizer::Driver::Uniform3f(const BFW_CHAR_TYPE_A* _Name, const floa
 		return;
 	}
 
+	BoundProgram->Mutex->lock();
 	BoundProgram->Data->Uniforms.Emplace(_Name, Uniform()).Set3f(_XVal, _YVal, _ZVal);
+	BoundProgram->Mutex->unlock();
 }
 
 void BFW::Rasterizer::Driver::Uniform4f(const BFW_CHAR_TYPE_A* _Name, const float _XVal, const float _YVal, const float _ZVal, const float _WVal)
@@ -4541,7 +4568,9 @@ void BFW::Rasterizer::Driver::Uniform4f(const BFW_CHAR_TYPE_A* _Name, const floa
 		return;
 	}
 
+	BoundProgram->Mutex->lock();
 	BoundProgram->Data->Uniforms.Emplace(_Name, Uniform()).Set4f(_XVal, _YVal, _ZVal, _WVal);
+	BoundProgram->Mutex->unlock();
 }
 
 void BFW::Rasterizer::Driver::Uniform1i(const BFW_CHAR_TYPE_A* _Name, const int32_t _XVal)
@@ -4564,7 +4593,9 @@ void BFW::Rasterizer::Driver::Uniform1i(const BFW_CHAR_TYPE_A* _Name, const int3
 		return;
 	}
 
+	BoundProgram->Mutex->lock();
 	BoundProgram->Data->Uniforms.Emplace(_Name, Uniform()).Set1i(_XVal);
+	BoundProgram->Mutex->unlock();
 }
 
 void BFW::Rasterizer::Driver::Uniform2i(const BFW_CHAR_TYPE_A* _Name, const int32_t _XVal, const int32_t _YVal)
@@ -4587,7 +4618,9 @@ void BFW::Rasterizer::Driver::Uniform2i(const BFW_CHAR_TYPE_A* _Name, const int3
 		return;
 	}
 
+	BoundProgram->Mutex->lock();
 	BoundProgram->Data->Uniforms.Emplace(_Name, Uniform()).Set2i(_XVal, _YVal);
+	BoundProgram->Mutex->unlock();
 }
 
 void BFW::Rasterizer::Driver::Uniform3i(const BFW_CHAR_TYPE_A* _Name, const int32_t _XVal, const int32_t _YVal, const int32_t _ZVal)
@@ -4610,7 +4643,9 @@ void BFW::Rasterizer::Driver::Uniform3i(const BFW_CHAR_TYPE_A* _Name, const int3
 		return;
 	}
 
+	BoundProgram->Mutex->lock();
 	BoundProgram->Data->Uniforms.Emplace(_Name, Uniform()).Set3i(_XVal, _YVal, _ZVal);
+	BoundProgram->Mutex->unlock();
 }
 
 void BFW::Rasterizer::Driver::Uniform4i(const BFW_CHAR_TYPE_A* _Name, const int32_t _XVal, const int32_t _YVal, const int32_t _ZVal, const int32_t _WVal)
@@ -4633,7 +4668,9 @@ void BFW::Rasterizer::Driver::Uniform4i(const BFW_CHAR_TYPE_A* _Name, const int3
 		return;
 	}
 
+	BoundProgram->Mutex->lock();
 	BoundProgram->Data->Uniforms.Emplace(_Name, Uniform()).Set4i(_XVal, _YVal, _ZVal, _WVal);
+	BoundProgram->Mutex->unlock();
 }
 
 void BFW::Rasterizer::Driver::Uniform1ui(const BFW_CHAR_TYPE_A* _Name, const uint32_t _XVal)
@@ -4656,7 +4693,9 @@ void BFW::Rasterizer::Driver::Uniform1ui(const BFW_CHAR_TYPE_A* _Name, const uin
 		return;
 	}
 
+	BoundProgram->Mutex->lock();
 	BoundProgram->Data->Uniforms.Emplace(_Name, Uniform()).Set1ui(_XVal);
+	BoundProgram->Mutex->unlock();
 }
 
 void BFW::Rasterizer::Driver::Uniform2ui(const BFW_CHAR_TYPE_A* _Name, const uint32_t _XVal, const uint32_t _YVal)
@@ -4679,7 +4718,9 @@ void BFW::Rasterizer::Driver::Uniform2ui(const BFW_CHAR_TYPE_A* _Name, const uin
 		return;
 	}
 
+	BoundProgram->Mutex->lock();
 	BoundProgram->Data->Uniforms.Emplace(_Name, Uniform()).Set2ui(_XVal, _YVal);
+	BoundProgram->Mutex->unlock();
 }
 
 void BFW::Rasterizer::Driver::Uniform3ui(const BFW_CHAR_TYPE_A* _Name, const uint32_t _XVal, const uint32_t _YVal, const uint32_t _ZVal)
@@ -4702,7 +4743,9 @@ void BFW::Rasterizer::Driver::Uniform3ui(const BFW_CHAR_TYPE_A* _Name, const uin
 		return;
 	}
 
+	BoundProgram->Mutex->lock();
 	BoundProgram->Data->Uniforms.Emplace(_Name, Uniform()).Set3ui(_XVal, _YVal, _ZVal);
+	BoundProgram->Mutex->unlock();
 }
 
 void BFW::Rasterizer::Driver::Uniform4ui(const BFW_CHAR_TYPE_A* _Name, const uint32_t _XVal, const uint32_t _YVal, const uint32_t _ZVal, const uint32_t _WVal)
@@ -4725,7 +4768,9 @@ void BFW::Rasterizer::Driver::Uniform4ui(const BFW_CHAR_TYPE_A* _Name, const uin
 		return;
 	}
 
+	BoundProgram->Mutex->lock();
 	BoundProgram->Data->Uniforms.Emplace(_Name, Uniform()).Set4ui(_XVal, _YVal, _ZVal, _WVal);
+	BoundProgram->Mutex->unlock();
 }
 
 void BFW::Rasterizer::Driver::Uniform2m(const BFW_CHAR_TYPE_A* _Name, const float* _Data)
@@ -4748,7 +4793,9 @@ void BFW::Rasterizer::Driver::Uniform2m(const BFW_CHAR_TYPE_A* _Name, const floa
 		return;
 	}
 
+	BoundProgram->Mutex->lock();
 	BoundProgram->Data->Uniforms.Emplace(_Name, Uniform()).Set2m(_Data);
+	BoundProgram->Mutex->unlock();
 }
 
 void BFW::Rasterizer::Driver::Uniform3m(const BFW_CHAR_TYPE_A* _Name, const float* _Data)
@@ -4771,7 +4818,9 @@ void BFW::Rasterizer::Driver::Uniform3m(const BFW_CHAR_TYPE_A* _Name, const floa
 		return;
 	}
 
+	BoundProgram->Mutex->lock();
 	BoundProgram->Data->Uniforms.Emplace(_Name, Uniform()).Set3m(_Data);
+	BoundProgram->Mutex->unlock();
 }
 
 void BFW::Rasterizer::Driver::Uniform4m(const BFW_CHAR_TYPE_A* _Name, const float* _Data)
@@ -4794,7 +4843,9 @@ void BFW::Rasterizer::Driver::Uniform4m(const BFW_CHAR_TYPE_A* _Name, const floa
 		return;
 	}
 
+	BoundProgram->Mutex->lock();
 	BoundProgram->Data->Uniforms.Emplace(_Name, Uniform()).Set4m(_Data);
+	BoundProgram->Mutex->unlock();
 }
 
 void BFW::Rasterizer::Driver::Uniformui64(const BFW_CHAR_TYPE_A* _Name, const uint64_t _UInt64)
@@ -4817,7 +4868,9 @@ void BFW::Rasterizer::Driver::Uniformui64(const BFW_CHAR_TYPE_A* _Name, const ui
 		return;
 	}
 
+	BoundProgram->Mutex->lock();
 	BoundProgram->Data->Uniforms.Emplace(_Name, Uniform()).Setui64(_UInt64);
+	BoundProgram->Mutex->unlock();
 }
 
 const uint64_t BFW::Rasterizer::Driver::GenerateTextureSDR()
@@ -4912,7 +4965,9 @@ void BFW::Rasterizer::Driver::TextureSDRData(const size_t _Level, const size_t _
 		return;
 	}
 
+	BoundTextureSDR->Mutex->lock();
 	BoundTextureSDR->Data->Data(_Level, _Width, _Height, _ChannelsCount, _Data);
+	BoundTextureSDR->Mutex->unlock();
 }
 
 void BFW::Rasterizer::Driver::TextureSDRFilteringTypes(const uint8_t _XFilteringType, const uint8_t _YFilteringType, const uint8_t _ZFilteringType)
@@ -4929,7 +4984,9 @@ void BFW::Rasterizer::Driver::TextureSDRFilteringTypes(const uint8_t _XFiltering
 		return;
 	}
 
+	BoundTextureSDR->Mutex->lock();
 	BoundTextureSDR->Data->FilteringTypes(_XFilteringType, _YFilteringType, _ZFilteringType);
+	BoundTextureSDR->Mutex->unlock();
 }
 
 void BFW::Rasterizer::Driver::TextureSDRWrappingTypes(const uint8_t _XWrappingType, const uint8_t _YWrappingType)
@@ -4946,7 +5003,9 @@ void BFW::Rasterizer::Driver::TextureSDRWrappingTypes(const uint8_t _XWrappingTy
 		return;
 	}
 
+	BoundTextureSDR->Mutex->lock();
 	BoundTextureSDR->Data->WrappingTypes(_XWrappingType, _YWrappingType);
+	BoundTextureSDR->Mutex->unlock();
 }
 
 const uint64_t BFW::Rasterizer::Driver::GenerateTextureHDR()
@@ -5041,7 +5100,9 @@ void BFW::Rasterizer::Driver::TextureHDRData(const size_t _Level, const size_t _
 		return;
 	}
 
+	BoundTextureHDR->Mutex->lock();
 	BoundTextureHDR->Data->Data(_Level, _Width, _Height, _ChannelsCount, _Data);
+	BoundTextureHDR->Mutex->unlock();
 }
 
 void BFW::Rasterizer::Driver::TextureHDRFilteringTypes(const uint8_t _XFilteringType, const uint8_t _YFilteringType, const uint8_t _ZFilteringType)
@@ -5058,7 +5119,9 @@ void BFW::Rasterizer::Driver::TextureHDRFilteringTypes(const uint8_t _XFiltering
 		return;
 	}
 
+	BoundTextureHDR->Mutex->lock();
 	BoundTextureHDR->Data->FilteringTypes(_XFilteringType, _YFilteringType, _ZFilteringType);
+	BoundTextureHDR->Mutex->unlock();
 }
 
 void BFW::Rasterizer::Driver::TextureHDRWrappingTypes(const uint8_t _XWrappingType, const uint8_t _YWrappingType)
@@ -5075,7 +5138,9 @@ void BFW::Rasterizer::Driver::TextureHDRWrappingTypes(const uint8_t _XWrappingTy
 		return;
 	}
 
+	BoundTextureHDR->Mutex->lock();
 	BoundTextureHDR->Data->WrappingTypes(_XWrappingType, _YWrappingType);
+	BoundTextureHDR->Mutex->unlock();
 }
 
 const uint64_t BFW::Rasterizer::Driver::GenerateCubeTextureSDR()
@@ -5170,7 +5235,9 @@ void BFW::Rasterizer::Driver::CubeTextureSDRData(const size_t _Face, const size_
 		return;
 	}
 
+	BoundCubeTextureSDR->Mutex->lock();
 	BoundCubeTextureSDR->Data->Data(_Face, _Level, _Width, _Height, _ChannelsCount, _Data);
+	BoundCubeTextureSDR->Mutex->unlock();
 }
 
 void BFW::Rasterizer::Driver::CubeTextureSDRFilteringTypes(const uint8_t _XFilteringType, const uint8_t _YFilteringType, const uint8_t _ZFilteringType)
@@ -5187,7 +5254,9 @@ void BFW::Rasterizer::Driver::CubeTextureSDRFilteringTypes(const uint8_t _XFilte
 		return;
 	}
 
+	BoundCubeTextureSDR->Mutex->lock();
 	BoundCubeTextureSDR->Data->FilteringTypes(_XFilteringType, _YFilteringType, _ZFilteringType);
+	BoundCubeTextureSDR->Mutex->unlock();
 }
 
 const uint64_t BFW::Rasterizer::Driver::GenerateCubeTextureHDR()
@@ -5282,7 +5351,9 @@ void BFW::Rasterizer::Driver::CubeTextureHDRData(const size_t _Face, const size_
 		return;
 	}
 
+	BoundCubeTextureHDR->Mutex->lock();
 	BoundCubeTextureHDR->Data->Data(_Face, _Level, _Width, _Height, _ChannelsCount, _Data);
+	BoundCubeTextureHDR->Mutex->lock();
 }
 
 void BFW::Rasterizer::Driver::CubeTextureHDRFilteringTypes(const uint8_t _XFilteringType, const uint8_t _YFilteringType, const uint8_t _ZFilteringType)
@@ -5299,7 +5370,9 @@ void BFW::Rasterizer::Driver::CubeTextureHDRFilteringTypes(const uint8_t _XFilte
 		return;
 	}
 
+	BoundCubeTextureHDR->Mutex->lock();
 	BoundCubeTextureHDR->Data->FilteringTypes(_XFilteringType, _YFilteringType, _ZFilteringType);
+	BoundCubeTextureHDR->Mutex->unlock();
 }
 
 const uint64_t BFW::Rasterizer::Driver::GenerateFrameBuffer()
