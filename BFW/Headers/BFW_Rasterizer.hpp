@@ -629,6 +629,130 @@ namespace BFW
 
 		};
 
+		class BFW_API VAOStorage : public Storage<VertexArray>
+		{
+
+		public:
+
+			VAOStorage();
+			VAOStorage(const VAOStorage& _Other);
+			VAOStorage(VAOStorage&& _Other) noexcept;
+			~VAOStorage();
+
+			VAOStorage& operator= (const VAOStorage& _Other);
+			VAOStorage& operator= (VAOStorage&& _Other) noexcept;
+
+		private:
+
+			friend Driver;
+
+			Vector<SharedPointer<VBOStorage>> VBOs;
+			SharedPointer<IBOStorage> IBO;
+
+		};
+
+		class BFW_API FBOStorage : public Storage<FrameBuffer>
+		{
+
+		public:
+
+			FBOStorage();
+			FBOStorage(const FBOStorage& _Other);
+			FBOStorage(FBOStorage&& _Other) noexcept;
+			~FBOStorage();
+
+			FBOStorage& operator= (const FBOStorage& _Other);
+			FBOStorage& operator= (FBOStorage&& _Other) noexcept;
+
+		private:
+
+			friend Driver;
+
+			SharedPointer<TextureSDRStorage> ColorSDR;
+			SharedPointer<TextureHDRStorage> ColorHDR;
+			SharedPointer<TextureHDRStorage> Depth;
+
+		};
+
+		class BFW_API ContextStorage : public Storage<Context>
+		{
+
+		public:
+
+			ContextStorage();
+			ContextStorage(const ContextStorage& _Other);
+			ContextStorage(ContextStorage&& _Other) noexcept;
+			~ContextStorage();
+
+			ContextStorage& operator= (const ContextStorage& _Other);
+			ContextStorage& operator= (ContextStorage&& _Other) noexcept;
+
+		private:
+
+			friend Driver;
+
+			bool LastError;
+			SharedPointer<ContextStorage> Parent;
+			Trie<SharedPointer<TextureSDRStorage>> TextureSDRs;
+			Trie<SharedPointer<TextureHDRStorage>> TextureHDRs;
+			Trie<SharedPointer<CubeTextureSDRStorage>> CubeTextureSDRs;
+			Trie<SharedPointer<CubeTextureHDRStorage>> CubeTextureHDRs;
+			Vector<SharedPointer<UniformBuffer>> UniformBufferBindings;
+
+		};
+
+		class BFW_API Driver
+		{
+
+		public:
+
+			Driver();
+			Driver(const Driver& _Other) = delete;
+			Driver(Driver&& _Other) noexcept;
+			~Driver();
+
+
+
+			Driver& operator= (const Driver& _Other) = delete;
+			Driver& operator= (Driver&& _Other) noexcept;
+
+		private:
+
+			std::mutex* VBOsMutex;
+			Trie<SharedPointer<VBOStorage>> VBOs;
+
+			std::mutex* IBOsMutex;
+			Trie<SharedPointer<IBOStorage>> IBOs;
+
+			std::mutex* UBOsMutex;
+			Trie<SharedPointer<UBOStorage>> UBOs;
+
+			std::mutex* VAOsMutex;
+			Trie<SharedPointer<VAOStorage>> VAOs;
+
+			std::mutex* ProgramsMutex;
+			Trie<SharedPointer<ProgramStorage>> Programs;
+
+			std::mutex* TextureSDRsMutex;
+			Trie<SharedPointer<TextureSDRStorage>> TextureSDRs;
+
+			std::mutex* TextureHDRsMutex;
+			Trie<SharedPointer<TextureHDRStorage>> TextureHDRs;
+
+			std::mutex* CubeTextureSDRsMutex;
+			Trie<SharedPointer<CubeTextureSDRStorage>> CubeTextureSDRs;
+
+			std::mutex* CubeTextureHDRsMutex;
+			Trie<SharedPointer<CubeTextureHDRStorage>> CubeTextureHDRs;
+
+			std::mutex* FBOsMutex;
+			Trie<SharedPointer<FBOStorage>> FBOs;
+
+			std::mutex* ContextsMutex;
+			Trie<SharedPointer<ContextStorage>> Contexts;
+
+		};
+
 	}
 
 }

@@ -57,7 +57,7 @@ namespace BFW
 			_Other.Data = nullptr;
 		}
 
-		Vector(const std::initializer_list<Type>& _List) : Size(0), Capacity(0), Data(nullptr)
+		Vector(std::initializer_list<Type>&& _List) : Size(0), Capacity(0), Data(nullptr)
 		{
 			if (_List.size() == 0)
 			{
@@ -77,7 +77,7 @@ namespace BFW
 
 			for (size_t _Index = 0; _Index < Capacity; _Index++)
 			{
-				Data[_Index] = *(_List.begin() + _Index);
+				Data[_Index] = (Type&&)(*(_List.begin() + _Index));
 			}
 		}
 
@@ -407,7 +407,7 @@ namespace BFW
 			return *this;
 		}
 
-		Vector& operator= (const std::initializer_list<Type>& _List)
+		Vector& operator= (std::initializer_list<Type>&& _List)
 		{
 			Clear();
 
@@ -429,7 +429,7 @@ namespace BFW
 
 			for (size_t _Index = 0; _Index < Capacity; _Index++)
 			{
-				Data[_Index] = *(_List.begin() + _Index);
+				Data[_Index] = (Type&&)(*(_List.begin() + _Index));
 			}
 
 			return *this;

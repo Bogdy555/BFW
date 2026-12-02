@@ -108,6 +108,13 @@ namespace BFW
 
 	}
 
+	namespace Rasterizer
+	{
+
+		template <typename T> class Storage;
+
+	}
+
 	namespace String
 	{
 
@@ -260,6 +267,30 @@ namespace BFW
 		typedef void (*GeometryShaderFnc)(const Shape& _Shape, GeometryShaderOutput& _Output, const Trie<Uniform, BFW_CHAR_TYPE_A>& _Uniforms, const Vector<const void*>& _UniformBuffers, const Context& _Context, const size_t _Instance);
 
 		typedef const bool (*FragmentShaderFnc)(const void* _Varyings, const void* _Flats, const Math::Vec4& _FragCoord, const bool _FrontFacing, Math::Vec4& _Color, float& _Depth, const Trie<Uniform, BFW_CHAR_TYPE_A>& _Uniforms, const Vector<const void*>& _UniformBuffers, const Context& _Context, const size_t _Instance);
+
+		typedef Storage<VertexBuffer> VBOStorage;
+
+		typedef Storage<IndexBuffer> IBOStorage;
+
+		typedef Storage<UniformBuffer> UBOStorage;
+
+		class BFW_API VAOStorage;
+
+		typedef Storage<Program> ProgramStorage;
+
+		typedef Storage<TextureSDR> TextureSDRStorage;
+
+		typedef Storage<TextureHDR> TextureHDRStorage;
+
+		typedef Storage<CubeTextureSDR> CubeTextureSDRStorage;
+
+		typedef Storage<CubeTextureHDR> CubeTextureHDRStorage;
+
+		class BFW_API FBOStorage;
+
+		class BFW_API ContextStorage;
+
+		class BFW_API Driver;
 
 	}
 

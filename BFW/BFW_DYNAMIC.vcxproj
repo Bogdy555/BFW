@@ -233,6 +233,7 @@
     <ClInclude Include="Headers\BFW_Math.hpp" />
     <ClInclude Include="Headers\BFW_MultiProcessing.hpp" />
     <ClInclude Include="Headers\BFW_Rasterizer.hpp" />
+    <ClInclude Include="Headers\BFW_Rasterizer_Storage.hpp" />
     <ClInclude Include="Headers\BFW_Resources.hpp" />
     <ClInclude Include="Headers\BFW_RunTime.hpp" />
     <ClInclude Include="Headers\BFW_SmartPointers.hpp" />

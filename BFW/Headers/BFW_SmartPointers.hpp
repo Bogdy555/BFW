@@ -209,7 +209,7 @@ namespace BFW
 			return _Result;
 		}
 
-		static UniquePointer MakeUniqueArray(const std::initializer_list<Type>& _List)
+		static UniquePointer MakeUniqueArray(std::initializer_list<Type>&& _List)
 		{
 			if (_List.size() == 0)
 			{
@@ -229,7 +229,7 @@ namespace BFW
 
 			for (size_t _Index = 0; _Index < _Result.Size; _Index++)
 			{
-				_Result.Pointer[_Index] = *(_List.begin() + _Index);
+				_Result.Pointer[_Index] = (Type&&)(*(_List.begin() + _Index));
 			}
 
 			return _Result;
@@ -505,7 +505,7 @@ namespace BFW
 			return _Result;
 		}
 
-		static SharedPointer MakeSharedArray(const std::initializer_list<Type>& _List)
+		static SharedPointer MakeSharedArray(std::initializer_list<Type>&& _List)
 		{
 			if (_List.size() == 0)
 			{
@@ -538,7 +538,7 @@ namespace BFW
 
 			for (size_t _Index = 0; _Index < _Result.Size; _Index++)
 			{
-				_Result.Pointer[_Index] = *(_List.begin() + _Index);
+				_Result.Pointer[_Index] = (Type&&)(*(_List.begin() + _Index));
 			}
 
 			return _Result;
