@@ -201,6 +201,7 @@ namespace BFW
 		private:
 
 			friend Context;
+			friend Driver;
 
 			const IndexBuffer* IBO;
 			Vector<bool> EnabledEntries;
@@ -635,7 +636,7 @@ namespace BFW
 
 		public:
 
-			VAOStorage();
+			VAOStorage(ContextStorage* _Owner = nullptr);
 			VAOStorage(const VAOStorage& _Other);
 			VAOStorage(VAOStorage&& _Other) noexcept;
 			~VAOStorage();
@@ -657,7 +658,7 @@ namespace BFW
 
 		public:
 
-			FBOStorage();
+			FBOStorage(ContextStorage* _Owner = nullptr);
 			FBOStorage(const FBOStorage& _Other);
 			FBOStorage(FBOStorage&& _Other) noexcept;
 			~FBOStorage();
@@ -680,7 +681,7 @@ namespace BFW
 
 		public:
 
-			ContextStorage();
+			ContextStorage(ContextStorage* _Owner = nullptr);
 			ContextStorage(const ContextStorage& _Other);
 			ContextStorage(ContextStorage&& _Other) noexcept;
 			~ContextStorage();
@@ -736,7 +737,7 @@ namespace BFW
 			void BindVertexArray(const uint64_t _GUID);
 			void EnableVertexAttributeArray(const size_t _Index);
 			void DisableVertexAttributeArray(const size_t _Index);
-			void VertexAttributePointer(const size_t _Index, const VertexArrayEntry& _Entry);
+			void VertexAttributePointer(const size_t _Index, const size_t _Count, const uint8_t _DataType, const bool _Normalize, const size_t _Stride, const size_t _Offset);
 
 			const uint64_t GenerateProgram();
 			void DeleteProgram(const uint64_t _GUID);
@@ -745,7 +746,22 @@ namespace BFW
 			void LinkProgram(const BFW_CHAR_TYPE* _Lib, const BFW_CHAR_TYPE* _NameSpace, const uint64_t _GUID);
 			const bool ValidateProgram(const uint64_t _GUID);
 
-			...; //uniforms
+			void Uniform1f(const BFW_CHAR_TYPE_A* _Name, const float _XVal);
+			void Uniform2f(const BFW_CHAR_TYPE_A* _Name, const float _XVal, const float _YVal);
+			void Uniform3f(const BFW_CHAR_TYPE_A* _Name, const float _XVal, const float _YVal, const float _ZVal);
+			void Uniform4f(const BFW_CHAR_TYPE_A* _Name, const float _XVal, const float _YVal, const float _ZVal, const float _WVal);
+			void Uniform1i(const BFW_CHAR_TYPE_A* _Name, const int32_t _XVal);
+			void Uniform2i(const BFW_CHAR_TYPE_A* _Name, const int32_t _XVal, const int32_t _YVal);
+			void Uniform3i(const BFW_CHAR_TYPE_A* _Name, const int32_t _XVal, const int32_t _YVal, const int32_t _ZVal);
+			void Uniform4i(const BFW_CHAR_TYPE_A* _Name, const int32_t _XVal, const int32_t _YVal, const int32_t _ZVal, const int32_t _WVal);
+			void Uniform1ui(const BFW_CHAR_TYPE_A* _Name, const uint32_t _XVal);
+			void Uniform2ui(const BFW_CHAR_TYPE_A* _Name, const uint32_t _XVal, const uint32_t _YVal);
+			void Uniform3ui(const BFW_CHAR_TYPE_A* _Name, const uint32_t _XVal, const uint32_t _YVal, const uint32_t _ZVal);
+			void Uniform4ui(const BFW_CHAR_TYPE_A* _Name, const uint32_t _XVal, const uint32_t _YVal, const uint32_t _ZVal, const uint32_t _WVal);
+			void Uniform2m(const BFW_CHAR_TYPE_A* _Name, const float* _Data);
+			void Uniform3m(const BFW_CHAR_TYPE_A* _Name, const float* _Data);
+			void Uniform4m(const BFW_CHAR_TYPE_A* _Name, const float* _Data);
+			void Uniformui64(const BFW_CHAR_TYPE_A* _Name, const uint64_t _UInt64);
 
 			const uint64_t GenerateTextureSDR();
 			void DeleteTextureSDR(const uint64_t _GUID);
@@ -799,36 +815,47 @@ namespace BFW
 
 			std::mutex* VBOsMutex;
 			Trie<SharedPointer<VBOStorage>> VBOs;
+			Vector<uint64_t> VBOsGUIDs;
 
 			std::mutex* IBOsMutex;
 			Trie<SharedPointer<IBOStorage>> IBOs;
+			Vector<uint64_t> IBOsGUIDs;
 
 			std::mutex* UBOsMutex;
 			Trie<SharedPointer<UBOStorage>> UBOs;
+			Vector<uint64_t> UBOsGUIDs;
 
 			std::mutex* VAOsMutex;
 			Trie<SharedPointer<VAOStorage>> VAOs;
+			Vector<uint64_t> VAOsGUIDs;
 
 			std::mutex* ProgramsMutex;
 			Trie<SharedPointer<ProgramStorage>> Programs;
+			Vector<uint64_t> ProgramsGUIDs;
 
 			std::mutex* TextureSDRsMutex;
 			Trie<SharedPointer<TextureSDRStorage>> TextureSDRs;
+			Vector<uint64_t> TextureSDRsGUIDs;
 
 			std::mutex* TextureHDRsMutex;
 			Trie<SharedPointer<TextureHDRStorage>> TextureHDRs;
+			Vector<uint64_t> TextureHDRsGUIDs;
 
 			std::mutex* CubeTextureSDRsMutex;
 			Trie<SharedPointer<CubeTextureSDRStorage>> CubeTextureSDRs;
+			Vector<uint64_t> CubeTextureSDRsGUIDs;
 
 			std::mutex* CubeTextureHDRsMutex;
 			Trie<SharedPointer<CubeTextureHDRStorage>> CubeTextureHDRs;
+			Vector<uint64_t> CubeTextureHDRsGUIDs;
 
 			std::mutex* FBOsMutex;
 			Trie<SharedPointer<FBOStorage>> FBOs;
+			Vector<uint64_t> FBOsGUIDs;
 
 			std::mutex* ContextsMutex;
 			Trie<SharedPointer<ContextStorage>> Contexts;
+			Vector<uint64_t> ContextsGUIDs;
 
 			static thread_local SharedPointer<VBOStorage> BoundVBO;
 			static thread_local SharedPointer<IBOStorage> BoundIBO;

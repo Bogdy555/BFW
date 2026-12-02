@@ -37,32 +37,43 @@ namespace BFW
 
 		public:
 
-			Storage() : Data(new Type), Mutex(new std::mutex)
+			Storage(ContextStorage* _Owner = nullptr) : Data(new Type), Mutex(new std::mutex), Owner(_Owner)
 			{
 				if (!Data || !Mutex)
 				{
 					delete Data;
+					Data = nullptr;
 					delete Mutex;
+					Mutex = nullptr;
+					Owner = nullptr;
 					throw nullptr;
 				}
 			}
 
-			Storage(const Storage& _Other) : Data(new Type), Mutex(new std::mutex)
+			Storage(const Storage& _Other) : Data(nullptr), Mutex(nullptr), Owner(nullptr)
 			{
 				throw nullptr;
 			}
 
-			Storage(Storage&& _Other) noexcept : Data(new Type), Mutex(new std::mutex)
+			Storage(Storage&& _Other) noexcept : Data(new Type), Mutex(new std::mutex), Owner(nullptr)
 			{
 				if (!Data || !Mutex)
 				{
 					delete Data;
+					Data = nullptr;
 					delete Mutex;
+					Mutex = nullptr;
+					Owner = nullptr;
 					throw nullptr;
 				}
 
 				_Other.Mutex->lock();
+
 				*Data = (Type&&)(*_Other.Data);
+				Owner = _Other.Owner;
+
+				_Other.Owner = nullptr;
+
 				_Other.Mutex->unlock();
 			}
 
@@ -85,7 +96,12 @@ namespace BFW
 				}
 
 				_Other.Mutex->lock();
+
 				*Data = (Type&&)(*_Other.Data);
+				Owner = _Other.Owner;
+
+				_Other.Owner = nullptr;
+
 				_Other.Mutex->unlock();
 
 				return *this;
@@ -97,6 +113,22 @@ namespace BFW
 
 			Type* Data;
 			std::mutex* Mutex;
+			ContextStorage* Owner;
+
+			const bool CheckContextOwnership(const ContextStorage* _Context) const
+			{
+				if (!Owner || !_Context)
+				{
+					return false;
+				}
+
+				if (_Context == Owner)
+				{
+					return true;
+				}
+
+				return Owner->CheckContextOwnership(_Context);
+			}
 
 		};
 
