@@ -4261,7 +4261,7 @@ void BFW::Rasterizer::Driver::DeleteVertexArray(const uint64_t _GUID)
 
 	SharedPointer<VAOStorage>* _VAO = VAOs.GetData(BFW_TO_STRING(_GUID).c_str());
 
-	if (_VAO && (*_VAO)->CheckContextOwnership((ContextStorage*)(BoundContext)))
+	if (_VAO && (*_VAO)->Owner == (ContextStorage*)(BoundContext))
 	{
 		GUID::Release(_GUID);
 		VAOs.Erase(BFW_TO_STRING(_GUID).c_str());
@@ -4300,7 +4300,7 @@ void BFW::Rasterizer::Driver::BindVertexArray(const uint64_t _GUID)
 
 	SharedPointer<VAOStorage>* _VAO = VAOs.GetData(BFW_TO_STRING(_GUID).c_str());
 
-	if (_VAO && (*_VAO)->CheckContextOwnership((ContextStorage*)(BoundContext)))
+	if (_VAO && (*_VAO)->Owner == (ContextStorage*)(BoundContext))
 	{
 		BoundVAO = *_VAO;
 	}
@@ -5418,7 +5418,7 @@ void BFW::Rasterizer::Driver::DeleteFrameBuffer(const uint64_t _GUID)
 
 	SharedPointer<FBOStorage>* _FBO = FBOs.GetData(BFW_TO_STRING(_GUID).c_str());
 
-	if (_FBO && (*_FBO)->CheckContextOwnership((ContextStorage*)(BoundContext)))
+	if (_FBO && (*_FBO)->Owner == (ContextStorage*)(BoundContext))
 	{
 		GUID::Release(_GUID);
 		FBOs.Erase(BFW_TO_STRING(_GUID).c_str());
@@ -5457,7 +5457,7 @@ void BFW::Rasterizer::Driver::BindFrameBuffer(const uint64_t _GUID)
 
 	SharedPointer<FBOStorage>* _FBO = FBOs.GetData(BFW_TO_STRING(_GUID).c_str());
 
-	if (_FBO && (*_FBO)->CheckContextOwnership((ContextStorage*)(BoundContext)))
+	if (_FBO && (*_FBO)->Owner == (ContextStorage*)(BoundContext))
 	{
 		BoundFBO = *_FBO;
 	}
