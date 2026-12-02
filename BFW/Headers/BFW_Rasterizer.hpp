@@ -340,6 +340,7 @@ namespace BFW
 			Trie<size_t, BFW_CHAR_TYPE_A> UniformBlockBindings;
 
 			Program();
+			Program(const VertexShaderFnc _VertexShader, const GeometryShaderFnc _GeometryShader, const FragmentShaderFnc _FragmentShader, const size_t _ThreadsCountVertexShader, const size_t _ThreadsCountGeometryShader, const size_t _ThreadsCountFragmentShader, const uint8_t _GeometryShaderInShapeType, const uint8_t _GeometryShaderOutShapeType, const size_t _VaryingsVertexToGeometry, const size_t _FlatsVertexToGeometry, const size_t _VaryingsGeometryToFragment, const size_t _FlatsGeometryToFragment, const Vector<BFW_STRING_TYPE_A>& _UniformBlocks);
 			Program(const Program& _Other);
 			Program(Program&& _Other) noexcept;
 			~Program();
@@ -693,6 +694,7 @@ namespace BFW
 
 			bool LastError;
 			SharedPointer<ContextStorage> Parent;
+			SharedPointer<FBOStorage> FBO;
 			Trie<SharedPointer<TextureSDRStorage>> TextureSDRs;
 			Trie<SharedPointer<TextureHDRStorage>> TextureHDRs;
 			Trie<SharedPointer<CubeTextureSDRStorage>> CubeTextureSDRs;
@@ -711,10 +713,87 @@ namespace BFW
 			Driver(Driver&& _Other) noexcept;
 			~Driver();
 
+			const uint64_t GenerateVertexBuffer();
+			void DeleteVertexBuffer(const uint64_t _GUID);
+			void BindVertexBuffer(const uint64_t _GUID);
+			void VertexBufferData(const size_t _Size, const uint8_t* _Data);
+			void VertexBufferSubData(const size_t _Offset, const size_t _Size, const uint8_t* _Data);
 
+			const uint64_t GenerateIndexBuffer();
+			void DeleteIndexBuffer(const uint64_t _GUID);
+			void BindIndexBuffer(const uint64_t _GUID);
+			void IndexBufferData(const size_t _Size, const uint32_t* _Data);
+			void IndexBufferSubData(const size_t _Offset, const size_t _Size, const uint32_t* _Data);
+
+			const uint64_t GenerateUniformBuffer();
+			void DeleteUniformBuffer(const uint64_t _GUID);
+			void BindUniformBuffer(const uint64_t _GUID);
+			void UniformBufferData(const size_t _Size, const uint8_t* _Data);
+			void UniformBufferSubData(const size_t _Offset, const size_t _Size, const uint8_t* _Data);
+
+			const uint64_t GenerateVertexArray();
+			void DeleteVertexArray(const uint64_t _GUID);
+			void BindVertexArray(const uint64_t _GUID);
+			void EnableVertexAttributeArray(const size_t _Index);
+			void DisableVertexAttributeArray(const size_t _Index);
+			void VertexAttributePointer(const size_t _Index, const VertexArrayEntry& _Entry);
+
+			const uint64_t GenerateProgram();
+			void DeleteProgram(const uint64_t _GUID);
+			void BindProgram(const uint64_t _GUID);
+			void LinkProgram(const Program& _Program, const uint64_t _GUID);
+			void LinkProgram(const BFW_CHAR_TYPE* _Lib, const BFW_CHAR_TYPE* _NameSpace, const uint64_t _GUID);
+			const bool ValidateProgram(const uint64_t _GUID);
+
+			...; //uniforms
+
+			const uint64_t GenerateTextureSDR();
+			void DeleteTextureSDR(const uint64_t _GUID);
+			void BindTextureSDR(const uint64_t _GUID);
+			void TextureSDRData(const size_t _Level, const size_t _Width, const size_t _Height, const size_t _ChannelsCount, const uint8_t* _Data);
+			void TextureSDRFilteringTypes(const uint8_t _XFilteringType, const uint8_t _YFilteringType, const uint8_t _ZFilteringType);
+			void TextureSDRWrappingTypes(const uint8_t _XWrappingType, const uint8_t _YWrappingType);
+
+			const uint64_t GenerateTextureHDR();
+			void DeleteTextureHDR(const uint64_t _GUID);
+			void BindTextureHDR(const uint64_t _GUID);
+			void TextureHDRData(const size_t _Level, const size_t _Width, const size_t _Height, const size_t _ChannelsCount, const float* _Data);
+			void TextureHDRFilteringTypes(const uint8_t _XFilteringType, const uint8_t _YFilteringType, const uint8_t _ZFilteringType);
+			void TextureHDRWrappingTypes(const uint8_t _XWrappingType, const uint8_t _YWrappingType);
+
+			const uint64_t GenerateCubeTextureSDR();
+			void DeleteCubeTextureSDR(const uint64_t _GUID);
+			void BindCubeTextureSDR(const uint64_t _GUID);
+			void CubeTextureSDRData(const size_t _Face, const size_t _Level, const size_t _Width, const size_t _Height, const size_t _ChannelsCount, const uint8_t* _Data);
+			void CubeTextureSDRFilteringTypes(const uint8_t _XFilteringType, const uint8_t _YFilteringType, const uint8_t _ZFilteringType);
+
+			const uint64_t GenerateCubeTextureHDR();
+			void DeleteCubeTextureHDR(const uint64_t _GUID);
+			void BindCubeTextureHDR(const uint64_t _GUID);
+			void CubeTextureHDRData(const size_t _Face, const size_t _Level, const size_t _Width, const size_t _Height, const size_t _ChannelsCount, const float* _Data);
+			void CubeTextureHDRFilteringTypes(const uint8_t _XFilteringType, const uint8_t _YFilteringType, const uint8_t _ZFilteringType);
+
+			const uint64_t GenerateFrameBuffer();
+			void DeleteFrameBuffer(const uint64_t _GUID);
+			void BindFrameBuffer(const uint64_t _GUID);
+			void FrameBufferAttachColorSDR(const uint64_t _Texture, const size_t _Level);
+			void FrameBufferAttachColorHDR(const uint64_t _Texture, const size_t _Level);
+			void FrameBufferAttachColorCubeSDR(const uint64_t _Texture, const size_t _Face, const size_t _Level);
+			void FrameBufferAttachColorCubeHDR(const uint64_t _Texture, const size_t _Face, const size_t _Level);
+			void FrameBufferAttachDepth(const uint64_t _Texture, const size_t _Level);
+			void FrameBufferDetachColor();
+			void FrameBufferDetachDepth();
+			const bool FrameBufferIsValid();
+			void FrameBufferReadSDR(const intptr_t _PositionX, const intptr_t _PositionY, const size_t _Width, const size_t _Height, const size_t _ChannelsCount, uint8_t* _Data);
+			void FrameBufferReadHDR(const intptr_t _PositionX, const intptr_t _PositionY, const size_t _Width, const size_t _Height, const size_t _ChannelsCount, float* _Data);
+			void FrameBufferReadDepth(const intptr_t _PositionX, const intptr_t _PositionY, const size_t _Width, const size_t _Height, float* _Data);
+
+			...; // context
 
 			Driver& operator= (const Driver& _Other) = delete;
 			Driver& operator= (Driver&& _Other) noexcept;
+
+			static const bool GetLastError();
 
 		private:
 

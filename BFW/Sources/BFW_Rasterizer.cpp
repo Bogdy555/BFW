@@ -939,6 +939,17 @@ BFW::Rasterizer::Program::Program() :
 
 }
 
+BFW::Rasterizer::Program::Program(const VertexShaderFnc _VertexShader, const GeometryShaderFnc _GeometryShader, const FragmentShaderFnc _FragmentShader, const size_t _ThreadsCountVertexShader, const size_t _ThreadsCountGeometryShader, const size_t _ThreadsCountFragmentShader, const uint8_t _GeometryShaderInShapeType, const uint8_t _GeometryShaderOutShapeType, const size_t _VaryingsVertexToGeometry, const size_t _FlatsVertexToGeometry, const size_t _VaryingsGeometryToFragment, const size_t _FlatsGeometryToFragment, const Vector<BFW_STRING_TYPE_A>& _UniformBlocks) :
+	VertexShader(_VertexShader), GeometryShader(_GeometryShader), FragmentShader(_FragmentShader),
+	ThreadsCountVertexShader(_ThreadsCountVertexShader), ThreadsCountGeometryShader(_ThreadsCountGeometryShader), ThreadsCountFragmentShader(_ThreadsCountFragmentShader),
+	GeometryShaderInShapeType(_GeometryShaderInShapeType), GeometryShaderOutShapeType(_GeometryShaderOutShapeType),
+	VaryingsVertexToGeometry(_VaryingsVertexToGeometry), FlatsVertexToGeometry(_FlatsVertexToGeometry),
+	VaryingsGeometryToFragment(_VaryingsGeometryToFragment), FlatsGeometryToFragment(_FlatsGeometryToFragment),
+	UniformBlocks(_UniformBlocks), Uniforms(), UniformBlockBindings()
+{
+
+}
+
 BFW::Rasterizer::Program::Program(const Program& _Other) :
 	VertexShader(_Other.VertexShader), GeometryShader(_Other.GeometryShader), FragmentShader(_Other.FragmentShader),
 	ThreadsCountVertexShader(_Other.ThreadsCountVertexShader), ThreadsCountGeometryShader(_Other.ThreadsCountGeometryShader), ThreadsCountFragmentShader(_Other.ThreadsCountFragmentShader),
@@ -2858,6 +2869,8 @@ const BFW::Trie<BFW::Rasterizer::Vertex> BFW::Rasterizer::Context::VertexPass(co
 								continue;
 							}
 
+							...; // normalizare
+
 							if (_IBOEntries[_IBOEntry] >= _VAO.Entries[_VAOEntry].VBO->DataVector.GetSize() / _VAO.Entries[_VAOEntry].Stride)
 							{
 								for (size_t _Index = 0; _Index < _VAO.Entries[_VAOEntry].Count * _Sizes[_VAO.Entries[_VAOEntry].DataType]; _Index++)
@@ -3500,7 +3513,7 @@ void BFW::Rasterizer::Context::RasterizingPass(const uint8_t _ShapeType, const V
 				continue;
 			}
 
-			//...;
+			...;
 		}
 	}
 
@@ -3513,7 +3526,7 @@ void BFW::Rasterizer::Context::RasterizingPass(const uint8_t _ShapeType, const V
 				continue;
 			}
 
-			//...;
+			...;
 		}
 	}
 
@@ -3526,7 +3539,7 @@ void BFW::Rasterizer::Context::RasterizingPass(const uint8_t _ShapeType, const V
 				continue;
 			}
 
-			//...;
+			...;
 		}
 	}
 }
@@ -3616,17 +3629,17 @@ BFW::Rasterizer::FBOStorage& BFW::Rasterizer::FBOStorage::operator= (FBOStorage&
 
 
 
-BFW::Rasterizer::ContextStorage::ContextStorage() : Storage<Context>(), LastError(false), Parent(), TextureSDRs(), TextureHDRs(), CubeTextureSDRs(), CubeTextureHDRs(), UniformBufferBindings()
+BFW::Rasterizer::ContextStorage::ContextStorage() : Storage<Context>(), LastError(false), Parent(), FBO(), TextureSDRs(), TextureHDRs(), CubeTextureSDRs(), CubeTextureHDRs(), UniformBufferBindings()
 {
 
 }
 
-BFW::Rasterizer::ContextStorage::ContextStorage(const ContextStorage& _Other) : Storage<Context>(_Other), LastError(false), Parent(), TextureSDRs(), TextureHDRs(), CubeTextureSDRs(), CubeTextureHDRs(), UniformBufferBindings()
+BFW::Rasterizer::ContextStorage::ContextStorage(const ContextStorage& _Other) : Storage<Context>(_Other), LastError(false), Parent(), FBO(), TextureSDRs(), TextureHDRs(), CubeTextureSDRs(), CubeTextureHDRs(), UniformBufferBindings()
 {
 
 }
 
-BFW::Rasterizer::ContextStorage::ContextStorage(ContextStorage&& _Other) noexcept : Storage<Context>((Storage&&)(_Other)), LastError(_Other.LastError), Parent((SharedPointer<ContextStorage>&&)(_Other.Parent)), TextureSDRs((Trie<SharedPointer<TextureSDRStorage>>&&)(_Other.TextureSDRs)), TextureHDRs((Trie<SharedPointer<TextureHDRStorage>>&&)(_Other.TextureHDRs)), CubeTextureSDRs((Trie<SharedPointer<CubeTextureSDRStorage>>&&)(_Other.CubeTextureSDRs)), CubeTextureHDRs((Trie<SharedPointer<CubeTextureHDRStorage>>&&)(_Other.CubeTextureHDRs)), UniformBufferBindings((Vector<SharedPointer<UniformBuffer>>&&)(_Other.UniformBufferBindings))
+BFW::Rasterizer::ContextStorage::ContextStorage(ContextStorage&& _Other) noexcept : Storage<Context>((Storage&&)(_Other)), LastError(_Other.LastError), Parent((SharedPointer<ContextStorage>&&)(_Other.Parent)), FBO((SharedPointer<FBOStorage>&&)(_Other.FBO)), TextureSDRs((Trie<SharedPointer<TextureSDRStorage>>&&)(_Other.TextureSDRs)), TextureHDRs((Trie<SharedPointer<TextureHDRStorage>>&&)(_Other.TextureHDRs)), CubeTextureSDRs((Trie<SharedPointer<CubeTextureSDRStorage>>&&)(_Other.CubeTextureSDRs)), CubeTextureHDRs((Trie<SharedPointer<CubeTextureHDRStorage>>&&)(_Other.CubeTextureHDRs)), UniformBufferBindings((Vector<SharedPointer<UniformBuffer>>&&)(_Other.UniformBufferBindings))
 {
 	_Other.LastError = false;
 }
@@ -3651,6 +3664,7 @@ BFW::Rasterizer::ContextStorage& BFW::Rasterizer::ContextStorage::operator= (Con
 	Storage<Context>::operator=((Storage&&)(_Other));
 	LastError = _Other.LastError;
 	Parent = (SharedPointer<ContextStorage>&&)(_Other.Parent);
+	FBO = (SharedPointer<FBOStorage>&&)(_Other.FBO);
 	TextureSDRs = (Trie<SharedPointer<TextureSDRStorage>>&&)(_Other.TextureSDRs);
 	TextureHDRs = (Trie<SharedPointer<TextureHDRStorage>>&&)(_Other.TextureHDRs);
 	CubeTextureSDRs = (Trie<SharedPointer<CubeTextureSDRStorage>>&&)(_Other.CubeTextureSDRs);

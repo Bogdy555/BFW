@@ -577,7 +577,7 @@ static const bool IsValidXMLToken(const BFW_STRING_VIEW_TYPE_A& _Token)
 	return true;
 }
 
-static const bool ValidateXMLNamespaces(const BFW::Assets::XMLNode& _Node, BFW::Vector<BFW_STRING_TYPE_A>& _Namespaces)
+static const bool ValidateXMLNameSpaces(const BFW::Assets::XMLNode& _Node, BFW::Vector<BFW_STRING_TYPE_A>& _NameSpaces)
 {
 	size_t _Count = 0;
 
@@ -585,23 +585,23 @@ static const bool ValidateXMLNamespaces(const BFW::Assets::XMLNode& _Node, BFW::
 	{
 		if (_Node.GetAttributes()[_Index].starts_with("xmlns:"))
 		{
-			BFW_STRING_TYPE_A _Namespace = _Node.GetAttributes()[_Index].substr(6, _Node.GetAttributes()[_Index].size() - 6);
+			BFW_STRING_TYPE_A _NameSpace = _Node.GetAttributes()[_Index].substr(6, _Node.GetAttributes()[_Index].size() - 6);
 
-			if (_Namespace.size() == 0 || ((_Namespace[0] == 'X' || _Namespace[0] == 'x') && (_Namespace[1] == 'M' || _Namespace[1] == 'm') && (_Namespace[2] == 'L' || _Namespace[2] == 'l')))
+			if (_NameSpace.size() == 0 || ((_NameSpace[0] == 'X' || _NameSpace[0] == 'x') && (_NameSpace[1] == 'M' || _NameSpace[1] == 'm') && (_NameSpace[2] == 'L' || _NameSpace[2] == 'l')))
 			{
 				return false;
 			}
 
 			for (size_t _Index2 = 0; _Index2 < _Count; _Index2++)
 			{
-				if (_Namespace == _Namespaces[_Namespaces.GetSize() - _Count + _Index2])
+				if (_NameSpace == _NameSpaces[_NameSpaces.GetSize() - _Count + _Index2])
 				{
 					return false;
 				}
 			}
 
 			_Count++;
-			_Namespaces.PushBack(_Namespace);
+			_NameSpaces.PushBack(_NameSpace);
 		}
 	}
 
@@ -614,13 +614,13 @@ static const bool ValidateXMLNamespaces(const BFW::Assets::XMLNode& _Node, BFW::
 			return false;
 		}
 
-		BFW_STRING_TYPE_A _Namespace = _Node.GetTag().substr(0, _IndexTag);
+		BFW_STRING_TYPE_A _NameSpace = _Node.GetTag().substr(0, _IndexTag);
 
-		bool _Found = (_Namespace[0] == 'X' || _Namespace[0] == 'x') && (_Namespace[1] == 'M' || _Namespace[1] == 'm') && (_Namespace[2] == 'L' || _Namespace[2] == 'l') && _Namespace[3] == '\0';
+		bool _Found = (_NameSpace[0] == 'X' || _NameSpace[0] == 'x') && (_NameSpace[1] == 'M' || _NameSpace[1] == 'm') && (_NameSpace[2] == 'L' || _NameSpace[2] == 'l') && _NameSpace[3] == '\0';
 
-		for (size_t _Index = 0; _Index < _Namespaces.GetSize(); _Index++)
+		for (size_t _Index = 0; _Index < _NameSpaces.GetSize(); _Index++)
 		{
-			if (_Namespaces[_Index] == _Namespace)
+			if (_NameSpaces[_Index] == _NameSpace)
 			{
 				_Found = true;
 				break;
@@ -649,13 +649,13 @@ static const bool ValidateXMLNamespaces(const BFW::Assets::XMLNode& _Node, BFW::
 				return false;
 			}
 
-			BFW_STRING_TYPE_A _Namespace = _Node.GetAttributes()[_AttributeForIndex].substr(0, _IndexAttribute);
+			BFW_STRING_TYPE_A _NameSpace = _Node.GetAttributes()[_AttributeForIndex].substr(0, _IndexAttribute);
 
-			bool _Found = (_Namespace[0] == 'X' || _Namespace[0] == 'x') && (_Namespace[1] == 'M' || _Namespace[1] == 'm') && (_Namespace[2] == 'L' || _Namespace[2] == 'l') && _Namespace[3] == '\0';
+			bool _Found = (_NameSpace[0] == 'X' || _NameSpace[0] == 'x') && (_NameSpace[1] == 'M' || _NameSpace[1] == 'm') && (_NameSpace[2] == 'L' || _NameSpace[2] == 'l') && _NameSpace[3] == '\0';
 
-			for (size_t _Index = 0; _Index < _Namespaces.GetSize(); _Index++)
+			for (size_t _Index = 0; _Index < _NameSpaces.GetSize(); _Index++)
 			{
-				if (_Namespaces[_Index] == _Namespace)
+				if (_NameSpaces[_Index] == _NameSpace)
 				{
 					_Found = true;
 					break;
@@ -676,7 +676,7 @@ static const bool ValidateXMLNamespaces(const BFW::Assets::XMLNode& _Node, BFW::
 			continue;
 		}
 
-		if (!ValidateXMLNamespaces(_Node.GetChildren()[_Index], _Namespaces))
+		if (!ValidateXMLNameSpaces(_Node.GetChildren()[_Index], _NameSpaces))
 		{
 			return false;
 		}
@@ -684,13 +684,13 @@ static const bool ValidateXMLNamespaces(const BFW::Assets::XMLNode& _Node, BFW::
 
 	for (size_t _Index = 0; _Index < _Count; _Index++)
 	{
-		_Namespaces.Erase(_Namespaces.GetSize() - 1);
+		_NameSpaces.Erase(_NameSpaces.GetSize() - 1);
 	}
 
 	return true;
 }
 
-static const bool SolveXMLNamespaces(const BFW::Assets::XMLNode& _Node, BFW::Vector<BFW_STRING_TYPE_A>& _Namespaces, BFW::Vector<BFW_STRING_TYPE_A>& _NamespaceValues, const BFW::Assets::XMLNode& _SolvingNode, BFW_STRING_TYPE_A& _SolvingTagNamespace, BFW::Vector<BFW_STRING_TYPE_A>& _SolvingAttributesNamespaces, bool& _Exit)
+static const bool SolveXMLNameSpaces(const BFW::Assets::XMLNode& _Node, BFW::Vector<BFW_STRING_TYPE_A>& _NameSpaces, BFW::Vector<BFW_STRING_TYPE_A>& _NameSpaceValues, const BFW::Assets::XMLNode& _SolvingNode, BFW_STRING_TYPE_A& _SolvingTagNameSpace, BFW::Vector<BFW_STRING_TYPE_A>& _SolvingAttributesNameSpaces, bool& _Exit)
 {
 	size_t _Count = 0;
 
@@ -698,24 +698,24 @@ static const bool SolveXMLNamespaces(const BFW::Assets::XMLNode& _Node, BFW::Vec
 	{
 		if (_Node.GetAttributes()[_Index].starts_with("xmlns:") || _Node.GetAttributes()[_Index] == "xmlns")
 		{
-			BFW_STRING_TYPE_A _Namespace = _Node.GetAttributes()[_Index].substr(6, _Node.GetAttributes()[_Index].size() - 6);
+			BFW_STRING_TYPE_A _NameSpace = _Node.GetAttributes()[_Index].substr(6, _Node.GetAttributes()[_Index].size() - 6);
 
-			if ((_Namespace.size() == 0 && _Node.GetAttributes()[_Index].starts_with("xmlns:")) || (_Namespace.size() != 0 && (_Namespace[0] == 'X' || _Namespace[0] == 'x') && (_Namespace[1] == 'M' || _Namespace[1] == 'm') && (_Namespace[2] == 'L' || _Namespace[2] == 'l')))
+			if ((_NameSpace.size() == 0 && _Node.GetAttributes()[_Index].starts_with("xmlns:")) || (_NameSpace.size() != 0 && (_NameSpace[0] == 'X' || _NameSpace[0] == 'x') && (_NameSpace[1] == 'M' || _NameSpace[1] == 'm') && (_NameSpace[2] == 'L' || _NameSpace[2] == 'l')))
 			{
 				return false;
 			}
 
 			for (size_t _Index2 = 0; _Index2 < _Count; _Index2++)
 			{
-				if (_Namespace == _Namespaces[_Namespaces.GetSize() - _Count + _Index2])
+				if (_NameSpace == _NameSpaces[_NameSpaces.GetSize() - _Count + _Index2])
 				{
 					return false;
 				}
 			}
 
 			_Count++;
-			_Namespaces.PushBack(_Namespace);
-			_NamespaceValues.PushBack(_Node.GetAttributeValues()[_Index]);
+			_NameSpaces.PushBack(_NameSpace);
+			_NameSpaceValues.PushBack(_Node.GetAttributeValues()[_Index]);
 		}
 	}
 
@@ -728,7 +728,7 @@ static const bool SolveXMLNamespaces(const BFW::Assets::XMLNode& _Node, BFW::Vec
 				continue;
 			}
 
-			if (SolveXMLNamespaces(_Node.GetChildren()[_Index], _Namespaces, _NamespaceValues, _SolvingNode, _SolvingTagNamespace, _SolvingAttributesNamespaces, _Exit))
+			if (SolveXMLNameSpaces(_Node.GetChildren()[_Index], _NameSpaces, _NameSpaceValues, _SolvingNode, _SolvingTagNameSpace, _SolvingAttributesNameSpaces, _Exit))
 			{
 				return true;
 			}
@@ -741,8 +741,8 @@ static const bool SolveXMLNamespaces(const BFW::Assets::XMLNode& _Node, BFW::Vec
 
 		for (size_t _Index = 0; _Index < _Count; _Index++)
 		{
-			_Namespaces.Erase(_Namespaces.GetSize() - 1);
-			_NamespaceValues.Erase(_NamespaceValues.GetSize() - 1);
+			_NameSpaces.Erase(_NameSpaces.GetSize() - 1);
+			_NameSpaceValues.Erase(_NameSpaceValues.GetSize() - 1);
 		}
 
 		return false;
@@ -758,21 +758,21 @@ static const bool SolveXMLNamespaces(const BFW::Assets::XMLNode& _Node, BFW::Vec
 			return false;
 		}
 
-		BFW_STRING_TYPE_A _Namespace = _Node.GetTag().substr(0, _IndexTag);
+		BFW_STRING_TYPE_A _NameSpace = _Node.GetTag().substr(0, _IndexTag);
 
-		bool _Found = (_Namespace[0] == 'X' || _Namespace[0] == 'x') && (_Namespace[1] == 'M' || _Namespace[1] == 'm') && (_Namespace[2] == 'L' || _Namespace[2] == 'l') && _Namespace[3] == '\0';
+		bool _Found = (_NameSpace[0] == 'X' || _NameSpace[0] == 'x') && (_NameSpace[1] == 'M' || _NameSpace[1] == 'm') && (_NameSpace[2] == 'L' || _NameSpace[2] == 'l') && _NameSpace[3] == '\0';
 
 		if (_Found)
 		{
-			_SolvingTagNamespace = "http://www.w3.org/XML/1998/namespace";
+			_SolvingTagNameSpace = "http://www.w3.org/XML/1998/namespace";
 		}
 
-		for (size_t _Index = 0; _Index < _Namespaces.GetSize(); _Index++)
+		for (size_t _Index = 0; _Index < _NameSpaces.GetSize(); _Index++)
 		{
-			if (_Namespaces[_Namespaces.GetSize() - 1 - _Index] == _Namespace)
+			if (_NameSpaces[_NameSpaces.GetSize() - 1 - _Index] == _NameSpace)
 			{
 				_Found = true;
-				_SolvingTagNamespace = _NamespaceValues[_NamespaceValues.GetSize() - 1 - _Index];
+				_SolvingTagNameSpace = _NameSpaceValues[_NameSpaceValues.GetSize() - 1 - _Index];
 				break;
 			}
 		}
@@ -785,27 +785,27 @@ static const bool SolveXMLNamespaces(const BFW::Assets::XMLNode& _Node, BFW::Vec
 	}
 	else
 	{
-		for (size_t _Index = 0; _Index < _Namespaces.GetSize(); _Index++)
+		for (size_t _Index = 0; _Index < _NameSpaces.GetSize(); _Index++)
 		{
-			if (_Namespaces[_Namespaces.GetSize() - 1 - _Index] == "")
+			if (_NameSpaces[_NameSpaces.GetSize() - 1 - _Index] == "")
 			{
-				_SolvingTagNamespace = _NamespaceValues[_NamespaceValues.GetSize() - 1 - _Index];
+				_SolvingTagNameSpace = _NameSpaceValues[_NameSpaceValues.GetSize() - 1 - _Index];
 				break;
 			}
 		}
 	}
 
-	_SolvingAttributesNamespaces.Reserve(_Node.GetAttributes().GetSize());
+	_SolvingAttributesNameSpaces.Reserve(_Node.GetAttributes().GetSize());
 
 	for (size_t _AttributeForIndex = 0; _AttributeForIndex < _Node.GetAttributes().GetSize(); _AttributeForIndex++)
 	{
 		if (_Node.GetAttributes()[_AttributeForIndex].starts_with("xmlns:") || _Node.GetAttributes()[_AttributeForIndex] == "xmlns")
 		{
-			_SolvingAttributesNamespaces.EmplaceBack("http://www.w3.org/2000/xmlns/");
+			_SolvingAttributesNameSpaces.EmplaceBack("http://www.w3.org/2000/xmlns/");
 			continue;
 		}
 
-		_SolvingAttributesNamespaces.EmplaceBack("");
+		_SolvingAttributesNameSpaces.EmplaceBack("");
 
 		size_t _IndexAttribute = _Node.GetAttributes()[_AttributeForIndex].find(':');
 
@@ -816,21 +816,21 @@ static const bool SolveXMLNamespaces(const BFW::Assets::XMLNode& _Node, BFW::Vec
 				return false;
 			}
 
-			BFW_STRING_TYPE_A _Namespace = _Node.GetAttributes()[_AttributeForIndex].substr(0, _IndexAttribute);
+			BFW_STRING_TYPE_A _NameSpace = _Node.GetAttributes()[_AttributeForIndex].substr(0, _IndexAttribute);
 
-			bool _Found = (_Namespace[0] == 'X' || _Namespace[0] == 'x') && (_Namespace[1] == 'M' || _Namespace[1] == 'm') && (_Namespace[2] == 'L' || _Namespace[2] == 'l') && _Namespace[3] == '\0';
+			bool _Found = (_NameSpace[0] == 'X' || _NameSpace[0] == 'x') && (_NameSpace[1] == 'M' || _NameSpace[1] == 'm') && (_NameSpace[2] == 'L' || _NameSpace[2] == 'l') && _NameSpace[3] == '\0';
 
 			if (_Found)
 			{
-				_SolvingAttributesNamespaces[_SolvingAttributesNamespaces.GetSize() - 1] = "http://www.w3.org/XML/1998/namespace";
+				_SolvingAttributesNameSpaces[_SolvingAttributesNameSpaces.GetSize() - 1] = "http://www.w3.org/XML/1998/namespace";
 			}
 
-			for (size_t _Index = 0; _Index < _Namespaces.GetSize(); _Index++)
+			for (size_t _Index = 0; _Index < _NameSpaces.GetSize(); _Index++)
 			{
-				if (_Namespaces[_Namespaces.GetSize() - 1 - _Index] == _Namespace)
+				if (_NameSpaces[_NameSpaces.GetSize() - 1 - _Index] == _NameSpace)
 				{
 					_Found = true;
-					_SolvingAttributesNamespaces[_SolvingAttributesNamespaces.GetSize() - 1] = _NamespaceValues[_NamespaceValues.GetSize() - 1 - _Index];
+					_SolvingAttributesNameSpaces[_SolvingAttributesNameSpaces.GetSize() - 1] = _NameSpaceValues[_NameSpaceValues.GetSize() - 1 - _Index];
 					break;
 				}
 			}
@@ -3908,26 +3908,26 @@ const bool BFW::Assets::XML::IsValid() const
 		}
 	}
 
-	Vector<BFW_STRING_TYPE_A> _Namespaces;
+	Vector<BFW_STRING_TYPE_A> _NameSpaces;
 
-	return ValidateXMLNamespaces(Root, _Namespaces);
+	return ValidateXMLNameSpaces(Root, _NameSpaces);
 }
 
-const bool BFW::Assets::XML::ResolveNamespace(const XMLNode& _Node, BFW_STRING_TYPE_A& _TagNamespace, Vector<BFW_STRING_TYPE_A>& _AttributesNamespaces) const
+const bool BFW::Assets::XML::ResolveNameSpace(const XMLNode& _Node, BFW_STRING_TYPE_A& _TagNameSpace, Vector<BFW_STRING_TYPE_A>& _AttributesNameSpaces) const
 {
-	_TagNamespace = "http://www.w3.org/2000/xmlns/";
-	_AttributesNamespaces.Clear();
+	_TagNameSpace = "http://www.w3.org/2000/xmlns/";
+	_AttributesNameSpaces.Clear();
 
 	if (!IsValid() || _Node.GetType() != _NodeXMLNodeType)
 	{
 		return false;
 	}
 
-	Vector<BFW_STRING_TYPE_A> _Namespaces;
-	Vector<BFW_STRING_TYPE_A> _NamespaceValues;
+	Vector<BFW_STRING_TYPE_A> _NameSpaces;
+	Vector<BFW_STRING_TYPE_A> _NameSpaceValues;
 	bool _Exit = false;
 
-	return SolveXMLNamespaces(Root, _Namespaces, _NamespaceValues, _Node, _TagNamespace, _AttributesNamespaces, _Exit);
+	return SolveXMLNameSpaces(Root, _NameSpaces, _NameSpaceValues, _Node, _TagNameSpace, _AttributesNameSpaces, _Exit);
 }
 
 BFW::Vector<BFW::Assets::XMLNode>& BFW::Assets::XML::GetExclamationMarks()

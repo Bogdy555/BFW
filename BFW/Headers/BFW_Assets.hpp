@@ -572,7 +572,7 @@ namespace BFW
 
 			const bool IsValid() const;
 
-			const bool ResolveNamespace(const XMLNode& _Node, BFW_STRING_TYPE_A& _TagNamespace, Vector<BFW_STRING_TYPE_A>& _AttributesNamespaces) const;
+			const bool ResolveNameSpace(const XMLNode& _Node, BFW_STRING_TYPE_A& _TagNameSpace, Vector<BFW_STRING_TYPE_A>& _AttributesNameSpaces) const;
 
 			Vector<XMLNode>& GetExclamationMarks();
 			const Vector<XMLNode>& GetExclamationMarks() const;
