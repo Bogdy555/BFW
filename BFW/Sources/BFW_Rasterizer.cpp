@@ -2868,21 +2868,118 @@ const BFW::Trie<BFW::Rasterizer::Vertex> BFW::Rasterizer::Context::VertexPass(co
 								continue;
 							}
 
-							...; // normalizare
+							uint8_t _DataType = _VAO.Entries[_VAOEntry].DataType;
+
+							if (_VAO.Entries[_VAOEntry].Normalize && _VAO.Entries[_VAOEntry].DataType != _FloatDataType)
+							{
+								_DataType = _FloatDataType;
+							}
+
+							for (size_t _Index = 0; _Index < _VAO.Entries[_VAOEntry].Count * _Sizes[_DataType]; _Index++)
+							{
+								_VertexData.PushBack(0);
+							}
 
 							if (_IBOEntries[_IBOEntry] >= _VAO.Entries[_VAOEntry].VBO->DataVector.GetSize() / _VAO.Entries[_VAOEntry].Stride)
 							{
+								continue;
+							}
+
+							if (!_VAO.Entries[_VAOEntry].Normalize || _VAO.Entries[_VAOEntry].DataType == _FloatDataType)
+							{
 								for (size_t _Index = 0; _Index < _VAO.Entries[_VAOEntry].Count * _Sizes[_VAO.Entries[_VAOEntry].DataType]; _Index++)
 								{
-									_VertexData.PushBack(0);
+									_VertexData[_VertexData.GetSize() - _VAO.Entries[_VAOEntry].Count * _Sizes[_DataType] + _Index] = _VAO.Entries[_VAOEntry].VBO->DataVector[_IBOEntries[_IBOEntry] * _VAO.Entries[_VAOEntry].Stride + _VAO.Entries[_VAOEntry].Offset + _Index];
 								}
 
 								continue;
 							}
 
+							Vector<uint8_t> _AuxVertexData;
+
 							for (size_t _Index = 0; _Index < _VAO.Entries[_VAOEntry].Count * _Sizes[_VAO.Entries[_VAOEntry].DataType]; _Index++)
 							{
-								_VertexData.PushBack(_VAO.Entries[_VAOEntry].VBO->DataVector[_IBOEntries[_IBOEntry] * _VAO.Entries[_VAOEntry].Stride + _VAO.Entries[_VAOEntry].Offset + _Index]);
+								_AuxVertexData.PushBack(_VAO.Entries[_VAOEntry].VBO->DataVector[_IBOEntries[_IBOEntry] * _VAO.Entries[_VAOEntry].Stride + _VAO.Entries[_VAOEntry].Offset + _Index]);
+							}
+
+							if (_VAO.Entries[_VAOEntry].DataType == _8BitIntDataType)
+							{
+								for (size_t _Index = 0; _Index < _VAO.Entries[_VAOEntry].Count; _Index++)
+								{
+									float* _Dest = (float*)(_VertexData.GetData() + _VertexData.GetSize()) - _VAO.Entries[_VAOEntry].Count;
+									int8_t* _Src = (int8_t*)(_AuxVertexData.GetData() + _AuxVertexData.GetSize()) - _VAO.Entries[_VAOEntry].Count;
+									_Dest[_Index] = Math::Max((float)(_Src[_Index]) / std::numeric_limits<int8_t>::max(), -1.0f);
+								}
+							}
+
+							if (_VAO.Entries[_VAOEntry].DataType == _8BitUnsignedIntDataType)
+							{
+								for (size_t _Index = 0; _Index < _VAO.Entries[_VAOEntry].Count; _Index++)
+								{
+									float* _Dest = (float*)(_VertexData.GetData() + _VertexData.GetSize()) - _VAO.Entries[_VAOEntry].Count;
+									uint8_t* _Src = (uint8_t*)(_AuxVertexData.GetData() + _AuxVertexData.GetSize()) - _VAO.Entries[_VAOEntry].Count;
+									_Dest[_Index] = (float)(_Src[_Index]) / std::numeric_limits<uint8_t>::max();
+								}
+							}
+
+							if (_VAO.Entries[_VAOEntry].DataType == _16BitIntDataType)
+							{
+								for (size_t _Index = 0; _Index < _VAO.Entries[_VAOEntry].Count; _Index++)
+								{
+									float* _Dest = (float*)(_VertexData.GetData() + _VertexData.GetSize()) - _VAO.Entries[_VAOEntry].Count;
+									int16_t* _Src = (int16_t*)(_AuxVertexData.GetData() + _AuxVertexData.GetSize()) - _VAO.Entries[_VAOEntry].Count;
+									_Dest[_Index] = Math::Max((float)(_Src[_Index]) / std::numeric_limits<int16_t>::max(), -1.0f);
+								}
+							}
+
+							if (_VAO.Entries[_VAOEntry].DataType == _16BitUnsignedIntDataType)
+							{
+								for (size_t _Index = 0; _Index < _VAO.Entries[_VAOEntry].Count; _Index++)
+								{
+									float* _Dest = (float*)(_VertexData.GetData() + _VertexData.GetSize()) - _VAO.Entries[_VAOEntry].Count;
+									uint16_t* _Src = (uint16_t*)(_AuxVertexData.GetData() + _AuxVertexData.GetSize()) - _VAO.Entries[_VAOEntry].Count;
+									_Dest[_Index] = (float)(_Src[_Index]) / std::numeric_limits<uint16_t>::max();
+								}
+							}
+
+							if (_VAO.Entries[_VAOEntry].DataType == _32BitIntDataType)
+							{
+								for (size_t _Index = 0; _Index < _VAO.Entries[_VAOEntry].Count; _Index++)
+								{
+									float* _Dest = (float*)(_VertexData.GetData() + _VertexData.GetSize()) - _VAO.Entries[_VAOEntry].Count;
+									int32_t* _Src = (int32_t*)(_AuxVertexData.GetData() + _AuxVertexData.GetSize()) - _VAO.Entries[_VAOEntry].Count;
+									_Dest[_Index] = Math::Max((float)(_Src[_Index]) / std::numeric_limits<int32_t>::max(), -1.0f);
+								}
+							}
+
+							if (_VAO.Entries[_VAOEntry].DataType == _32BitUnsignedIntDataType)
+							{
+								for (size_t _Index = 0; _Index < _VAO.Entries[_VAOEntry].Count; _Index++)
+								{
+									float* _Dest = (float*)(_VertexData.GetData() + _VertexData.GetSize()) - _VAO.Entries[_VAOEntry].Count;
+									uint32_t* _Src = (uint32_t*)(_AuxVertexData.GetData() + _AuxVertexData.GetSize()) - _VAO.Entries[_VAOEntry].Count;
+									_Dest[_Index] = (float)(_Src[_Index]) / std::numeric_limits<uint32_t>::max();
+								}
+							}
+
+							if (_VAO.Entries[_VAOEntry].DataType == _64BitIntDataType)
+							{
+								for (size_t _Index = 0; _Index < _VAO.Entries[_VAOEntry].Count; _Index++)
+								{
+									float* _Dest = (float*)(_VertexData.GetData() + _VertexData.GetSize()) - _VAO.Entries[_VAOEntry].Count;
+									int64_t* _Src = (int64_t*)(_AuxVertexData.GetData() + _AuxVertexData.GetSize()) - _VAO.Entries[_VAOEntry].Count;
+									_Dest[_Index] = Math::Max((float)(_Src[_Index]) / std::numeric_limits<int64_t>::max(), -1.0f);
+								}
+							}
+
+							if (_VAO.Entries[_VAOEntry].DataType == _64BitUnsignedIntDataType)
+							{
+								for (size_t _Index = 0; _Index < _VAO.Entries[_VAOEntry].Count; _Index++)
+								{
+									float* _Dest = (float*)(_VertexData.GetData() + _VertexData.GetSize()) - _VAO.Entries[_VAOEntry].Count;
+									uint64_t* _Src = (uint64_t*)(_AuxVertexData.GetData() + _AuxVertexData.GetSize()) - _VAO.Entries[_VAOEntry].Count;
+									_Dest[_Index] = (float)(_Src[_Index]) / std::numeric_limits<uint64_t>::max();
+								}
 							}
 						}
 
