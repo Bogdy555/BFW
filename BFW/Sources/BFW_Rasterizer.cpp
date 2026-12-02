@@ -19,6 +19,20 @@ static thread_local bool LastError = false;
 
 
 
+thread_local BFW::SharedPointer<BFW::Rasterizer::VBOStorage> BFW::Rasterizer::Driver::BoundVBO;
+thread_local BFW::SharedPointer<BFW::Rasterizer::IBOStorage> BFW::Rasterizer::Driver::BoundIBO;
+thread_local BFW::SharedPointer<BFW::Rasterizer::UBOStorage> BFW::Rasterizer::Driver::BoundUBO;
+thread_local BFW::SharedPointer<BFW::Rasterizer::VAOStorage> BFW::Rasterizer::Driver::BoundVAO;
+thread_local BFW::SharedPointer<BFW::Rasterizer::ProgramStorage> BFW::Rasterizer::Driver::BoundProgram;
+thread_local BFW::SharedPointer<BFW::Rasterizer::TextureSDRStorage> BFW::Rasterizer::Driver::BoundTextureSDR;
+thread_local BFW::SharedPointer<BFW::Rasterizer::TextureHDRStorage> BFW::Rasterizer::Driver::BoundTextureHDR;
+thread_local BFW::SharedPointer<BFW::Rasterizer::CubeTextureSDRStorage> BFW::Rasterizer::Driver::BoundCubeTextureSDR;
+thread_local BFW::SharedPointer<BFW::Rasterizer::CubeTextureHDRStorage> BFW::Rasterizer::Driver::BoundCubeTextureHDR;
+thread_local BFW::SharedPointer<BFW::Rasterizer::FBOStorage> BFW::Rasterizer::Driver::BoundFBO;
+thread_local BFW::SharedPointer<BFW::Rasterizer::ContextStorage> BFW::Rasterizer::Driver::BoundContext;
+
+
+
 static const BFW::Math::Vec2 WrapTextureCoords(const BFW::Math::Vec2& _TextureCoords, const uint8_t _XWrappingType, const uint8_t _YWrappingType)
 {
 	BFW::Math::Vec2 _NewTextureCoords = _TextureCoords;

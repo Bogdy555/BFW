@@ -751,6 +751,18 @@ namespace BFW
 			std::mutex* ContextsMutex;
 			Trie<SharedPointer<ContextStorage>> Contexts;
 
+			static thread_local SharedPointer<VBOStorage> BoundVBO;
+			static thread_local SharedPointer<IBOStorage> BoundIBO;
+			static thread_local SharedPointer<UBOStorage> BoundUBO;
+			static thread_local SharedPointer<VAOStorage> BoundVAO;
+			static thread_local SharedPointer<ProgramStorage> BoundProgram;
+			static thread_local SharedPointer<TextureSDRStorage> BoundTextureSDR;
+			static thread_local SharedPointer<TextureHDRStorage> BoundTextureHDR;
+			static thread_local SharedPointer<CubeTextureSDRStorage> BoundCubeTextureSDR;
+			static thread_local SharedPointer<CubeTextureHDRStorage> BoundCubeTextureHDR;
+			static thread_local SharedPointer<FBOStorage> BoundFBO;
+			static thread_local SharedPointer<ContextStorage> BoundContext;
+
 		};
 
 	}
