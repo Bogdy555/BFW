@@ -223,6 +223,11 @@ namespace BFW
 			Vertex(Vertex&& _Other) noexcept;
 			~Vertex();
 
+			const Vertex operator* (const float _Value) const;
+			Vertex& operator*= (const float _Value);
+			const Vertex operator/ (const float _Value) const;
+			Vertex& operator/= (const float _Value);
+
 			Vertex& operator= (const Vertex& _Other);
 			Vertex& operator= (Vertex&& _Other) noexcept;
 

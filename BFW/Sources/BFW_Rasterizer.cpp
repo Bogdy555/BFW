@@ -506,6 +506,70 @@ BFW::Rasterizer::Vertex::~Vertex()
 
 }
 
+const BFW::Rasterizer::Vertex BFW::Rasterizer::Vertex::operator* (const float _Value) const
+{
+	Vertex _Result = *this;
+
+	for (size_t _Chanel = 0; _Chanel < 4; _Chanel++)
+	{
+		_Result.Position[_Chanel] *= _Value;
+	}
+
+	for (size_t _Index = 0; _Index < _Result.Varyings.GetSize(); _Index++)
+	{
+		_Result.Varyings[_Index] *= _Value;
+	}
+
+	return _Result;
+}
+
+BFW::Rasterizer::Vertex& BFW::Rasterizer::Vertex::operator*= (const float _Value)
+{
+	for (size_t _Chanel = 0; _Chanel < 4; _Chanel++)
+	{
+		Position[_Chanel] *= _Value;
+	}
+
+	for (size_t _Index = 0; _Index < Varyings.GetSize(); _Index++)
+	{
+		Varyings[_Index] *= _Value;
+	}
+
+	return *this;
+}
+
+const BFW::Rasterizer::Vertex BFW::Rasterizer::Vertex::operator/ (const float _Value) const
+{
+	Vertex _Result = *this;
+
+	for (size_t _Chanel = 0; _Chanel < 4; _Chanel++)
+	{
+		_Result.Position[_Chanel] /= _Value;
+	}
+
+	for (size_t _Index = 0; _Index < _Result.Varyings.GetSize(); _Index++)
+	{
+		_Result.Varyings[_Index] /= _Value;
+	}
+
+	return _Result;
+}
+
+BFW::Rasterizer::Vertex& BFW::Rasterizer::Vertex::operator/= (const float _Value)
+{
+	for (size_t _Chanel = 0; _Chanel < 4; _Chanel++)
+	{
+		Position[_Chanel] /= _Value;
+	}
+
+	for (size_t _Index = 0; _Index < Varyings.GetSize(); _Index++)
+	{
+		Varyings[_Index] /= _Value;
+	}
+
+	return *this;
+}
+
 BFW::Rasterizer::Vertex& BFW::Rasterizer::Vertex::operator= (const Vertex& _Other)
 {
 	if (this == &_Other)
@@ -3019,7 +3083,7 @@ const BFW::Vector<BFW::Rasterizer::Shape> BFW::Rasterizer::Context::GeometryPass
 
 		for (size_t _Index = 0; _Index < _IBO.DataVector.GetSize(); _Index++)
 		{
-			_Shapes.EmplaceBack({ _Vertices[BFW_TO_STRING(_IBO.DataVector[_Index]).c_str()]});
+			_Shapes.EmplaceBack({ _Vertices[BFW_TO_STRING(_IBO.DataVector[_Index]).c_str()] });
 		}
 
 		break;
@@ -3052,7 +3116,7 @@ const BFW::Vector<BFW::Rasterizer::Shape> BFW::Rasterizer::Context::GeometryPass
 
 		for (size_t _Index = 0; _Index < _IBO.DataVector.GetSize(); _Index++)
 		{
-			_Shapes.EmplaceBack({ _Vertices[BFW_TO_STRING(_IBO.DataVector[_Index]).c_str()], _Vertices[BFW_TO_STRING(_IBO.DataVector[(_Index + 1) % _IBO.DataVector.GetSize()]).c_str()]});
+			_Shapes.EmplaceBack({ _Vertices[BFW_TO_STRING(_IBO.DataVector[_Index]).c_str()], _Vertices[BFW_TO_STRING(_IBO.DataVector[(_Index + 1) % _IBO.DataVector.GetSize()]).c_str()] });
 		}
 
 		break;
@@ -3123,6 +3187,7 @@ const BFW::Vector<BFW::Rasterizer::Shape> BFW::Rasterizer::Context::GeometryPass
 	Vector<Vector<Shape>> _Results(_Program.ThreadsCountGeometryShader);
 
 	Vector<std::thread> _Threads;
+	bool _Error = false;
 
 	for (size_t _ThreadIndex = 0; _ThreadIndex < _Program.ThreadsCountGeometryShader; _ThreadIndex++)
 	{
@@ -3130,10 +3195,15 @@ const BFW::Vector<BFW::Rasterizer::Shape> BFW::Rasterizer::Context::GeometryPass
 		(
 			std::thread
 			(
-				[](const size_t _ThreadIndex, const size_t _ThreadsCount, Vector<Shape>& _Result, const Vector<Shape>& _Shapes, const Program& _Program, const Vector<const void*>& _UniformBuffers, const Context& _Context, const size_t _Instance)
+				[](const size_t _ThreadIndex, const size_t _ThreadsCount, bool& _Error, Vector<Shape>& _Result, const Vector<Shape>& _Shapes, const Program& _Program, const Vector<const void*>& _UniformBuffers, const Context& _Context, const size_t _Instance)
 				{
 					for (size_t _ShapeIndex = _Shapes.GetSize() * _ThreadIndex / _ThreadsCount; _ShapeIndex < _Shapes.GetSize() * (_ThreadIndex + 1) / _ThreadsCount; _ShapeIndex++)
 					{
+						if (_Error)
+						{
+							return;
+						}
+
 						GeometryShaderOutput _GeometryShaderOutput;
 
 						try
@@ -3143,6 +3213,15 @@ const BFW::Vector<BFW::Rasterizer::Shape> BFW::Rasterizer::Context::GeometryPass
 						catch (...)
 						{
 							continue;
+						}
+
+						for (size_t _Index = 0; _Index < _GeometryShaderOutput.EmittedVertices.GetSize(); _Index++)
+						{
+							if (_GeometryShaderOutput.EmittedVertices[_Index].Varyings.GetSize() != _Program.VaryingsGeometryToFragment || _GeometryShaderOutput.EmittedVertices[_Index].Flats.GetSize() != _Program.FlatsGeometryToFragment)
+							{
+								_Error = true;
+								return;
+							}
 						}
 
 						if (_Program.GeometryShaderOutShapeType == _PointShapeType)
@@ -3205,7 +3284,7 @@ const BFW::Vector<BFW::Rasterizer::Shape> BFW::Rasterizer::Context::GeometryPass
 						}
 					}
 				},
-				_ThreadIndex, _Program.ThreadsCountGeometryShader, std::ref(_Results[_ThreadIndex]), std::ref(_Shapes), std::ref(_Program), std::ref(_UniformBuffers), std::ref(*this), _Instance
+				_ThreadIndex, _Program.ThreadsCountGeometryShader, std::ref(_Error), std::ref(_Results[_ThreadIndex]), std::ref(_Shapes), std::ref(_Program), std::ref(_UniformBuffers), std::ref(*this), _Instance
 			)
 		);
 	}
@@ -3231,6 +3310,12 @@ const BFW::Vector<BFW::Rasterizer::Shape> BFW::Rasterizer::Context::GeometryPass
 	}
 
 	_Shapes.Clear();
+
+	if (_Error)
+	{
+		LastError = true;
+		return _Shapes;
+	}
 
 	for (size_t _ThreadIndex = 0; _ThreadIndex < _Results.GetSize(); _ThreadIndex++)
 	{
