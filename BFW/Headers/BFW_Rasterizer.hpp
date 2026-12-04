@@ -755,10 +755,7 @@ namespace BFW
 
 		public:
 
-			Driver();
-			Driver(const Driver& _Other) = delete;
-			Driver(Driver&& _Other) noexcept;
-			~Driver();
+			void Reboot();
 
 			const uint64_t GenerateVertexBuffer();
 			void DeleteVertexBuffer(const uint64_t _GUID);
@@ -870,12 +867,18 @@ namespace BFW
 			void SetCubeTextureGUID(const uint64_t _Texture, const uint64_t _GUID);
 			void SetUniformBufferBinding(const size_t _Slot, const uint64_t _UniformBufferBinding, const size_t _UniformBufferBindingOffset, const size_t _UniformBufferBindingSize);
 
-			Driver& operator= (const Driver& _Other) = delete;
-			Driver& operator= (Driver&& _Other) noexcept;
-
+			static Driver& GetInstance();
 			static const bool GetLastError();
 
 		private:
+
+			Driver();
+			Driver(const Driver& _Other) = delete;
+			Driver(Driver&& _Other) noexcept;
+			~Driver();
+
+			Driver& operator= (const Driver& _Other) = delete;
+			Driver& operator= (Driver&& _Other) noexcept;
 
 			std::mutex* VBOsMutex;
 			Trie<SharedPointer<VBOStorage>> VBOs;
@@ -920,17 +923,6 @@ namespace BFW
 			std::mutex* ContextsMutex;
 			Trie<SharedPointer<ContextStorage>> Contexts;
 			Vector<uint64_t> ContextsGUIDs;
-
-			static thread_local SharedPointer<VBOStorage> BoundVBO;
-			static thread_local SharedPointer<UBOStorage> BoundUBO;
-			static thread_local SharedPointer<VAOStorage> BoundVAO;
-			static thread_local SharedPointer<ProgramStorage> BoundProgram;
-			static thread_local SharedPointer<TextureSDRStorage> BoundTextureSDR;
-			static thread_local SharedPointer<TextureHDRStorage> BoundTextureHDR;
-			static thread_local SharedPointer<CubeTextureSDRStorage> BoundCubeTextureSDR;
-			static thread_local SharedPointer<CubeTextureHDRStorage> BoundCubeTextureHDR;
-			static thread_local SharedPointer<FBOStorage> BoundFBO;
-			static thread_local SharedPointer<ContextStorage> BoundContext;
 
 		};
 

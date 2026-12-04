@@ -19,16 +19,16 @@ static thread_local bool LastError = false;
 
 
 
-thread_local BFW::SharedPointer<BFW::Rasterizer::VBOStorage> BFW::Rasterizer::Driver::BoundVBO;
-thread_local BFW::SharedPointer<BFW::Rasterizer::UBOStorage> BFW::Rasterizer::Driver::BoundUBO;
-thread_local BFW::SharedPointer<BFW::Rasterizer::VAOStorage> BFW::Rasterizer::Driver::BoundVAO;
-thread_local BFW::SharedPointer<BFW::Rasterizer::ProgramStorage> BFW::Rasterizer::Driver::BoundProgram;
-thread_local BFW::SharedPointer<BFW::Rasterizer::TextureSDRStorage> BFW::Rasterizer::Driver::BoundTextureSDR;
-thread_local BFW::SharedPointer<BFW::Rasterizer::TextureHDRStorage> BFW::Rasterizer::Driver::BoundTextureHDR;
-thread_local BFW::SharedPointer<BFW::Rasterizer::CubeTextureSDRStorage> BFW::Rasterizer::Driver::BoundCubeTextureSDR;
-thread_local BFW::SharedPointer<BFW::Rasterizer::CubeTextureHDRStorage> BFW::Rasterizer::Driver::BoundCubeTextureHDR;
-thread_local BFW::SharedPointer<BFW::Rasterizer::FBOStorage> BFW::Rasterizer::Driver::BoundFBO;
-thread_local BFW::SharedPointer<BFW::Rasterizer::ContextStorage> BFW::Rasterizer::Driver::BoundContext;
+static thread_local BFW::SharedPointer<BFW::Rasterizer::VBOStorage> BoundVBO;
+static thread_local BFW::SharedPointer<BFW::Rasterizer::UBOStorage> BoundUBO;
+static thread_local BFW::SharedPointer<BFW::Rasterizer::VAOStorage> BoundVAO;
+static thread_local BFW::SharedPointer<BFW::Rasterizer::ProgramStorage> BoundProgram;
+static thread_local BFW::SharedPointer<BFW::Rasterizer::TextureSDRStorage> BoundTextureSDR;
+static thread_local BFW::SharedPointer<BFW::Rasterizer::TextureHDRStorage> BoundTextureHDR;
+static thread_local BFW::SharedPointer<BFW::Rasterizer::CubeTextureSDRStorage> BoundCubeTextureSDR;
+static thread_local BFW::SharedPointer<BFW::Rasterizer::CubeTextureHDRStorage> BoundCubeTextureHDR;
+static thread_local BFW::SharedPointer<BFW::Rasterizer::FBOStorage> BoundFBO;
+static thread_local BFW::SharedPointer<BFW::Rasterizer::ContextStorage> BoundContext;
 
 
 
@@ -4201,168 +4201,19 @@ BFW::Rasterizer::ContextStorage& BFW::Rasterizer::ContextStorage::operator= (Con
 
 
 
-BFW::Rasterizer::Driver::Driver() :
-	VBOsMutex(new std::mutex()), VBOs(), VBOsGUIDs(),
-	IBOsMutex(new std::mutex()), IBOs(), IBOsGUIDs(),
-	UBOsMutex(new std::mutex()), UBOs(), UBOsGUIDs(),
-	VAOsMutex(new std::mutex()), VAOs(), VAOsGUIDs(),
-	ProgramsMutex(new std::mutex()), Programs(), ProgramsGUIDs(),
-	TextureSDRsMutex(new std::mutex()), TextureSDRs(), TextureSDRsGUIDs(),
-	TextureHDRsMutex(new std::mutex()), TextureHDRs(), TextureHDRsGUIDs(),
-	CubeTextureSDRsMutex(new std::mutex()), CubeTextureSDRs(), CubeTextureSDRsGUIDs(),
-	CubeTextureHDRsMutex(new std::mutex()), CubeTextureHDRs(), CubeTextureHDRsGUIDs(),
-	FBOsMutex(new std::mutex()), FBOs(), FBOsGUIDs(),
-	ContextsMutex(new std::mutex()), Contexts(), ContextsGUIDs()
+void BFW::Rasterizer::Driver::Reboot()
 {
-	if (!VBOsMutex || !IBOsMutex || !UBOsMutex || !VAOsMutex || !ProgramsMutex || !TextureSDRsMutex || !TextureHDRsMutex || !CubeTextureSDRsMutex || !CubeTextureHDRsMutex || !FBOsMutex || !ContextsMutex)
-	{
-		delete VBOsMutex;
-		VBOsMutex = nullptr;
-		delete IBOsMutex;
-		IBOsMutex = nullptr;
-		delete UBOsMutex;
-		UBOsMutex = nullptr;
-		delete VAOsMutex;
-		VAOsMutex = nullptr;
-		delete ProgramsMutex;
-		ProgramsMutex = nullptr;
-		delete TextureSDRsMutex;
-		TextureSDRsMutex = nullptr;
-		delete TextureHDRsMutex;
-		TextureHDRsMutex = nullptr;
-		delete CubeTextureSDRsMutex;
-		CubeTextureSDRsMutex = nullptr;
-		delete CubeTextureHDRsMutex;
-		CubeTextureHDRsMutex = nullptr;
-		delete FBOsMutex;
-		FBOsMutex = nullptr;
-		delete ContextsMutex;
-		ContextsMutex = nullptr;
-
-		throw nullptr;
-	}
-}
-
-BFW::Rasterizer::Driver::Driver(Driver&& _Other) noexcept :
-	VBOsMutex(new std::mutex()), VBOs(), VBOsGUIDs(),
-	IBOsMutex(new std::mutex()), IBOs(), IBOsGUIDs(),
-	UBOsMutex(new std::mutex()), UBOs(), UBOsGUIDs(),
-	VAOsMutex(new std::mutex()), VAOs(), VAOsGUIDs(),
-	ProgramsMutex(new std::mutex()), Programs(), ProgramsGUIDs(),
-	TextureSDRsMutex(new std::mutex()), TextureSDRs(), TextureSDRsGUIDs(),
-	TextureHDRsMutex(new std::mutex()), TextureHDRs(), TextureHDRsGUIDs(),
-	CubeTextureSDRsMutex(new std::mutex()), CubeTextureSDRs(), CubeTextureSDRsGUIDs(),
-	CubeTextureHDRsMutex(new std::mutex()), CubeTextureHDRs(), CubeTextureHDRsGUIDs(),
-	FBOsMutex(new std::mutex()), FBOs(), FBOsGUIDs(),
-	ContextsMutex(new std::mutex()), Contexts(), ContextsGUIDs()
-{
-	if (!VBOsMutex || !IBOsMutex || !UBOsMutex || !VAOsMutex || !ProgramsMutex || !TextureSDRsMutex || !TextureHDRsMutex || !CubeTextureSDRsMutex || !CubeTextureHDRsMutex || !FBOsMutex || !ContextsMutex)
-	{
-		delete VBOsMutex;
-		VBOsMutex = nullptr;
-		delete IBOsMutex;
-		IBOsMutex = nullptr;
-		delete UBOsMutex;
-		UBOsMutex = nullptr;
-		delete VAOsMutex;
-		VAOsMutex = nullptr;
-		delete ProgramsMutex;
-		ProgramsMutex = nullptr;
-		delete TextureSDRsMutex;
-		TextureSDRsMutex = nullptr;
-		delete TextureHDRsMutex;
-		TextureHDRsMutex = nullptr;
-		delete CubeTextureSDRsMutex;
-		CubeTextureSDRsMutex = nullptr;
-		delete CubeTextureHDRsMutex;
-		CubeTextureHDRsMutex = nullptr;
-		delete FBOsMutex;
-		FBOsMutex = nullptr;
-		delete ContextsMutex;
-		ContextsMutex = nullptr;
-
-		throw nullptr;
-	}
-
-	_Other.VBOsMutex->lock();
-	VBOs = (Trie<SharedPointer<VBOStorage>>&&)(_Other.VBOs);
-	VBOsGUIDs = (Vector<uint64_t>&&)(_Other.VBOsGUIDs);
-	_Other.VBOsMutex->unlock();
-
-	_Other.IBOsMutex->lock();
-	IBOs = (Trie<SharedPointer<IBOStorage>>&&)(_Other.IBOs);
-	IBOsGUIDs = (Vector<uint64_t>&&)(_Other.IBOsGUIDs);
-	_Other.IBOsMutex->unlock();
-
-	_Other.UBOsMutex->lock();
-	UBOs = (Trie<SharedPointer<UBOStorage>>&&)(_Other.UBOs);
-	UBOsGUIDs = (Vector<uint64_t>&&)(_Other.UBOsGUIDs);
-	_Other.UBOsMutex->unlock();
-
-	_Other.VAOsMutex->lock();
-	VAOs = (Trie<SharedPointer<VAOStorage>>&&)(_Other.VAOs);
-	VAOsGUIDs = (Vector<uint64_t>&&)(_Other.VAOsGUIDs);
-	_Other.VAOsMutex->unlock();
-
-	_Other.ProgramsMutex->lock();
-	Programs = (Trie<SharedPointer<ProgramStorage>>&&)(_Other.Programs);
-	ProgramsGUIDs = (Vector<uint64_t>&&)(_Other.ProgramsGUIDs);
-	_Other.ProgramsMutex->unlock();
-
-	_Other.TextureSDRsMutex->lock();
-	TextureSDRs = (Trie<SharedPointer<TextureSDRStorage>>&&)(_Other.TextureSDRs);
-	TextureSDRsGUIDs = (Vector<uint64_t>&&)(_Other.TextureSDRsGUIDs);
-	_Other.TextureSDRsMutex->unlock();
-
-	_Other.TextureHDRsMutex->lock();
-	TextureHDRs = (Trie<SharedPointer<TextureHDRStorage>>&&)(_Other.TextureHDRs);
-	TextureHDRsGUIDs = (Vector<uint64_t>&&)(_Other.TextureHDRsGUIDs);
-	_Other.TextureHDRsMutex->unlock();
-
-	_Other.CubeTextureSDRsMutex->lock();
-	CubeTextureSDRs = (Trie<SharedPointer<CubeTextureSDRStorage>>&&)(_Other.CubeTextureSDRs);
-	CubeTextureSDRsGUIDs = (Vector<uint64_t>&&)(_Other.CubeTextureSDRsGUIDs);
-	_Other.CubeTextureSDRsMutex->unlock();
-
-	_Other.CubeTextureHDRsMutex->lock();
-	CubeTextureHDRs = (Trie<SharedPointer<CubeTextureHDRStorage>>&&)(_Other.CubeTextureHDRs);
-	CubeTextureHDRsGUIDs = (Vector<uint64_t>&&)(_Other.CubeTextureHDRsGUIDs);
-	_Other.CubeTextureHDRsMutex->unlock();
-
-	_Other.FBOsMutex->lock();
-	FBOs = (Trie<SharedPointer<FBOStorage>>&&)(_Other.FBOs);
-	FBOsGUIDs = (Vector<uint64_t>&&)(_Other.FBOsGUIDs);
-	_Other.FBOsMutex->unlock();
-
-	_Other.ContextsMutex->lock();
-	Contexts = (Trie<SharedPointer<ContextStorage>>&&)(_Other.Contexts);
-	ContextsGUIDs = (Vector<uint64_t>&&)(_Other.ContextsGUIDs);
-	_Other.ContextsMutex->unlock();
-}
-
-BFW::Rasterizer::Driver::~Driver()
-{
-	Vector<Vector<uint64_t>> _GUIDs = { VBOsGUIDs, IBOsGUIDs, UBOsGUIDs, VAOsGUIDs, ProgramsGUIDs, TextureSDRsGUIDs, TextureHDRsGUIDs, CubeTextureSDRsGUIDs, CubeTextureHDRsGUIDs, FBOsGUIDs, ContextsGUIDs };
-
-	for (size_t _Type = 0; _Type < _GUIDs.GetSize(); _Type++)
-	{
-		for (size_t _Index = 0; _Index < _GUIDs[_Type].GetSize(); _Index++)
-		{
-			GUID::Release(_GUIDs[_Type][_Index]);
-		}
-	}
-
-	delete VBOsMutex;
-	delete IBOsMutex;
-	delete UBOsMutex;
-	delete VAOsMutex;
-	delete ProgramsMutex;
-	delete TextureSDRsMutex;
-	delete TextureHDRsMutex;
-	delete CubeTextureSDRsMutex;
-	delete CubeTextureHDRsMutex;
-	delete FBOsMutex;
-	delete ContextsMutex;
+	BoundVBO = SharedPointer<VBOStorage>();
+	BoundUBO = SharedPointer<UBOStorage>();
+	BoundVAO = SharedPointer<VAOStorage>();
+	BoundProgram = SharedPointer<ProgramStorage>();
+	BoundTextureSDR = SharedPointer<TextureSDRStorage>();
+	BoundTextureHDR = SharedPointer<TextureHDRStorage>();
+	BoundCubeTextureSDR = SharedPointer<CubeTextureSDRStorage>();
+	BoundCubeTextureHDR = SharedPointer<CubeTextureHDRStorage>();
+	BoundFBO = SharedPointer<FBOStorage>();
+	BoundContext = SharedPointer<ContextStorage>();
+	*this = Driver();
 }
 
 const uint64_t BFW::Rasterizer::Driver::GenerateVertexBuffer()
@@ -6135,6 +5986,188 @@ void BFW::Rasterizer::Driver::FrameBufferReadDepth(const intptr_t _PositionX, co
 	...;
 }
 
+BFW::Rasterizer::Driver& BFW::Rasterizer::Driver::GetInstance()
+{
+	static Driver _Driver;
+	return _Driver;
+}
+
+const bool BFW::Rasterizer::Driver::GetLastError()
+{
+	if ((ContextStorage*)(BoundContext) == nullptr)
+	{
+		return true;
+	}
+
+	bool _Result = LastError;
+	LastError = false;
+	return _Result;
+}
+
+BFW::Rasterizer::Driver::Driver() :
+	VBOsMutex(new std::mutex()), VBOs(), VBOsGUIDs(),
+	IBOsMutex(new std::mutex()), IBOs(), IBOsGUIDs(),
+	UBOsMutex(new std::mutex()), UBOs(), UBOsGUIDs(),
+	VAOsMutex(new std::mutex()), VAOs(), VAOsGUIDs(),
+	ProgramsMutex(new std::mutex()), Programs(), ProgramsGUIDs(),
+	TextureSDRsMutex(new std::mutex()), TextureSDRs(), TextureSDRsGUIDs(),
+	TextureHDRsMutex(new std::mutex()), TextureHDRs(), TextureHDRsGUIDs(),
+	CubeTextureSDRsMutex(new std::mutex()), CubeTextureSDRs(), CubeTextureSDRsGUIDs(),
+	CubeTextureHDRsMutex(new std::mutex()), CubeTextureHDRs(), CubeTextureHDRsGUIDs(),
+	FBOsMutex(new std::mutex()), FBOs(), FBOsGUIDs(),
+	ContextsMutex(new std::mutex()), Contexts(), ContextsGUIDs()
+{
+	if (!VBOsMutex || !IBOsMutex || !UBOsMutex || !VAOsMutex || !ProgramsMutex || !TextureSDRsMutex || !TextureHDRsMutex || !CubeTextureSDRsMutex || !CubeTextureHDRsMutex || !FBOsMutex || !ContextsMutex)
+	{
+		delete VBOsMutex;
+		VBOsMutex = nullptr;
+		delete IBOsMutex;
+		IBOsMutex = nullptr;
+		delete UBOsMutex;
+		UBOsMutex = nullptr;
+		delete VAOsMutex;
+		VAOsMutex = nullptr;
+		delete ProgramsMutex;
+		ProgramsMutex = nullptr;
+		delete TextureSDRsMutex;
+		TextureSDRsMutex = nullptr;
+		delete TextureHDRsMutex;
+		TextureHDRsMutex = nullptr;
+		delete CubeTextureSDRsMutex;
+		CubeTextureSDRsMutex = nullptr;
+		delete CubeTextureHDRsMutex;
+		CubeTextureHDRsMutex = nullptr;
+		delete FBOsMutex;
+		FBOsMutex = nullptr;
+		delete ContextsMutex;
+		ContextsMutex = nullptr;
+
+		throw nullptr;
+	}
+}
+
+BFW::Rasterizer::Driver::Driver(Driver&& _Other) noexcept :
+	VBOsMutex(new std::mutex()), VBOs(), VBOsGUIDs(),
+	IBOsMutex(new std::mutex()), IBOs(), IBOsGUIDs(),
+	UBOsMutex(new std::mutex()), UBOs(), UBOsGUIDs(),
+	VAOsMutex(new std::mutex()), VAOs(), VAOsGUIDs(),
+	ProgramsMutex(new std::mutex()), Programs(), ProgramsGUIDs(),
+	TextureSDRsMutex(new std::mutex()), TextureSDRs(), TextureSDRsGUIDs(),
+	TextureHDRsMutex(new std::mutex()), TextureHDRs(), TextureHDRsGUIDs(),
+	CubeTextureSDRsMutex(new std::mutex()), CubeTextureSDRs(), CubeTextureSDRsGUIDs(),
+	CubeTextureHDRsMutex(new std::mutex()), CubeTextureHDRs(), CubeTextureHDRsGUIDs(),
+	FBOsMutex(new std::mutex()), FBOs(), FBOsGUIDs(),
+	ContextsMutex(new std::mutex()), Contexts(), ContextsGUIDs()
+{
+	if (!VBOsMutex || !IBOsMutex || !UBOsMutex || !VAOsMutex || !ProgramsMutex || !TextureSDRsMutex || !TextureHDRsMutex || !CubeTextureSDRsMutex || !CubeTextureHDRsMutex || !FBOsMutex || !ContextsMutex)
+	{
+		delete VBOsMutex;
+		VBOsMutex = nullptr;
+		delete IBOsMutex;
+		IBOsMutex = nullptr;
+		delete UBOsMutex;
+		UBOsMutex = nullptr;
+		delete VAOsMutex;
+		VAOsMutex = nullptr;
+		delete ProgramsMutex;
+		ProgramsMutex = nullptr;
+		delete TextureSDRsMutex;
+		TextureSDRsMutex = nullptr;
+		delete TextureHDRsMutex;
+		TextureHDRsMutex = nullptr;
+		delete CubeTextureSDRsMutex;
+		CubeTextureSDRsMutex = nullptr;
+		delete CubeTextureHDRsMutex;
+		CubeTextureHDRsMutex = nullptr;
+		delete FBOsMutex;
+		FBOsMutex = nullptr;
+		delete ContextsMutex;
+		ContextsMutex = nullptr;
+
+		throw nullptr;
+	}
+
+	_Other.VBOsMutex->lock();
+	VBOs = (Trie<SharedPointer<VBOStorage>>&&)(_Other.VBOs);
+	VBOsGUIDs = (Vector<uint64_t>&&)(_Other.VBOsGUIDs);
+	_Other.VBOsMutex->unlock();
+
+	_Other.IBOsMutex->lock();
+	IBOs = (Trie<SharedPointer<IBOStorage>>&&)(_Other.IBOs);
+	IBOsGUIDs = (Vector<uint64_t>&&)(_Other.IBOsGUIDs);
+	_Other.IBOsMutex->unlock();
+
+	_Other.UBOsMutex->lock();
+	UBOs = (Trie<SharedPointer<UBOStorage>>&&)(_Other.UBOs);
+	UBOsGUIDs = (Vector<uint64_t>&&)(_Other.UBOsGUIDs);
+	_Other.UBOsMutex->unlock();
+
+	_Other.VAOsMutex->lock();
+	VAOs = (Trie<SharedPointer<VAOStorage>>&&)(_Other.VAOs);
+	VAOsGUIDs = (Vector<uint64_t>&&)(_Other.VAOsGUIDs);
+	_Other.VAOsMutex->unlock();
+
+	_Other.ProgramsMutex->lock();
+	Programs = (Trie<SharedPointer<ProgramStorage>>&&)(_Other.Programs);
+	ProgramsGUIDs = (Vector<uint64_t>&&)(_Other.ProgramsGUIDs);
+	_Other.ProgramsMutex->unlock();
+
+	_Other.TextureSDRsMutex->lock();
+	TextureSDRs = (Trie<SharedPointer<TextureSDRStorage>>&&)(_Other.TextureSDRs);
+	TextureSDRsGUIDs = (Vector<uint64_t>&&)(_Other.TextureSDRsGUIDs);
+	_Other.TextureSDRsMutex->unlock();
+
+	_Other.TextureHDRsMutex->lock();
+	TextureHDRs = (Trie<SharedPointer<TextureHDRStorage>>&&)(_Other.TextureHDRs);
+	TextureHDRsGUIDs = (Vector<uint64_t>&&)(_Other.TextureHDRsGUIDs);
+	_Other.TextureHDRsMutex->unlock();
+
+	_Other.CubeTextureSDRsMutex->lock();
+	CubeTextureSDRs = (Trie<SharedPointer<CubeTextureSDRStorage>>&&)(_Other.CubeTextureSDRs);
+	CubeTextureSDRsGUIDs = (Vector<uint64_t>&&)(_Other.CubeTextureSDRsGUIDs);
+	_Other.CubeTextureSDRsMutex->unlock();
+
+	_Other.CubeTextureHDRsMutex->lock();
+	CubeTextureHDRs = (Trie<SharedPointer<CubeTextureHDRStorage>>&&)(_Other.CubeTextureHDRs);
+	CubeTextureHDRsGUIDs = (Vector<uint64_t>&&)(_Other.CubeTextureHDRsGUIDs);
+	_Other.CubeTextureHDRsMutex->unlock();
+
+	_Other.FBOsMutex->lock();
+	FBOs = (Trie<SharedPointer<FBOStorage>>&&)(_Other.FBOs);
+	FBOsGUIDs = (Vector<uint64_t>&&)(_Other.FBOsGUIDs);
+	_Other.FBOsMutex->unlock();
+
+	_Other.ContextsMutex->lock();
+	Contexts = (Trie<SharedPointer<ContextStorage>>&&)(_Other.Contexts);
+	ContextsGUIDs = (Vector<uint64_t>&&)(_Other.ContextsGUIDs);
+	_Other.ContextsMutex->unlock();
+}
+
+BFW::Rasterizer::Driver::~Driver()
+{
+	Vector<Vector<uint64_t>> _GUIDs = { VBOsGUIDs, IBOsGUIDs, UBOsGUIDs, VAOsGUIDs, ProgramsGUIDs, TextureSDRsGUIDs, TextureHDRsGUIDs, CubeTextureSDRsGUIDs, CubeTextureHDRsGUIDs, FBOsGUIDs, ContextsGUIDs };
+
+	for (size_t _Type = 0; _Type < _GUIDs.GetSize(); _Type++)
+	{
+		for (size_t _Index = 0; _Index < _GUIDs[_Type].GetSize(); _Index++)
+		{
+			GUID::Release(_GUIDs[_Type][_Index]);
+		}
+	}
+
+	delete VBOsMutex;
+	delete IBOsMutex;
+	delete UBOsMutex;
+	delete VAOsMutex;
+	delete ProgramsMutex;
+	delete TextureSDRsMutex;
+	delete TextureHDRsMutex;
+	delete CubeTextureSDRsMutex;
+	delete CubeTextureHDRsMutex;
+	delete FBOsMutex;
+	delete ContextsMutex;
+}
+
 BFW::Rasterizer::Driver& BFW::Rasterizer::Driver::operator= (Driver&& _Other) noexcept
 {
 	if (this == &_Other)
@@ -6208,18 +6241,6 @@ BFW::Rasterizer::Driver& BFW::Rasterizer::Driver::operator= (Driver&& _Other) no
 	_Other.ContextsMutex->unlock();
 
 	return *this;
-}
-
-const bool BFW::Rasterizer::Driver::GetLastError()
-{
-	if ((ContextStorage*)(BoundContext) == nullptr)
-	{
-		return true;
-	}
-
-	bool _Result = LastError;
-	LastError = false;
-	return _Result;
 }
 
 #ifdef __GNUC__

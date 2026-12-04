@@ -95,7 +95,7 @@ namespace BFW
 					return true;
 				}
 
-				return Owner->CheckContextOwnership(_Context);
+				return ((Storage<Context>*)(Owner))->CheckContextOwnership(_Context);
 			}
 
 			Storage& operator= (const Storage& _Other)
