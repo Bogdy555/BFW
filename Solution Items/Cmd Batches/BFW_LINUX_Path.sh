@@ -1,5 +1,5 @@
 #!/bin/bash
 
 if [ -z "$SolutionDir" ]; then
-	SolutionDir=/mnt/c/Users/Bogdan/source/repos/BFW/
+	SolutionDir=/mnt/c/Users/$(cmd.exe /c echo %USERNAME% | tr -d '\r\n')/source/repos/BFW/
 fi

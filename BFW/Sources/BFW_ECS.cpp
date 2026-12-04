@@ -1187,11 +1187,6 @@ void BFW::ECS::ScriptComponent::OnStop(Entity& _Entity, RunTime::Application& _A
 
 const BFW::Assets::Json BFW::ECS::ScriptComponent::Serialize() const
 {
-	if (!ScriptLibName.size())
-	{
-		return Assets::Json();
-	}
-
 	Assets::Json _Result;
 
 	_Result.SetObject();

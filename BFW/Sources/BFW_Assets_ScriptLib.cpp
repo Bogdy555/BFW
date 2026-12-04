@@ -310,6 +310,19 @@ const bool BFW::Assets::ScriptLib::Load(const FileContent& _FileContent, const B
 
 const bool BFW::Assets::ScriptLib::Start()
 {
+	if (!Lib.size())
+	{
+		return false;
+	}
+
+	for (size_t _Index = 0; _Index < NameSpaces.GetSize(); _Index++)
+	{
+		if (!NameSpaces[_Index].size())
+		{
+			return false;
+		}
+	}
+
 #ifdef BFW_WINDOWS_PLATFORM
 
 	if (Handle)

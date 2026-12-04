@@ -429,7 +429,7 @@ void BFW::Rasterizer::VertexArray::AttributePointer(const size_t _Index, const V
 {
 	Vector<size_t> _Sizes = { 4, 1, 1, 2, 2, 4, 4, 8, 8 };
 
-	if (!_Entry.VBO || !_Entry.Count || _Entry.Count > 4 || _Entry.DataType > _64BitUnsignedIntDataType || _Entry.Stride < _Entry.Offset + _Entry.Count * _Sizes[_Entry.DataType] || _Entry.VBO->DataVector.GetSize() % _Entry.Stride != 0)
+	if (!_Entry.VBO || !_Entry.Count || _Entry.Count > 4 || _Entry.DataType > _64BitUnsignedIntDataType || _Entry.Stride < _Entry.Offset + _Entry.Count * _Sizes[_Entry.DataType])
 	{
 		LastError = true;
 		return;
@@ -3768,6 +3768,348 @@ BFW::Rasterizer::VAOStorage& BFW::Rasterizer::VAOStorage::operator= (VAOStorage&
 
 
 
+#ifdef BFW_WINDOWS_PLATFORM
+
+BFW::Rasterizer::ProgramStorage::ProgramStorage(ContextStorage* _Owner) : Storage<Program>(_Owner), Handle(NULL)
+{
+
+}
+
+#endif
+
+#ifdef BFW_LINUX_PLATFORM
+
+BFW::Rasterizer::ProgramStorage::ProgramStorage(ContextStorage* _Owner) : Storage<Program>(_Owner), Handle(nullptr)
+{
+
+}
+
+#endif
+
+#ifdef BFW_ESP32_PLATFORM
+
+BFW::Rasterizer::ProgramStorage::ProgramStorage(ContextStorage* _Owner) : Storage<Program>(_Owner), Handle()
+{
+
+}
+
+#endif
+
+#ifdef BFW_WINDOWS_PLATFORM
+
+BFW::Rasterizer::ProgramStorage::ProgramStorage(const ProgramStorage& _Other) : Storage<Program>(_Other), Handle(NULL)
+{
+
+}
+
+#endif
+
+#ifdef BFW_LINUX_PLATFORM
+
+BFW::Rasterizer::ProgramStorage::ProgramStorage(const ProgramStorage& _Other) : Storage<Program>(_Other), Handle(nullptr)
+{
+
+}
+
+#endif
+
+#ifdef BFW_ESP32_PLATFORM
+
+BFW::Rasterizer::ProgramStorage::ProgramStorage(const ProgramStorage& _Other) : Storage<Program>(_Other), Handle()
+{
+
+}
+
+#endif
+
+#ifdef BFW_WINDOWS_PLATFORM
+
+BFW::Rasterizer::ProgramStorage::ProgramStorage(ProgramStorage&& _Other) noexcept : Storage<Program>((Storage&&)(_Other)), Handle(_Other.Handle)
+{
+	_Other.Handle = NULL;
+}
+
+#endif
+
+#ifdef BFW_LINUX_PLATFORM
+
+BFW::Rasterizer::ProgramStorage::ProgramStorage(ProgramStorage&& _Other) noexcept : Storage<Program>((Storage&&)(_Other)), Handle(_Other.Handle)
+{
+	_Other.Handle = nullptr;
+}
+
+#endif
+
+#ifdef BFW_ESP32_PLATFORM
+
+BFW::Rasterizer::ProgramStorage::ProgramStorage(ProgramStorage&& _Other) noexcept : Storage<Program>((Storage&&)(_Other)), Handle((Trie<void*>&&)(_Other.Handle))
+{
+
+}
+
+#endif
+
+BFW::Rasterizer::ProgramStorage::~ProgramStorage()
+{
+	Unload();
+}
+
+BFW::Rasterizer::ProgramStorage& BFW::Rasterizer::ProgramStorage::operator= (const ProgramStorage& _Other)
+{
+	throw nullptr;
+}
+
+#ifdef BFW_WINDOWS_PLATFORM
+
+BFW::Rasterizer::ProgramStorage& BFW::Rasterizer::ProgramStorage::operator= (ProgramStorage&& _Other) noexcept
+{
+	if (this == &_Other)
+	{
+		return *this;
+	}
+
+	Storage<Program>::operator=((Storage&&)(_Other));
+	Handle = _Other.Handle;
+
+	_Other.Handle = NULL;
+
+	return *this;
+}
+
+#endif
+
+#ifdef BFW_LINUX_PLATFORM
+
+BFW::Rasterizer::ProgramStorage& BFW::Rasterizer::ProgramStorage::operator= (ProgramStorage&& _Other) noexcept
+{
+	if (this == &_Other)
+	{
+		return *this;
+	}
+
+	Storage<Program>::operator=((Storage&&)(_Other));
+	Handle = _Other.Handle;
+
+	_Other.Handle = nullptr;
+
+	return *this;
+}
+
+#endif
+
+#ifdef BFW_ESP32_PLATFORM
+
+BFW::Rasterizer::ProgramStorage& BFW::Rasterizer::ProgramStorage::operator= (ProgramStorage&& _Other) noexcept
+{
+	if (this == &_Other)
+	{
+		return *this;
+	}
+
+	Storage<Program>::operator=((Storage&&)(_Other));
+	Handle = (Trie<void*>&&)(_Other.Handle);
+
+	return *this;
+}
+
+#endif
+
+#ifdef BFW_WINDOWS_PLATFORM
+
+const bool BFW::Rasterizer::ProgramStorage::Load(const BFW_CHAR_TYPE* _Lib)
+{
+	Unload();
+
+	if (!_Lib || _Lib[0] == BFW_STRING_PREFIX('\0'))
+	{
+		return false;
+	}
+
+	Handle = LoadLibrary(_Lib);
+
+	if (!Handle)
+	{
+		return false;
+	}
+
+	return true;
+}
+
+#endif
+
+#ifdef BFW_LINUX_PLATFORM
+
+const bool BFW::Rasterizer::ProgramStorage::Load(const BFW_CHAR_TYPE* _Lib)
+{
+	Unload();
+
+	if (!_Lib || _Lib[0] == BFW_STRING_PREFIX('\0'))
+	{
+		return false;
+	}
+
+	BFW_CHAR_TYPE_A _Path[PATH_MAX];
+
+	size_t _Length = readlink("/proc/self/exe", _Path, PATH_MAX - 1);
+
+	if (_Length == std::numeric_limits<size_t>::max())
+	{
+		return false;
+	}
+
+	_Path[_Length] = '\0';
+
+	try
+	{
+		if (std::filesystem::weakly_canonical(std::filesystem::absolute(_Lib)).lexically_normal() == std::filesystem::weakly_canonical(std::filesystem::absolute(_Path)).lexically_normal())
+		{
+			Handle = dlsym(nullptr, RTLD_LAZY);
+		}
+		else
+		{
+			Handle = dlsym(_Lib, RTLD_LAZY);
+		}
+	}
+	catch (...)
+	{
+		return false;
+	}
+
+	if (!Handle)
+	{
+		return false;
+	}
+
+	return true;
+}
+
+#endif
+
+#ifdef BFW_ESP32_PLATFORM
+
+const bool BFW::Rasterizer::ProgramStorage::Load(const BFW_CHAR_TYPE* _Lib)
+{
+	Unload();
+
+	if (!_Lib || _Lib[0] == BFW_STRING_PREFIX('\0'))
+	{
+		return false;
+	}
+
+	Handle = BFW::MultiProcessing::LoadLibrary(_Lib);
+
+	return true;
+}
+
+#endif
+
+#ifdef BFW_WINDOWS_PLATFORM
+
+const BFW::Rasterizer::Program* BFW::Rasterizer::ProgramStorage::GetProgramData(const BFW_CHAR_TYPE* _NameSpace)
+{
+	if (!_NameSpace || _NameSpace[0] == BFW_STRING_PREFIX('\0') || !Handle)
+	{
+		return nullptr;
+	}
+
+	bool _Error = false;
+
+	const Program* _Result = (const Program*)(GetProcAddress(Handle, BFW_MACHINE_TO_UTF8(_NameSpace, &_Error).c_str()));
+
+	if (_Error)
+	{
+		return nullptr;
+	}
+
+	return _Result;
+}
+
+#endif
+
+#ifdef BFW_LINUX_PLATFORM
+
+const BFW::Rasterizer::Program* BFW::Rasterizer::ProgramStorage::GetProgramData(const BFW_CHAR_TYPE* _NameSpace)
+{
+	if (!_NameSpace || _NameSpace[0] == BFW_STRING_PREFIX('\0') || !Handle)
+	{
+		return nullptr;
+	}
+
+	bool _Error = false;
+
+	const Program* _Result = (const Program*)(dlsym(Handle, BFW_MACHINE_TO_UTF8(_NameSpace, &_Error).c_str()));
+
+	if (_Error)
+	{
+		return nullptr;
+	}
+
+	return _Result;
+}
+
+#endif
+
+#ifdef BFW_ESP32_PLATFORM
+
+const BFW::Rasterizer::Program* BFW::Rasterizer::ProgramStorage::GetProgramData(const BFW_CHAR_TYPE* _NameSpace)
+{
+	if (!_NameSpace || _NameSpace[0] == BFW_STRING_PREFIX('\0'))
+	{
+		return nullptr;
+	}
+
+	const Program** _Result = (const Program**)(Handle.GetData(_NameSpace));
+
+	if (!_Result)
+	{
+		return nullptr;
+	}
+
+	return *_Result;
+}
+
+#endif
+
+#ifdef BFW_WINDOWS_PLATFORM
+
+void BFW::Rasterizer::ProgramStorage::Unload()
+{
+	if (Handle)
+	{
+		*Data = Program();
+		FreeLibrary(Handle);
+		Handle = NULL;
+	}
+}
+
+#endif
+
+#ifdef BFW_LINUX_PLATFORM
+
+void BFW::Rasterizer::ProgramStorage::Unload()
+{
+	if (Handle)
+	{
+		*Data = Program();
+		dlclose(Handle);
+		Handle = nullptr;
+	}
+}
+
+#endif
+
+#ifdef BFW_ESP32_PLATFORM
+
+void BFW::Rasterizer::ProgramStorage::Unload()
+{
+	*Data = Program();
+	Handle = Trie<void*>();
+}
+
+#endif
+
+
+
 BFW::Rasterizer::FBOStorage::FBOStorage(ContextStorage* _Owner) : Storage<FrameBuffer>(_Owner), ColorSDR(), ColorHDR(), Depth()
 {
 
@@ -4656,19 +4998,106 @@ void BFW::Rasterizer::Driver::BindProgram(const uint64_t _GUID)
 	ProgramsMutex->unlock();
 }
 
-void BFW::Rasterizer::Driver::LinkProgram(const Program& _Program, const uint64_t _GUID)
+void BFW::Rasterizer::Driver::LinkProgram(const Program& _ProgramData, const uint64_t _GUID)
 {
-	...;
+	if (!(ContextStorage*)(BoundContext))
+	{
+		LastError = true;
+		return;
+	}
+
+	ProgramsMutex->lock();
+
+	SharedPointer<ProgramStorage>* _Program = Programs.GetData(BFW_TO_STRING(_GUID).c_str());
+
+	if (!_Program || !(*_Program)->CheckContextOwnership((ContextStorage*)(BoundContext)))
+	{
+		ProgramsMutex->unlock();
+		LastError = true;
+		return;
+	}
+
+	(*_Program)->Mutex->lock();
+	(*_Program)->Unload();
+	*(*_Program)->Data = _ProgramData;
+	(*_Program)->Mutex->unlock();
+
+	ProgramsMutex->unlock();
 }
 
 void BFW::Rasterizer::Driver::LinkProgram(const BFW_CHAR_TYPE* _Lib, const BFW_CHAR_TYPE* _NameSpace, const uint64_t _GUID)
 {
-	...;
+	if (!(ContextStorage*)(BoundContext))
+	{
+		LastError = true;
+		return;
+	}
+
+	ProgramsMutex->lock();
+
+	SharedPointer<ProgramStorage>* _Program = Programs.GetData(BFW_TO_STRING(_GUID).c_str());
+
+	if (!_Program || !(*_Program)->CheckContextOwnership((ContextStorage*)(BoundContext)))
+	{
+		ProgramsMutex->unlock();
+		LastError = true;
+		return;
+	}
+
+	(*_Program)->Mutex->lock();
+
+	if (!(*_Program)->Load(_Lib))
+	{
+		(*_Program)->Mutex->unlock();
+		ProgramsMutex->unlock();
+		LastError = true;
+		return;
+	}
+
+	const Program* _ProgramData = (*_Program)->GetProgramData(_NameSpace);
+
+	if (!_ProgramData)
+	{
+		(*_Program)->Unload();
+		(*_Program)->Mutex->unlock();
+		ProgramsMutex->unlock();
+		LastError = true;
+		return;
+	}
+
+	*(*_Program)->Data = *_ProgramData;
+
+	(*_Program)->Mutex->unlock();
+
+	ProgramsMutex->unlock();
 }
 
 const bool BFW::Rasterizer::Driver::ValidateProgram(const uint64_t _GUID)
 {
-	...;
+	if (!(ContextStorage*)(BoundContext))
+	{
+		LastError = true;
+		return false;
+	}
+
+	ProgramsMutex->lock();
+
+	SharedPointer<ProgramStorage>* _Program = Programs.GetData(BFW_TO_STRING(_GUID).c_str());
+
+	if (!_Program || !(*_Program)->CheckContextOwnership((ContextStorage*)(BoundContext)))
+	{
+		ProgramsMutex->unlock();
+		LastError = true;
+		return false;
+	}
+
+	(*_Program)->Mutex->lock();
+	bool _Result = (*_Program)->Data->IsValid();
+	(*_Program)->Mutex->unlock();
+
+	ProgramsMutex->unlock();
+
+	return _Result;
 }
 
 void BFW::Rasterizer::Driver::Uniform1f(const BFW_CHAR_TYPE_A* _Name, const float _XVal)

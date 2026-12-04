@@ -658,6 +658,47 @@ namespace BFW
 
 		};
 
+		class BFW_API ProgramStorage : public Storage<Program>
+		{
+
+		public:
+
+			ProgramStorage(ContextStorage* _Owner = nullptr);
+			ProgramStorage(const ProgramStorage& _Other);
+			ProgramStorage(ProgramStorage&& _Other) noexcept;
+			~ProgramStorage();
+
+			ProgramStorage& operator= (const ProgramStorage& _Other);
+			ProgramStorage& operator= (ProgramStorage&& _Other) noexcept;
+
+		private:
+
+			friend Driver;
+
+#ifdef BFW_WINDOWS_PLATFORM
+
+			HMODULE Handle;
+
+#endif
+
+#ifdef BFW_LINUX_PLATFORM
+
+			void* Handle;
+
+#endif
+
+#ifdef BFW_ESP32_PLATFORM
+
+			Trie<void*> Handle;
+
+#endif
+
+			const bool Load(const BFW_CHAR_TYPE* _Lib);
+			const Program* GetProgramData(const BFW_CHAR_TYPE* _NameSpace);
+			void Unload();
+
+		};
+
 		class BFW_API FBOStorage : public Storage<FrameBuffer>
 		{
 
@@ -747,7 +788,7 @@ namespace BFW
 			const uint64_t GenerateProgram();
 			void DeleteProgram(const uint64_t _GUID);
 			void BindProgram(const uint64_t _GUID);
-			void LinkProgram(const Program& _Program, const uint64_t _GUID);
+			void LinkProgram(const Program& _ProgramData, const uint64_t _GUID);
 			void LinkProgram(const BFW_CHAR_TYPE* _Lib, const BFW_CHAR_TYPE* _NameSpace, const uint64_t _GUID);
 			const bool ValidateProgram(const uint64_t _GUID);
 
