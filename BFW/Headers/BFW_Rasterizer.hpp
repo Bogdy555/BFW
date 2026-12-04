@@ -755,8 +755,6 @@ namespace BFW
 
 		public:
 
-			void Reboot();
-
 			const uint64_t GenerateVertexBuffer();
 			void DeleteVertexBuffer(const uint64_t _GUID);
 			void BindVertexBuffer(const uint64_t _GUID);
@@ -874,11 +872,11 @@ namespace BFW
 
 			Driver();
 			Driver(const Driver& _Other) = delete;
-			Driver(Driver&& _Other) noexcept;
+			Driver(Driver&& _Other) noexcept = delete;
 			~Driver();
 
 			Driver& operator= (const Driver& _Other) = delete;
-			Driver& operator= (Driver&& _Other) noexcept;
+			Driver& operator= (Driver&& _Other) noexcept = delete;
 
 			std::mutex* VBOsMutex;
 			Trie<SharedPointer<VBOStorage>> VBOs;
