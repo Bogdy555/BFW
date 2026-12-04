@@ -566,7 +566,7 @@ namespace BFW
 
 		public:
 
-			Context(const Context* _Parent = nullptr);
+			Context();
 			Context(const Context& _Other);
 			Context(Context&& _Other) noexcept;
 			~Context();
@@ -608,8 +608,6 @@ namespace BFW
 			const Vector<Shape> ClippingPass(const uint8_t _ShapeType, Vector<Shape>& _Shapes);
 			const Vector<bool> CullingPass(const uint8_t _ShapeType, const Vector<Shape>& _Shapes);
 			void RasterizingPass(const uint8_t _ShapeType, const Vector<Shape>& _Shapes, const Vector<bool>& _ValidShapes, const Program& _Program, const Vector<const void*>& _UniformBuffers, FrameBuffer& _FBO, const size_t _Instance);
-
-			const Context* Parent;
 
 			Math::Vec4 ClearColorValue;
 			float ClearDepthValue;
@@ -925,6 +923,9 @@ namespace BFW
 			std::mutex* ContextsMutex;
 			Trie<SharedPointer<ContextStorage>> Contexts;
 			Vector<uint64_t> ContextsGUIDs;
+
+			std::mutex* ShareGroupsMutex;
+			Vector<ShareGroup> ShareGroups;
 
 		};
 

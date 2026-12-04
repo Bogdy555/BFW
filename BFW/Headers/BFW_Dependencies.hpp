@@ -262,6 +262,8 @@ namespace BFW
 
 		class BFW_API Context;
 
+		typedef Vector<Context*> ShareGroup;
+
 		typedef const Math::Vec4 (*VertexShaderFnc)(const void* _Vertex, const uint32_t _VertexID, void* _Varyings, void* _Flats, const Trie<Uniform, BFW_CHAR_TYPE_A>& _Uniforms, const Vector<const void*>& _UniformBuffers, const Context& _Context, const size_t _Instance);
 
 		typedef void (*GeometryShaderFnc)(const Shape& _Shape, GeometryShaderOutput& _Output, const Trie<Uniform, BFW_CHAR_TYPE_A>& _Uniforms, const Vector<const void*>& _UniformBuffers, const Context& _Context, const size_t _Instance);

@@ -83,19 +83,43 @@ namespace BFW
 				delete Mutex;
 			}
 
-			const bool CheckContextOwnership(const ContextStorage* _Context) const
+			const bool CheckContextOwnership(const ContextStorage* _BoundContext, const Vector<ShareGroup>& _ShareGroups) const
 			{
-				if (!Owner || !_Context)
+				if (!Owner || !_BoundContext)
 				{
 					return false;
 				}
 
-				if (_Context == Owner)
+				for (size_t _Group = 0; _Group < _ShareGroups.GetSize(); _Group++)
 				{
-					return true;
+					bool _Found = false;
+
+					for (size_t _Index = 0; _Index < _ShareGroups[_Group].GetSize(); _Index++)
+					{
+						if ((Storage<Context>*)(Owner)->Data == _ShareGroups[_Group][_Index])
+						{
+							_Found = true;
+							break;
+						}
+					}
+
+					if (!_Found)
+					{
+						continue;
+					}
+
+					for (size_t _Index = 0; _Index < _ShareGroups[_Group].GetSize(); _Index++)
+					{
+						if ((Storage<Context>*)(_BoundContext)->Data == _ShareGroups[_Group][_Index])
+						{
+							return true;
+						}
+					}
+
+					break;
 				}
 
-				return ((Storage<Context>*)(Owner))->CheckContextOwnership(_Context);
+				return false;
 			}
 
 			Storage& operator= (const Storage& _Other)
