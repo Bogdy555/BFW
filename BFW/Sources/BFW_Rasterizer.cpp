@@ -16,9 +16,6 @@
 
 
 static thread_local bool LastError = false;
-
-
-
 static thread_local BFW::SharedPointer<BFW::Rasterizer::VBOStorage> BoundVBO;
 static thread_local BFW::SharedPointer<BFW::Rasterizer::UBOStorage> BoundUBO;
 static thread_local BFW::SharedPointer<BFW::Rasterizer::VAOStorage> BoundVAO;
