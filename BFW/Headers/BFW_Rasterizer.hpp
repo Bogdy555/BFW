@@ -718,6 +718,8 @@ namespace BFW
 
 			SharedPointer<TextureSDRStorage> ColorSDR;
 			SharedPointer<TextureHDRStorage> ColorHDR;
+			SharedPointer<CubeTextureSDRStorage> CubeColorSDR;
+			SharedPointer<CubeTextureHDRStorage> CubeColorHDR;
 			SharedPointer<TextureHDRStorage> Depth;
 
 		};
