@@ -83,6 +83,21 @@ namespace BFW
 				delete Mutex;
 			}
 
+			const bool CheckContextOwnership(const ContextStorage* _Context) const
+			{
+				if (!Owner || !_Context)
+				{
+					return false;
+				}
+
+				if (_Context == Owner)
+				{
+					return true;
+				}
+
+				return Owner->CheckContextOwnership(_Context);
+			}
+
 			Storage& operator= (const Storage& _Other)
 			{
 				throw nullptr;
@@ -114,21 +129,6 @@ namespace BFW
 			Type* Data;
 			std::mutex* Mutex;
 			ContextStorage* Owner;
-
-			const bool CheckContextOwnership(const ContextStorage* _Context) const
-			{
-				if (!Owner || !_Context)
-				{
-					return false;
-				}
-
-				if (_Context == Owner)
-				{
-					return true;
-				}
-
-				return Owner->CheckContextOwnership(_Context);
-			}
 
 		};
 

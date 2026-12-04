@@ -3963,11 +3963,11 @@ const bool BFW::Rasterizer::ProgramStorage::Load(const BFW_CHAR_TYPE* _Lib)
 	{
 		if (std::filesystem::weakly_canonical(std::filesystem::absolute(_Lib)).lexically_normal() == std::filesystem::weakly_canonical(std::filesystem::absolute(_Path)).lexically_normal())
 		{
-			Handle = dlsym(nullptr, RTLD_LAZY);
+			Handle = dlopen(nullptr, RTLD_LAZY);
 		}
 		else
 		{
-			Handle = dlsym(_Lib, RTLD_LAZY);
+			Handle = dlopen(_Lib, RTLD_LAZY);
 		}
 	}
 	catch (...)
