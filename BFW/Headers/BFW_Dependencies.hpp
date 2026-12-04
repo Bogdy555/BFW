@@ -264,11 +264,11 @@ namespace BFW
 
 		typedef Vector<Context*> ShareGroup;
 
-		typedef const Math::Vec4 (*VertexShaderFnc)(const void* _Vertex, const uint32_t _VertexID, void* _Varyings, void* _Flats, const Trie<Uniform, BFW_CHAR_TYPE_A>& _Uniforms, const Vector<const void*>& _UniformBuffers, const Context& _Context, const size_t _Instance);
+		typedef const Math::Vec4 (*VertexShaderFnc)(const void* _Vertex, const uint32_t _VertexID, void* _Varyings, void* _Flats, const Trie<Uniform, BFW_CHAR_TYPE_A>& _Uniforms, const Vector<const void*>& _UniformBuffers, const Context& _Context, const Vector<ShareGroup>& _ShareGroups, const size_t _Instance);
 
-		typedef void (*GeometryShaderFnc)(const Shape& _Shape, GeometryShaderOutput& _Output, const Trie<Uniform, BFW_CHAR_TYPE_A>& _Uniforms, const Vector<const void*>& _UniformBuffers, const Context& _Context, const size_t _Instance);
+		typedef void (*GeometryShaderFnc)(const Shape& _Shape, GeometryShaderOutput& _Output, const Trie<Uniform, BFW_CHAR_TYPE_A>& _Uniforms, const Vector<const void*>& _UniformBuffers, const Context& _Context, const Vector<ShareGroup>& _ShareGroups, const size_t _Instance);
 
-		typedef const bool (*FragmentShaderFnc)(const void* _Varyings, const void* _Flats, const Math::Vec4& _FragCoord, const bool _FrontFacing, Math::Vec4& _Color, float& _Depth, const Trie<Uniform, BFW_CHAR_TYPE_A>& _Uniforms, const Vector<const void*>& _UniformBuffers, const Context& _Context, const size_t _Instance);
+		typedef const bool (*FragmentShaderFnc)(const void* _Varyings, const void* _Flats, const Math::Vec4& _FragCoord, const bool _FrontFacing, Math::Vec4& _Color, float& _Depth, const Trie<Uniform, BFW_CHAR_TYPE_A>& _Uniforms, const Vector<const void*>& _UniformBuffers, const Context& _Context, const Vector<ShareGroup>& _ShareGroups, const size_t _Instance);
 
 		typedef Storage<VertexBuffer> VBOStorage;
 

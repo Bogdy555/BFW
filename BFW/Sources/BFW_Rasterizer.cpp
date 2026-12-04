@@ -2454,7 +2454,7 @@ void BFW::Rasterizer::Context::ClearDepth(FrameBuffer& _FBO)
 	}
 }
 
-void BFW::Rasterizer::Context::DrawArrays(const uint8_t _ShapeType, const uint32_t _First, const size_t _Count, const size_t _InstanceCount, const VertexArray& _VAO, const Program& _Program, FrameBuffer& _FBO)
+void BFW::Rasterizer::Context::DrawArrays(const uint8_t _ShapeType, const uint32_t _First, const size_t _Count, const size_t _InstanceCount, const VertexArray& _VAO, const Program& _Program, FrameBuffer& _FBO, const Vector<ShareGroup>& _ShareGroups)
 {
 	if (_ShapeType > _TriangleFanShapeType || _InstanceCount < 1 || !_Program.IsValid() || !_FBO.IsValid())
 	{
@@ -2488,10 +2488,10 @@ void BFW::Rasterizer::Context::DrawArrays(const uint8_t _ShapeType, const uint32
 
 	for (size_t _Instance = 0; _Instance < _InstanceCount; _Instance++)
 	{
-		Trie<Vertex> _Vertices = VertexPass(_VAO, _IBO, _First, _Program, _UniformBuffers, _Instance);
+		Trie<Vertex> _Vertices = VertexPass(_VAO, _IBO, _First, _Program, _UniformBuffers, _Instance, _ShareGroups);
 
 		uint8_t _NewShapeType = _ShapeType;
-		Vector<Shape> _Shapes = GeometryPass(_ShapeType, _NewShapeType, _Vertices, _IBO, _Program, _UniformBuffers, _Instance);
+		Vector<Shape> _Shapes = GeometryPass(_ShapeType, _NewShapeType, _Vertices, _IBO, _Program, _UniformBuffers, _Instance, _ShareGroups);
 
 		if (LastError)
 		{
@@ -2502,11 +2502,11 @@ void BFW::Rasterizer::Context::DrawArrays(const uint8_t _ShapeType, const uint32
 
 		Vector<bool> _ValidShapes = CullingPass(_NewShapeType, _Shapes);
 
-		RasterizingPass(_NewShapeType, _Shapes, _ValidShapes, _Program, _UniformBuffers, _FBO, _Instance);
+		RasterizingPass(_NewShapeType, _Shapes, _ValidShapes, _Program, _UniformBuffers, _FBO, _Instance, _ShareGroups);
 	}
 }
 
-void BFW::Rasterizer::Context::DrawElements(const uint8_t _ShapeType, const size_t _Count, const void* _Indices, const size_t _InstanceCount, const VertexArray& _VAO, const Program& _Program, FrameBuffer& _FBO)
+void BFW::Rasterizer::Context::DrawElements(const uint8_t _ShapeType, const size_t _Count, const void* _Indices, const size_t _InstanceCount, const VertexArray& _VAO, const Program& _Program, FrameBuffer& _FBO, const Vector<ShareGroup>& _ShareGroups)
 {
 	if (_ShapeType > _TriangleFanShapeType ||
 		(size_t)(_Indices) % 4 != 0 ||
@@ -2556,10 +2556,10 @@ void BFW::Rasterizer::Context::DrawElements(const uint8_t _ShapeType, const size
 
 	for (size_t _Instance = 0; _Instance < _InstanceCount; _Instance++)
 	{
-		Trie<Vertex> _Vertices = VertexPass(_VAO, _IBO, 0, _Program, _UniformBuffers, _Instance);
+		Trie<Vertex> _Vertices = VertexPass(_VAO, _IBO, 0, _Program, _UniformBuffers, _Instance, _ShareGroups);
 
 		uint8_t _NewShapeType = _ShapeType;
-		Vector<Shape> _Shapes = GeometryPass(_ShapeType, _NewShapeType, _Vertices, _IBO, _Program, _UniformBuffers, _Instance);
+		Vector<Shape> _Shapes = GeometryPass(_ShapeType, _NewShapeType, _Vertices, _IBO, _Program, _UniformBuffers, _Instance, _ShareGroups);
 
 		if (LastError)
 		{
@@ -2570,38 +2570,84 @@ void BFW::Rasterizer::Context::DrawElements(const uint8_t _ShapeType, const size
 
 		Vector<bool> _ValidShapes = CullingPass(_NewShapeType, _Shapes);
 
-		RasterizingPass(_NewShapeType, _Shapes, _ValidShapes, _Program, _UniformBuffers, _FBO, _Instance);
+		RasterizingPass(_NewShapeType, _Shapes, _ValidShapes, _Program, _UniformBuffers, _FBO, _Instance, _ShareGroups);
 	}
 }
 
-const BFW::Math::Vec4 BFW::Rasterizer::Context::Sample(const uint64_t _GUID, const Math::Vec2& _TextureCoords, const float _MipLevel) const
+const BFW::Math::Vec4 BFW::Rasterizer::Context::Sample(const uint64_t _GUID, const Vector<ShareGroup>& _ShareGroups, const Math::Vec2& _TextureCoords, const float _MipLevel) const
 {
-	if (!Textures.GetData(BFW_TO_STRING(_GUID).c_str()))
+	for (size_t _Group = 0; _Group < _ShareGroups.GetSize(); _Group++)
 	{
-		if (!Parent)
+		bool _Found = false;
+
+		for (size_t _Index = 0; _Index < _ShareGroups[_Group].GetSize(); _Index++)
 		{
-			return Math::Vec4(0.0f, 0.0f, 0.0f, 1.0f);
+			if (this == _ShareGroups[_Group][_Index])
+			{
+				_Found = true;
+				break;
+			}
 		}
 
-		return Parent->Sample(_GUID, _TextureCoords, _MipLevel);
+		if (!_Found)
+		{
+			continue;
+		}
+
+		for (size_t _Index = 0; _Index < _ShareGroups[_Group].GetSize(); _Index++)
+		{
+			const Texture** _Texture = _ShareGroups[_Group][_Index]->Textures.GetData(BFW_TO_STRING(_GUID).c_str());
+
+			if (!_Texture)
+			{
+				continue;
+			}
+
+			return (*_Texture)->Sample(_TextureCoords, _MipLevel);
+		}
+
+		break;
 	}
 
-	return Textures[BFW_TO_STRING(_GUID).c_str()]->Sample(_TextureCoords, _MipLevel);
+	return Math::Vec4(0.0f, 0.0f, 0.0f, 1.0f);
 }
 
-const BFW::Math::Vec4 BFW::Rasterizer::Context::Sample(const uint64_t _GUID, const Math::Vec3& _Direction, const float _MipLevel) const
+const BFW::Math::Vec4 BFW::Rasterizer::Context::Sample(const uint64_t _GUID, const Vector<ShareGroup>& _ShareGroups, const Math::Vec3& _Direction, const float _MipLevel) const
 {
-	if (!CubeTextures.GetData(BFW_TO_STRING(_GUID).c_str()))
+	for (size_t _Group = 0; _Group < _ShareGroups.GetSize(); _Group++)
 	{
-		if (!Parent)
+		bool _Found = false;
+
+		for (size_t _Index = 0; _Index < _ShareGroups[_Group].GetSize(); _Index++)
 		{
-			return Math::Vec4(0.0f, 0.0f, 0.0f, 1.0f);
+			if (this == _ShareGroups[_Group][_Index])
+			{
+				_Found = true;
+				break;
+			}
 		}
 
-		return Parent->Sample(_GUID, _Direction, _MipLevel);
+		if (!_Found)
+		{
+			continue;
+		}
+
+		for (size_t _Index = 0; _Index < _ShareGroups[_Group].GetSize(); _Index++)
+		{
+			const CubeTexture** _Texture = _ShareGroups[_Group][_Index]->CubeTextures.GetData(BFW_TO_STRING(_GUID).c_str());
+
+			if (!_Texture)
+			{
+				continue;
+			}
+
+			return (*_Texture)->Sample(_Direction, _MipLevel);
+		}
+
+		break;
 	}
 
-	return CubeTextures[BFW_TO_STRING(_GUID).c_str()]->Sample(_Direction, _MipLevel);
+	return Math::Vec4(0.0f, 0.0f, 0.0f, 1.0f);
 }
 
 void BFW::Rasterizer::Context::SetClearColorValue(const float _XVal, const float _YVal, const float _ZVal, const float _WVal)
@@ -2858,7 +2904,7 @@ BFW::Rasterizer::Context& BFW::Rasterizer::Context::operator= (Context&& _Other)
 	return *this;
 }
 
-const BFW::Trie<BFW::Rasterizer::Vertex> BFW::Rasterizer::Context::VertexPass(const VertexArray& _VAO, const IndexBuffer& _IBO, const uint32_t _First, const Program& _Program, const Vector<const void*>& _UniformBuffers, const size_t _Instance)
+const BFW::Trie<BFW::Rasterizer::Vertex> BFW::Rasterizer::Context::VertexPass(const VertexArray& _VAO, const IndexBuffer& _IBO, const uint32_t _First, const Program& _Program, const Vector<const void*>& _UniformBuffers, const size_t _Instance, const Vector<ShareGroup>& _ShareGroups)
 {
 	Vector<uint32_t> _IBOEntries;
 
@@ -2900,7 +2946,7 @@ const BFW::Trie<BFW::Rasterizer::Vertex> BFW::Rasterizer::Context::VertexPass(co
 		(
 			std::thread
 			(
-				[](const size_t _ThreadIndex, const size_t _ThreadsCount, Trie<Vertex>& _Result, const VertexArray& _VAO, const Vector<size_t>& _Sizes, const Vector<uint32_t>& _IBOEntries, const uint32_t _First, const Program& _Program, const Vector<const void*>& _UniformBuffers, const Context& _Context, const size_t _Instance)
+				[](const size_t _ThreadIndex, const size_t _ThreadsCount, Trie<Vertex>& _Result, const VertexArray& _VAO, const Vector<size_t>& _Sizes, const Vector<uint32_t>& _IBOEntries, const uint32_t _First, const Program& _Program, const Vector<const void*>& _UniformBuffers, const Context& _Context, const size_t _Instance, const Vector<ShareGroup>& _ShareGroups)
 				{
 					for (size_t _IBOEntry = _IBOEntries.GetSize() * _ThreadIndex / _ThreadsCount; _IBOEntry < _IBOEntries.GetSize() * (_ThreadIndex + 1) / _ThreadsCount; _IBOEntry++)
 					{
@@ -3042,7 +3088,7 @@ const BFW::Trie<BFW::Rasterizer::Vertex> BFW::Rasterizer::Context::VertexPass(co
 
 						try
 						{
-							_Vertex.Position = _Program.VertexShader(_VertexData.GetData(), _IBOEntries[_IBOEntry] - _First, _Vertex.Varyings.GetData(), _Vertex.Flats.GetData(), _Program.Uniforms, _UniformBuffers, _Context, _Instance);
+							_Vertex.Position = _Program.VertexShader(_VertexData.GetData(), _IBOEntries[_IBOEntry] - _First, _Vertex.Varyings.GetData(), _Vertex.Flats.GetData(), _Program.Uniforms, _UniformBuffers, _Context, _ShareGroups, _Instance);
 						}
 						catch (...)
 						{
@@ -3050,7 +3096,7 @@ const BFW::Trie<BFW::Rasterizer::Vertex> BFW::Rasterizer::Context::VertexPass(co
 						}
 					}
 				},
-				_ThreadIndex, _Program.ThreadsCountVertexShader, std::ref(_Result), std::ref(_VAO), std::ref(_Sizes), std::ref(_IBOEntries), _First, std::ref(_Program), std::ref(_UniformBuffers), std::ref(*this), _Instance
+				_ThreadIndex, _Program.ThreadsCountVertexShader, std::ref(_Result), std::ref(_VAO), std::ref(_Sizes), std::ref(_IBOEntries), _First, std::ref(_Program), std::ref(_UniformBuffers), std::ref(*this), _Instance, std::ref(_ShareGroups)
 			)
 		);
 	}
@@ -3063,7 +3109,7 @@ const BFW::Trie<BFW::Rasterizer::Vertex> BFW::Rasterizer::Context::VertexPass(co
 	return _Result;
 }
 
-const BFW::Vector<BFW::Rasterizer::Shape> BFW::Rasterizer::Context::GeometryPass(const uint8_t _ShapeType, uint8_t& _NewShapeType, const Trie<Vertex>& _Vertices, const IndexBuffer& _IBO, const Program& _Program, const Vector<const void*>& _UniformBuffers, const size_t _Instance)
+const BFW::Vector<BFW::Rasterizer::Shape> BFW::Rasterizer::Context::GeometryPass(const uint8_t _ShapeType, uint8_t& _NewShapeType, const Trie<Vertex>& _Vertices, const IndexBuffer& _IBO, const Program& _Program, const Vector<const void*>& _UniformBuffers, const size_t _Instance, const Vector<ShareGroup>& _ShareGroups)
 {
 	uint8_t _GeometryShaderInShapeType = _PointShapeType;
 	Vector<Shape> _Shapes;
@@ -3188,7 +3234,7 @@ const BFW::Vector<BFW::Rasterizer::Shape> BFW::Rasterizer::Context::GeometryPass
 		(
 			std::thread
 			(
-				[](const size_t _ThreadIndex, const size_t _ThreadsCount, bool& _Error, Vector<Shape>& _Result, const Vector<Shape>& _Shapes, const Program& _Program, const Vector<const void*>& _UniformBuffers, const Context& _Context, const size_t _Instance)
+				[](const size_t _ThreadIndex, const size_t _ThreadsCount, bool& _Error, Vector<Shape>& _Result, const Vector<Shape>& _Shapes, const Program& _Program, const Vector<const void*>& _UniformBuffers, const Context& _Context, const size_t _Instance, const Vector<ShareGroup>& _ShareGroups)
 				{
 					for (size_t _ShapeIndex = _Shapes.GetSize() * _ThreadIndex / _ThreadsCount; _ShapeIndex < _Shapes.GetSize() * (_ThreadIndex + 1) / _ThreadsCount; _ShapeIndex++)
 					{
@@ -3201,7 +3247,7 @@ const BFW::Vector<BFW::Rasterizer::Shape> BFW::Rasterizer::Context::GeometryPass
 
 						try
 						{
-							_Program.GeometryShader(_Shapes[_ShapeIndex], _GeometryShaderOutput, _Program.Uniforms, _UniformBuffers, _Context, _Instance);
+							_Program.GeometryShader(_Shapes[_ShapeIndex], _GeometryShaderOutput, _Program.Uniforms, _UniformBuffers, _Context, _ShareGroups, _Instance);
 						}
 						catch (...)
 						{
@@ -3277,7 +3323,7 @@ const BFW::Vector<BFW::Rasterizer::Shape> BFW::Rasterizer::Context::GeometryPass
 						}
 					}
 				},
-				_ThreadIndex, _Program.ThreadsCountGeometryShader, std::ref(_Error), std::ref(_Results[_ThreadIndex]), std::ref(_Shapes), std::ref(_Program), std::ref(_UniformBuffers), std::ref(*this), _Instance
+				_ThreadIndex, _Program.ThreadsCountGeometryShader, std::ref(_Error), std::ref(_Results[_ThreadIndex]), std::ref(_Shapes), std::ref(_Program), std::ref(_UniformBuffers), std::ref(*this), _Instance, std::ref(_ShareGroups)
 			)
 		);
 	}
@@ -3676,7 +3722,7 @@ const BFW::Vector<bool> BFW::Rasterizer::Context::CullingPass(const uint8_t _Sha
 	return _Result;
 }
 
-void BFW::Rasterizer::Context::RasterizingPass(const uint8_t _ShapeType, const Vector<Shape>& _Shapes, const Vector<bool>& _ValidShapes, const Program& _Program, const Vector<const void*>& _UniformBuffers, FrameBuffer& _FBO, const size_t _Instance)
+void BFW::Rasterizer::Context::RasterizingPass(const uint8_t _ShapeType, const Vector<Shape>& _Shapes, const Vector<bool>& _ValidShapes, const Program& _Program, const Vector<const void*>& _UniformBuffers, FrameBuffer& _FBO, const size_t _Instance, const Vector<ShareGroup>& _ShareGroups)
 {
 	if (_ShapeType == _PointShapeType)
 	{
@@ -3687,7 +3733,7 @@ void BFW::Rasterizer::Context::RasterizingPass(const uint8_t _ShapeType, const V
 				continue;
 			}
 
-			...;
+			//...;
 		}
 	}
 
@@ -3700,7 +3746,7 @@ void BFW::Rasterizer::Context::RasterizingPass(const uint8_t _ShapeType, const V
 				continue;
 			}
 
-			...;
+			//...;
 		}
 	}
 
@@ -3713,7 +3759,7 @@ void BFW::Rasterizer::Context::RasterizingPass(const uint8_t _ShapeType, const V
 				continue;
 			}
 
-			...;
+			//...;
 		}
 	}
 }
