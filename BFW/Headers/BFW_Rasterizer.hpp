@@ -715,9 +715,13 @@ namespace BFW
 
 		public:
 
+			Vector<uint64_t> TextureSDRsGUIDs;
 			Trie<SharedPointer<TextureSDRStorage>> TextureSDRs;
+			Vector<uint64_t> TextureHDRsGUIDs;
 			Trie<SharedPointer<TextureHDRStorage>> TextureHDRs;
+			Vector<uint64_t> CubeTextureSDRsGUIDs;
 			Trie<SharedPointer<CubeTextureSDRStorage>> CubeTextureSDRs;
+			Vector<uint64_t> CubeTextureHDRsGUIDs;
 			Trie<SharedPointer<CubeTextureHDRStorage>> CubeTextureHDRs;
 			Vector<SharedPointer<UBOStorage>> UniformBufferBindings;
 
