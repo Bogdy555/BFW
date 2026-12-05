@@ -2222,9 +2222,9 @@ void BFW::Rasterizer::FrameBuffer::ReadSDR(const intptr_t _PositionX, const intp
 
 	if (ColorSDR)
 	{
-		for (size_t _ForPositionY = _PositionY * (_PositionY >= 0); _ForPositionY < ((intptr_t)(_Height) + _PositionY < (intptr_t)(ColorSDR->TextureChain[ColorMip].GetHeight()) ? _Height + _PositionY : ColorSDR->TextureChain[ColorMip].GetHeight()); _ForPositionY++)
+		for (size_t _ForPositionY = _PositionY * (_PositionY >= 0); (intptr_t)(_ForPositionY) < ((intptr_t)(_Height) + _PositionY < (intptr_t)(ColorSDR->TextureChain[ColorMip].GetHeight()) ? (intptr_t)(_Height + _PositionY) : ColorSDR->TextureChain[ColorMip].GetHeight()); _ForPositionY++)
 		{
-			for (size_t _ForPositionX = _PositionX * (_PositionX >= 0); _ForPositionX < ((intptr_t)(_Width) + _PositionX < (intptr_t)(ColorSDR->TextureChain[ColorMip].GetWidth()) ? _Width + _PositionX : ColorSDR->TextureChain[ColorMip].GetWidth()); _ForPositionX++)
+			for (size_t _ForPositionX = _PositionX * (_PositionX >= 0); (intptr_t)(_ForPositionX) < ((intptr_t)(_Width) + _PositionX < (intptr_t)(ColorSDR->TextureChain[ColorMip].GetWidth()) ? (intptr_t)(_Width + _PositionX) : ColorSDR->TextureChain[ColorMip].GetWidth()); _ForPositionX++)
 			{
 				for (size_t _Channel = 0; _Channel < (_ChannelsCount < ColorSDR->TextureChain[ColorMip].GetChannelsCount() ? _ChannelsCount : ColorSDR->TextureChain[ColorMip].GetChannelsCount()); _Channel++)
 				{
@@ -2236,9 +2236,9 @@ void BFW::Rasterizer::FrameBuffer::ReadSDR(const intptr_t _PositionX, const intp
 		return;
 	}
 
-	for (size_t _ForPositionY = _PositionY * (_PositionY >= 0); _ForPositionY < ((intptr_t)(_Height) + _PositionY < (intptr_t)(ColorHDR->TextureChain[ColorMip].GetHeight()) ? _Height + _PositionY : ColorHDR->TextureChain[ColorMip].GetHeight()); _ForPositionY++)
+	for (size_t _ForPositionY = _PositionY * (_PositionY >= 0); (intptr_t)(_ForPositionY) < ((intptr_t)(_Height) + _PositionY < (intptr_t)(ColorHDR->TextureChain[ColorMip].GetHeight()) ? (intptr_t)(_Height + _PositionY) : ColorHDR->TextureChain[ColorMip].GetHeight()); _ForPositionY++)
 	{
-		for (size_t _ForPositionX = _PositionX * (_PositionX >= 0); _ForPositionX < ((intptr_t)(_Width) + _PositionX < (intptr_t)(ColorHDR->TextureChain[ColorMip].GetWidth()) ? _Width + _PositionX : ColorHDR->TextureChain[ColorMip].GetWidth()); _ForPositionX++)
+		for (size_t _ForPositionX = _PositionX * (_PositionX >= 0); (intptr_t)(_ForPositionX) < ((intptr_t)(_Width) + _PositionX < (intptr_t)(ColorHDR->TextureChain[ColorMip].GetWidth()) ? (intptr_t)(_Width + _PositionX) : ColorHDR->TextureChain[ColorMip].GetWidth()); _ForPositionX++)
 		{
 			for (size_t _Channel = 0; _Channel < (_ChannelsCount < ColorHDR->TextureChain[ColorMip].GetChannelsCount() ? _ChannelsCount : ColorHDR->TextureChain[ColorMip].GetChannelsCount()); _Channel++)
 			{
@@ -2284,9 +2284,9 @@ void BFW::Rasterizer::FrameBuffer::ReadHDR(const intptr_t _PositionX, const intp
 
 	if (ColorSDR)
 	{
-		for (size_t _ForPositionY = _PositionY * (_PositionY >= 0); _ForPositionY < ((intptr_t)(_Height) + _PositionY < (intptr_t)(ColorSDR->TextureChain[ColorMip].GetHeight()) ? _Height + _PositionY : ColorSDR->TextureChain[ColorMip].GetHeight()); _ForPositionY++)
+		for (size_t _ForPositionY = _PositionY * (_PositionY >= 0); (intptr_t)(_ForPositionY) < ((intptr_t)(_Height) + _PositionY < (intptr_t)(ColorSDR->TextureChain[ColorMip].GetHeight()) ? (intptr_t)(_Height + _PositionY) : ColorSDR->TextureChain[ColorMip].GetHeight()); _ForPositionY++)
 		{
-			for (size_t _ForPositionX = _PositionX * (_PositionX >= 0); _ForPositionX < ((intptr_t)(_Width) + _PositionX < (intptr_t)(ColorSDR->TextureChain[ColorMip].GetWidth()) ? _Width + _PositionX : ColorSDR->TextureChain[ColorMip].GetWidth()); _ForPositionX++)
+			for (size_t _ForPositionX = _PositionX * (_PositionX >= 0); (intptr_t)(_ForPositionX) < ((intptr_t)(_Width) + _PositionX < (intptr_t)(ColorSDR->TextureChain[ColorMip].GetWidth()) ? (intptr_t)(_Width + _PositionX) : ColorSDR->TextureChain[ColorMip].GetWidth()); _ForPositionX++)
 			{
 				for (size_t _Channel = 0; _Channel < (_ChannelsCount < ColorSDR->TextureChain[ColorMip].GetChannelsCount() ? _ChannelsCount : ColorSDR->TextureChain[ColorMip].GetChannelsCount()); _Channel++)
 				{
@@ -2298,9 +2298,9 @@ void BFW::Rasterizer::FrameBuffer::ReadHDR(const intptr_t _PositionX, const intp
 		return;
 	}
 
-	for (size_t _ForPositionY = _PositionY * (_PositionY >= 0); _ForPositionY < ((intptr_t)(_Height) + _PositionY < (intptr_t)(ColorHDR->TextureChain[ColorMip].GetHeight()) ? _Height + _PositionY : ColorHDR->TextureChain[ColorMip].GetHeight()); _ForPositionY++)
+	for (size_t _ForPositionY = _PositionY * (_PositionY >= 0); (intptr_t)(_ForPositionY) < ((intptr_t)(_Height) + _PositionY < (intptr_t)(ColorHDR->TextureChain[ColorMip].GetHeight()) ? (intptr_t)(_Height + _PositionY) : ColorHDR->TextureChain[ColorMip].GetHeight()); _ForPositionY++)
 	{
-		for (size_t _ForPositionX = _PositionX * (_PositionX >= 0); _ForPositionX < ((intptr_t)(_Width) + _PositionX < (intptr_t)(ColorHDR->TextureChain[ColorMip].GetWidth()) ? _Width + _PositionX : ColorHDR->TextureChain[ColorMip].GetWidth()); _ForPositionX++)
+		for (size_t _ForPositionX = _PositionX * (_PositionX >= 0); (intptr_t)(_ForPositionX) < ((intptr_t)(_Width) + _PositionX < (intptr_t)(ColorHDR->TextureChain[ColorMip].GetWidth()) ? (intptr_t)(_Width + _PositionX) : ColorHDR->TextureChain[ColorMip].GetWidth()); _ForPositionX++)
 		{
 			for (size_t _Channel = 0; _Channel < (_ChannelsCount < ColorHDR->TextureChain[ColorMip].GetChannelsCount() ? _ChannelsCount : ColorHDR->TextureChain[ColorMip].GetChannelsCount()); _Channel++)
 			{
@@ -2326,9 +2326,9 @@ void BFW::Rasterizer::FrameBuffer::ReadDepth(const intptr_t _PositionX, const in
 		}
 	}
 
-	for (size_t _ForPositionY = _PositionY * (_PositionY >= 0); _ForPositionY < ((intptr_t)(_Height) + _PositionY < (intptr_t)(Depth->TextureChain[DepthMip].GetHeight()) ? _Height + _PositionY : Depth->TextureChain[DepthMip].GetHeight()); _ForPositionY++)
+	for (size_t _ForPositionY = _PositionY * (_PositionY >= 0); (intptr_t)(_ForPositionY) < ((intptr_t)(_Height) + _PositionY < (intptr_t)(Depth->TextureChain[DepthMip].GetHeight()) ? (intptr_t)(_Height + _PositionY) : Depth->TextureChain[DepthMip].GetHeight()); _ForPositionY++)
 	{
-		for (size_t _ForPositionX = _PositionX * (_PositionX >= 0); _ForPositionX < ((intptr_t)(_Width) + _PositionX < (intptr_t)(Depth->TextureChain[DepthMip].GetWidth()) ? _Width + _PositionX : Depth->TextureChain[DepthMip].GetWidth()); _ForPositionX++)
+		for (size_t _ForPositionX = _PositionX * (_PositionX >= 0); (intptr_t)(_ForPositionX) < ((intptr_t)(_Width) + _PositionX < (intptr_t)(Depth->TextureChain[DepthMip].GetWidth()) ? (intptr_t)(_Width + _PositionX) : Depth->TextureChain[DepthMip].GetWidth()); _ForPositionX++)
 		{
 			_Data[(_ForPositionX - _PositionX) + (_ForPositionY - _PositionY) * _Width] = Depth->TextureChain[DepthMip][_ForPositionY][_ForPositionX];
 		}
