@@ -639,6 +639,9 @@ namespace BFW
 
 		public:
 
+			Vector<SharedPointer<VBOStorage>> VBOs;
+			SharedPointer<IBOStorage> IBO;
+
 			VAOStorage(ContextStorage* _Owner = nullptr);
 			VAOStorage(const VAOStorage& _Other);
 			VAOStorage(VAOStorage&& _Other) noexcept;
@@ -647,31 +650,12 @@ namespace BFW
 			VAOStorage& operator= (const VAOStorage& _Other);
 			VAOStorage& operator= (VAOStorage&& _Other) noexcept;
 
-		private:
-
-			friend Driver;
-
-			Vector<SharedPointer<VBOStorage>> VBOs;
-			SharedPointer<IBOStorage> IBO;
-
 		};
 
 		class BFW_API ProgramStorage : public Storage<Program>
 		{
 
 		public:
-
-			ProgramStorage(ContextStorage* _Owner = nullptr);
-			ProgramStorage(const ProgramStorage& _Other);
-			ProgramStorage(ProgramStorage&& _Other) noexcept;
-			~ProgramStorage();
-
-			ProgramStorage& operator= (const ProgramStorage& _Other);
-			ProgramStorage& operator= (ProgramStorage&& _Other) noexcept;
-
-		private:
-
-			friend Driver;
 
 #ifdef BFW_WINDOWS_PLATFORM
 
@@ -691,6 +675,14 @@ namespace BFW
 
 #endif
 
+			ProgramStorage(ContextStorage* _Owner = nullptr);
+			ProgramStorage(const ProgramStorage& _Other);
+			ProgramStorage(ProgramStorage&& _Other) noexcept;
+			~ProgramStorage();
+
+			ProgramStorage& operator= (const ProgramStorage& _Other);
+			ProgramStorage& operator= (ProgramStorage&& _Other) noexcept;
+
 			const bool Load(const BFW_CHAR_TYPE* _Lib);
 			const Program* GetProgramData(const BFW_CHAR_TYPE* _NameSpace);
 			void Unload();
@@ -702,6 +694,12 @@ namespace BFW
 
 		public:
 
+			SharedPointer<TextureSDRStorage> ColorSDR;
+			SharedPointer<TextureHDRStorage> ColorHDR;
+			SharedPointer<CubeTextureSDRStorage> CubeColorSDR;
+			SharedPointer<CubeTextureHDRStorage> CubeColorHDR;
+			SharedPointer<TextureHDRStorage> Depth;
+
 			FBOStorage(ContextStorage* _Owner = nullptr);
 			FBOStorage(const FBOStorage& _Other);
 			FBOStorage(FBOStorage&& _Other) noexcept;
@@ -710,22 +708,18 @@ namespace BFW
 			FBOStorage& operator= (const FBOStorage& _Other);
 			FBOStorage& operator= (FBOStorage&& _Other) noexcept;
 
-		private:
-
-			friend Driver;
-
-			SharedPointer<TextureSDRStorage> ColorSDR;
-			SharedPointer<TextureHDRStorage> ColorHDR;
-			SharedPointer<CubeTextureSDRStorage> CubeColorSDR;
-			SharedPointer<CubeTextureHDRStorage> CubeColorHDR;
-			SharedPointer<TextureHDRStorage> Depth;
-
 		};
 
 		class BFW_API ContextStorage : public Storage<Context>
 		{
 
 		public:
+
+			Trie<SharedPointer<TextureSDRStorage>> TextureSDRs;
+			Trie<SharedPointer<TextureHDRStorage>> TextureHDRs;
+			Trie<SharedPointer<CubeTextureSDRStorage>> CubeTextureSDRs;
+			Trie<SharedPointer<CubeTextureHDRStorage>> CubeTextureHDRs;
+			Vector<SharedPointer<UBOStorage>> UniformBufferBindings;
 
 			ContextStorage(ContextStorage* _Owner = nullptr);
 			ContextStorage(const ContextStorage& _Other);
@@ -734,19 +728,6 @@ namespace BFW
 
 			ContextStorage& operator= (const ContextStorage& _Other);
 			ContextStorage& operator= (ContextStorage&& _Other) noexcept;
-
-		private:
-
-			friend Driver;
-
-			bool LastError;
-			SharedPointer<ContextStorage> Parent;
-			SharedPointer<FBOStorage> FBO;
-			Trie<SharedPointer<TextureSDRStorage>> TextureSDRs;
-			Trie<SharedPointer<TextureHDRStorage>> TextureHDRs;
-			Trie<SharedPointer<CubeTextureSDRStorage>> CubeTextureSDRs;
-			Trie<SharedPointer<CubeTextureHDRStorage>> CubeTextureHDRs;
-			Vector<SharedPointer<UniformBuffer>> UniformBufferBindings;
 
 		};
 
@@ -861,8 +842,10 @@ namespace BFW
 			const bool SetBlendingType(const uint8_t _BlendingType);
 			void SetPointSize(const float _PointSize);
 			void SetLineWidth(const float _LineWidth);
-			void SetTextureGUID(const uint64_t _Texture, const uint64_t _GUID);
-			void SetCubeTextureGUID(const uint64_t _Texture, const uint64_t _GUID);
+			void SetTextureSDRGUID(const uint64_t _Texture, const uint64_t _GUID);
+			void SetTextureHDRGUID(const uint64_t _Texture, const uint64_t _GUID);
+			void SetCubeTextureSDRGUID(const uint64_t _Texture, const uint64_t _GUID);
+			void SetCubeTextureHDRGUID(const uint64_t _Texture, const uint64_t _GUID);
 			void SetUniformBufferBinding(const size_t _Slot, const uint64_t _UniformBufferBinding, const size_t _UniformBufferBindingOffset, const size_t _UniformBufferBindingSize);
 
 			static Driver& GetInstance();

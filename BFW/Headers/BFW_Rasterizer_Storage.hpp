@@ -37,7 +37,11 @@ namespace BFW
 
 		public:
 
-			Storage(ContextStorage* _Owner = nullptr) : Data(new Type), Mutex(new std::mutex), Owner(_Owner)
+			Type* Data;
+			std::mutex* Mutex;
+			Storage<Context>* Owner;
+
+			Storage(Storage<Context>* _Owner = nullptr) : Data(new Type), Mutex(new std::mutex), Owner(_Owner)
 			{
 				if (!Data || !Mutex)
 				{
@@ -83,7 +87,7 @@ namespace BFW
 				delete Mutex;
 			}
 
-			const bool CheckContextOwnership(const ContextStorage* _BoundContext, const Vector<ShareGroup>& _ShareGroups) const
+			const bool CheckContextOwnership(const Storage<Context>* _BoundContext, const Vector<ShareGroup>& _ShareGroups) const
 			{
 				if (!Owner || !_BoundContext)
 				{
@@ -96,7 +100,7 @@ namespace BFW
 
 					for (size_t _Index = 0; _Index < _ShareGroups[_Group].GetSize(); _Index++)
 					{
-						if ((Storage<Context>*)(Owner)->Data == _ShareGroups[_Group][_Index])
+						if (((Storage<Context>*)(Owner))->Data == _ShareGroups[_Group][_Index])
 						{
 							_Found = true;
 							break;
@@ -110,7 +114,7 @@ namespace BFW
 
 					for (size_t _Index = 0; _Index < _ShareGroups[_Group].GetSize(); _Index++)
 					{
-						if ((Storage<Context>*)(_BoundContext)->Data == _ShareGroups[_Group][_Index])
+						if (_BoundContext->Data == _ShareGroups[_Group][_Index])
 						{
 							return true;
 						}
@@ -145,14 +149,6 @@ namespace BFW
 
 				return *this;
 			}
-
-		protected:
-
-			friend Driver;
-
-			Type* Data;
-			std::mutex* Mutex;
-			ContextStorage* Owner;
 
 		};
 

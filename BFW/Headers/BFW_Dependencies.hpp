@@ -47,6 +47,7 @@
 #endif
 
 #include <type_traits>
+#include <concepts>
 #include <cstdint>
 #include <limits>
 #include <iostream>

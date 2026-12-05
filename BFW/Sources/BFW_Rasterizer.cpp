@@ -98,6 +98,55 @@ static const BFW::Math::Vec4 SampleNearestHDR(const BFW::Vector<BFW::Assets::Hdr
 	return _Result;
 }
 
+template <typename Base, typename T> requires std::derived_from<T, BFW::Rasterizer::Storage<Base>> static void DriverDeleteAllFromContext(BFW::Trie<BFW::SharedPointer<T>>& _Objects, BFW::Vector<uint64_t>& _ObjectsGUIDs, BFW::SharedPointer<BFW::Rasterizer::ContextStorage>* _Context)
+{
+	for (size_t _Index = 0; _Index < _ObjectsGUIDs.GetSize(); _Index++)
+	{
+		_Objects[BFW_TO_STRING(_ObjectsGUIDs[_Index]).c_str()]->Mutex->lock();
+		if (_Objects[BFW_TO_STRING(_ObjectsGUIDs[_Index]).c_str()]->Owner == (BFW::Rasterizer::ContextStorage*)(*_Context))
+		{
+			_Objects[BFW_TO_STRING(_ObjectsGUIDs[_Index]).c_str()]->Mutex->unlock();
+			BFW::GUID::Release(_ObjectsGUIDs[_Index]);
+			_Objects.Erase(BFW_TO_STRING(_ObjectsGUIDs[_Index]).c_str());
+			_ObjectsGUIDs.Erase(_Index);
+			_Index--;
+			continue;
+		}
+		_Objects[BFW_TO_STRING(_ObjectsGUIDs[_Index]).c_str()]->Mutex->unlock();
+	}
+}
+
+template <typename Base, typename T> requires std::derived_from<T, BFW::Rasterizer::Storage<Base>> static void DriverMoveAllFromContext(BFW::Trie<BFW::SharedPointer<T>>& _Objects, BFW::Vector<uint64_t>& _ObjectsGUIDs, BFW::SharedPointer<BFW::Rasterizer::ContextStorage>* _Context, BFW::Rasterizer::Storage<BFW::Rasterizer::Context>* _NewOwner)
+{
+	for (size_t _Index = 0; _Index < _ObjectsGUIDs.GetSize(); _Index++)
+	{
+		_Objects[BFW_TO_STRING(_ObjectsGUIDs[_Index]).c_str()]->Mutex->lock();
+		if (_Objects[BFW_TO_STRING(_ObjectsGUIDs[_Index]).c_str()]->Owner == (BFW::Rasterizer::ContextStorage*)(*_Context))
+		{
+			_Objects[BFW_TO_STRING(_ObjectsGUIDs[_Index]).c_str()]->Owner = _NewOwner;
+		}
+		_Objects[BFW_TO_STRING(_ObjectsGUIDs[_Index]).c_str()]->Mutex->unlock();
+	}
+}
+
+template <> static void DriverMoveAllFromContext<BFW::Rasterizer::Context, BFW::Rasterizer::ContextStorage>(BFW::Trie<BFW::SharedPointer<BFW::Rasterizer::ContextStorage>>& _Objects, BFW::Vector<uint64_t>& _ObjectsGUIDs, BFW::SharedPointer<BFW::Rasterizer::ContextStorage>* _Context, BFW::Rasterizer::Storage<BFW::Rasterizer::Context>* _NewOwner)
+{
+	for (size_t _Index = 0; _Index < _ObjectsGUIDs.GetSize(); _Index++)
+	{
+		if (_Context == &_Objects[BFW_TO_STRING(_ObjectsGUIDs[_Index]).c_str()])
+		{
+			continue;
+		}
+
+		_Objects[BFW_TO_STRING(_ObjectsGUIDs[_Index]).c_str()]->Mutex->lock();
+		if (_Objects[BFW_TO_STRING(_ObjectsGUIDs[_Index]).c_str()]->Owner == (BFW::Rasterizer::ContextStorage*)(*_Context))
+		{
+			_Objects[BFW_TO_STRING(_ObjectsGUIDs[_Index]).c_str()]->Owner = _NewOwner;
+		}
+		_Objects[BFW_TO_STRING(_ObjectsGUIDs[_Index]).c_str()]->Mutex->unlock();
+	}
+}
+
 
 
 BFW::Rasterizer::VertexBuffer::VertexBuffer() : DataVector()
@@ -3733,7 +3782,7 @@ void BFW::Rasterizer::Context::RasterizingPass(const uint8_t _ShapeType, const V
 				continue;
 			}
 
-			//...;
+			...;
 		}
 	}
 
@@ -3746,7 +3795,7 @@ void BFW::Rasterizer::Context::RasterizingPass(const uint8_t _ShapeType, const V
 				continue;
 			}
 
-			//...;
+			...;
 		}
 	}
 
@@ -3759,7 +3808,7 @@ void BFW::Rasterizer::Context::RasterizingPass(const uint8_t _ShapeType, const V
 				continue;
 			}
 
-			//...;
+			...;
 		}
 	}
 }
@@ -4193,19 +4242,19 @@ BFW::Rasterizer::FBOStorage& BFW::Rasterizer::FBOStorage::operator= (FBOStorage&
 
 
 
-BFW::Rasterizer::ContextStorage::ContextStorage(ContextStorage* _Owner) : Storage<Context>(_Owner), LastError(false), Parent(), FBO(), TextureSDRs(), TextureHDRs(), CubeTextureSDRs(), CubeTextureHDRs(), UniformBufferBindings()
+BFW::Rasterizer::ContextStorage::ContextStorage(ContextStorage* _Owner) : Storage<Context>(_Owner), TextureSDRs(), TextureHDRs(), CubeTextureSDRs(), CubeTextureHDRs(), UniformBufferBindings()
 {
 
 }
 
-BFW::Rasterizer::ContextStorage::ContextStorage(const ContextStorage& _Other) : Storage<Context>(_Other), LastError(false), Parent(), FBO(), TextureSDRs(), TextureHDRs(), CubeTextureSDRs(), CubeTextureHDRs(), UniformBufferBindings()
+BFW::Rasterizer::ContextStorage::ContextStorage(const ContextStorage& _Other) : Storage<Context>(_Other), TextureSDRs(), TextureHDRs(), CubeTextureSDRs(), CubeTextureHDRs(), UniformBufferBindings()
 {
 
 }
 
-BFW::Rasterizer::ContextStorage::ContextStorage(ContextStorage&& _Other) noexcept : Storage<Context>((Storage&&)(_Other)), LastError(_Other.LastError), Parent((SharedPointer<ContextStorage>&&)(_Other.Parent)), FBO((SharedPointer<FBOStorage>&&)(_Other.FBO)), TextureSDRs((Trie<SharedPointer<TextureSDRStorage>>&&)(_Other.TextureSDRs)), TextureHDRs((Trie<SharedPointer<TextureHDRStorage>>&&)(_Other.TextureHDRs)), CubeTextureSDRs((Trie<SharedPointer<CubeTextureSDRStorage>>&&)(_Other.CubeTextureSDRs)), CubeTextureHDRs((Trie<SharedPointer<CubeTextureHDRStorage>>&&)(_Other.CubeTextureHDRs)), UniformBufferBindings((Vector<SharedPointer<UniformBuffer>>&&)(_Other.UniformBufferBindings))
+BFW::Rasterizer::ContextStorage::ContextStorage(ContextStorage&& _Other) noexcept : Storage<Context>((Storage&&)(_Other)), TextureSDRs((Trie<SharedPointer<TextureSDRStorage>>&&)(_Other.TextureSDRs)), TextureHDRs((Trie<SharedPointer<TextureHDRStorage>>&&)(_Other.TextureHDRs)), CubeTextureSDRs((Trie<SharedPointer<CubeTextureSDRStorage>>&&)(_Other.CubeTextureSDRs)), CubeTextureHDRs((Trie<SharedPointer<CubeTextureHDRStorage>>&&)(_Other.CubeTextureHDRs)), UniformBufferBindings((Vector<SharedPointer<UBOStorage>>&&)(_Other.UniformBufferBindings))
 {
-	_Other.LastError = false;
+
 }
 
 BFW::Rasterizer::ContextStorage::~ContextStorage()
@@ -4226,16 +4275,11 @@ BFW::Rasterizer::ContextStorage& BFW::Rasterizer::ContextStorage::operator= (Con
 	}
 
 	Storage<Context>::operator=((Storage&&)(_Other));
-	LastError = _Other.LastError;
-	Parent = (SharedPointer<ContextStorage>&&)(_Other.Parent);
-	FBO = (SharedPointer<FBOStorage>&&)(_Other.FBO);
 	TextureSDRs = (Trie<SharedPointer<TextureSDRStorage>>&&)(_Other.TextureSDRs);
 	TextureHDRs = (Trie<SharedPointer<TextureHDRStorage>>&&)(_Other.TextureHDRs);
 	CubeTextureSDRs = (Trie<SharedPointer<CubeTextureSDRStorage>>&&)(_Other.CubeTextureSDRs);
 	CubeTextureHDRs = (Trie<SharedPointer<CubeTextureHDRStorage>>&&)(_Other.CubeTextureHDRs);
-	UniformBufferBindings = (Vector<SharedPointer<UniformBuffer>>&&)(_Other.UniformBufferBindings);
-
-	_Other.LastError = false;
+	UniformBufferBindings = (Vector<SharedPointer<UBOStorage>>&&)(_Other.UniformBufferBindings);
 
 	return *this;
 }
@@ -6357,6 +6401,591 @@ void BFW::Rasterizer::Driver::FrameBufferReadDepth(const intptr_t _PositionX, co
 	BoundFBO->Mutex->lock();
 	BoundFBO->Data->ReadDepth(_PositionX, _PositionY, _Width, _Height, _Data);
 	BoundFBO->Mutex->unlock();
+}
+
+const uint64_t BFW::Rasterizer::Driver::GenerateContext(const uint64_t _Parent)
+{
+	if (!_Parent)
+	{
+		ContextsMutex->lock();
+		ShareGroupsMutex->lock();
+		uint64_t _GUID = ContextsGUIDs.PushBack(GUID::Get());
+		ShareGroups.EmplaceBack({ Contexts.Emplace(BFW_TO_STRING(_GUID).c_str(), SharedPointer<ContextStorage>::MakeShared(ContextStorage(nullptr)))->Data });
+		ShareGroupsMutex->unlock();
+		ContextsMutex->unlock();
+		return _GUID;
+	}
+
+	ContextsMutex->lock();
+
+	SharedPointer<ContextStorage>* _ParentContext = Contexts.GetData(BFW_TO_STRING(_Parent).c_str());
+
+	if (!_ParentContext)
+	{
+		ContextsMutex->unlock();
+		LastError = true;
+		return 0;
+	}
+
+	ShareGroupsMutex->lock();
+
+	ShareGroup* _Group = nullptr;
+
+	for (size_t _GroupId = 0; _GroupId < ShareGroups.GetSize(); _GroupId++)
+	{
+		bool _Found = false;
+
+		for (size_t _Index = 0; _Index < ShareGroups[_GroupId].GetSize(); _Index++)
+		{
+			(*_ParentContext)->Mutex->lock();
+			if (ShareGroups[_GroupId][_Index] == (*_ParentContext)->Data)
+			{
+				(*_ParentContext)->Mutex->unlock();
+				_Found = true;
+				_Group = &ShareGroups[_GroupId];
+				break;
+			}
+			(*_ParentContext)->Mutex->unlock();
+		}
+
+		if (_Found)
+		{
+			break;
+		}
+	}
+
+	uint64_t _GUID = ContextsGUIDs.PushBack(GUID::Get());
+	_Group->PushBack(Contexts.Emplace(BFW_TO_STRING(_GUID).c_str(), SharedPointer<ContextStorage>::MakeShared(ContextStorage((ContextStorage*)(*_ParentContext))))->Data);
+
+	ShareGroupsMutex->unlock();
+
+	ContextsMutex->unlock();
+
+	return _GUID;
+}
+
+void BFW::Rasterizer::Driver::DeleteContext(const uint64_t _GUID)
+{
+	ContextsMutex->lock();
+
+	SharedPointer<ContextStorage>* _Context = Contexts.GetData(BFW_TO_STRING(_GUID).c_str());
+
+	if (!_Context)
+	{
+		ContextsMutex->unlock();
+		LastError = true;
+		return;
+	}
+
+	VBOsMutex->lock();
+	IBOsMutex->lock();
+	UBOsMutex->lock();
+	VAOsMutex->lock();
+	ProgramsMutex->lock();
+	TextureSDRsMutex->lock();
+	TextureHDRsMutex->lock();
+	CubeTextureSDRsMutex->lock();
+	CubeTextureHDRsMutex->lock();
+	FBOsMutex->lock();
+
+	ShareGroupsMutex->lock();
+
+	size_t _GroupId = 0;
+
+	for (size_t _Group = 0; _Group < ShareGroups.GetSize(); _Group++)
+	{
+		bool _Found = false;
+
+		for (size_t _Index = 0; _Index < ShareGroups[_Group].GetSize(); _Index++)
+		{
+			(*_Context)->Mutex->lock();
+			if (ShareGroups[_Group][_Index] == (*_Context)->Data)
+			{
+				(*_Context)->Mutex->unlock();
+				ShareGroups[_Group].Erase(_Index);
+				_GroupId = _Group;
+				_Found = true;
+				break;
+			}
+			(*_Context)->Mutex->unlock();
+		}
+
+		if (_Found)
+		{
+			break;
+		}
+	}
+
+	DriverDeleteAllFromContext<VertexArray, VAOStorage>(VAOs, VAOsGUIDs, _Context);
+	DriverDeleteAllFromContext<FrameBuffer, FBOStorage>(FBOs, FBOsGUIDs, _Context);
+
+	if (ShareGroups[_GroupId].GetSize())
+	{
+		(*_Context)->Mutex->lock();
+
+		if ((*_Context)->Owner)
+		{
+			DriverMoveAllFromContext<VertexBuffer, VBOStorage>(VBOs, VBOsGUIDs, _Context, (*_Context)->Owner);
+			DriverMoveAllFromContext<IndexBuffer, IBOStorage>(IBOs, IBOsGUIDs, _Context, (*_Context)->Owner);
+			DriverMoveAllFromContext<UniformBuffer, UBOStorage>(UBOs, UBOsGUIDs, _Context, (*_Context)->Owner);
+			DriverMoveAllFromContext<Program, ProgramStorage>(Programs, ProgramsGUIDs, _Context, (*_Context)->Owner);
+			DriverMoveAllFromContext<TextureSDR, TextureSDRStorage>(TextureSDRs, TextureSDRsGUIDs, _Context, (*_Context)->Owner);
+			DriverMoveAllFromContext<TextureHDR, TextureHDRStorage>(TextureHDRs, TextureHDRsGUIDs, _Context, (*_Context)->Owner);
+			DriverMoveAllFromContext<CubeTextureSDR, CubeTextureSDRStorage>(CubeTextureSDRs, CubeTextureSDRsGUIDs, _Context, (*_Context)->Owner);
+			DriverMoveAllFromContext<CubeTextureHDR, CubeTextureHDRStorage>(CubeTextureHDRs, CubeTextureHDRsGUIDs, _Context, (*_Context)->Owner);
+			DriverMoveAllFromContext<Context, ContextStorage>(Contexts, ContextsGUIDs, _Context, (*_Context)->Owner);
+
+			(*_Context)->Mutex->unlock();
+		}
+		else
+		{
+			(*_Context)->Mutex->unlock();
+
+			for (size_t _Index = 0; _Index < ContextsGUIDs.GetSize(); _Index++)
+			{
+				Contexts[BFW_TO_STRING(ContextsGUIDs[_Index]).c_str()]->Mutex->lock();
+				if (ShareGroups[_GroupId][0] == Contexts[BFW_TO_STRING(ContextsGUIDs[_Index]).c_str()]->Data)
+				{
+					Contexts[BFW_TO_STRING(ContextsGUIDs[_Index]).c_str()]->Mutex->unlock();
+					DriverMoveAllFromContext<VertexBuffer, VBOStorage>(VBOs, VBOsGUIDs, _Context, (Storage<Context>*)((ContextStorage*)(Contexts[BFW_TO_STRING(ContextsGUIDs[_Index]).c_str()])));
+					DriverMoveAllFromContext<IndexBuffer, IBOStorage>(IBOs, IBOsGUIDs, _Context, (Storage<Context>*)((ContextStorage*)(Contexts[BFW_TO_STRING(ContextsGUIDs[_Index]).c_str()])));
+					DriverMoveAllFromContext<UniformBuffer, UBOStorage>(UBOs, UBOsGUIDs, _Context, (Storage<Context>*)((ContextStorage*)(Contexts[BFW_TO_STRING(ContextsGUIDs[_Index]).c_str()])));
+					DriverMoveAllFromContext<Program, ProgramStorage>(Programs, ProgramsGUIDs, _Context, (Storage<Context>*)((ContextStorage*)(Contexts[BFW_TO_STRING(ContextsGUIDs[_Index]).c_str()])));
+					DriverMoveAllFromContext<TextureSDR, TextureSDRStorage>(TextureSDRs, TextureSDRsGUIDs, _Context, (Storage<Context>*)((ContextStorage*)(Contexts[BFW_TO_STRING(ContextsGUIDs[_Index]).c_str()])));
+					DriverMoveAllFromContext<TextureHDR, TextureHDRStorage>(TextureHDRs, TextureHDRsGUIDs, _Context, (Storage<Context>*)((ContextStorage*)(Contexts[BFW_TO_STRING(ContextsGUIDs[_Index]).c_str()])));
+					DriverMoveAllFromContext<CubeTextureSDR, CubeTextureSDRStorage>(CubeTextureSDRs, CubeTextureSDRsGUIDs, _Context, (Storage<Context>*)((ContextStorage*)(Contexts[BFW_TO_STRING(ContextsGUIDs[_Index]).c_str()])));
+					DriverMoveAllFromContext<CubeTextureHDR, CubeTextureHDRStorage>(CubeTextureHDRs, CubeTextureHDRsGUIDs, _Context, (Storage<Context>*)((ContextStorage*)(Contexts[BFW_TO_STRING(ContextsGUIDs[_Index]).c_str()])));
+					DriverMoveAllFromContext<Context, ContextStorage>(Contexts, ContextsGUIDs, _Context, (Storage<Context>*)((ContextStorage*)(Contexts[BFW_TO_STRING(ContextsGUIDs[_Index]).c_str()])));
+					break;
+				}
+			}
+		}
+	}
+	else
+	{
+		ShareGroups.Erase(_GroupId);
+
+		DriverDeleteAllFromContext<VertexBuffer, VBOStorage>(VBOs, VBOsGUIDs, _Context);
+		DriverDeleteAllFromContext<IndexBuffer, IBOStorage>(IBOs, IBOsGUIDs, _Context);
+		DriverDeleteAllFromContext<UniformBuffer, UBOStorage>(UBOs, UBOsGUIDs, _Context);
+		DriverDeleteAllFromContext<Program, ProgramStorage>(Programs, ProgramsGUIDs, _Context);
+		DriverDeleteAllFromContext<TextureSDR, TextureSDRStorage>(TextureSDRs, TextureSDRsGUIDs, _Context);
+		DriverDeleteAllFromContext<TextureHDR, TextureHDRStorage>(TextureHDRs, TextureHDRsGUIDs, _Context);
+		DriverDeleteAllFromContext<CubeTextureSDR, CubeTextureSDRStorage>(CubeTextureSDRs, CubeTextureSDRsGUIDs, _Context);
+		DriverDeleteAllFromContext<CubeTextureHDR, CubeTextureHDRStorage>(CubeTextureHDRs, CubeTextureHDRsGUIDs, _Context);
+	}
+
+	ShareGroupsMutex->unlock();
+
+	FBOsMutex->unlock();
+	CubeTextureHDRsMutex->unlock();
+	CubeTextureSDRsMutex->unlock();
+	TextureHDRsMutex->unlock();
+	TextureSDRsMutex->unlock();
+	ProgramsMutex->unlock();
+	VAOsMutex->unlock();
+	UBOsMutex->unlock();
+	IBOsMutex->unlock();
+	VBOsMutex->unlock();
+
+	GUID::Release(_GUID);
+	Contexts.Erase(BFW_TO_STRING(_GUID).c_str());
+	for (size_t _Index = 0; _Index < ContextsGUIDs.GetSize(); _Index++)
+	{
+		if (ContextsGUIDs[_Index] == _GUID)
+		{
+			ContextsGUIDs.Erase(_Index);
+			break;
+		}
+	}
+
+	ContextsMutex->unlock();
+}
+
+const bool BFW::Rasterizer::Driver::BindContext(const uint64_t _GUID)
+{
+	BoundVBO.Release();
+	BoundUBO.Release();
+	BoundVAO.Release();
+	BoundProgram.Release();
+	BoundTextureSDR.Release();
+	BoundTextureHDR.Release();
+	BoundCubeTextureSDR.Release();
+	BoundCubeTextureHDR.Release();
+	BoundFBO.Release();
+
+	if (!_GUID)
+	{
+		BoundContext.Release();
+		return true;
+	}
+
+	ContextsMutex->lock();
+
+	SharedPointer<ContextStorage>* _Context = Contexts.GetData(BFW_TO_STRING(_GUID).c_str());
+
+	if (_Context)
+	{
+		BoundContext = *_Context;
+		ContextsMutex->unlock();
+		return true;
+	}
+
+	ContextsMutex->unlock();
+
+	return false;
+}
+
+void BFW::Rasterizer::Driver::Clear()
+{
+	if (!(ContextStorage*)(BoundContext))
+	{
+		LastError = true;
+		return;
+	}
+
+	if (!(FBOStorage*)(BoundFBO))
+	{
+		LastError = true;
+		return;
+	}
+
+	BoundContext->Mutex->lock();
+	BoundFBO->Mutex->lock();
+	BoundContext->Data->Clear(*BoundFBO->Data);
+	BoundFBO->Mutex->unlock();
+	BoundContext->Mutex->unlock();
+}
+
+void BFW::Rasterizer::Driver::ClearColor()
+{
+	if (!(ContextStorage*)(BoundContext))
+	{
+		LastError = true;
+		return;
+	}
+
+	if (!(FBOStorage*)(BoundFBO))
+	{
+		LastError = true;
+		return;
+	}
+
+	BoundContext->Mutex->lock();
+	BoundFBO->Mutex->lock();
+	BoundContext->Data->ClearColor(*BoundFBO->Data);
+	BoundFBO->Mutex->unlock();
+	BoundContext->Mutex->unlock();
+}
+
+void BFW::Rasterizer::Driver::ClearDepth()
+{
+	if (!(ContextStorage*)(BoundContext))
+	{
+		LastError = true;
+		return;
+	}
+
+	if (!(FBOStorage*)(BoundFBO))
+	{
+		LastError = true;
+		return;
+	}
+
+	BoundContext->Mutex->lock();
+	BoundFBO->Mutex->lock();
+	BoundContext->Data->ClearDepth(*BoundFBO->Data);
+	BoundFBO->Mutex->unlock();
+	BoundContext->Mutex->unlock();
+}
+
+void BFW::Rasterizer::Driver::DrawArrays(const uint8_t _ShapeType, const uint32_t _First, const size_t _Count, const size_t _InstanceCount)
+{
+	if (!(ContextStorage*)(BoundContext))
+	{
+		LastError = true;
+		return;
+	}
+
+	if (!(VAOStorage*)(BoundVAO))
+	{
+		LastError = true;
+		return;
+	}
+
+	if (!(ProgramStorage*)(BoundProgram))
+	{
+		LastError = true;
+		return;
+	}
+
+	if (!(FBOStorage*)(BoundFBO))
+	{
+		LastError = true;
+		return;
+	}
+
+	ShareGroupsMutex->lock();
+
+	BoundContext->Mutex->lock();
+
+	BoundVAO->Mutex->lock();
+
+	for (size_t _Index = 0; _Index < BoundVAO->VBOs.GetSize(); _Index++)
+	{
+		BoundVAO->VBOs[_Index]->Mutex->lock();
+	}
+
+	BoundVAO->IBO->Mutex->lock();
+
+	for (size_t _Index = 0; _Index < BoundContext->UniformBufferBindings.GetSize(); _Index++)
+	{
+		BoundContext->UniformBufferBindings[_Index]->Mutex->lock();
+	}
+
+	BoundProgram->Mutex->lock();
+
+	BoundFBO->Mutex->lock();
+
+	...; // texturi
+
+	BoundContext->Data->DrawArrays(_ShapeType, _First, _Count, _InstanceCount, *BoundVAO->Data, *BoundProgram->Data, *BoundFBO->Data, ShareGroups);
+
+	...; // texturi
+
+	BoundFBO->Mutex->unlock();
+
+	BoundProgram->Mutex->unlock();
+
+	for (size_t _Index = 0; _Index < BoundContext->UniformBufferBindings.GetSize(); _Index++)
+	{
+		BoundContext->UniformBufferBindings[_Index]->Mutex->unlock();
+	}
+
+	BoundVAO->IBO->Mutex->unlock();
+
+	for (size_t _Index = 0; _Index < BoundVAO->VBOs.GetSize(); _Index++)
+	{
+		BoundVAO->VBOs[_Index]->Mutex->unlock();
+	}
+
+	BoundVAO->Mutex->unlock();
+
+	BoundContext->Mutex->unlock();
+
+	ShareGroupsMutex->unlock();
+}
+
+void BFW::Rasterizer::Driver::DrawElements(const uint8_t _ShapeType, const size_t _Count, const void* _Indices, const size_t _InstanceCount)
+{
+	if (!(ContextStorage*)(BoundContext))
+	{
+		LastError = true;
+		return;
+	}
+
+	if (!(VAOStorage*)(BoundVAO))
+	{
+		LastError = true;
+		return;
+	}
+
+	if (!(ProgramStorage*)(BoundProgram))
+	{
+		LastError = true;
+		return;
+	}
+
+	if (!(FBOStorage*)(BoundFBO))
+	{
+		LastError = true;
+		return;
+	}
+
+	ShareGroupsMutex->lock();
+
+	BoundContext->Mutex->lock();
+
+	BoundVAO->Mutex->lock();
+
+	for (size_t _Index = 0; _Index < BoundVAO->VBOs.GetSize(); _Index++)
+	{
+		BoundVAO->VBOs[_Index]->Mutex->lock();
+	}
+
+	BoundVAO->IBO->Mutex->lock();
+
+	for (size_t _Index = 0; _Index < BoundContext->UniformBufferBindings.GetSize(); _Index++)
+	{
+		BoundContext->UniformBufferBindings[_Index]->Mutex->lock();
+	}
+
+	BoundProgram->Mutex->lock();
+
+	BoundFBO->Mutex->lock();
+
+	...; // texturi
+
+	BoundContext->Data->DrawElements(_ShapeType, _Count, _Indices, _InstanceCount, *BoundVAO->Data, *BoundProgram->Data, *BoundFBO->Data, ShareGroups);
+
+	...; // texturi
+
+	BoundFBO->Mutex->unlock();
+
+	BoundProgram->Mutex->unlock();
+
+	for (size_t _Index = 0; _Index < BoundContext->UniformBufferBindings.GetSize(); _Index++)
+	{
+		BoundContext->UniformBufferBindings[_Index]->Mutex->unlock();
+	}
+
+	BoundVAO->IBO->Mutex->unlock();
+
+	for (size_t _Index = 0; _Index < BoundVAO->VBOs.GetSize(); _Index++)
+	{
+		BoundVAO->VBOs[_Index]->Mutex->unlock();
+	}
+
+	BoundVAO->Mutex->unlock();
+
+	BoundContext->Mutex->unlock();
+
+	ShareGroupsMutex->unlock();
+}
+
+void BFW::Rasterizer::Driver::SetClearColorValue(const float _XVal, const float _YVal, const float _ZVal, const float _WVal)
+{
+	if (!(ContextStorage*)(BoundContext))
+	{
+		LastError = true;
+		return;
+	}
+
+	BoundContext->Mutex->lock();
+	BoundContext->Data->SetClearColorValue(_XVal, _YVal, _ZVal, _WVal);
+	BoundContext->Mutex->unlock();
+}
+
+void BFW::Rasterizer::Driver::SetClearDepthValue(const float _ClearDepthValue)
+{
+	if (!(ContextStorage*)(BoundContext))
+	{
+		LastError = true;
+		return;
+	}
+
+	BoundContext->Mutex->lock();
+	BoundContext->Data->SetClearDepthValue(_ClearDepthValue);
+	BoundContext->Mutex->unlock();
+}
+
+void BFW::Rasterizer::Driver::SetViewPort(const intptr_t _ViewPortX, const intptr_t _ViewPortY, const size_t _ViewPortWidth, const size_t _ViewPortHeight)
+{
+	if (!(ContextStorage*)(BoundContext))
+	{
+		LastError = true;
+		return;
+	}
+
+	BoundContext->Mutex->lock();
+	BoundContext->Data->SetViewPort(_ViewPortX, _ViewPortY, _ViewPortWidth, _ViewPortHeight);
+	BoundContext->Mutex->unlock();
+}
+
+const bool BFW::Rasterizer::Driver::SetCullingType(const uint8_t _CullingType)
+{
+	if (!(ContextStorage*)(BoundContext))
+	{
+		LastError = true;
+		return;
+	}
+
+	BoundContext->Mutex->lock();
+	bool _Result = BoundContext->Data->SetCullingType(_CullingType);
+	BoundContext->Mutex->unlock();
+
+	return _Result;
+}
+
+const bool BFW::Rasterizer::Driver::SetDepthTestingType(const uint8_t _DepthTestingType)
+{
+	if (!(ContextStorage*)(BoundContext))
+	{
+		LastError = true;
+		return;
+	}
+
+	BoundContext->Mutex->lock();
+	bool _Result = BoundContext->Data->SetDepthTestingType(_DepthTestingType);
+	BoundContext->Mutex->unlock();
+
+	return _Result;
+}
+
+const bool BFW::Rasterizer::Driver::SetBlendingType(const uint8_t _BlendingType)
+{
+	if (!(ContextStorage*)(BoundContext))
+	{
+		LastError = true;
+		return;
+	}
+
+	BoundContext->Mutex->lock();
+	bool _Result = BoundContext->Data->SetBlendingType(_BlendingType);
+	BoundContext->Mutex->unlock();
+
+	return _Result;
+}
+
+void BFW::Rasterizer::Driver::SetPointSize(const float _PointSize)
+{
+	if (!(ContextStorage*)(BoundContext))
+	{
+		LastError = true;
+		return;
+	}
+
+	BoundContext->Mutex->lock();
+	BoundContext->Data->SetPointSize(_PointSize);
+	BoundContext->Mutex->unlock();
+}
+
+void BFW::Rasterizer::Driver::SetLineWidth(const float _LineWidth)
+{
+	if (!(ContextStorage*)(BoundContext))
+	{
+		LastError = true;
+		return;
+	}
+
+	BoundContext->Mutex->lock();
+	BoundContext->Data->SetLineWidth(_LineWidth);
+	BoundContext->Mutex->unlock();
+}
+
+void BFW::Rasterizer::Driver::SetTextureSDRGUID(const uint64_t _Texture, const uint64_t _GUID)
+{
+	...;
+}
+
+void BFW::Rasterizer::Driver::SetTextureHDRGUID(const uint64_t _Texture, const uint64_t _GUID)
+{
+	...;
+}
+
+void BFW::Rasterizer::Driver::SetCubeTextureSDRGUID(const uint64_t _Texture, const uint64_t _GUID)
+{
+	...;
+}
+
+void BFW::Rasterizer::Driver::SetCubeTextureHDRGUID(const uint64_t _Texture, const uint64_t _GUID)
+{
+	...;
+}
+
+void BFW::Rasterizer::Driver::SetUniformBufferBinding(const size_t _Slot, const uint64_t _UniformBufferBinding, const size_t _UniformBufferBindingOffset, const size_t _UniformBufferBindingSize)
+{
+	...;
 }
 
 BFW::Rasterizer::Driver& BFW::Rasterizer::Driver::GetInstance()
