@@ -6740,7 +6740,10 @@ void BFW::Rasterizer::Driver::DrawArrays(const uint8_t _ShapeType, const uint32_
 		BoundVAO->VBOs[_Index]->Mutex->lock();
 	}
 
-	BoundVAO->IBO->Mutex->lock();
+	if ((IBOStorage*)(BoundVAO->IBO))
+	{
+		BoundVAO->IBO->Mutex->lock();
+	}
 
 	for (size_t _Index = 0; _Index < BoundContext->UniformBufferBindings.GetSize(); _Index++)
 	{
@@ -6802,7 +6805,10 @@ void BFW::Rasterizer::Driver::DrawArrays(const uint8_t _ShapeType, const uint32_
 		BoundContext->UniformBufferBindings[_Index]->Mutex->unlock();
 	}
 
-	BoundVAO->IBO->Mutex->unlock();
+	if ((IBOStorage*)(BoundVAO->IBO))
+	{
+		BoundVAO->IBO->Mutex->unlock();
+	}
 
 	for (size_t _Index = 0; _Index < BoundVAO->VBOs.GetSize(); _Index++)
 	{
@@ -6853,7 +6859,10 @@ void BFW::Rasterizer::Driver::DrawElements(const uint8_t _ShapeType, const size_
 		BoundVAO->VBOs[_Index]->Mutex->lock();
 	}
 
-	BoundVAO->IBO->Mutex->lock();
+	if ((IBOStorage*)(BoundVAO->IBO))
+	{
+		BoundVAO->IBO->Mutex->lock();
+	}
 
 	for (size_t _Index = 0; _Index < BoundContext->UniformBufferBindings.GetSize(); _Index++)
 	{
@@ -6915,7 +6924,10 @@ void BFW::Rasterizer::Driver::DrawElements(const uint8_t _ShapeType, const size_
 		BoundContext->UniformBufferBindings[_Index]->Mutex->unlock();
 	}
 
-	BoundVAO->IBO->Mutex->unlock();
+	if ((IBOStorage*)(BoundVAO->IBO))
+	{
+		BoundVAO->IBO->Mutex->unlock();
+	}
 
 	for (size_t _Index = 0; _Index < BoundVAO->VBOs.GetSize(); _Index++)
 	{
