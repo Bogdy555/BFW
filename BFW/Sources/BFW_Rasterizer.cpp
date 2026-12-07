@@ -137,6 +137,124 @@ static const float TriangleGetT2(const BFW::Math::Vec2& _P0, const BFW::Math::Ve
 	return BFW::Math::Clamp((_IntersectPoint - _P0).Magnitude() / (_P3 - _IntersectPoint).Magnitude(), 0.0f, 1.0f);
 }
 
+static void PlacePixel(BFW::Math::Vec4& _Color, float& _Depth, const size_t _XPos, const size_t _YPos, const uint8_t _DepthTestingType, const uint8_t _BlendingType, BFW::Assets::BitMap* _FBOColorSDR, BFW::Assets::Hdr* _FBOColorHDR, BFW::Assets::Hdr * _FBODepth)
+{
+	if (_FBODepth)
+	{
+		switch (_DepthTestingType)
+		{
+		case BFW::Rasterizer::_LowerDepthTestingType:
+		{
+			if (_Depth >= (*_FBODepth)[_YPos][_XPos])
+			{
+				return;
+			}
+
+			break;
+		}
+		case BFW::Rasterizer::_LowerOrEqualDepthTestingType:
+		{
+			if (_Depth > (*_FBODepth)[_YPos][_XPos])
+			{
+				return;
+			}
+
+			break;
+		}
+		case BFW::Rasterizer::_HigherDepthTestingType:
+		{
+			if (_Depth <= (*_FBODepth)[_YPos][_XPos])
+			{
+				return;
+			}
+
+			break;
+		}
+		case BFW::Rasterizer::_HigherOrEqualDepthTestingType:
+		{
+			if (_Depth < (*_FBODepth)[_YPos][_XPos])
+			{
+				return;
+			}
+
+			break;
+		}
+		default:
+		{
+			break;
+		}
+		}
+
+		(*_FBODepth)[_YPos][_XPos] = _Depth;
+	}
+
+	if (_FBOColorSDR)
+	{
+		BFW::Math::Vec4 _OldColor = BFW::Math::Vec4(0.0f, 0.0f, 0.0f, 1.0f);
+
+		for (size_t _Channel = 0; _Channel < (*_FBOColorSDR).GetChannelsCount(); _Channel++)
+		{
+			_OldColor[_Channel] = (float)((*_FBOColorSDR)[_YPos][_XPos * (*_FBOColorSDR).GetChannelsCount() + _Channel]) / 255.0f;
+		}
+
+		switch (_BlendingType)
+		{
+		case BFW::Rasterizer::_AlphaBlendingType:
+		{
+			_Color = BFW::Math::Vec4(BFW::Math::Vec3::Mix(_OldColor, _Color, _Color.w), _Color.w + _OldColor.w * (1.0f - _Color.w));
+			break;
+		}
+		case BFW::Rasterizer::_AdditiveBlendingType:
+		{
+			_Color = BFW::Math::Vec4(_OldColor + _Color * _Color.w, _OldColor.w + _Color.w * _Color.w);
+			break;
+		}
+		default:
+		{
+			break;
+		}
+		}
+
+		for (size_t _Channel = 0; _Channel < (*_FBOColorSDR).GetChannelsCount(); _Channel++)
+		{
+			(*_FBOColorSDR)[_YPos][_XPos * (*_FBOColorSDR).GetChannelsCount() + _Channel] = (uint8_t)(BFW::Math::Clamp(_Color[_Channel], 0.0f, 1.0f) * 255.0f);
+		}
+	}
+
+	if (_FBOColorHDR)
+	{
+		BFW::Math::Vec4 _OldColor = BFW::Math::Vec4(0.0f, 0.0f, 0.0f, 1.0f);
+
+		for (size_t _Channel = 0; _Channel < (*_FBOColorHDR).GetChannelsCount(); _Channel++)
+		{
+			_OldColor[_Channel] = (*_FBOColorHDR)[_YPos][_XPos * (*_FBOColorHDR).GetChannelsCount() + _Channel];
+		}
+
+		switch (_BlendingType)
+		{
+		case BFW::Rasterizer::_AlphaBlendingType:
+		{
+			_Color = BFW::Math::Vec4(BFW::Math::Vec3::Mix(_OldColor, _Color, _Color.w), _Color.w + _OldColor.w * (1.0f - _Color.w));
+			break;
+		}
+		case BFW::Rasterizer::_AdditiveBlendingType:
+		{
+			_Color = BFW::Math::Vec4(_OldColor + _Color * _Color.w, _OldColor.w + _Color.w * _Color.w);
+			break;
+		}
+		default:
+		{
+			break;
+		}
+		}
+
+		for (size_t _Channel = 0; _Channel < (*_FBOColorHDR).GetChannelsCount(); _Channel++)
+		{
+			(*_FBOColorHDR)[_YPos][_XPos * (*_FBOColorHDR).GetChannelsCount() + _Channel] = _Color[_Channel];
+		}
+	}
+}
+
 template <typename Base, typename T> requires std::derived_from<T, BFW::Rasterizer::Storage<Base>> static void DriverDeleteAllFromContext(BFW::Trie<BFW::SharedPointer<T>>& _Objects, BFW::Vector<uint64_t>& _ObjectsGUIDs, BFW::SharedPointer<BFW::Rasterizer::ContextStorage>* _Context)
 {
 	for (size_t _Index = 0; _Index < _ObjectsGUIDs.GetSize(); _Index++)
@@ -3823,7 +3941,68 @@ void BFW::Rasterizer::Context::RasterizingPass(const uint8_t _ShapeType, const V
 
 			Vector<std::thread> _Threads;
 
-			...;
+			Vertex _Point0 = _Shapes[_ShapeIndex][0] / _Shapes[_ShapeIndex][0].Position.w;
+
+			float _MinX = floorf((_Point0.Position.x + 1.0f) / 2.0f * (float)(ViewPortWidth) - PointSize);
+			float _MinY = floorf((_Point0.Position.y + 1.0f) / 2.0f * (float)(ViewPortHeight) - PointSize);
+
+			float _MaxX = ceilf((_Point0.Position.x + 1.0f) / 2.0f * (float)(ViewPortWidth) + PointSize);
+			float _MaxY = ceilf((_Point0.Position.y + 1.0f) / 2.0f * (float)(ViewPortHeight) + PointSize);
+
+			intptr_t _StartX = ViewPortX + (intptr_t)(Math::Clamp(_MinX, 0.0f, (float)(ViewPortWidth)));
+			intptr_t _StartY = ViewPortY + (intptr_t)(Math::Clamp(_MinY, 0.0f, (float)(ViewPortHeight)));
+
+			_StartX = _StartX >= 0 ? _StartX : 0;
+			_StartY = _StartY >= 0 ? _StartY : 0;
+
+			intptr_t _EndX = ViewPortX + (intptr_t)(Math::Clamp(_MaxX, 0.0f, (float)(ViewPortWidth)));
+			intptr_t _EndY = ViewPortY + (intptr_t)(Math::Clamp(_MaxY, 0.0f, (float)(ViewPortHeight)));
+
+			_EndX = _EndX >= 0 ? _EndX : 0;
+			_EndY = _EndY >= 0 ? _EndY : 0;
+
+			for (size_t _ThreadIndex = 0; _ThreadIndex < _Program.ThreadsCountFragmentShader; _ThreadIndex++)
+			{
+				_Threads.EmplaceBack
+				(
+					std::thread
+					(
+						[](const size_t _ThreadIndex, const size_t _ThreadsCount, const Shape& _Shape, const Vertex& _Point0, const intptr_t _StartX, const intptr_t _StartY, const intptr_t _EndX, const intptr_t _EndY, const intptr_t _ViewPortX, const intptr_t _ViewPortY, const size_t _ViewPortWidth, const size_t _ViewPortHeight, const uint8_t _DepthTestingType, const uint8_t _BlendingType, const Program& _Program, const Vector<const void*>& _UniformBuffers, const Context& _Context, const Vector<ShareGroup>& _ShareGroups, const size_t _Instance, Assets::BitMap* _FBOColorSDR, Assets::Hdr* _FBOColorHDR, Assets::Hdr* _FBODepth)
+						{
+							for (size_t _Fragment = (_EndX - _StartX) * (_EndY - _StartY) * _ThreadIndex / _ThreadsCount; _Fragment < (_EndX - _StartX) * (_EndY - _StartY) * (_ThreadIndex + 1) / _ThreadsCount; _Fragment++)
+							{
+								size_t _XPos = _Fragment % (_EndX - _StartX) + _StartX;
+								size_t _YPos = _Fragment / (_EndX - _StartX) + _StartY;
+
+								float _PerspectiveCorrection = 1.0f / _Shape[0].Position.w;
+
+								Vertex _Vertex = _Point0 / _PerspectiveCorrection;
+
+								Math::Vec4 _FragCoord((float)(_XPos) + 0.5f, (float)(_YPos) + 0.5f, _Point0.Position.z, _PerspectiveCorrection);
+								_FragCoord.z = (_FragCoord.z + 1.0f) / 2.0f;
+
+								Math::Vec4 _Color(0.0f, 0.0f, 0.0f, 1.0f);
+								float _Depth = _FragCoord.z;
+
+								try
+								{
+									if (!_Program.FragmentShader(_Vertex.Varyings.GetData(), _Vertex.Flats.GetData(), _FragCoord, true, _Color, _Depth, _Program.Uniforms, _UniformBuffers, _Context, _ShareGroups, _Instance))
+									{
+										continue;
+									}
+								}
+								catch (...)
+								{
+									continue;
+								}
+
+								PlacePixel(_Color, _Depth, _XPos, _YPos, _DepthTestingType, _BlendingType, _FBOColorSDR, _FBOColorHDR, _FBODepth);
+							}
+						},
+						_ThreadIndex, _Program.ThreadsCountFragmentShader, std::ref(_Shapes[_ShapeIndex]), std::ref(_Point0), _StartX, _StartY, _EndX, _EndY, ViewPortX, ViewPortY, ViewPortWidth, ViewPortHeight, DepthTestingType, BlendingType, std::ref(_Program), std::ref(_UniformBuffers), std::ref(*this), std::ref(_ShareGroups), _Instance, _FBO.ColorSDR != nullptr ? &_FBO.ColorSDR[_FBO.ColorMip] : nullptr, _FBO.ColorHDR != nullptr ? &_FBO.ColorHDR[_FBO.ColorMip] : nullptr, _FBO.Depth != nullptr ? &_FBO.Depth[_FBO.DepthMip] : nullptr
+					)
+				);
+			}
 
 			for (size_t _ThreadIndex = 0; _ThreadIndex < _Threads.GetSize(); _ThreadIndex++)
 			{
@@ -3893,7 +4072,7 @@ void BFW::Rasterizer::Context::RasterizingPass(const uint8_t _ShapeType, const V
 				(
 					std::thread
 					(
-						[](const size_t _ThreadIndex, const size_t _ThreadsCount, const Shape& _Shape, const Vertex& _Point0, const Vertex& _Point1, const Vertex& _Point2, const bool _FrontFacing, const intptr_t _StartX, const intptr_t _StartY, const intptr_t _EndX, const intptr_t _EndY, const intptr_t _ViewPortX, const intptr_t _ViewPortY, const size_t _ViewPortWidth, const size_t _ViewPortHeight, const uint8_t _DepthTestingType, const uint8_t _BlendingType, const Program& _Program, const Vector<const void*>& _UniformBuffers, const Context& _Context, const Vector<ShareGroup>& _ShareGroups, const size_t _Instance)
+						[](const size_t _ThreadIndex, const size_t _ThreadsCount, const Shape& _Shape, const Vertex& _Point0, const Vertex& _Point1, const Vertex& _Point2, const bool _FrontFacing, const intptr_t _StartX, const intptr_t _StartY, const intptr_t _EndX, const intptr_t _EndY, const intptr_t _ViewPortX, const intptr_t _ViewPortY, const size_t _ViewPortWidth, const size_t _ViewPortHeight, const uint8_t _DepthTestingType, const uint8_t _BlendingType, const Program& _Program, const Vector<const void*>& _UniformBuffers, const Context& _Context, const Vector<ShareGroup>& _ShareGroups, const size_t _Instance, Assets::BitMap* _FBOColorSDR, Assets::Hdr* _FBOColorHDR, Assets::Hdr* _FBODepth)
 						{
 							for (size_t _Fragment = (_EndX - _StartX) * (_EndY - _StartY) * _ThreadIndex / _ThreadsCount; _Fragment < (_EndX - _StartX) * (_EndY - _StartY) * (_ThreadIndex + 1) / _ThreadsCount; _Fragment++)
 							{
@@ -3938,53 +4117,10 @@ void BFW::Rasterizer::Context::RasterizingPass(const uint8_t _ShapeType, const V
 									continue;
 								}
 
-								if () // are depth in fbo
-								{
-									switch (_DepthTestingType)
-									{
-									case _LowerDepthTestingType:
-									{
-										break;
-									}
-									case _LowerOrEqualDepthTestingType:
-									{
-										break;
-									}
-									case _HigherDepthTestingType:
-									{
-										break;
-									}
-									case _HigherOrEqualDepthTestingType:
-									{
-										break;
-									}
-									default:
-									{
-										break;
-									}
-									}
-								}
-
-								switch (_BlendingType)
-								{
-								case _AlphaBlendingType:
-								{
-									break;
-								}
-								case _AdditiveBlendingType:
-								{
-									break;
-								}
-								default:
-								{
-									break;
-								}
-								}
-
-								...; // write in fbo depth si color
+								PlacePixel(_Color, _Depth, _XPos, _YPos, _DepthTestingType, _BlendingType, _FBOColorSDR, _FBOColorHDR, _FBODepth);
 							}
 						},
-						_ThreadIndex, _Program.ThreadsCountFragmentShader, std::ref(_Shapes[_ShapeIndex]), std::ref(_Point0), std::ref(_Point1), std::ref(_Point2), _FrontFacing, _StartX, _StartY, _EndX, _EndY, ViewPortX, ViewPortY, ViewPortWidth, ViewPortHeight, DepthTestingType, BlendingType, std::ref(_Program), std::ref(_UniformBuffers), std::ref(*this), std::ref(_ShareGroups), _Instance
+						_ThreadIndex, _Program.ThreadsCountFragmentShader, std::ref(_Shapes[_ShapeIndex]), std::ref(_Point0), std::ref(_Point1), std::ref(_Point2), _FrontFacing, _StartX, _StartY, _EndX, _EndY, ViewPortX, ViewPortY, ViewPortWidth, ViewPortHeight, DepthTestingType, BlendingType, std::ref(_Program), std::ref(_UniformBuffers), std::ref(*this), std::ref(_ShareGroups), _Instance, _FBO.ColorSDR != nullptr ? &_FBO.ColorSDR[_FBO.ColorMip] : nullptr, _FBO.ColorHDR != nullptr ? &_FBO.ColorHDR[_FBO.ColorMip] : nullptr, _FBO.Depth != nullptr ? &_FBO.Depth[_FBO.DepthMip] : nullptr
 					)
 				);
 			}
