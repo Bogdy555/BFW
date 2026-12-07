@@ -30,9 +30,9 @@
 
 #include "BFW_Input.hpp"
 
-#include "BFW_GUI.hpp"
-
 #include "BFW_Graphics.hpp"
+
+#include "BFW_GUI.hpp"
 
 #include "BFW_Assets.hpp"
 

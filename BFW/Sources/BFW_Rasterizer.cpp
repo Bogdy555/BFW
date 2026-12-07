@@ -98,6 +98,45 @@ static const BFW::Math::Vec4 SampleNearestHDR(const BFW::Vector<BFW::Assets::Hdr
 	return _Result;
 }
 
+static const float TriangleGetT1(const BFW::Math::Vec2& _P0, const BFW::Math::Vec2& _P1, const BFW::Math::Vec2& _P2, const BFW::Math::Vec2& _P3)
+{
+	if (_P1.x == _P2.x)
+	{
+		BFW::Math::Vec3 _P3P0((_P0.y - _P3.y) / (_P0.x - _P3.x), -1.0f, _P3.y - _P3.x * (_P0.y - _P3.y) / (_P0.x - _P3.x));
+
+		float _YIntersect = _P1.x * _P3P0.x + _P3P0.z;
+
+		return BFW::Math::Clamp((_YIntersect - _P1.y) / (_P2.y - _P1.y), 0.0f, 1.0f);
+	}
+	else
+	{
+		if (_P3.x == _P0.x)
+		{
+			float _XIntersect = _P3.x;
+
+			return BFW::Math::Clamp((_XIntersect - _P1.x) / (_P2.x - _P1.x), 0.0f, 1.0f);
+		}
+		else
+		{
+			BFW::Math::Vec3 _P1P2((_P2.y - _P1.y) / (_P2.x - _P1.x), -1.0f, _P1.y - _P1.x * (_P2.y - _P1.y) / (_P2.x - _P1.x));
+			BFW::Math::Vec3 _P3P0((_P0.y - _P3.y) / (_P0.x - _P3.x), -1.0f, _P3.y - _P3.x * (_P0.y - _P3.y) / (_P0.x - _P3.x));
+
+			float _XIntersect = (_P3P0.z - _P1P2.z) / (_P1P2.x - _P3P0.x);
+
+			return BFW::Math::Clamp((_XIntersect - _P1.x) / (_P2.x - _P1.x), 0.0f, 1.0f);
+		}
+	}
+
+	return 0.0f;
+}
+
+static const float TriangleGetT2(const BFW::Math::Vec2& _P0, const BFW::Math::Vec2& _P1, const BFW::Math::Vec2& _P2, const BFW::Math::Vec2& _P3, const float _T1)
+{
+	BFW::Math::Vec2 _IntersectPoint = BFW::Math::Vec2::Mix(_P1, _P2, _T1);
+
+	return BFW::Math::Clamp((_IntersectPoint - _P0).Magnitude() / (_P3 - _IntersectPoint).Magnitude(), 0.0f, 1.0f);
+}
+
 template <typename Base, typename T> requires std::derived_from<T, BFW::Rasterizer::Storage<Base>> static void DriverDeleteAllFromContext(BFW::Trie<BFW::SharedPointer<T>>& _Objects, BFW::Vector<uint64_t>& _ObjectsGUIDs, BFW::SharedPointer<BFW::Rasterizer::ContextStorage>* _Context)
 {
 	for (size_t _Index = 0; _Index < _ObjectsGUIDs.GetSize(); _Index++)
@@ -3141,7 +3180,7 @@ const BFW::Trie<BFW::Rasterizer::Vertex> BFW::Rasterizer::Context::VertexPass(co
 						}
 						catch (...)
 						{
-
+							continue;
 						}
 					}
 				},
@@ -3782,7 +3821,14 @@ void BFW::Rasterizer::Context::RasterizingPass(const uint8_t _ShapeType, const V
 				continue;
 			}
 
+			Vector<std::thread> _Threads;
+
 			...;
+
+			for (size_t _ThreadIndex = 0; _ThreadIndex < _Threads.GetSize(); _ThreadIndex++)
+			{
+				_Threads[_ThreadIndex].join();
+			}
 		}
 	}
 
@@ -3795,7 +3841,14 @@ void BFW::Rasterizer::Context::RasterizingPass(const uint8_t _ShapeType, const V
 				continue;
 			}
 
+			Vector<std::thread> _Threads;
+
 			...;
+
+			for (size_t _ThreadIndex = 0; _ThreadIndex < _Threads.GetSize(); _ThreadIndex++)
+			{
+				_Threads[_ThreadIndex].join();
+			}
 		}
 	}
 
@@ -3808,7 +3861,138 @@ void BFW::Rasterizer::Context::RasterizingPass(const uint8_t _ShapeType, const V
 				continue;
 			}
 
-			...;
+			Vector<std::thread> _Threads;
+
+			Vertex _Point0 = _Shapes[_ShapeIndex][0] / _Shapes[_ShapeIndex][0].Position.w;
+			Vertex _Point1 = _Shapes[_ShapeIndex][1] / _Shapes[_ShapeIndex][1].Position.w;
+			Vertex _Point2 = _Shapes[_ShapeIndex][2] / _Shapes[_ShapeIndex][2].Position.w;
+
+			float _MinX = floorf((Math::Min(Math::Min(_Point0.Position.x, _Point1.Position.x), _Point2.Position.x) + 1.0f) / 2.0f * (float)(ViewPortWidth));
+			float _MinY = floorf((Math::Min(Math::Min(_Point0.Position.y, _Point1.Position.y), _Point2.Position.y) + 1.0f) / 2.0f * (float)(ViewPortHeight));
+
+			float _MaxX = ceilf((Math::Max(Math::Max(_Point0.Position.x, _Point1.Position.x), _Point2.Position.x) + 1.0f) / 2.0f * (float)(ViewPortWidth));
+			float _MaxY = ceilf((Math::Max(Math::Max(_Point0.Position.y, _Point1.Position.y), _Point2.Position.y) + 1.0f) / 2.0f * (float)(ViewPortHeight));
+
+			intptr_t _StartX = ViewPortX + (intptr_t)(Math::Clamp(_MinX, 0.0f, (float)(ViewPortWidth)));
+			intptr_t _StartY = ViewPortY + (intptr_t)(Math::Clamp(_MinY, 0.0f, (float)(ViewPortHeight)));
+
+			_StartX = _StartX >= 0 ? _StartX : 0;
+			_StartY = _StartY >= 0 ? _StartY : 0;
+
+			intptr_t _EndX = ViewPortX + (intptr_t)(Math::Clamp(_MaxX, 0.0f, (float)(ViewPortWidth)));
+			intptr_t _EndY = ViewPortY + (intptr_t)(Math::Clamp(_MaxY, 0.0f, (float)(ViewPortHeight)));
+
+			_EndX = _EndX >= 0 ? _EndX : 0;
+			_EndY = _EndY >= 0 ? _EndY : 0;
+
+			bool _FrontFacing = Math::Vec3::Cross(_Point1.Position - _Point0.Position, _Point2.Position - _Point0.Position).z > 0.0f;
+
+			for (size_t _ThreadIndex = 0; _ThreadIndex < _Program.ThreadsCountFragmentShader; _ThreadIndex++)
+			{
+				_Threads.EmplaceBack
+				(
+					std::thread
+					(
+						[](const size_t _ThreadIndex, const size_t _ThreadsCount, const Shape& _Shape, const Vertex& _Point0, const Vertex& _Point1, const Vertex& _Point2, const bool _FrontFacing, const intptr_t _StartX, const intptr_t _StartY, const intptr_t _EndX, const intptr_t _EndY, const intptr_t _ViewPortX, const intptr_t _ViewPortY, const size_t _ViewPortWidth, const size_t _ViewPortHeight, const uint8_t _DepthTestingType, const uint8_t _BlendingType, const Program& _Program, const Vector<const void*>& _UniformBuffers, const Context& _Context, const Vector<ShareGroup>& _ShareGroups, const size_t _Instance)
+						{
+							for (size_t _Fragment = (_EndX - _StartX) * (_EndY - _StartY) * _ThreadIndex / _ThreadsCount; _Fragment < (_EndX - _StartX) * (_EndY - _StartY) * (_ThreadIndex + 1) / _ThreadsCount; _Fragment++)
+							{
+								size_t _XPos = _Fragment % (_EndX - _StartX) + _StartX;
+								size_t _YPos = _Fragment / (_EndX - _StartX) + _StartY;
+
+								Math::Vec2 _ScreenPos(((float)(_XPos - _ViewPortX) + 0.5f) / (float)(_ViewPortWidth) * 2.0f - 1.0f, ((float)(_YPos - _ViewPortY) + 0.5f) / (float)(_ViewPortHeight) * 2.0f - 1.0f);
+
+								if (fabs
+									(
+										fabs(BFW::Math::Mat3(BFW::Math::Vec3(_Point0.Position, 1.0f), BFW::Math::Vec3(_Point1.Position, 1.0f), BFW::Math::Vec3(_Point2.Position, 1.0f)).Determinant()) -
+										fabs(BFW::Math::Mat3(BFW::Math::Vec3(_Point0.Position, 1.0f), BFW::Math::Vec3(_Point1.Position, 1.0f), BFW::Math::Vec3(_ScreenPos, 1.0f)).Determinant()) -
+										fabs(BFW::Math::Mat3(BFW::Math::Vec3(_Point1.Position, 1.0f), BFW::Math::Vec3(_Point2.Position, 1.0f), BFW::Math::Vec3(_ScreenPos, 1.0f)).Determinant()) -
+										fabs(BFW::Math::Mat3(BFW::Math::Vec3(_Point2.Position, 1.0f), BFW::Math::Vec3(_Point0.Position, 1.0f), BFW::Math::Vec3(_ScreenPos, 1.0f)).Determinant())
+									) > 0.0001f)
+								{
+									continue;
+								}
+
+								float _T1 = TriangleGetT1(_ScreenPos, _Point0.Position, _Point1.Position, _Point2.Position);
+								float _T2 = TriangleGetT2(_ScreenPos, _Point0.Position, _Point1.Position, _Point2.Position, _T1);
+
+								float _PerspectiveCorrection = Math::Mix(Math::Mix(1.0f / _Shape[0].Position.w, 1.0f / _Shape[1].Position.w, _T1), 1.0f / _Shape[2].Position.w, _T2);
+
+								Vertex _Vertex = Vertex::Mix(_Point2, Vertex::Mix(_Point0, _Point1, _T1), 1.0f - _T2) / _PerspectiveCorrection;
+
+								Math::Vec4 _FragCoord((float)(_XPos) + 0.5f, (float)(_YPos) + 0.5f, Math::Mix(Math::Mix(_Point0.Position.z, _Point1.Position.z, _T1), _Point2.Position.z, _T2), _PerspectiveCorrection);
+								_FragCoord.z = (_FragCoord.z + 1.0f) / 2.0f;
+
+								Math::Vec4 _Color(0.0f, 0.0f, 0.0f, 1.0f);
+								float _Depth = _FragCoord.z;
+
+								try
+								{
+									if (!_Program.FragmentShader(_Vertex.Varyings.GetData(), _Vertex.Flats.GetData(), _FragCoord, _FrontFacing, _Color, _Depth, _Program.Uniforms, _UniformBuffers, _Context, _ShareGroups, _Instance))
+									{
+										continue;
+									}
+								}
+								catch (...)
+								{
+									continue;
+								}
+
+								if () // are depth in fbo
+								{
+									switch (_DepthTestingType)
+									{
+									case _LowerDepthTestingType:
+									{
+										break;
+									}
+									case _LowerOrEqualDepthTestingType:
+									{
+										break;
+									}
+									case _HigherDepthTestingType:
+									{
+										break;
+									}
+									case _HigherOrEqualDepthTestingType:
+									{
+										break;
+									}
+									default:
+									{
+										break;
+									}
+									}
+								}
+
+								switch (_BlendingType)
+								{
+								case _AlphaBlendingType:
+								{
+									break;
+								}
+								case _AdditiveBlendingType:
+								{
+									break;
+								}
+								default:
+								{
+									break;
+								}
+								}
+
+								...; // write in fbo depth si color
+							}
+						},
+						_ThreadIndex, _Program.ThreadsCountFragmentShader, std::ref(_Shapes[_ShapeIndex]), std::ref(_Point0), std::ref(_Point1), std::ref(_Point2), _FrontFacing, _StartX, _StartY, _EndX, _EndY, ViewPortX, ViewPortY, ViewPortWidth, ViewPortHeight, DepthTestingType, BlendingType, std::ref(_Program), std::ref(_UniformBuffers), std::ref(*this), std::ref(_ShareGroups), _Instance
+					)
+				);
+			}
+
+			for (size_t _ThreadIndex = 0; _ThreadIndex < _Threads.GetSize(); _ThreadIndex++)
+			{
+				_Threads[_ThreadIndex].join();
+			}
 		}
 	}
 }
