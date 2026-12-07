@@ -5984,7 +5984,7 @@ void BFW::Rasterizer::Driver::CubeTextureHDRData(const size_t _Face, const size_
 
 	BoundCubeTextureHDR->Mutex->lock();
 	BoundCubeTextureHDR->Data->Data(_Face, _Level, _Width, _Height, _ChannelsCount, _Data);
-	BoundCubeTextureHDR->Mutex->lock();
+	BoundCubeTextureHDR->Mutex->unlock();
 }
 
 void BFW::Rasterizer::Driver::CubeTextureHDRFilteringTypes(const uint8_t _XFilteringType, const uint8_t _YFilteringType, const uint8_t _ZFilteringType)
@@ -7330,8 +7330,33 @@ void BFW::Rasterizer::Driver::SetUniformBufferBinding(const size_t _Slot, const 
 	if (!_UniformBufferBinding)
 	{
 		BoundContext->Mutex->lock();
+
 		BoundContext->Data->SetUniformBufferBinding(_Slot, nullptr, _UniformBufferBindingOffset, _UniformBufferBindingSize);
+
+		if (LastError)
+		{
+			BoundContext->Mutex->unlock();
+			return;
+		}
+
+		size_t _CurrentSize = BoundContext->UniformBufferBindings.GetSize();
+
+		BoundContext->UniformBufferBindings.Reserve(_Slot + 1);
+
+		for (size_t _Index = _CurrentSize; _Index < _Slot + 1; _Index++)
+		{
+			BoundContext->UniformBufferBindings.PushBack(SharedPointer<UBOStorage>());
+		}
+
+		BoundContext->UniformBufferBindings[_Slot] = SharedPointer<UBOStorage>();
+
+		while (BoundContext->UniformBufferBindings.GetSize() && (UBOStorage*)(BoundContext->UniformBufferBindings[BoundContext->UniformBufferBindings.GetSize() - 1]) == nullptr)
+		{
+			BoundContext->UniformBufferBindings.Erase(BoundContext->UniformBufferBindings.GetSize() - 1);
+		}
+
 		BoundContext->Mutex->unlock();
+
 		return;
 	}
 
