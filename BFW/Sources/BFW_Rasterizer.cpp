@@ -3953,8 +3953,7 @@ void BFW::Rasterizer::Context::RasterizingPass(const uint8_t _ShapeType, const V
 		Vector<std::thread> _Threads;
 		_Threads.Reserve(_Program.ThreadsCountFragmentShader);
 
-		Vector<bool> _HasWork;
-		_HasWork.Reserve(_Program.ThreadsCountFragmentShader);
+		Vector<bool> _HasWork(_Program.ThreadsCountFragmentShader);
 
 		intptr_t _StartX = 0;
 		intptr_t _StartY = 0;
@@ -3966,19 +3965,26 @@ void BFW::Rasterizer::Context::RasterizingPass(const uint8_t _ShapeType, const V
 
 		size_t _ShapeIndexRef = 0;
 
+		bool _ThreadsRun = true;
+
 		for (size_t _ThreadIndex = 0; _ThreadIndex < _Program.ThreadsCountFragmentShader; _ThreadIndex++)
 		{
+			_HasWork[_ThreadIndex] = false;
+
 			_Threads.EmplaceBack
 			(
 				std::thread
 				(
-					[](const size_t _ThreadIndex, const size_t _ThreadsCount, const Vector<Shape>& _Shapes, const size_t& _ShapeIndex, const Vertex& _Point0, const intptr_t& _StartX, const intptr_t& _StartY, const intptr_t& _EndX, const intptr_t& _EndY, const intptr_t _ViewPortX, const intptr_t _ViewPortY, const size_t _ViewPortWidth, const size_t _ViewPortHeight, const uint8_t _DepthTestingType, const uint8_t _BlendingType, const Program& _Program, const Vector<const void*>& _UniformBuffers, const Context& _Context, const Vector<ShareGroup>& _ShareGroups, const size_t _Instance, Assets::BitMap* _FBOColorSDR, Assets::Hdr* _FBOColorHDR, Assets::Hdr* _FBODepth, bool& _HasWork)
+					[](const size_t _ThreadIndex, const size_t _ThreadsCount, const Vector<Shape>& _Shapes, const size_t& _ShapeIndex, const Vertex& _Point0, const intptr_t& _StartX, const intptr_t& _StartY, const intptr_t& _EndX, const intptr_t& _EndY, const intptr_t _ViewPortX, const intptr_t _ViewPortY, const size_t _ViewPortWidth, const size_t _ViewPortHeight, const uint8_t _DepthTestingType, const uint8_t _BlendingType, const Program& _Program, const Vector<const void*>& _UniformBuffers, const Context& _Context, const Vector<ShareGroup>& _ShareGroups, const size_t _Instance, Assets::BitMap* _FBOColorSDR, Assets::Hdr* _FBOColorHDR, Assets::Hdr* _FBODepth, bool& _HasWork, bool& _ThreadsRun)
 					{
-						while (true)
+						while (_ThreadsRun)
 						{
 							while (!_HasWork)
 							{
-
+								if (!_ThreadsRun)
+								{
+									return;
+								}
 							}
 
 							Vertex _Vertex = _Point0;
@@ -4016,7 +4022,7 @@ void BFW::Rasterizer::Context::RasterizingPass(const uint8_t _ShapeType, const V
 							_HasWork = false;
 						}
 					},
-					_ThreadIndex, _Program.ThreadsCountFragmentShader, std::ref(_Shapes), std::ref(_ShapeIndexRef), std::ref(_Point0), std::ref(_StartX), std::ref(_StartY), std::ref(_EndX), std::ref(_EndY), ViewPortX, ViewPortY, ViewPortWidth, ViewPortHeight, DepthTestingType, BlendingType, std::ref(_Program), std::ref(_UniformBuffers), std::ref(*this), std::ref(_ShareGroups), _Instance, _FBO.ColorSDR != nullptr ? &_FBO.ColorSDR->TextureChain[_FBO.ColorMip] : nullptr, _FBO.ColorHDR != nullptr ? &_FBO.ColorHDR->TextureChain[_FBO.ColorMip] : nullptr, _FBO.Depth != nullptr ? &_FBO.Depth->TextureChain[_FBO.DepthMip] : nullptr, std::ref(_HasWork.EmplaceBack(false))
+					_ThreadIndex, _Program.ThreadsCountFragmentShader, std::ref(_Shapes), std::ref(_ShapeIndexRef), std::ref(_Point0), std::ref(_StartX), std::ref(_StartY), std::ref(_EndX), std::ref(_EndY), ViewPortX, ViewPortY, ViewPortWidth, ViewPortHeight, DepthTestingType, BlendingType, std::ref(_Program), std::ref(_UniformBuffers), std::ref(*this), std::ref(_ShareGroups), _Instance, _FBO.ColorSDR != nullptr ? &_FBO.ColorSDR->TextureChain[_FBO.ColorMip] : nullptr, _FBO.ColorHDR != nullptr ? &_FBO.ColorHDR->TextureChain[_FBO.ColorMip] : nullptr, _FBO.Depth != nullptr ? &_FBO.Depth->TextureChain[_FBO.DepthMip] : nullptr, std::ref(_HasWork[_ThreadIndex]), std::ref(_ThreadsRun)
 				)
 			);
 		}
@@ -4066,7 +4072,8 @@ void BFW::Rasterizer::Context::RasterizingPass(const uint8_t _ShapeType, const V
 
 		for (size_t _ThreadIndex = 0; _ThreadIndex < _Threads.GetSize(); _ThreadIndex++)
 		{
-			_Threads[_ThreadIndex].detach();
+			_ThreadsRun = false;
+			_Threads[_ThreadIndex].join();
 		}
 	}
 
@@ -4075,8 +4082,7 @@ void BFW::Rasterizer::Context::RasterizingPass(const uint8_t _ShapeType, const V
 		Vector<std::thread> _Threads;
 		_Threads.Reserve(_Program.ThreadsCountFragmentShader);
 
-		Vector<bool> _HasWork;
-		_HasWork.Reserve(_Program.ThreadsCountFragmentShader);
+		Vector<bool> _HasWork(_Program.ThreadsCountFragmentShader);
 
 		intptr_t _StartX = 0;
 		intptr_t _StartY = 0;
@@ -4089,19 +4095,26 @@ void BFW::Rasterizer::Context::RasterizingPass(const uint8_t _ShapeType, const V
 
 		size_t _ShapeIndexRef = 0;
 
+		bool _ThreadsRun = true;
+
 		for (size_t _ThreadIndex = 0; _ThreadIndex < _Program.ThreadsCountFragmentShader; _ThreadIndex++)
 		{
+			_HasWork[_ThreadIndex] = false;
+
 			_Threads.EmplaceBack
 			(
 				std::thread
 				(
-					[](const size_t _ThreadIndex, const size_t _ThreadsCount, const Vector<Shape>& _Shapes, const size_t& _ShapeIndex, const Vertex& _Point0, const Vertex& _Point1, const intptr_t& _StartX, const intptr_t& _StartY, const intptr_t& _EndX, const intptr_t& _EndY, const intptr_t _ViewPortX, const intptr_t _ViewPortY, const size_t _ViewPortWidth, const size_t _ViewPortHeight, const uint8_t _DepthTestingType, const uint8_t _BlendingType, const Program& _Program, const Vector<const void*>& _UniformBuffers, const Context& _Context, const Vector<ShareGroup>& _ShareGroups, const size_t _Instance, Assets::BitMap* _FBOColorSDR, Assets::Hdr* _FBOColorHDR, Assets::Hdr* _FBODepth, const float _LineWidth, bool& _HasWork)
+					[](const size_t _ThreadIndex, const size_t _ThreadsCount, const Vector<Shape>& _Shapes, const size_t& _ShapeIndex, const Vertex& _Point0, const Vertex& _Point1, const intptr_t& _StartX, const intptr_t& _StartY, const intptr_t& _EndX, const intptr_t& _EndY, const intptr_t _ViewPortX, const intptr_t _ViewPortY, const size_t _ViewPortWidth, const size_t _ViewPortHeight, const uint8_t _DepthTestingType, const uint8_t _BlendingType, const Program& _Program, const Vector<const void*>& _UniformBuffers, const Context& _Context, const Vector<ShareGroup>& _ShareGroups, const size_t _Instance, Assets::BitMap* _FBOColorSDR, Assets::Hdr* _FBOColorHDR, Assets::Hdr* _FBODepth, const float _LineWidth, bool& _HasWork, bool& _ThreadsRun)
 					{
-						while (true)
+						while (_ThreadsRun)
 						{
 							while (!_HasWork)
 							{
-
+								if (!_ThreadsRun)
+								{
+									return;
+								}
 							}
 
 							Vertex _Vertex = _Point1;
@@ -4148,7 +4161,7 @@ void BFW::Rasterizer::Context::RasterizingPass(const uint8_t _ShapeType, const V
 							_HasWork = false;
 						}
 					},
-					_ThreadIndex, _Program.ThreadsCountFragmentShader, std::ref(_Shapes), std::ref(_ShapeIndexRef), std::ref(_Point0), std::ref(_Point1), std::ref(_StartX), std::ref(_StartY), std::ref(_EndX), std::ref(_EndY), ViewPortX, ViewPortY, ViewPortWidth, ViewPortHeight, DepthTestingType, BlendingType, std::ref(_Program), std::ref(_UniformBuffers), std::ref(*this), std::ref(_ShareGroups), _Instance, _FBO.ColorSDR != nullptr ? &_FBO.ColorSDR->TextureChain[_FBO.ColorMip] : nullptr, _FBO.ColorHDR != nullptr ? &_FBO.ColorHDR->TextureChain[_FBO.ColorMip] : nullptr, _FBO.Depth != nullptr ? &_FBO.Depth->TextureChain[_FBO.DepthMip] : nullptr, LineWidth, std::ref(_HasWork.EmplaceBack(false))
+					_ThreadIndex, _Program.ThreadsCountFragmentShader, std::ref(_Shapes), std::ref(_ShapeIndexRef), std::ref(_Point0), std::ref(_Point1), std::ref(_StartX), std::ref(_StartY), std::ref(_EndX), std::ref(_EndY), ViewPortX, ViewPortY, ViewPortWidth, ViewPortHeight, DepthTestingType, BlendingType, std::ref(_Program), std::ref(_UniformBuffers), std::ref(*this), std::ref(_ShareGroups), _Instance, _FBO.ColorSDR != nullptr ? &_FBO.ColorSDR->TextureChain[_FBO.ColorMip] : nullptr, _FBO.ColorHDR != nullptr ? &_FBO.ColorHDR->TextureChain[_FBO.ColorMip] : nullptr, _FBO.Depth != nullptr ? &_FBO.Depth->TextureChain[_FBO.DepthMip] : nullptr, LineWidth, std::ref(_HasWork[_ThreadIndex]), std::ref(_ThreadsRun)
 				)
 			);
 		}
@@ -4199,7 +4212,8 @@ void BFW::Rasterizer::Context::RasterizingPass(const uint8_t _ShapeType, const V
 
 		for (size_t _ThreadIndex = 0; _ThreadIndex < _Threads.GetSize(); _ThreadIndex++)
 		{
-			_Threads[_ThreadIndex].detach();
+			_ThreadsRun = false;
+			_Threads[_ThreadIndex].join();
 		}
 	}
 
@@ -4208,8 +4222,7 @@ void BFW::Rasterizer::Context::RasterizingPass(const uint8_t _ShapeType, const V
 		Vector<std::thread> _Threads;
 		_Threads.Reserve(_Program.ThreadsCountFragmentShader);
 
-		Vector<bool> _HasWork;
-		_HasWork.Reserve(_Program.ThreadsCountFragmentShader);
+		Vector<bool> _HasWork(_Program.ThreadsCountFragmentShader);
 
 		intptr_t _StartX = 0;
 		intptr_t _StartY = 0;
@@ -4225,19 +4238,26 @@ void BFW::Rasterizer::Context::RasterizingPass(const uint8_t _ShapeType, const V
 
 		bool _FrontFacing = false;
 
+		bool _ThreadsRun = true;
+
 		for (size_t _ThreadIndex = 0; _ThreadIndex < _Program.ThreadsCountFragmentShader; _ThreadIndex++)
 		{
+			_HasWork[_ThreadIndex] = false;
+
 			_Threads.EmplaceBack
 			(
 				std::thread
 				(
-					[](const size_t _ThreadIndex, const size_t _ThreadsCount, const Vector<Shape>& _Shapes, const size_t& _ShapeIndex, const Vertex& _Point0, const Vertex& _Point1, const Vertex& _Point2, const bool& _FrontFacing, const intptr_t& _StartX, const intptr_t& _StartY, const intptr_t& _EndX, const intptr_t& _EndY, const intptr_t _ViewPortX, const intptr_t _ViewPortY, const size_t _ViewPortWidth, const size_t _ViewPortHeight, const uint8_t _DepthTestingType, const uint8_t _BlendingType, const Program& _Program, const Vector<const void*>& _UniformBuffers, const Context& _Context, const Vector<ShareGroup>& _ShareGroups, const size_t _Instance, Assets::BitMap* _FBOColorSDR, Assets::Hdr* _FBOColorHDR, Assets::Hdr* _FBODepth, bool& _HasWork)
+					[](const size_t _ThreadIndex, const size_t _ThreadsCount, const Vector<Shape>& _Shapes, const size_t& _ShapeIndex, const Vertex& _Point0, const Vertex& _Point1, const Vertex& _Point2, const bool& _FrontFacing, const intptr_t& _StartX, const intptr_t& _StartY, const intptr_t& _EndX, const intptr_t& _EndY, const intptr_t _ViewPortX, const intptr_t _ViewPortY, const size_t _ViewPortWidth, const size_t _ViewPortHeight, const uint8_t _DepthTestingType, const uint8_t _BlendingType, const Program& _Program, const Vector<const void*>& _UniformBuffers, const Context& _Context, const Vector<ShareGroup>& _ShareGroups, const size_t _Instance, Assets::BitMap* _FBOColorSDR, Assets::Hdr* _FBOColorHDR, Assets::Hdr* _FBODepth, bool& _HasWork, bool& _ThreadsRun)
 					{
-						while (true)
+						while (_ThreadsRun)
 						{
 							while (!_HasWork)
 							{
-
+								if (!_ThreadsRun)
+								{
+									return;
+								}
 							}
 
 							Vertex _Vertex = _Point2;
@@ -4291,7 +4311,7 @@ void BFW::Rasterizer::Context::RasterizingPass(const uint8_t _ShapeType, const V
 							_HasWork = false;
 						}
 					},
-					_ThreadIndex, _Program.ThreadsCountFragmentShader, std::ref(_Shapes), std::ref(_ShapeIndexRef), std::ref(_Point0), std::ref(_Point1), std::ref(_Point2), std::ref(_FrontFacing), std::ref(_StartX), std::ref(_StartY), std::ref(_EndX), std::ref(_EndY), ViewPortX, ViewPortY, ViewPortWidth, ViewPortHeight, DepthTestingType, BlendingType, std::ref(_Program), std::ref(_UniformBuffers), std::ref(*this), std::ref(_ShareGroups), _Instance, _FBO.ColorSDR != nullptr ? &_FBO.ColorSDR->TextureChain[_FBO.ColorMip] : nullptr, _FBO.ColorHDR != nullptr ? &_FBO.ColorHDR->TextureChain[_FBO.ColorMip] : nullptr, _FBO.Depth != nullptr ? &_FBO.Depth->TextureChain[_FBO.DepthMip] : nullptr, std::ref(_HasWork.EmplaceBack(false))
+					_ThreadIndex, _Program.ThreadsCountFragmentShader, std::ref(_Shapes), std::ref(_ShapeIndexRef), std::ref(_Point0), std::ref(_Point1), std::ref(_Point2), std::ref(_FrontFacing), std::ref(_StartX), std::ref(_StartY), std::ref(_EndX), std::ref(_EndY), ViewPortX, ViewPortY, ViewPortWidth, ViewPortHeight, DepthTestingType, BlendingType, std::ref(_Program), std::ref(_UniformBuffers), std::ref(*this), std::ref(_ShareGroups), _Instance, _FBO.ColorSDR != nullptr ? &_FBO.ColorSDR->TextureChain[_FBO.ColorMip] : nullptr, _FBO.ColorHDR != nullptr ? &_FBO.ColorHDR->TextureChain[_FBO.ColorMip] : nullptr, _FBO.Depth != nullptr ? &_FBO.Depth->TextureChain[_FBO.DepthMip] : nullptr, std::ref(_HasWork[_ThreadIndex]), std::ref(_ThreadsRun)
 				)
 			);
 		}
@@ -4345,7 +4365,8 @@ void BFW::Rasterizer::Context::RasterizingPass(const uint8_t _ShapeType, const V
 
 		for (size_t _ThreadIndex = 0; _ThreadIndex < _Threads.GetSize(); _ThreadIndex++)
 		{
-			_Threads[_ThreadIndex].detach();
+			_ThreadsRun = false;
+			_Threads[_ThreadIndex].join();
 		}
 	}
 }
