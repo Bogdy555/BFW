@@ -1443,7 +1443,7 @@ BFW::Rasterizer::TextureSDR::~TextureSDR()
 
 void BFW::Rasterizer::TextureSDR::Data(const size_t _Level, const size_t _Width, const size_t _Height, const size_t _ChannelsCount, const uint8_t* _Data)
 {
-	if (_Level > TextureChain.GetSize() || !_Width || !_Height || !_ChannelsCount || _ChannelsCount > 4 || (_Level > 0 && (TextureChain[_Level - 1].GetWidth() <= _Width || TextureChain[_Level - 1].GetHeight() <= _Height)) || (_Level < TextureChain.GetSize() - 1 && (TextureChain[_Level + 1].GetWidth() >= _Width || TextureChain[_Level + 1].GetHeight() >= _Height)))
+	if (_Level > TextureChain.GetSize() || !_Width || !_Height || !_ChannelsCount || _ChannelsCount > 4 || (_Level > 0 && (TextureChain[_Level - 1].GetWidth() <= _Width || TextureChain[_Level - 1].GetHeight() <= _Height)) || (_Level + 1 < TextureChain.GetSize() && (TextureChain[_Level + 1].GetWidth() >= _Width || TextureChain[_Level + 1].GetHeight() >= _Height)))
 	{
 		LastError = true;
 		return;
@@ -1683,7 +1683,7 @@ BFW::Rasterizer::TextureHDR::~TextureHDR()
 
 void BFW::Rasterizer::TextureHDR::Data(const size_t _Level, const size_t _Width, const size_t _Height, const size_t _ChannelsCount, const float* _Data)
 {
-	if (_Level > TextureChain.GetSize() || !_Width || !_Height || !_ChannelsCount || _ChannelsCount > 4 || (_Level > 0 && (TextureChain[_Level - 1].GetWidth() <= _Width || TextureChain[_Level - 1].GetHeight() <= _Height)) || (_Level < TextureChain.GetSize() - 1 && (TextureChain[_Level + 1].GetWidth() >= _Width || TextureChain[_Level + 1].GetHeight() >= _Height)))
+	if (_Level > TextureChain.GetSize() || !_Width || !_Height || !_ChannelsCount || _ChannelsCount > 4 || (_Level > 0 && (TextureChain[_Level - 1].GetWidth() <= _Width || TextureChain[_Level - 1].GetHeight() <= _Height)) || (_Level + 1 < TextureChain.GetSize() && (TextureChain[_Level + 1].GetWidth() >= _Width || TextureChain[_Level + 1].GetHeight() >= _Height)))
 	{
 		LastError = true;
 		return;
@@ -3939,11 +3939,11 @@ void BFW::Rasterizer::Context::RasterizingPass(const uint8_t _ShapeType, const V
 
 			Vertex _Point0 = _Shapes[_ShapeIndex][0] / _Shapes[_ShapeIndex][0].Position.w;
 
-			float _MinX = floorf((_Point0.Position.x + 1.0f) / 2.0f * (float)(ViewPortWidth) - PointSize / 2.0f);
-			float _MinY = floorf((_Point0.Position.y + 1.0f) / 2.0f * (float)(ViewPortHeight) - PointSize / 2.0f);
+			float _MinX = floorf((_Point0.Position.x + 1.0f) / 2.0f * (float)(ViewPortWidth) - (PointSize - 1.0f) / 2.0f);
+			float _MinY = floorf((_Point0.Position.y + 1.0f) / 2.0f * (float)(ViewPortHeight) - (PointSize - 1.0f) / 2.0f);
 
-			float _MaxX = ceilf((_Point0.Position.x + 1.0f) / 2.0f * (float)(ViewPortWidth) + PointSize / 2.0f);
-			float _MaxY = ceilf((_Point0.Position.y + 1.0f) / 2.0f * (float)(ViewPortHeight) + PointSize / 2.0f);
+			float _MaxX = ceilf((_Point0.Position.x + 1.0f) / 2.0f * (float)(ViewPortWidth) + (PointSize - 1.0f) / 2.0f);
+			float _MaxY = ceilf((_Point0.Position.y + 1.0f) / 2.0f * (float)(ViewPortHeight) + (PointSize - 1.0f) / 2.0f);
 
 			intptr_t _StartX = ViewPortX + (intptr_t)(Math::Clamp(_MinX, 0.0f, (float)(ViewPortWidth)));
 			intptr_t _StartY = ViewPortY + (intptr_t)(Math::Clamp(_MinY, 0.0f, (float)(ViewPortHeight)));
@@ -3995,7 +3995,7 @@ void BFW::Rasterizer::Context::RasterizingPass(const uint8_t _ShapeType, const V
 								PlacePixel(_Color, _Depth, _XPos, _YPos, _DepthTestingType, _BlendingType, _FBOColorSDR, _FBOColorHDR, _FBODepth);
 							}
 						},
-						_ThreadIndex, _Program.ThreadsCountFragmentShader, std::ref(_Shapes[_ShapeIndex]), std::ref(_Point0), _StartX, _StartY, _EndX, _EndY, ViewPortX, ViewPortY, ViewPortWidth, ViewPortHeight, DepthTestingType, BlendingType, std::ref(_Program), std::ref(_UniformBuffers), std::ref(*this), std::ref(_ShareGroups), _Instance, _FBO.ColorSDR != nullptr ? &_FBO.ColorSDR[_FBO.ColorMip] : nullptr, _FBO.ColorHDR != nullptr ? &_FBO.ColorHDR[_FBO.ColorMip] : nullptr, _FBO.Depth != nullptr ? &_FBO.Depth[_FBO.DepthMip] : nullptr
+						_ThreadIndex, _Program.ThreadsCountFragmentShader, std::ref(_Shapes[_ShapeIndex]), std::ref(_Point0), _StartX, _StartY, _EndX, _EndY, ViewPortX, ViewPortY, ViewPortWidth, ViewPortHeight, DepthTestingType, BlendingType, std::ref(_Program), std::ref(_UniformBuffers), std::ref(*this), std::ref(_ShareGroups), _Instance, _FBO.ColorSDR != nullptr ? &_FBO.ColorSDR->TextureChain[_FBO.ColorMip] : nullptr, _FBO.ColorHDR != nullptr ? &_FBO.ColorHDR->TextureChain[_FBO.ColorMip] : nullptr, _FBO.Depth != nullptr ? &_FBO.Depth->TextureChain[_FBO.DepthMip] : nullptr
 					)
 				);
 			}
@@ -4056,7 +4056,7 @@ void BFW::Rasterizer::Context::RasterizingPass(const uint8_t _ShapeType, const V
 
 								float _T1 = Math::Vec2::Dot(_ScreenPos - _Point0.Position, _Point1.Position - _Point0.Position) / Math::Vec2::Dot(_Point1.Position - _Point0.Position, _Point1.Position - _Point0.Position);
 
-								if (_T1 < 0.0f || _T1 > 1.0f || (_ScreenPos - Math::Vec2::Mix(_Point0.Position, _Point1.Position, _T1)).Magnitude() > _LineWidth / 2.0f)
+								if (_T1 < 0.0f || _T1 > 1.0f || ((_ScreenPos - Math::Vec2::Mix(_Point0.Position, _Point1.Position, _T1)) * Math::Vec2(_ViewPortWidth, _ViewPortHeight) / 2.0f).Magnitude() > _LineWidth / 2.0f)
 								{
 									continue;
 								}
@@ -4086,7 +4086,7 @@ void BFW::Rasterizer::Context::RasterizingPass(const uint8_t _ShapeType, const V
 								PlacePixel(_Color, _Depth, _XPos, _YPos, _DepthTestingType, _BlendingType, _FBOColorSDR, _FBOColorHDR, _FBODepth);
 							}
 						},
-						_ThreadIndex, _Program.ThreadsCountFragmentShader, std::ref(_Shapes[_ShapeIndex]), std::ref(_Point0), std::ref(_Point1), _StartX, _StartY, _EndX, _EndY, ViewPortX, ViewPortY, ViewPortWidth, ViewPortHeight, DepthTestingType, BlendingType, std::ref(_Program), std::ref(_UniformBuffers), std::ref(*this), std::ref(_ShareGroups), _Instance, _FBO.ColorSDR != nullptr ? &_FBO.ColorSDR[_FBO.ColorMip] : nullptr, _FBO.ColorHDR != nullptr ? &_FBO.ColorHDR[_FBO.ColorMip] : nullptr, _FBO.Depth != nullptr ? &_FBO.Depth[_FBO.DepthMip] : nullptr, LineWidth
+						_ThreadIndex, _Program.ThreadsCountFragmentShader, std::ref(_Shapes[_ShapeIndex]), std::ref(_Point0), std::ref(_Point1), _StartX, _StartY, _EndX, _EndY, ViewPortX, ViewPortY, ViewPortWidth, ViewPortHeight, DepthTestingType, BlendingType, std::ref(_Program), std::ref(_UniformBuffers), std::ref(*this), std::ref(_ShareGroups), _Instance, _FBO.ColorSDR != nullptr ? &_FBO.ColorSDR->TextureChain[_FBO.ColorMip] : nullptr, _FBO.ColorHDR != nullptr ? &_FBO.ColorHDR->TextureChain[_FBO.ColorMip] : nullptr, _FBO.Depth != nullptr ? &_FBO.Depth->TextureChain[_FBO.DepthMip] : nullptr, LineWidth
 					)
 				);
 			}
@@ -4187,7 +4187,7 @@ void BFW::Rasterizer::Context::RasterizingPass(const uint8_t _ShapeType, const V
 								PlacePixel(_Color, _Depth, _XPos, _YPos, _DepthTestingType, _BlendingType, _FBOColorSDR, _FBOColorHDR, _FBODepth);
 							}
 						},
-						_ThreadIndex, _Program.ThreadsCountFragmentShader, std::ref(_Shapes[_ShapeIndex]), std::ref(_Point0), std::ref(_Point1), std::ref(_Point2), _FrontFacing, _StartX, _StartY, _EndX, _EndY, ViewPortX, ViewPortY, ViewPortWidth, ViewPortHeight, DepthTestingType, BlendingType, std::ref(_Program), std::ref(_UniformBuffers), std::ref(*this), std::ref(_ShareGroups), _Instance, _FBO.ColorSDR != nullptr ? &_FBO.ColorSDR[_FBO.ColorMip] : nullptr, _FBO.ColorHDR != nullptr ? &_FBO.ColorHDR[_FBO.ColorMip] : nullptr, _FBO.Depth != nullptr ? &_FBO.Depth[_FBO.DepthMip] : nullptr
+						_ThreadIndex, _Program.ThreadsCountFragmentShader, std::ref(_Shapes[_ShapeIndex]), std::ref(_Point0), std::ref(_Point1), std::ref(_Point2), _FrontFacing, _StartX, _StartY, _EndX, _EndY, ViewPortX, ViewPortY, ViewPortWidth, ViewPortHeight, DepthTestingType, BlendingType, std::ref(_Program), std::ref(_UniformBuffers), std::ref(*this), std::ref(_ShareGroups), _Instance, _FBO.ColorSDR != nullptr ? &_FBO.ColorSDR->TextureChain[_FBO.ColorMip] : nullptr, _FBO.ColorHDR != nullptr ? &_FBO.ColorHDR->TextureChain[_FBO.ColorMip] : nullptr, _FBO.Depth != nullptr ? &_FBO.Depth->TextureChain[_FBO.DepthMip] : nullptr
 					)
 				);
 			}
@@ -7122,10 +7122,10 @@ void BFW::Rasterizer::Driver::DrawArrays(const uint8_t _ShapeType, const uint32_
 
 	BoundVAO->Mutex->lock();
 
-	for (size_t _Index = 0; _Index < BoundVAO->VBOs.GetSize(); _Index++)
-	{
-		BoundVAO->VBOs[_Index]->Mutex->lock();
-	}
+	//for (size_t _Index = 0; _Index < BoundVAO->VBOs.GetSize(); _Index++)
+	//{
+	//	BoundVAO->VBOs[_Index]->Mutex->lock();
+	//}
 
 	if ((IBOStorage*)(BoundVAO->IBO))
 	{
@@ -7197,10 +7197,10 @@ void BFW::Rasterizer::Driver::DrawArrays(const uint8_t _ShapeType, const uint32_
 		BoundVAO->IBO->Mutex->unlock();
 	}
 
-	for (size_t _Index = 0; _Index < BoundVAO->VBOs.GetSize(); _Index++)
-	{
-		BoundVAO->VBOs[_Index]->Mutex->unlock();
-	}
+	//for (size_t _Index = 0; _Index < BoundVAO->VBOs.GetSize(); _Index++)
+	//{
+	//	BoundVAO->VBOs[_Index]->Mutex->unlock();
+	//}
 
 	BoundVAO->Mutex->unlock();
 
@@ -7372,7 +7372,7 @@ const bool BFW::Rasterizer::Driver::SetCullingType(const uint8_t _CullingType)
 	if (!(ContextStorage*)(BoundContext))
 	{
 		LastError = true;
-		return;
+		return false;
 	}
 
 	BoundContext->Mutex->lock();
@@ -7387,7 +7387,7 @@ const bool BFW::Rasterizer::Driver::SetDepthTestingType(const uint8_t _DepthTest
 	if (!(ContextStorage*)(BoundContext))
 	{
 		LastError = true;
-		return;
+		return false;
 	}
 
 	BoundContext->Mutex->lock();
@@ -7402,7 +7402,7 @@ const bool BFW::Rasterizer::Driver::SetBlendingType(const uint8_t _BlendingType)
 	if (!(ContextStorage*)(BoundContext))
 	{
 		LastError = true;
-		return;
+		return false;
 	}
 
 	BoundContext->Mutex->lock();

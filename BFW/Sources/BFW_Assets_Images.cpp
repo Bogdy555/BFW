@@ -462,7 +462,7 @@ const bool BFW::Assets::BitMap::Create(const size_t _Width, const size_t _Height
 {
 	Destroy();
 
-	if (!_Width || !_Height || !_ChannelsCount || _ChannelsCount >= 4)
+	if (!_Width || !_Height || !_ChannelsCount || _ChannelsCount > 4)
 	{
 		return false;
 	}
@@ -1003,7 +1003,7 @@ const bool BFW::Assets::Hdr::Create(const size_t _Width, const size_t _Height, c
 {
 	Destroy();
 
-	if (!_Width || !_Height || !_ChannelsCount || _ChannelsCount >= 4)
+	if (!_Width || !_Height || !_ChannelsCount || _ChannelsCount > 4)
 	{
 		return false;
 	}
