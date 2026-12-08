@@ -7122,10 +7122,26 @@ void BFW::Rasterizer::Driver::DrawArrays(const uint8_t _ShapeType, const uint32_
 
 	BoundVAO->Mutex->lock();
 
-	//for (size_t _Index = 0; _Index < BoundVAO->VBOs.GetSize(); _Index++)
-	//{
-	//	BoundVAO->VBOs[_Index]->Mutex->lock();
-	//}
+	for (size_t _Index = 0; _Index < BoundVAO->VBOs.GetSize(); _Index++)
+	{
+		bool _Found = false;
+
+		for (size_t _Index2 = 0; _Index2 < _Index; _Index2++)
+		{
+			if (BoundVAO->VBOs[_Index]->Mutex == BoundVAO->VBOs[_Index2]->Mutex)
+			{
+				_Found = true;
+				break;
+			}
+		}
+
+		if (_Found)
+		{
+			continue;
+		}
+
+		BoundVAO->VBOs[_Index]->Mutex->lock();
+	}
 
 	if ((IBOStorage*)(BoundVAO->IBO))
 	{
@@ -7134,6 +7150,22 @@ void BFW::Rasterizer::Driver::DrawArrays(const uint8_t _ShapeType, const uint32_
 
 	for (size_t _Index = 0; _Index < BoundContext->UniformBufferBindings.GetSize(); _Index++)
 	{
+		bool _Found = false;
+
+		for (size_t _Index2 = 0; _Index2 < _Index; _Index2++)
+		{
+			if (BoundContext->UniformBufferBindings[_Index]->Mutex == BoundContext->UniformBufferBindings[_Index2]->Mutex)
+			{
+				_Found = true;
+				break;
+			}
+		}
+
+		if (_Found)
+		{
+			continue;
+		}
+
 		BoundContext->UniformBufferBindings[_Index]->Mutex->lock();
 	}
 
@@ -7143,21 +7175,85 @@ void BFW::Rasterizer::Driver::DrawArrays(const uint8_t _ShapeType, const uint32_
 
 	for (size_t _Index = 0; _Index < BoundContext->TextureSDRsGUIDs.GetSize(); _Index++)
 	{
+		bool _Found = false;
+
+		for (size_t _Index2 = 0; _Index2 < _Index; _Index2++)
+		{
+			if (BoundContext->TextureSDRs[BFW_TO_STRING(BoundContext->TextureSDRsGUIDs[_Index]).c_str()]->Mutex == BoundContext->TextureSDRs[BFW_TO_STRING(BoundContext->TextureSDRsGUIDs[_Index2]).c_str()]->Mutex)
+			{
+				_Found = true;
+				break;
+			}
+		}
+
+		if (_Found)
+		{
+			continue;
+		}
+
 		BoundContext->TextureSDRs[BFW_TO_STRING(BoundContext->TextureSDRsGUIDs[_Index]).c_str()]->Mutex->lock();
 	}
 
 	for (size_t _Index = 0; _Index < BoundContext->TextureHDRsGUIDs.GetSize(); _Index++)
 	{
+		bool _Found = false;
+
+		for (size_t _Index2 = 0; _Index2 < _Index; _Index2++)
+		{
+			if (BoundContext->TextureHDRs[BFW_TO_STRING(BoundContext->TextureHDRsGUIDs[_Index]).c_str()]->Mutex == BoundContext->TextureHDRs[BFW_TO_STRING(BoundContext->TextureHDRsGUIDs[_Index2]).c_str()]->Mutex)
+			{
+				_Found = true;
+				break;
+			}
+		}
+
+		if (_Found)
+		{
+			continue;
+		}
+
 		BoundContext->TextureHDRs[BFW_TO_STRING(BoundContext->TextureHDRsGUIDs[_Index]).c_str()]->Mutex->lock();
 	}
 
 	for (size_t _Index = 0; _Index < BoundContext->CubeTextureSDRsGUIDs.GetSize(); _Index++)
 	{
+		bool _Found = false;
+
+		for (size_t _Index2 = 0; _Index2 < _Index; _Index2++)
+		{
+			if (BoundContext->CubeTextureSDRs[BFW_TO_STRING(BoundContext->CubeTextureSDRsGUIDs[_Index]).c_str()]->Mutex == BoundContext->CubeTextureSDRs[BFW_TO_STRING(BoundContext->CubeTextureSDRsGUIDs[_Index2]).c_str()]->Mutex)
+			{
+				_Found = true;
+				break;
+			}
+		}
+
+		if (_Found)
+		{
+			continue;
+		}
+
 		BoundContext->CubeTextureSDRs[BFW_TO_STRING(BoundContext->CubeTextureSDRsGUIDs[_Index]).c_str()]->Mutex->lock();
 	}
 
 	for (size_t _Index = 0; _Index < BoundContext->CubeTextureHDRsGUIDs.GetSize(); _Index++)
 	{
+		bool _Found = false;
+
+		for (size_t _Index2 = 0; _Index2 < _Index; _Index2++)
+		{
+			if (BoundContext->CubeTextureHDRs[BFW_TO_STRING(BoundContext->CubeTextureHDRsGUIDs[_Index]).c_str()]->Mutex == BoundContext->CubeTextureHDRs[BFW_TO_STRING(BoundContext->CubeTextureHDRsGUIDs[_Index2]).c_str()]->Mutex)
+			{
+				_Found = true;
+				break;
+			}
+		}
+
+		if (_Found)
+		{
+			continue;
+		}
+
 		BoundContext->CubeTextureHDRs[BFW_TO_STRING(BoundContext->CubeTextureHDRsGUIDs[_Index]).c_str()]->Mutex->lock();
 	}
 
@@ -7165,21 +7261,85 @@ void BFW::Rasterizer::Driver::DrawArrays(const uint8_t _ShapeType, const uint32_
 
 	for (size_t _Index = 0; _Index < BoundContext->CubeTextureHDRsGUIDs.GetSize(); _Index++)
 	{
+		bool _Found = false;
+
+		for (size_t _Index2 = 0; _Index2 < _Index; _Index2++)
+		{
+			if (BoundContext->CubeTextureHDRs[BFW_TO_STRING(BoundContext->CubeTextureHDRsGUIDs[_Index]).c_str()]->Mutex == BoundContext->CubeTextureHDRs[BFW_TO_STRING(BoundContext->CubeTextureHDRsGUIDs[_Index2]).c_str()]->Mutex)
+			{
+				_Found = true;
+				break;
+			}
+		}
+
+		if (_Found)
+		{
+			continue;
+		}
+
 		BoundContext->CubeTextureHDRs[BFW_TO_STRING(BoundContext->CubeTextureHDRsGUIDs[_Index]).c_str()]->Mutex->unlock();
 	}
 
 	for (size_t _Index = 0; _Index < BoundContext->CubeTextureSDRsGUIDs.GetSize(); _Index++)
 	{
+		bool _Found = false;
+
+		for (size_t _Index2 = 0; _Index2 < _Index; _Index2++)
+		{
+			if (BoundContext->CubeTextureSDRs[BFW_TO_STRING(BoundContext->CubeTextureSDRsGUIDs[_Index]).c_str()]->Mutex == BoundContext->CubeTextureSDRs[BFW_TO_STRING(BoundContext->CubeTextureSDRsGUIDs[_Index2]).c_str()]->Mutex)
+			{
+				_Found = true;
+				break;
+			}
+		}
+
+		if (_Found)
+		{
+			continue;
+		}
+
 		BoundContext->CubeTextureSDRs[BFW_TO_STRING(BoundContext->CubeTextureSDRsGUIDs[_Index]).c_str()]->Mutex->unlock();
 	}
 
 	for (size_t _Index = 0; _Index < BoundContext->TextureHDRsGUIDs.GetSize(); _Index++)
 	{
+		bool _Found = false;
+
+		for (size_t _Index2 = 0; _Index2 < _Index; _Index2++)
+		{
+			if (BoundContext->TextureHDRs[BFW_TO_STRING(BoundContext->TextureHDRsGUIDs[_Index]).c_str()]->Mutex == BoundContext->TextureHDRs[BFW_TO_STRING(BoundContext->TextureHDRsGUIDs[_Index2]).c_str()]->Mutex)
+			{
+				_Found = true;
+				break;
+			}
+		}
+
+		if (_Found)
+		{
+			continue;
+		}
+
 		BoundContext->TextureHDRs[BFW_TO_STRING(BoundContext->TextureHDRsGUIDs[_Index]).c_str()]->Mutex->unlock();
 	}
 
 	for (size_t _Index = 0; _Index < BoundContext->TextureSDRsGUIDs.GetSize(); _Index++)
 	{
+		bool _Found = false;
+
+		for (size_t _Index2 = 0; _Index2 < _Index; _Index2++)
+		{
+			if (BoundContext->TextureSDRs[BFW_TO_STRING(BoundContext->TextureSDRsGUIDs[_Index]).c_str()]->Mutex == BoundContext->TextureSDRs[BFW_TO_STRING(BoundContext->TextureSDRsGUIDs[_Index2]).c_str()]->Mutex)
+			{
+				_Found = true;
+				break;
+			}
+		}
+
+		if (_Found)
+		{
+			continue;
+		}
+
 		BoundContext->TextureSDRs[BFW_TO_STRING(BoundContext->TextureSDRsGUIDs[_Index]).c_str()]->Mutex->unlock();
 	}
 
@@ -7189,6 +7349,22 @@ void BFW::Rasterizer::Driver::DrawArrays(const uint8_t _ShapeType, const uint32_
 
 	for (size_t _Index = 0; _Index < BoundContext->UniformBufferBindings.GetSize(); _Index++)
 	{
+		bool _Found = false;
+
+		for (size_t _Index2 = 0; _Index2 < _Index; _Index2++)
+		{
+			if (BoundContext->UniformBufferBindings[_Index]->Mutex == BoundContext->UniformBufferBindings[_Index2]->Mutex)
+			{
+				_Found = true;
+				break;
+			}
+		}
+
+		if (_Found)
+		{
+			continue;
+		}
+
 		BoundContext->UniformBufferBindings[_Index]->Mutex->unlock();
 	}
 
@@ -7197,10 +7373,26 @@ void BFW::Rasterizer::Driver::DrawArrays(const uint8_t _ShapeType, const uint32_
 		BoundVAO->IBO->Mutex->unlock();
 	}
 
-	//for (size_t _Index = 0; _Index < BoundVAO->VBOs.GetSize(); _Index++)
-	//{
-	//	BoundVAO->VBOs[_Index]->Mutex->unlock();
-	//}
+	for (size_t _Index = 0; _Index < BoundVAO->VBOs.GetSize(); _Index++)
+	{
+		bool _Found = false;
+
+		for (size_t _Index2 = 0; _Index2 < _Index; _Index2++)
+		{
+			if (BoundVAO->VBOs[_Index]->Mutex == BoundVAO->VBOs[_Index2]->Mutex)
+			{
+				_Found = true;
+				break;
+			}
+		}
+
+		if (_Found)
+		{
+			continue;
+		}
+
+		BoundVAO->VBOs[_Index]->Mutex->unlock();
+	}
 
 	BoundVAO->Mutex->unlock();
 
@@ -7243,6 +7435,22 @@ void BFW::Rasterizer::Driver::DrawElements(const uint8_t _ShapeType, const size_
 
 	for (size_t _Index = 0; _Index < BoundVAO->VBOs.GetSize(); _Index++)
 	{
+		bool _Found = false;
+
+		for (size_t _Index2 = 0; _Index2 < _Index; _Index2++)
+		{
+			if (BoundVAO->VBOs[_Index]->Mutex == BoundVAO->VBOs[_Index2]->Mutex)
+			{
+				_Found = true;
+				break;
+			}
+		}
+
+		if (_Found)
+		{
+			continue;
+		}
+
 		BoundVAO->VBOs[_Index]->Mutex->lock();
 	}
 
@@ -7253,6 +7461,22 @@ void BFW::Rasterizer::Driver::DrawElements(const uint8_t _ShapeType, const size_
 
 	for (size_t _Index = 0; _Index < BoundContext->UniformBufferBindings.GetSize(); _Index++)
 	{
+		bool _Found = false;
+
+		for (size_t _Index2 = 0; _Index2 < _Index; _Index2++)
+		{
+			if (BoundContext->UniformBufferBindings[_Index]->Mutex == BoundContext->UniformBufferBindings[_Index2]->Mutex)
+			{
+				_Found = true;
+				break;
+			}
+		}
+
+		if (_Found)
+		{
+			continue;
+		}
+
 		BoundContext->UniformBufferBindings[_Index]->Mutex->lock();
 	}
 
@@ -7262,21 +7486,85 @@ void BFW::Rasterizer::Driver::DrawElements(const uint8_t _ShapeType, const size_
 
 	for (size_t _Index = 0; _Index < BoundContext->TextureSDRsGUIDs.GetSize(); _Index++)
 	{
+		bool _Found = false;
+
+		for (size_t _Index2 = 0; _Index2 < _Index; _Index2++)
+		{
+			if (BoundContext->TextureSDRs[BFW_TO_STRING(BoundContext->TextureSDRsGUIDs[_Index]).c_str()]->Mutex == BoundContext->TextureSDRs[BFW_TO_STRING(BoundContext->TextureSDRsGUIDs[_Index2]).c_str()]->Mutex)
+			{
+				_Found = true;
+				break;
+			}
+		}
+
+		if (_Found)
+		{
+			continue;
+		}
+
 		BoundContext->TextureSDRs[BFW_TO_STRING(BoundContext->TextureSDRsGUIDs[_Index]).c_str()]->Mutex->lock();
 	}
 
 	for (size_t _Index = 0; _Index < BoundContext->TextureHDRsGUIDs.GetSize(); _Index++)
 	{
+		bool _Found = false;
+
+		for (size_t _Index2 = 0; _Index2 < _Index; _Index2++)
+		{
+			if (BoundContext->TextureHDRs[BFW_TO_STRING(BoundContext->TextureHDRsGUIDs[_Index]).c_str()]->Mutex == BoundContext->TextureHDRs[BFW_TO_STRING(BoundContext->TextureHDRsGUIDs[_Index2]).c_str()]->Mutex)
+			{
+				_Found = true;
+				break;
+			}
+		}
+
+		if (_Found)
+		{
+			continue;
+		}
+
 		BoundContext->TextureHDRs[BFW_TO_STRING(BoundContext->TextureHDRsGUIDs[_Index]).c_str()]->Mutex->lock();
 	}
 
 	for (size_t _Index = 0; _Index < BoundContext->CubeTextureSDRsGUIDs.GetSize(); _Index++)
 	{
+		bool _Found = false;
+
+		for (size_t _Index2 = 0; _Index2 < _Index; _Index2++)
+		{
+			if (BoundContext->CubeTextureSDRs[BFW_TO_STRING(BoundContext->CubeTextureSDRsGUIDs[_Index]).c_str()]->Mutex == BoundContext->CubeTextureSDRs[BFW_TO_STRING(BoundContext->CubeTextureSDRsGUIDs[_Index2]).c_str()]->Mutex)
+			{
+				_Found = true;
+				break;
+			}
+		}
+
+		if (_Found)
+		{
+			continue;
+		}
+
 		BoundContext->CubeTextureSDRs[BFW_TO_STRING(BoundContext->CubeTextureSDRsGUIDs[_Index]).c_str()]->Mutex->lock();
 	}
 
 	for (size_t _Index = 0; _Index < BoundContext->CubeTextureHDRsGUIDs.GetSize(); _Index++)
 	{
+		bool _Found = false;
+
+		for (size_t _Index2 = 0; _Index2 < _Index; _Index2++)
+		{
+			if (BoundContext->CubeTextureHDRs[BFW_TO_STRING(BoundContext->CubeTextureHDRsGUIDs[_Index]).c_str()]->Mutex == BoundContext->CubeTextureHDRs[BFW_TO_STRING(BoundContext->CubeTextureHDRsGUIDs[_Index2]).c_str()]->Mutex)
+			{
+				_Found = true;
+				break;
+			}
+		}
+
+		if (_Found)
+		{
+			continue;
+		}
+
 		BoundContext->CubeTextureHDRs[BFW_TO_STRING(BoundContext->CubeTextureHDRsGUIDs[_Index]).c_str()]->Mutex->lock();
 	}
 
@@ -7284,21 +7572,85 @@ void BFW::Rasterizer::Driver::DrawElements(const uint8_t _ShapeType, const size_
 
 	for (size_t _Index = 0; _Index < BoundContext->CubeTextureHDRsGUIDs.GetSize(); _Index++)
 	{
+		bool _Found = false;
+
+		for (size_t _Index2 = 0; _Index2 < _Index; _Index2++)
+		{
+			if (BoundContext->CubeTextureHDRs[BFW_TO_STRING(BoundContext->CubeTextureHDRsGUIDs[_Index]).c_str()]->Mutex == BoundContext->CubeTextureHDRs[BFW_TO_STRING(BoundContext->CubeTextureHDRsGUIDs[_Index2]).c_str()]->Mutex)
+			{
+				_Found = true;
+				break;
+			}
+		}
+
+		if (_Found)
+		{
+			continue;
+		}
+
 		BoundContext->CubeTextureHDRs[BFW_TO_STRING(BoundContext->CubeTextureHDRsGUIDs[_Index]).c_str()]->Mutex->unlock();
 	}
 
 	for (size_t _Index = 0; _Index < BoundContext->CubeTextureSDRsGUIDs.GetSize(); _Index++)
 	{
+		bool _Found = false;
+
+		for (size_t _Index2 = 0; _Index2 < _Index; _Index2++)
+		{
+			if (BoundContext->CubeTextureSDRs[BFW_TO_STRING(BoundContext->CubeTextureSDRsGUIDs[_Index]).c_str()]->Mutex == BoundContext->CubeTextureSDRs[BFW_TO_STRING(BoundContext->CubeTextureSDRsGUIDs[_Index2]).c_str()]->Mutex)
+			{
+				_Found = true;
+				break;
+			}
+		}
+
+		if (_Found)
+		{
+			continue;
+		}
+
 		BoundContext->CubeTextureSDRs[BFW_TO_STRING(BoundContext->CubeTextureSDRsGUIDs[_Index]).c_str()]->Mutex->unlock();
 	}
 
 	for (size_t _Index = 0; _Index < BoundContext->TextureHDRsGUIDs.GetSize(); _Index++)
 	{
+		bool _Found = false;
+
+		for (size_t _Index2 = 0; _Index2 < _Index; _Index2++)
+		{
+			if (BoundContext->TextureHDRs[BFW_TO_STRING(BoundContext->TextureHDRsGUIDs[_Index]).c_str()]->Mutex == BoundContext->TextureHDRs[BFW_TO_STRING(BoundContext->TextureHDRsGUIDs[_Index2]).c_str()]->Mutex)
+			{
+				_Found = true;
+				break;
+			}
+		}
+
+		if (_Found)
+		{
+			continue;
+		}
+
 		BoundContext->TextureHDRs[BFW_TO_STRING(BoundContext->TextureHDRsGUIDs[_Index]).c_str()]->Mutex->unlock();
 	}
 
 	for (size_t _Index = 0; _Index < BoundContext->TextureSDRsGUIDs.GetSize(); _Index++)
 	{
+		bool _Found = false;
+
+		for (size_t _Index2 = 0; _Index2 < _Index; _Index2++)
+		{
+			if (BoundContext->TextureSDRs[BFW_TO_STRING(BoundContext->TextureSDRsGUIDs[_Index]).c_str()]->Mutex == BoundContext->TextureSDRs[BFW_TO_STRING(BoundContext->TextureSDRsGUIDs[_Index2]).c_str()]->Mutex)
+			{
+				_Found = true;
+				break;
+			}
+		}
+
+		if (_Found)
+		{
+			continue;
+		}
+
 		BoundContext->TextureSDRs[BFW_TO_STRING(BoundContext->TextureSDRsGUIDs[_Index]).c_str()]->Mutex->unlock();
 	}
 
@@ -7308,6 +7660,22 @@ void BFW::Rasterizer::Driver::DrawElements(const uint8_t _ShapeType, const size_
 
 	for (size_t _Index = 0; _Index < BoundContext->UniformBufferBindings.GetSize(); _Index++)
 	{
+		bool _Found = false;
+
+		for (size_t _Index2 = 0; _Index2 < _Index; _Index2++)
+		{
+			if (BoundContext->UniformBufferBindings[_Index]->Mutex == BoundContext->UniformBufferBindings[_Index2]->Mutex)
+			{
+				_Found = true;
+				break;
+			}
+		}
+
+		if (_Found)
+		{
+			continue;
+		}
+
 		BoundContext->UniformBufferBindings[_Index]->Mutex->unlock();
 	}
 
@@ -7318,6 +7686,22 @@ void BFW::Rasterizer::Driver::DrawElements(const uint8_t _ShapeType, const size_
 
 	for (size_t _Index = 0; _Index < BoundVAO->VBOs.GetSize(); _Index++)
 	{
+		bool _Found = false;
+
+		for (size_t _Index2 = 0; _Index2 < _Index; _Index2++)
+		{
+			if (BoundVAO->VBOs[_Index]->Mutex == BoundVAO->VBOs[_Index2]->Mutex)
+			{
+				_Found = true;
+				break;
+			}
+		}
+
+		if (_Found)
+		{
+			continue;
+		}
+
 		BoundVAO->VBOs[_Index]->Mutex->unlock();
 	}
 
