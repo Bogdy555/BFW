@@ -223,6 +223,8 @@ namespace BFW
 			Vertex(Vertex&& _Other) noexcept;
 			~Vertex();
 
+			Vertex& MixThis(const Vertex& _AVertex, const Vertex& _BVertex, const float _Percentage);
+
 			const Vertex operator* (const float _Value) const;
 			Vertex& operator*= (const float _Value);
 			const Vertex operator/ (const float _Value) const;
