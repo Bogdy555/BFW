@@ -101,6 +101,8 @@
       <AdditionalIncludeDirectories>$(SolutionDir)BFW\Headers\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>../Headers/BFW_WINDOWS.hpp</PrecompiledHeaderFile>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -134,6 +136,8 @@ if exist "$(SolutionDir)Binaries\BFW_DYNAMIC\Windows\$(Configuration)\$(Platform
       <AdditionalIncludeDirectories>$(SolutionDir)BFW\Headers\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>../Headers/BFW_WINDOWS.hpp</PrecompiledHeaderFile>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -165,6 +169,8 @@ if exist "$(SolutionDir)Binaries\BFW_DYNAMIC\Windows\$(Configuration)\$(Platform
       <AdditionalIncludeDirectories>$(SolutionDir)BFW\Headers\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>../Headers/BFW_WINDOWS.hpp</PrecompiledHeaderFile>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -198,6 +204,8 @@ if exist "$(SolutionDir)Binaries\BFW_DYNAMIC\Windows\$(Configuration)\$(Platform
       <AdditionalIncludeDirectories>$(SolutionDir)BFW\Headers\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>../Headers/BFW_WINDOWS.hpp</PrecompiledHeaderFile>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -237,7 +245,12 @@ if exist "$(SolutionDir)Binaries\BFW_DYNAMIC\Windows\$(Configuration)\$(Platform
     <ResourceCompile Include="Resources\BFW_WINDOWS_Resources.rc" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="Sources\BFW_WINDOWS_EntryPoint.cpp" />
+    <ClCompile Include="Sources\BFW_WINDOWS_EntryPoint.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Create</PrecompiledHeader>
+    </ClCompile>
     <ClCompile Include="Sources\BFW_WINDOWS_GUI.cpp" />
     <ClCompile Include="Sources\BFW_WINDOWS_RunTime_Application.cpp" />
     <ClCompile Include="Sources\BFW_WINDOWS_RunTime_MainMenu.cpp" />
