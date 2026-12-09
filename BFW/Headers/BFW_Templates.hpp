@@ -24,6 +24,8 @@
 
 #if defined BFW_BUILD_DYNAMIC || defined BFW_LINK_DYNAMIC
 
+
+
 #ifdef BFW_WINDOWS_PLATFORM
 
 struct BFW_API std::_Container_base12;
@@ -50,8 +52,11 @@ BFW_EXTERN template class BFW_API std::chrono::time_point<std::chrono::system_cl
 
 #endif
 
+
+
 BFW_EXTERN template class BFW_API BFW::Vector<bool>;
 BFW_EXTERN template class BFW_API BFW::Vector<float>;
+BFW_EXTERN template class BFW_API BFW::Vector<void*>;
 BFW_EXTERN template class BFW_API BFW::Vector<int8_t>;
 BFW_EXTERN template class BFW_API BFW::Vector<uint8_t>;
 BFW_EXTERN template class BFW_API BFW::Vector<int16_t>;
@@ -65,40 +70,232 @@ BFW_EXTERN template class BFW_API BFW::Vector<BFW_CHAR_TYPE_W>;
 BFW_EXTERN template class BFW_API BFW::Vector<BFW_STRING_TYPE_A>;
 BFW_EXTERN template class BFW_API BFW::Vector<BFW_STRING_TYPE_W>;
 
-BFW_EXTERN template class BFW_API BFW::UniquePointer<bool>;
-BFW_EXTERN template class BFW_API BFW::UniquePointer<float>;
-BFW_EXTERN template class BFW_API BFW::UniquePointer<int8_t>;
-BFW_EXTERN template class BFW_API BFW::UniquePointer<uint8_t>;
-BFW_EXTERN template class BFW_API BFW::UniquePointer<int16_t>;
-BFW_EXTERN template class BFW_API BFW::UniquePointer<uint16_t>;
-BFW_EXTERN template class BFW_API BFW::UniquePointer<int32_t>;
-BFW_EXTERN template class BFW_API BFW::UniquePointer<uint32_t>;
-BFW_EXTERN template class BFW_API BFW::UniquePointer<int64_t>;
-BFW_EXTERN template class BFW_API BFW::UniquePointer<uint64_t>;
-BFW_EXTERN template class BFW_API BFW::UniquePointer<BFW_CHAR_TYPE_A>;
-BFW_EXTERN template class BFW_API BFW::UniquePointer<BFW_CHAR_TYPE_W>;
-BFW_EXTERN template class BFW_API BFW::UniquePointer<BFW_STRING_TYPE_A>;
-BFW_EXTERN template class BFW_API BFW::UniquePointer<BFW_STRING_TYPE_W>;
+#ifdef BFW_WINDOWS_PLATFORM
 
-BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<BFW_STRING_TYPE_A>>;
-BFW_EXTERN template class BFW_API BFW::Trie<BFW_STRING_TYPE_A>;
-BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<BFW_STRING_TYPE_W>>;
-BFW_EXTERN template class BFW_API BFW::Trie<BFW_STRING_TYPE_W>;
-BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<bool>>;
-BFW_EXTERN template class BFW_API BFW::Trie<bool>;
+BFW_EXTERN template class BFW_API BFW::Vector<intptr_t>;
+BFW_EXTERN template class BFW_API BFW::Vector<size_t>;
+
+#endif
+
+BFW_EXTERN template class BFW_API BFW::UniquePointer<bool>;
+BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<bool, BFW_CHAR_TYPE_A>>;
+BFW_EXTERN template class BFW_API BFW::Trie<bool, BFW_CHAR_TYPE_A>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<float>;
+BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<float, BFW_CHAR_TYPE_A>>;
+BFW_EXTERN template class BFW_API BFW::Trie<float, BFW_CHAR_TYPE_A>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<void*>;
+BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<void*, BFW_CHAR_TYPE_A>>;
+BFW_EXTERN template class BFW_API BFW::Trie<void*, BFW_CHAR_TYPE_A>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<int8_t>;
+BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<int8_t, BFW_CHAR_TYPE_A>>;
+BFW_EXTERN template class BFW_API BFW::Trie<int8_t, BFW_CHAR_TYPE_A>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<uint8_t>;
+BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<uint8_t, BFW_CHAR_TYPE_A>>;
+BFW_EXTERN template class BFW_API BFW::Trie<uint8_t, BFW_CHAR_TYPE_A>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<int16_t>;
+BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<int16_t, BFW_CHAR_TYPE_A>>;
+BFW_EXTERN template class BFW_API BFW::Trie<int16_t, BFW_CHAR_TYPE_A>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<uint16_t>;
+BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<uint16_t, BFW_CHAR_TYPE_A>>;
+BFW_EXTERN template class BFW_API BFW::Trie<uint16_t, BFW_CHAR_TYPE_A>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<int32_t>;
+BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<int32_t, BFW_CHAR_TYPE_A>>;
+BFW_EXTERN template class BFW_API BFW::Trie<int32_t, BFW_CHAR_TYPE_A>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<uint32_t>;
+BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<uint32_t, BFW_CHAR_TYPE_A>>;
+BFW_EXTERN template class BFW_API BFW::Trie<uint32_t, BFW_CHAR_TYPE_A>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<int64_t>;
+BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<int64_t, BFW_CHAR_TYPE_A>>;
+BFW_EXTERN template class BFW_API BFW::Trie<int64_t, BFW_CHAR_TYPE_A>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<uint64_t>;
+BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<uint64_t, BFW_CHAR_TYPE_A>>;
+BFW_EXTERN template class BFW_API BFW::Trie<uint64_t, BFW_CHAR_TYPE_A>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<BFW_CHAR_TYPE_A>;
+BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<BFW_CHAR_TYPE_A, BFW_CHAR_TYPE_A>>;
+BFW_EXTERN template class BFW_API BFW::Trie<BFW_CHAR_TYPE_A, BFW_CHAR_TYPE_A>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<BFW_CHAR_TYPE_W>;
+BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<BFW_CHAR_TYPE_W, BFW_CHAR_TYPE_A>>;
+BFW_EXTERN template class BFW_API BFW::Trie<BFW_CHAR_TYPE_W, BFW_CHAR_TYPE_A>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<BFW_STRING_TYPE_A>;
+BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<BFW_STRING_TYPE_A, BFW_CHAR_TYPE_A>>;
+BFW_EXTERN template class BFW_API BFW::Trie<BFW_STRING_TYPE_A, BFW_CHAR_TYPE_A>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<BFW_STRING_TYPE_W>;
+BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<BFW_STRING_TYPE_W, BFW_CHAR_TYPE_A>>;
+BFW_EXTERN template class BFW_API BFW::Trie<BFW_STRING_TYPE_W, BFW_CHAR_TYPE_A>;
+
+#ifdef BFW_WINDOWS_PLATFORM
+
+BFW_EXTERN template class BFW_API BFW::UniquePointer<intptr_t>;
+BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<intptr_t, BFW_CHAR_TYPE_A>>;
+BFW_EXTERN template class BFW_API BFW::Trie<intptr_t, BFW_CHAR_TYPE_A>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<size_t>;
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<size_t, BFW_CHAR_TYPE_A>>;
 BFW_EXTERN template class BFW_API BFW::Trie<size_t, BFW_CHAR_TYPE_A>;
 
+#endif
+
+BFW_EXTERN template class BFW_API BFW::UniquePointer<bool>;
+BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<bool, BFW_CHAR_TYPE_W>>;
+BFW_EXTERN template class BFW_API BFW::Trie<bool, BFW_CHAR_TYPE_W>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<float>;
+BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<float, BFW_CHAR_TYPE_W>>;
+BFW_EXTERN template class BFW_API BFW::Trie<float, BFW_CHAR_TYPE_W>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<void*>;
+BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<void*, BFW_CHAR_TYPE_W>>;
+BFW_EXTERN template class BFW_API BFW::Trie<void*, BFW_CHAR_TYPE_W>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<int8_t>;
+BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<int8_t, BFW_CHAR_TYPE_W>>;
+BFW_EXTERN template class BFW_API BFW::Trie<int8_t, BFW_CHAR_TYPE_W>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<uint8_t>;
+BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<uint8_t, BFW_CHAR_TYPE_W>>;
+BFW_EXTERN template class BFW_API BFW::Trie<uint8_t, BFW_CHAR_TYPE_W>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<int16_t>;
+BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<int16_t, BFW_CHAR_TYPE_W>>;
+BFW_EXTERN template class BFW_API BFW::Trie<int16_t, BFW_CHAR_TYPE_W>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<uint16_t>;
+BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<uint16_t, BFW_CHAR_TYPE_W>>;
+BFW_EXTERN template class BFW_API BFW::Trie<uint16_t, BFW_CHAR_TYPE_W>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<int32_t>;
+BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<int32_t, BFW_CHAR_TYPE_W>>;
+BFW_EXTERN template class BFW_API BFW::Trie<int32_t, BFW_CHAR_TYPE_W>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<uint32_t>;
+BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<uint32_t, BFW_CHAR_TYPE_W>>;
+BFW_EXTERN template class BFW_API BFW::Trie<uint32_t, BFW_CHAR_TYPE_W>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<int64_t>;
+BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<int64_t, BFW_CHAR_TYPE_W>>;
+BFW_EXTERN template class BFW_API BFW::Trie<int64_t, BFW_CHAR_TYPE_W>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<uint64_t>;
+BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<uint64_t, BFW_CHAR_TYPE_W>>;
+BFW_EXTERN template class BFW_API BFW::Trie<uint64_t, BFW_CHAR_TYPE_W>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<BFW_CHAR_TYPE_A>;
+BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<BFW_CHAR_TYPE_A, BFW_CHAR_TYPE_W>>;
+BFW_EXTERN template class BFW_API BFW::Trie<BFW_CHAR_TYPE_A, BFW_CHAR_TYPE_W>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<BFW_CHAR_TYPE_W>;
+BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<BFW_CHAR_TYPE_W, BFW_CHAR_TYPE_W>>;
+BFW_EXTERN template class BFW_API BFW::Trie<BFW_CHAR_TYPE_W, BFW_CHAR_TYPE_W>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<BFW_STRING_TYPE_A>;
+BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<BFW_STRING_TYPE_A, BFW_CHAR_TYPE_W>>;
+BFW_EXTERN template class BFW_API BFW::Trie<BFW_STRING_TYPE_A, BFW_CHAR_TYPE_W>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<BFW_STRING_TYPE_W>;
+BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<BFW_STRING_TYPE_W, BFW_CHAR_TYPE_W>>;
+BFW_EXTERN template class BFW_API BFW::Trie<BFW_STRING_TYPE_W, BFW_CHAR_TYPE_W>;
+
+#ifdef BFW_WINDOWS_PLATFORM
+
+BFW_EXTERN template class BFW_API BFW::UniquePointer<intptr_t>;
+BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<intptr_t, BFW_CHAR_TYPE_W>>;
+BFW_EXTERN template class BFW_API BFW::Trie<intptr_t, BFW_CHAR_TYPE_W>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<size_t>;
+BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<size_t, BFW_CHAR_TYPE_W>>;
+BFW_EXTERN template class BFW_API BFW::Trie<size_t, BFW_CHAR_TYPE_W>;
+
+#endif
+
+
+
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::Debug::HeapPointer>;
+
+
+
+BFW_EXTERN template class BFW_API BFW::Vector<BFW::Rasterizer::VertexArrayEntry>;
+
+BFW_EXTERN template class BFW_API BFW::Vector<BFW::Rasterizer::Vertex>;
+
+BFW_EXTERN template class BFW_API BFW::UniquePointer<BFW::Rasterizer::Uniform>;
+BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<BFW::Rasterizer::Uniform, BFW_CHAR_TYPE_A>>;
+BFW_EXTERN template class BFW_API BFW::Trie<BFW::Rasterizer::Uniform, BFW_CHAR_TYPE_A>;
+
+BFW_EXTERN template class BFW_API BFW::Vector<BFW::Assets::BitMap>;
+BFW_EXTERN template class BFW_API BFW::Vector<BFW::Assets::Hdr>;
+BFW_EXTERN template class BFW_API BFW::Vector<BFW::Rasterizer::TextureSDR>;
+BFW_EXTERN template class BFW_API BFW::Vector<BFW::Rasterizer::TextureHDR>;
+
+BFW_EXTERN template class BFW_API BFW::Vector<const BFW::Rasterizer::UniformBuffer*>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<const BFW::Rasterizer::Texture*>;
+BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<const BFW::Rasterizer::Texture*>>;
+BFW_EXTERN template class BFW_API BFW::Trie<const BFW::Rasterizer::Texture*>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<const BFW::Rasterizer::CubeTexture*>;
+BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<const BFW::Rasterizer::CubeTexture*>>;
+BFW_EXTERN template class BFW_API BFW::Trie<const BFW::Rasterizer::CubeTexture*>;
+
+BFW_EXTERN template class BFW_API BFW::Vector<BFW::Rasterizer::Context*>;
+
+BFW_EXTERN template class BFW_API BFW::Rasterizer::Storage<BFW::Rasterizer::VertexBuffer>;
+BFW_EXTERN template class BFW_API BFW::Rasterizer::Storage<BFW::Rasterizer::IndexBuffer>;
+BFW_EXTERN template class BFW_API BFW::Rasterizer::Storage<BFW::Rasterizer::UniformBuffer>;
+BFW_EXTERN template class BFW_API BFW::Rasterizer::Storage<BFW::Rasterizer::VertexArray>;
+BFW_EXTERN template class BFW_API BFW::Rasterizer::Storage<BFW::Rasterizer::Program>;
+BFW_EXTERN template class BFW_API BFW::Rasterizer::Storage<BFW::Rasterizer::TextureSDR>;
+BFW_EXTERN template class BFW_API BFW::Rasterizer::Storage<BFW::Rasterizer::TextureHDR>;
+BFW_EXTERN template class BFW_API BFW::Rasterizer::Storage<BFW::Rasterizer::CubeTextureSDR>;
+BFW_EXTERN template class BFW_API BFW::Rasterizer::Storage<BFW::Rasterizer::CubeTextureHDR>;
+BFW_EXTERN template class BFW_API BFW::Rasterizer::Storage<BFW::Rasterizer::FrameBuffer>;
+BFW_EXTERN template class BFW_API BFW::Rasterizer::Storage<BFW::Rasterizer::Context>;
+
+BFW_EXTERN template class BFW_API BFW::SharedPointer<BFW::Rasterizer::VBOStorage>;
+BFW_EXTERN template class BFW_API BFW::Vector<BFW::SharedPointer<BFW::Rasterizer::VBOStorage>>;
+BFW_EXTERN template class BFW_API BFW::SharedPointer<BFW::Rasterizer::IBOStorage>;
+BFW_EXTERN template class BFW_API BFW::SharedPointer<BFW::Rasterizer::TextureSDRStorage>;
+BFW_EXTERN template class BFW_API BFW::SharedPointer<BFW::Rasterizer::TextureHDRStorage>;
+BFW_EXTERN template class BFW_API BFW::SharedPointer<BFW::Rasterizer::CubeTextureSDRStorage>;
+BFW_EXTERN template class BFW_API BFW::SharedPointer<BFW::Rasterizer::CubeTextureHDRStorage>;
+BFW_EXTERN template class BFW_API BFW::SharedPointer<BFW::Rasterizer::ContextStorage>;
+BFW_EXTERN template class BFW_API BFW::SharedPointer<BFW::Rasterizer::UBOStorage>;
+BFW_EXTERN template class BFW_API BFW::Vector<BFW::SharedPointer<BFW::Rasterizer::UBOStorage>>;
+
+BFW_EXTERN template class BFW_API BFW::UniquePointer<BFW::SharedPointer<BFW::Rasterizer::VBOStorage>>;
+BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<BFW::SharedPointer<BFW::Rasterizer::VBOStorage>>>;
+BFW_EXTERN template class BFW_API BFW::Trie<BFW::SharedPointer<BFW::Rasterizer::VBOStorage>>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<BFW::SharedPointer<BFW::Rasterizer::IBOStorage>>;
+BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<BFW::SharedPointer<BFW::Rasterizer::IBOStorage>>>;
+BFW_EXTERN template class BFW_API BFW::Trie<BFW::SharedPointer<BFW::Rasterizer::IBOStorage>>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<BFW::SharedPointer<BFW::Rasterizer::UBOStorage>>;
+BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<BFW::SharedPointer<BFW::Rasterizer::UBOStorage>>>;
+BFW_EXTERN template class BFW_API BFW::Trie<BFW::SharedPointer<BFW::Rasterizer::UBOStorage>>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<BFW::SharedPointer<BFW::Rasterizer::VAOStorage>>;
+BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<BFW::SharedPointer<BFW::Rasterizer::VAOStorage>>>;
+BFW_EXTERN template class BFW_API BFW::Trie<BFW::SharedPointer<BFW::Rasterizer::VAOStorage>>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<BFW::SharedPointer<BFW::Rasterizer::ProgramStorage>>;
+BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<BFW::SharedPointer<BFW::Rasterizer::ProgramStorage>>>;
+BFW_EXTERN template class BFW_API BFW::Trie<BFW::SharedPointer<BFW::Rasterizer::ProgramStorage>>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<BFW::SharedPointer<BFW::Rasterizer::TextureSDRStorage>>;
+BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<BFW::SharedPointer<BFW::Rasterizer::TextureSDRStorage>>>;
+BFW_EXTERN template class BFW_API BFW::Trie<BFW::SharedPointer<BFW::Rasterizer::TextureSDRStorage>>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<BFW::SharedPointer<BFW::Rasterizer::TextureHDRStorage>>;
+BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<BFW::SharedPointer<BFW::Rasterizer::TextureHDRStorage>>>;
+BFW_EXTERN template class BFW_API BFW::Trie<BFW::SharedPointer<BFW::Rasterizer::TextureHDRStorage>>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<BFW::SharedPointer<BFW::Rasterizer::CubeTextureSDRStorage>>;
+BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<BFW::SharedPointer<BFW::Rasterizer::CubeTextureSDRStorage>>>;
+BFW_EXTERN template class BFW_API BFW::Trie<BFW::SharedPointer<BFW::Rasterizer::CubeTextureSDRStorage>>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<BFW::SharedPointer<BFW::Rasterizer::CubeTextureHDRStorage>>;
+BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<BFW::SharedPointer<BFW::Rasterizer::CubeTextureHDRStorage>>>;
+BFW_EXTERN template class BFW_API BFW::Trie<BFW::SharedPointer<BFW::Rasterizer::CubeTextureHDRStorage>>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<BFW::SharedPointer<BFW::Rasterizer::FBOStorage>>;
+BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<BFW::SharedPointer<BFW::Rasterizer::FBOStorage>>>;
+BFW_EXTERN template class BFW_API BFW::Trie<BFW::SharedPointer<BFW::Rasterizer::FBOStorage>>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<BFW::SharedPointer<BFW::Rasterizer::ContextStorage>>;
+BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<BFW::SharedPointer<BFW::Rasterizer::ContextStorage>>>;
+BFW_EXTERN template class BFW_API BFW::Trie<BFW::SharedPointer<BFW::Rasterizer::ContextStorage>>;
+
+BFW_EXTERN template class BFW_API BFW::Vector<BFW::Rasterizer::ShareGroup>;
+
+
 
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::Input::ClickEvent>;
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::Input::WheelEvent>;
+
+
+
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::SafePointer<BFW::GUI::PopUp>*>;
 BFW_EXTERN template class BFW_API BFW::SafePointer<BFW::GUI::PopUp>;
+
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::SafePointer<BFW::GUI::PopUp>>;
 BFW_EXTERN template class BFW_API BFW::Vector<const BFW::SafePointer<BFW::GUI::PopUp>>;
+
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::GUI::PopUp>;
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::Vector<BFW::GUI::PopUp>>;
+
+
 
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::Assets::TriangleVertexData>;
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::Assets::TriangleIndexData>;
@@ -107,18 +304,20 @@ BFW_EXTERN template class BFW_API BFW::Vector<BFW::Assets::LineIndexData>;
 BFW_EXTERN template class BFW_API BFW::UniquePointer<BFW::Assets::Mesh>;
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<BFW::Assets::Mesh>>;
 BFW_EXTERN template class BFW_API BFW::Trie<BFW::Assets::Mesh>;
+
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::Assets::TextureSettings>;
 BFW_EXTERN template class BFW_API BFW::UniquePointer<BFW::Assets::Material>;
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<BFW::Assets::Material>>;
 BFW_EXTERN template class BFW_API BFW::Trie<BFW::Assets::Material>;
+
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::Assets::XMLNode>;
+
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::Assets::Json>;
-BFW_EXTERN template class BFW_API BFW::UniquePointer<void*>;
-BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<void*>>;
-BFW_EXTERN template class BFW_API BFW::Trie<void*>;
+
 BFW_EXTERN template class BFW_API BFW::UniquePointer<BFW::Trie<void*>>;
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<BFW::Trie<void*>>>;
 BFW_EXTERN template class BFW_API BFW::Trie<BFW::Trie<void*>>;
+
 BFW_EXTERN template class BFW_API BFW::WeakPointer<BFW::Assets::FileContent>;
 BFW_EXTERN template class BFW_API BFW::WeakPointer<BFW::Assets::BitMap>;
 BFW_EXTERN template class BFW_API BFW::WeakPointer<BFW::Assets::Hdr>;
@@ -128,6 +327,7 @@ BFW_EXTERN template class BFW_API BFW::WeakPointer<BFW::Assets::MaterialLib>;
 BFW_EXTERN template class BFW_API BFW::WeakPointer<BFW::Assets::XML>;
 BFW_EXTERN template class BFW_API BFW::WeakPointer<BFW::Assets::Json>;
 BFW_EXTERN template class BFW_API BFW::WeakPointer<BFW::Assets::ScriptLib>;
+
 BFW_EXTERN template class BFW_API BFW::SharedPointer<BFW::Assets::FileContent>;
 BFW_EXTERN template class BFW_API BFW::SharedPointer<BFW::Assets::BitMap>;
 BFW_EXTERN template class BFW_API BFW::SharedPointer<BFW::Assets::Hdr>;
@@ -137,6 +337,7 @@ BFW_EXTERN template class BFW_API BFW::SharedPointer<BFW::Assets::MaterialLib>;
 BFW_EXTERN template class BFW_API BFW::SharedPointer<BFW::Assets::XML>;
 BFW_EXTERN template class BFW_API BFW::SharedPointer<BFW::Assets::Json>;
 BFW_EXTERN template class BFW_API BFW::SharedPointer<BFW::Assets::ScriptLib>;
+
 BFW_EXTERN template class BFW_API BFW::UniquePointer<BFW::SharedPointer<BFW::Assets::FileContent>>;
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<BFW::SharedPointer<BFW::Assets::FileContent>>>;
 BFW_EXTERN template class BFW_API BFW::Trie<BFW::SharedPointer<BFW::Assets::FileContent>>;
@@ -164,6 +365,7 @@ BFW_EXTERN template class BFW_API BFW::Trie<BFW::SharedPointer<BFW::Assets::Json
 BFW_EXTERN template class BFW_API BFW::UniquePointer<BFW::SharedPointer<BFW::Assets::ScriptLib>>;
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<BFW::SharedPointer<BFW::Assets::ScriptLib>>>;
 BFW_EXTERN template class BFW_API BFW::Trie<BFW::SharedPointer<BFW::Assets::ScriptLib>>;
+
 BFW_EXTERN template class BFW_API BFW::UniquePointer<BFW::WeakPointer<BFW::Assets::FileContent>>;
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<BFW::WeakPointer<BFW::Assets::FileContent>>>;
 BFW_EXTERN template class BFW_API BFW::Trie<BFW::WeakPointer<BFW::Assets::FileContent>>;
@@ -192,6 +394,8 @@ BFW_EXTERN template class BFW_API BFW::UniquePointer<BFW::WeakPointer<BFW::Asset
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<BFW::WeakPointer<BFW::Assets::ScriptLib>>>;
 BFW_EXTERN template class BFW_API BFW::Trie<BFW::WeakPointer<BFW::Assets::ScriptLib>>;
 
+
+
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::SafePointer<BFW::ECS::CameraComponent>*>;
 BFW_EXTERN template class BFW_API BFW::SafePointer<BFW::ECS::CameraComponent>;
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::SafePointer<BFW::ECS::LightComponent>*>;
@@ -200,83 +404,18 @@ BFW_EXTERN template class BFW_API BFW::Vector<BFW::SafePointer<BFW::ECS::ScriptC
 BFW_EXTERN template class BFW_API BFW::SafePointer<BFW::ECS::ScriptComponent>;
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::SafePointer<BFW::ECS::Entity>*>;
 BFW_EXTERN template class BFW_API BFW::SafePointer<BFW::ECS::Entity>;
+
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::ECS::Entity>;
+
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::ECS::Entity*>;
+
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::ECS::CameraComponent>;
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::ECS::LightComponent>;
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::ECS::ScriptComponent>;
+
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::SafePointer<BFW::ECS::Entity>>;
 
-BFW_EXTERN template class BFW_API BFW::Vector<BFW::Rasterizer::VertexArrayEntry>;
-BFW_EXTERN template class BFW_API BFW::Vector<BFW::Rasterizer::Vertex>;
-BFW_EXTERN template class BFW_API BFW::Vector<BFW::Assets::BitMap>;
-BFW_EXTERN template class BFW_API BFW::Vector<BFW::Assets::Hdr>;
-BFW_EXTERN template class BFW_API BFW::Vector<BFW::Rasterizer::TextureSDR>;
-BFW_EXTERN template class BFW_API BFW::Vector<BFW::Rasterizer::TextureHDR>;
-BFW_EXTERN template class BFW_API BFW::Vector<const BFW::Rasterizer::UniformBuffer*>;
-BFW_EXTERN template class BFW_API BFW::UniquePointer<BFW::Rasterizer::Uniform>;
-BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<BFW::Rasterizer::Uniform, BFW_CHAR_TYPE_A>>;
-BFW_EXTERN template class BFW_API BFW::Trie<BFW::Rasterizer::Uniform, BFW_CHAR_TYPE_A>;
-BFW_EXTERN template class BFW_API BFW::UniquePointer<const BFW::Rasterizer::Texture*>;
-BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<const BFW::Rasterizer::Texture*>>;
-BFW_EXTERN template class BFW_API BFW::Trie<const BFW::Rasterizer::Texture*>;
-BFW_EXTERN template class BFW_API BFW::UniquePointer<const BFW::Rasterizer::CubeTexture*>;
-BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<const BFW::Rasterizer::CubeTexture*>>;
-BFW_EXTERN template class BFW_API BFW::Trie<const BFW::Rasterizer::CubeTexture*>;
-BFW_EXTERN template class BFW_API BFW::Rasterizer::Storage<BFW::Rasterizer::VertexBuffer>;
-BFW_EXTERN template class BFW_API BFW::Rasterizer::Storage<BFW::Rasterizer::IndexBuffer>;
-BFW_EXTERN template class BFW_API BFW::Rasterizer::Storage<BFW::Rasterizer::UniformBuffer>;
-BFW_EXTERN template class BFW_API BFW::Rasterizer::Storage<BFW::Rasterizer::VertexArray>;
-BFW_EXTERN template class BFW_API BFW::Rasterizer::Storage<BFW::Rasterizer::Program>;
-BFW_EXTERN template class BFW_API BFW::Rasterizer::Storage<BFW::Rasterizer::TextureSDR>;
-BFW_EXTERN template class BFW_API BFW::Rasterizer::Storage<BFW::Rasterizer::TextureHDR>;
-BFW_EXTERN template class BFW_API BFW::Rasterizer::Storage<BFW::Rasterizer::CubeTextureSDR>;
-BFW_EXTERN template class BFW_API BFW::Rasterizer::Storage<BFW::Rasterizer::CubeTextureHDR>;
-BFW_EXTERN template class BFW_API BFW::Rasterizer::Storage<BFW::Rasterizer::FrameBuffer>;
-BFW_EXTERN template class BFW_API BFW::Rasterizer::Storage<BFW::Rasterizer::Context>;
-BFW_EXTERN template class BFW_API BFW::SharedPointer<BFW::Rasterizer::VBOStorage>;
-BFW_EXTERN template class BFW_API BFW::Vector<BFW::SharedPointer<BFW::Rasterizer::VBOStorage>>;
-BFW_EXTERN template class BFW_API BFW::SharedPointer<BFW::Rasterizer::IBOStorage>;
-BFW_EXTERN template class BFW_API BFW::SharedPointer<BFW::Rasterizer::TextureSDRStorage>;
-BFW_EXTERN template class BFW_API BFW::SharedPointer<BFW::Rasterizer::TextureHDRStorage>;
-BFW_EXTERN template class BFW_API BFW::SharedPointer<BFW::Rasterizer::CubeTextureSDRStorage>;
-BFW_EXTERN template class BFW_API BFW::SharedPointer<BFW::Rasterizer::CubeTextureHDRStorage>;
-BFW_EXTERN template class BFW_API BFW::SharedPointer<BFW::Rasterizer::ContextStorage>;
-BFW_EXTERN template class BFW_API BFW::UniquePointer<BFW::SharedPointer<BFW::Rasterizer::VBOStorage>>;
-BFW_EXTERN template class BFW_API BFW::UniquePointer<BFW::SharedPointer<BFW::Rasterizer::IBOStorage>>;
-BFW_EXTERN template class BFW_API BFW::UniquePointer<BFW::SharedPointer<BFW::Rasterizer::UBOStorage>>;
-BFW_EXTERN template class BFW_API BFW::UniquePointer<BFW::SharedPointer<BFW::Rasterizer::VAOStorage>>;
-BFW_EXTERN template class BFW_API BFW::UniquePointer<BFW::SharedPointer<BFW::Rasterizer::ProgramStorage>>;
-BFW_EXTERN template class BFW_API BFW::UniquePointer<BFW::SharedPointer<BFW::Rasterizer::TextureSDRStorage>>;
-BFW_EXTERN template class BFW_API BFW::UniquePointer<BFW::SharedPointer<BFW::Rasterizer::TextureHDRStorage>>;
-BFW_EXTERN template class BFW_API BFW::UniquePointer<BFW::SharedPointer<BFW::Rasterizer::CubeTextureSDRStorage>>;
-BFW_EXTERN template class BFW_API BFW::UniquePointer<BFW::SharedPointer<BFW::Rasterizer::CubeTextureHDRStorage>>;
-BFW_EXTERN template class BFW_API BFW::UniquePointer<BFW::SharedPointer<BFW::Rasterizer::FBOStorage>>;
-BFW_EXTERN template class BFW_API BFW::UniquePointer<BFW::SharedPointer<BFW::Rasterizer::ContextStorage>>;
-BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<BFW::SharedPointer<BFW::Rasterizer::VBOStorage>>>;
-BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<BFW::SharedPointer<BFW::Rasterizer::IBOStorage>>>;
-BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<BFW::SharedPointer<BFW::Rasterizer::UBOStorage>>>;
-BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<BFW::SharedPointer<BFW::Rasterizer::VAOStorage>>>;
-BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<BFW::SharedPointer<BFW::Rasterizer::ProgramStorage>>>;
-BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<BFW::SharedPointer<BFW::Rasterizer::TextureSDRStorage>>>;
-BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<BFW::SharedPointer<BFW::Rasterizer::TextureHDRStorage>>>;
-BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<BFW::SharedPointer<BFW::Rasterizer::CubeTextureSDRStorage>>>;
-BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<BFW::SharedPointer<BFW::Rasterizer::CubeTextureHDRStorage>>>;
-BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<BFW::SharedPointer<BFW::Rasterizer::FBOStorage>>>;
-BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<BFW::SharedPointer<BFW::Rasterizer::ContextStorage>>>;
-BFW_EXTERN template class BFW_API BFW::Trie<BFW::SharedPointer<BFW::Rasterizer::VBOStorage>>;
-BFW_EXTERN template class BFW_API BFW::Trie<BFW::SharedPointer<BFW::Rasterizer::IBOStorage>>;
-BFW_EXTERN template class BFW_API BFW::Trie<BFW::SharedPointer<BFW::Rasterizer::UBOStorage>>;
-BFW_EXTERN template class BFW_API BFW::Trie<BFW::SharedPointer<BFW::Rasterizer::VAOStorage>>;
-BFW_EXTERN template class BFW_API BFW::Trie<BFW::SharedPointer<BFW::Rasterizer::ProgramStorage>>;
-BFW_EXTERN template class BFW_API BFW::Trie<BFW::SharedPointer<BFW::Rasterizer::TextureSDRStorage>>;
-BFW_EXTERN template class BFW_API BFW::Trie<BFW::SharedPointer<BFW::Rasterizer::TextureHDRStorage>>;
-BFW_EXTERN template class BFW_API BFW::Trie<BFW::SharedPointer<BFW::Rasterizer::CubeTextureSDRStorage>>;
-BFW_EXTERN template class BFW_API BFW::Trie<BFW::SharedPointer<BFW::Rasterizer::CubeTextureHDRStorage>>;
-BFW_EXTERN template class BFW_API BFW::Trie<BFW::SharedPointer<BFW::Rasterizer::FBOStorage>>;
-BFW_EXTERN template class BFW_API BFW::Trie<BFW::SharedPointer<BFW::Rasterizer::ContextStorage>>;
-BFW_EXTERN template class BFW_API BFW::SharedPointer<BFW::Rasterizer::UniformBuffer>;
-BFW_EXTERN template class BFW_API BFW::Vector<BFW::SharedPointer<BFW::Rasterizer::UniformBuffer>>;
+
 
 #endif
 

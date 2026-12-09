@@ -331,6 +331,33 @@ namespace BFW
 
 	}
 
+	namespace Graphics
+	{
+
+		class BFW_API VertexBuffer;
+
+		class BFW_API IndexBuffer;
+
+		class BFW_API UniformBuffer;
+
+		class BFW_API VertexArray;
+
+		class BFW_API Program;
+
+		class BFW_API TextureSDR;
+
+		class BFW_API TextureHDR;
+
+		class BFW_API CubeTextureSDR;
+
+		class BFW_API CubeTextureHDR;
+
+		class BFW_API FrameBuffer;
+
+		class BFW_API Context;
+
+	}
+
 	namespace GUI
 	{
 
@@ -368,33 +395,6 @@ namespace BFW
 		typedef const HitBoxFnc (*GetHitBoxFnc)(const uint64_t _PopUpId);
 		typedef const RenderingDescriptor& (*GetRenderingDescriptorFnc)(const uint64_t _PopUpId);
 		typedef void (*ResizePopUpLayerFnc)(PopUp& _Parent, const size_t _Layer, const GetMinFnc _GetMinX, const GetMinFnc _GetMinY, const size_t _ResizeSize, const ForceScrollFnc _ForceHScroll, const ForceScrollFnc _ForceVScroll, const size_t _ScrollSize, const size_t _ScrollTopPadding, const size_t _ScrollPadding, const GetRenderingDescriptorFnc _GetRenderingDescriptor, const GetHitBoxFnc _GetHitBox, const GenerateUserDataFnc _GenerateUserData, const ReleaseUserDataFnc _ReleaseUserData, void* _Global);
-
-	}
-
-	namespace Graphics
-	{
-
-		class BFW_API VertexBuffer;
-
-		class BFW_API IndexBuffer;
-
-		class BFW_API UniformBuffer;
-
-		class BFW_API VertexArray;
-
-		class BFW_API Program;
-
-		class BFW_API TextureSDR;
-
-		class BFW_API TextureHDR;
-
-		class BFW_API CubeTextureSDR;
-
-		class BFW_API CubeTextureHDR;
-
-		class BFW_API FrameBuffer;
-
-		class BFW_API Context;
 
 	}
 
