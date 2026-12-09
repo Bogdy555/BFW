@@ -31,18 +31,13 @@ mkdir -p "./Binaries/BFW_STATIC/Linux/$Configuration/$Platform/"
 mkdir -p "./Objects/BFW_STATIC/Linux/$Configuration/$Platform/"
 
 for File in $Files; do
-	$Compiler $CompileFlags -c "./BFW/Sources/$File.cpp" -o "./Objects/BFW_STATIC/Linux/$Configuration/$Platform/$File.o" & Jobs+=($!)
-done
-
-for Pid in "${Jobs[@]}"; do
-	wait "$Pid"
+	$Compiler $CompileFlags -c "./BFW/Sources/$File.cpp" -o "./Objects/BFW_STATIC/Linux/$Configuration/$Platform/$File.o"
 done
 
 for File in $Files; do
 	$Linker rcs "./Binaries/BFW_STATIC/Linux/$Configuration/$Platform/libBFW_STATIC.a" "./Objects/BFW_STATIC/Linux/$Configuration/$Platform/$File.o"
 done
 
-unset Jobs
 unset Compiler
 unset Linker
 unset Files

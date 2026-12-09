@@ -38,11 +38,7 @@ mkdir -p "./Binaries/BFW_LINUX_DYNAMIC/$Configuration/$Platform/"
 mkdir -p "./Objects/BFW_LINUX_DYNAMIC/$Configuration/$Platform/"
 
 for File in $Files; do
-	$Compiler $CompileFlags -c "./BFW_LINUX/Sources/$File.cpp" -o "./Objects/BFW_LINUX_DYNAMIC/$Configuration/$Platform/$File.o" & Jobs+=($!)
-done
-
-for Pid in "${Jobs[@]}"; do
-	wait "$Pid"
+	$Compiler $CompileFlags -c "./BFW_LINUX/Sources/$File.cpp" -o "./Objects/BFW_LINUX_DYNAMIC/$Configuration/$Platform/$File.o"
 done
 
 for File in $Files; do
@@ -59,7 +55,6 @@ if [ -f "./Binaries/BFW_DYNAMIC/Linux/$Configuration/$Platform/libBFW_DYNAMIC.so
 	cp "./Binaries/BFW_DYNAMIC/Linux/$Configuration/$Platform/libBFW_DYNAMIC.so" "./Binaries/BFW_LINUX_DYNAMIC/$Configuration/$Platform/"
 fi
 
-unset Jobs
 unset AllObj
 unset Compiler
 unset Linker
