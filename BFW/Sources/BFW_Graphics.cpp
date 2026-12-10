@@ -49,18 +49,57 @@ static BFW::Rasterizer::Driver* Driver = nullptr;
 #define GL_INT64_ARB 0x140E
 #define GL_UNSIGNED_INT64_ARB 0x140F
 #define GL_FLOAT 0x1406
+#define GL_VERTEX_SHADER 0x8B31
+#define GL_FRAGMENT_SHADER 0x8B30
+#define GL_GEOMETRY_SHADER 0x8DD9
+#define GL_INFO_LOG_LENGTH 0x8B84
+#define GL_COMPILE_STATUS 0x8B81
+#define GL_LINK_STATUS 0x8B82
+#define GL_VALIDATE_STATUS 0x8B83
 
 static void (GL_CALLING_CONVENTION* glGenBuffers)(int32_t n, uint32_t* buffers) = nullptr;
 static void (GL_CALLING_CONVENTION* glDeleteBuffers)(int32_t n, const uint32_t* buffers) = nullptr;
 static void (GL_CALLING_CONVENTION* glBindBuffer)(uint32_t target, uint32_t buffer) = nullptr;
-static void (GL_CALLING_CONVENTION* glBufferData)(uint32_t target, size_t size, const void* data, uint32_t usage) = nullptr;
-static void (GL_CALLING_CONVENTION* glBufferSubData)(uint32_t target, intptr_t offset, size_t size, const void* data) = nullptr;
+static void (GL_CALLING_CONVENTION* glBufferData)(uint32_t target, intptr_t size, const void* data, uint32_t usage) = nullptr;
+static void (GL_CALLING_CONVENTION* glBufferSubData)(uint32_t target, intptr_t offset, intptr_t size, const void* data) = nullptr;
 static void (GL_CALLING_CONVENTION* glGenVertexArrays)(int32_t n, uint32_t* arrays) = nullptr;
 static void (GL_CALLING_CONVENTION* glDeleteVertexArrays)(int32_t n, const uint32_t* arrays) = nullptr;
 static void (GL_CALLING_CONVENTION* glBindVertexArray)(uint32_t array) = nullptr;
 static void (GL_CALLING_CONVENTION* glEnableVertexAttribArray)(uint32_t index) = nullptr;
 static void (GL_CALLING_CONVENTION* glDisableVertexAttribArray)(uint32_t index) = nullptr;
-static void (GL_CALLING_CONVENTION* glVertexAttribPointer)(uint32_t index, int32_t size, uint32_t type, uint8_t normalized, size_t stride, const void* pointer) = nullptr;
+static void (GL_CALLING_CONVENTION* glVertexAttribPointer)(uint32_t index, int32_t size, uint32_t type, uint8_t normalized, int32_t stride, const void* pointer) = nullptr;
+static uint32_t (GL_CALLING_CONVENTION* glCreateShader)(uint32_t type) = nullptr;
+static void (GL_CALLING_CONVENTION* glDeleteShader)(uint32_t shader) = nullptr;
+static void (GL_CALLING_CONVENTION* glShaderSource)(uint32_t shader, int32_t count, const BFW_CHAR_TYPE_A* const* string, const int32_t* length) = nullptr;
+static void (GL_CALLING_CONVENTION* glCompileShader)(uint32_t shader) = nullptr;
+static void (GL_CALLING_CONVENTION* glAttachShader)(uint32_t program, uint32_t shader) = nullptr;
+static void (GL_CALLING_CONVENTION* glDetachShader)(uint32_t program, uint32_t shader) = nullptr;
+static void (GL_CALLING_CONVENTION* glGetShaderiv)(uint32_t shader, uint32_t pname, int32_t* params) = nullptr;
+static void (GL_CALLING_CONVENTION* glGetShaderInfoLog)(uint32_t shader, int32_t maxLength, int32_t* length, BFW_CHAR_TYPE_A* infoLog) = nullptr;
+static uint32_t (GL_CALLING_CONVENTION* glCreateProgram)() = nullptr;
+static void (GL_CALLING_CONVENTION* glDeleteProgram)(uint32_t program) = nullptr;
+static void (GL_CALLING_CONVENTION* glUseProgram)(uint32_t program) = nullptr;
+static void (GL_CALLING_CONVENTION* glLinkProgram)(uint32_t program) = nullptr;
+static void (GL_CALLING_CONVENTION* glValidateProgram)(uint32_t program) = nullptr;
+static void (GL_CALLING_CONVENTION* glGetProgramiv)(uint32_t program, uint32_t pname, int32_t* params) = nullptr;
+static void (GL_CALLING_CONVENTION* glGetProgramInfoLog)(uint32_t program, int32_t maxLength, int32_t* length, BFW_CHAR_TYPE_A* infoLog) = nullptr;
+static int32_t (GL_CALLING_CONVENTION* glGetUniformLocation)(uint32_t program, const BFW_CHAR_TYPE_A* name) = nullptr;
+static void (GL_CALLING_CONVENTION* glUniform1f)(int32_t location, float v0) = nullptr;
+static void (GL_CALLING_CONVENTION* glUniform2f)(int32_t location, float v0, float v1) = nullptr;
+static void (GL_CALLING_CONVENTION* glUniform3f)(int32_t location, float v0, float v1, float v2) = nullptr;
+static void (GL_CALLING_CONVENTION* glUniform4f)(int32_t location, float v0, float v1, float v2, float v3) = nullptr;
+static void (GL_CALLING_CONVENTION* glUniform1i)(int32_t location, int32_t v0) = nullptr;
+static void (GL_CALLING_CONVENTION* glUniform2i)(int32_t location, int32_t v0, int32_t v1) = nullptr;
+static void (GL_CALLING_CONVENTION* glUniform3i)(int32_t location, int32_t v0, int32_t v1, int32_t v2) = nullptr;
+static void (GL_CALLING_CONVENTION* glUniform4i)(int32_t location, int32_t v0, int32_t v1, int32_t v2, int32_t v3) = nullptr;
+static void (GL_CALLING_CONVENTION* glUniform1ui)(int32_t location, uint32_t v0) = nullptr;
+static void (GL_CALLING_CONVENTION* glUniform2ui)(int32_t location, uint32_t v0, uint32_t v1) = nullptr;
+static void (GL_CALLING_CONVENTION* glUniform3ui)(int32_t location, uint32_t v0, uint32_t v1, uint32_t v2) = nullptr;
+static void (GL_CALLING_CONVENTION* glUniform4ui)(int32_t location, uint32_t v0, uint32_t v1, uint32_t v2, uint32_t v3) = nullptr;
+static void (GL_CALLING_CONVENTION* glUniformMatrix2fv)(int32_t location, int32_t count, uint8_t transpose, const float* value) = nullptr;
+static void (GL_CALLING_CONVENTION* glUniformMatrix3fv)(int32_t location, int32_t count, uint8_t transpose, const float* value) = nullptr;
+static void (GL_CALLING_CONVENTION* glUniformMatrix4fv)(int32_t location, int32_t count, uint8_t transpose, const float* value) = nullptr;
+static void (GL_CALLING_CONVENTION* glUniformHandleui64ARB)(int32_t location, uint64_t value) = nullptr;
 
 #endif
 
@@ -195,6 +234,38 @@ const bool BFW_API BFW::Graphics::Init()
 	BFW_GL_LOAD(glEnableVertexAttribArray);
 	BFW_GL_LOAD(glDisableVertexAttribArray);
 	BFW_GL_LOAD(glVertexAttribPointer);
+	BFW_GL_LOAD(glCreateShader);
+	BFW_GL_LOAD(glDeleteShader);
+	BFW_GL_LOAD(glShaderSource);
+	BFW_GL_LOAD(glCompileShader);
+	BFW_GL_LOAD(glAttachShader);
+	BFW_GL_LOAD(glDetachShader);
+	BFW_GL_LOAD(glGetShaderiv);
+	BFW_GL_LOAD(glGetShaderInfoLog);
+	BFW_GL_LOAD(glCreateProgram);
+	BFW_GL_LOAD(glDeleteProgram);
+	BFW_GL_LOAD(glUseProgram);
+	BFW_GL_LOAD(glLinkProgram);
+	BFW_GL_LOAD(glValidateProgram);
+	BFW_GL_LOAD(glGetProgramiv);
+	BFW_GL_LOAD(glGetProgramInfoLog);
+	BFW_GL_LOAD(glGetUniformLocation);
+	BFW_GL_LOAD(glUniform1f);
+	BFW_GL_LOAD(glUniform2f);
+	BFW_GL_LOAD(glUniform3f);
+	BFW_GL_LOAD(glUniform4f);
+	BFW_GL_LOAD(glUniform1i);
+	BFW_GL_LOAD(glUniform2i);
+	BFW_GL_LOAD(glUniform3i);
+	BFW_GL_LOAD(glUniform4i);
+	BFW_GL_LOAD(glUniform1ui);
+	BFW_GL_LOAD(glUniform2ui);
+	BFW_GL_LOAD(glUniform3ui);
+	BFW_GL_LOAD(glUniform4ui);
+	BFW_GL_LOAD(glUniformMatrix2fv);
+	BFW_GL_LOAD(glUniformMatrix3fv);
+	BFW_GL_LOAD(glUniformMatrix4fv);
+	BFW_GL_LOAD(glUniformHandleui64ARB);
 
 	wglMakeCurrent(NULL, NULL);
 	wglDeleteContext(_wglContext);
@@ -225,6 +296,38 @@ void BFW_API BFW::Graphics::Stop()
 	glEnableVertexAttribArray = nullptr;
 	glDisableVertexAttribArray = nullptr;
 	glVertexAttribPointer = nullptr;
+	glCreateShader = nullptr;
+	glDeleteShader = nullptr;
+	glShaderSource = nullptr;
+	glCompileShader = nullptr;
+	glAttachShader = nullptr;
+	glDetachShader = nullptr;
+	glGetShaderiv = nullptr;
+	glGetShaderInfoLog = nullptr;
+	glCreateProgram = nullptr;
+	glDeleteProgram = nullptr;
+	glUseProgram = nullptr;
+	glLinkProgram = nullptr;
+	glValidateProgram = nullptr;
+	glGetProgramiv = nullptr;
+	glGetProgramInfoLog = nullptr;
+	glGetUniformLocation = nullptr;
+	glUniform1f = nullptr;
+	glUniform2f = nullptr;
+	glUniform3f = nullptr;
+	glUniform4f = nullptr;
+	glUniform1i = nullptr;
+	glUniform2i = nullptr;
+	glUniform3i = nullptr;
+	glUniform4i = nullptr;
+	glUniform1ui = nullptr;
+	glUniform2ui = nullptr;
+	glUniform3ui = nullptr;
+	glUniform4ui = nullptr;
+	glUniformMatrix2fv = nullptr;
+	glUniformMatrix3fv = nullptr;
+	glUniformMatrix4fv = nullptr;
+	glUniformHandleui64ARB = nullptr;
 
 	FreeLibrary(Driver);
 	Driver = NULL;
@@ -347,6 +450,38 @@ const bool BFW_API BFW::Graphics::Init()
 	BFW_GL_LOAD(glEnableVertexAttribArray);
 	BFW_GL_LOAD(glDisableVertexAttribArray);
 	BFW_GL_LOAD(glVertexAttribPointer);
+	BFW_GL_LOAD(glCreateShader);
+	BFW_GL_LOAD(glDeleteShader);
+	BFW_GL_LOAD(glShaderSource);
+	BFW_GL_LOAD(glCompileShader);
+	BFW_GL_LOAD(glAttachShader);
+	BFW_GL_LOAD(glDetachShader);
+	BFW_GL_LOAD(glGetShaderiv);
+	BFW_GL_LOAD(glGetShaderInfoLog);
+	BFW_GL_LOAD(glCreateProgram);
+	BFW_GL_LOAD(glDeleteProgram);
+	BFW_GL_LOAD(glUseProgram);
+	BFW_GL_LOAD(glLinkProgram);
+	BFW_GL_LOAD(glValidateProgram);
+	BFW_GL_LOAD(glGetProgramiv);
+	BFW_GL_LOAD(glGetProgramInfoLog);
+	BFW_GL_LOAD(glGetUniformLocation);
+	BFW_GL_LOAD(glUniform1f);
+	BFW_GL_LOAD(glUniform2f);
+	BFW_GL_LOAD(glUniform3f);
+	BFW_GL_LOAD(glUniform4f);
+	BFW_GL_LOAD(glUniform1i);
+	BFW_GL_LOAD(glUniform2i);
+	BFW_GL_LOAD(glUniform3i);
+	BFW_GL_LOAD(glUniform4i);
+	BFW_GL_LOAD(glUniform1ui);
+	BFW_GL_LOAD(glUniform2ui);
+	BFW_GL_LOAD(glUniform3ui);
+	BFW_GL_LOAD(glUniform4ui);
+	BFW_GL_LOAD(glUniformMatrix2fv);
+	BFW_GL_LOAD(glUniformMatrix3fv);
+	BFW_GL_LOAD(glUniformMatrix4fv);
+	BFW_GL_LOAD(glUniformHandleui64ARB);
 
 	glXMakeCurrent(_Display, None, nullptr);
 	glXDestroyContext(_Display, _Context);
@@ -378,6 +513,38 @@ void BFW_API BFW::Graphics::Stop()
 	glEnableVertexAttribArray = nullptr;
 	glDisableVertexAttribArray = nullptr;
 	glVertexAttribPointer = nullptr;
+	glCreateShader = nullptr;
+	glDeleteShader = nullptr;
+	glShaderSource = nullptr;
+	glCompileShader = nullptr;
+	glAttachShader = nullptr;
+	glDetachShader = nullptr;
+	glGetShaderiv = nullptr;
+	glGetShaderInfoLog = nullptr;
+	glCreateProgram = nullptr;
+	glDeleteProgram = nullptr;
+	glUseProgram = nullptr;
+	glLinkProgram = nullptr;
+	glValidateProgram = nullptr;
+	glGetProgramiv = nullptr;
+	glGetProgramInfoLog = nullptr;
+	glGetUniformLocation = nullptr;
+	glUniform1f = nullptr;
+	glUniform2f = nullptr;
+	glUniform3f = nullptr;
+	glUniform4f = nullptr;
+	glUniform1i = nullptr;
+	glUniform2i = nullptr;
+	glUniform3i = nullptr;
+	glUniform4i = nullptr;
+	glUniform1ui = nullptr;
+	glUniform2ui = nullptr;
+	glUniform3ui = nullptr;
+	glUniform4ui = nullptr;
+	glUniformMatrix2fv = nullptr;
+	glUniformMatrix3fv = nullptr;
+	glUniformMatrix4fv = nullptr;
+	glUniformHandleui64ARB = nullptr;
 
 	dlclose(Driver);
 	Driver = nullptr;

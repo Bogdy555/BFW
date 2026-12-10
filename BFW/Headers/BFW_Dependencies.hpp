@@ -19,6 +19,7 @@
 #include "BFW_WinTargetVer.hpp"
 #include <Windows.h>
 #include <Xinput.h>
+#include <gl\GL.h>
 
 #endif
 
@@ -34,6 +35,7 @@
 #include <linux/joystick.h>
 #include <X11/Xlib.h>
 #include <GL/glx.h>
+#include <GL/gl.h>
 #include <dlfcn.h>
 
 #endif
