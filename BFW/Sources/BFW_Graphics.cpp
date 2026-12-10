@@ -137,6 +137,7 @@ static void (GL_CALLING_CONVENTION* glValidateProgram)(uint32_t program) = nullp
 static void (GL_CALLING_CONVENTION* glGetProgramiv)(uint32_t program, uint32_t pname, int32_t* params) = nullptr;
 static void (GL_CALLING_CONVENTION* glGetProgramInfoLog)(uint32_t program, int32_t maxLength, int32_t* length, BFW_CHAR_TYPE_A* infoLog) = nullptr;
 static int32_t (GL_CALLING_CONVENTION* glGetUniformLocation)(uint32_t program, const BFW_CHAR_TYPE_A* name) = nullptr;
+static uint32_t (GL_CALLING_CONVENTION* glGetUniformBlockIndex)(uint32_t program, const BFW_CHAR_TYPE_A* uniformBlockName) = nullptr;
 static void (GL_CALLING_CONVENTION* glUniform1f)(int32_t location, float v0) = nullptr;
 static void (GL_CALLING_CONVENTION* glUniform2f)(int32_t location, float v0, float v1) = nullptr;
 static void (GL_CALLING_CONVENTION* glUniform3f)(int32_t location, float v0, float v1, float v2) = nullptr;
@@ -153,6 +154,7 @@ static void (GL_CALLING_CONVENTION* glUniformMatrix2fv)(int32_t location, int32_
 static void (GL_CALLING_CONVENTION* glUniformMatrix3fv)(int32_t location, int32_t count, uint8_t transpose, const float* value) = nullptr;
 static void (GL_CALLING_CONVENTION* glUniformMatrix4fv)(int32_t location, int32_t count, uint8_t transpose, const float* value) = nullptr;
 static void (GL_CALLING_CONVENTION* glUniformHandleui64ARB)(int32_t location, uint64_t value) = nullptr;
+static void (GL_CALLING_CONVENTION* glUniformBlockBinding)(uint32_t program, uint32_t uniformBlockIndex, uint32_t uniformBlockBinding) = nullptr;
 static uint64_t (GL_CALLING_CONVENTION* glGetTextureHandleARB)(uint32_t texture);
 static void (GL_CALLING_CONVENTION* glMakeTextureHandleResidentARB)(uint64_t handle);
 static void (GL_CALLING_CONVENTION* glGenFramebuffers)(int32_t n, uint32_t* framebuffers) = nullptr;
@@ -160,6 +162,7 @@ static void (GL_CALLING_CONVENTION* glDeleteFramebuffers)(int32_t n, const uint3
 static void (GL_CALLING_CONVENTION* glBindFramebuffer)(uint32_t target, uint32_t framebuffer) = nullptr;
 static void (GL_CALLING_CONVENTION* glFramebufferTexture2D)(uint32_t target, uint32_t attachment, uint32_t textarget, uint32_t texture, int32_t level) = nullptr;
 static uint32_t (GL_CALLING_CONVENTION* glCheckFramebufferStatus)(uint32_t target) = nullptr;
+static void (GL_CALLING_CONVENTION* glBindBufferRange)(uint32_t target, uint32_t index, uint32_t buffer, intptr_t offset, size_t size) = nullptr;
 
 #endif
 
@@ -313,6 +316,7 @@ const bool BFW_API BFW::Graphics::Init()
 	BFW_GL_LOAD(glGetProgramiv);
 	BFW_GL_LOAD(glGetProgramInfoLog);
 	BFW_GL_LOAD(glGetUniformLocation);
+	BFW_GL_LOAD(glGetUniformBlockIndex);
 	BFW_GL_LOAD(glUniform1f);
 	BFW_GL_LOAD(glUniform2f);
 	BFW_GL_LOAD(glUniform3f);
@@ -329,6 +333,7 @@ const bool BFW_API BFW::Graphics::Init()
 	BFW_GL_LOAD(glUniformMatrix3fv);
 	BFW_GL_LOAD(glUniformMatrix4fv);
 	BFW_GL_LOAD(glUniformHandleui64ARB);
+	BFW_GL_LOAD(glUniformBlockBinding);
 	BFW_GL_LOAD(glGetTextureHandleARB);
 	BFW_GL_LOAD(glMakeTextureHandleResidentARB);
 	BFW_GL_LOAD(glGenFramebuffers);
@@ -336,6 +341,7 @@ const bool BFW_API BFW::Graphics::Init()
 	BFW_GL_LOAD(glBindFramebuffer);
 	BFW_GL_LOAD(glFramebufferTexture2D);
 	BFW_GL_LOAD(glCheckFramebufferStatus);
+	BFW_GL_LOAD(glBindBufferRange);
 
 	wglMakeCurrent(NULL, NULL);
 	wglDeleteContext(_wglContext);
@@ -385,6 +391,7 @@ void BFW_API BFW::Graphics::Stop()
 	glGetProgramiv = nullptr;
 	glGetProgramInfoLog = nullptr;
 	glGetUniformLocation = nullptr;
+	glGetUniformBlockIndex = nullptr;
 	glUniform1f = nullptr;
 	glUniform2f = nullptr;
 	glUniform3f = nullptr;
@@ -401,6 +408,7 @@ void BFW_API BFW::Graphics::Stop()
 	glUniformMatrix3fv = nullptr;
 	glUniformMatrix4fv = nullptr;
 	glUniformHandleui64ARB = nullptr;
+	glUniformBlockBinding = nullptr;
 	glGetTextureHandleARB = nullptr;
 	glMakeTextureHandleResidentARB = nullptr;
 	glGenFramebuffers = nullptr;
@@ -408,6 +416,7 @@ void BFW_API BFW::Graphics::Stop()
 	glBindFramebuffer = nullptr;
 	glFramebufferTexture2D = nullptr;
 	glCheckFramebufferStatus = nullptr;
+	glBindBufferRange = nullptr;
 
 	FreeLibrary(Driver);
 	Driver = NULL;
@@ -549,6 +558,7 @@ const bool BFW_API BFW::Graphics::Init()
 	BFW_GL_LOAD(glGetProgramiv);
 	BFW_GL_LOAD(glGetProgramInfoLog);
 	BFW_GL_LOAD(glGetUniformLocation);
+	BFW_GL_LOAD(glGetUniformBlockIndex);
 	BFW_GL_LOAD(glUniform1f);
 	BFW_GL_LOAD(glUniform2f);
 	BFW_GL_LOAD(glUniform3f);
@@ -565,6 +575,7 @@ const bool BFW_API BFW::Graphics::Init()
 	BFW_GL_LOAD(glUniformMatrix3fv);
 	BFW_GL_LOAD(glUniformMatrix4fv);
 	BFW_GL_LOAD(glUniformHandleui64ARB);
+	BFW_GL_LOAD(glUniformBlockBinding);
 	BFW_GL_LOAD(glGetTextureHandleARB);
 	BFW_GL_LOAD(glMakeTextureHandleResidentARB);
 	BFW_GL_LOAD(glGenFramebuffers);
@@ -572,6 +583,7 @@ const bool BFW_API BFW::Graphics::Init()
 	BFW_GL_LOAD(glBindFramebuffer);
 	BFW_GL_LOAD(glFramebufferTexture2D);
 	BFW_GL_LOAD(glCheckFramebufferStatus);
+	BFW_GL_LOAD(glBindBufferRange);
 
 	glXMakeCurrent(_Display, None, nullptr);
 	glXDestroyContext(_Display, _Context);
@@ -622,6 +634,7 @@ void BFW_API BFW::Graphics::Stop()
 	glGetProgramiv = nullptr;
 	glGetProgramInfoLog = nullptr;
 	glGetUniformLocation = nullptr;
+	glGetUniformBlockIndex = nullptr;
 	glUniform1f = nullptr;
 	glUniform2f = nullptr;
 	glUniform3f = nullptr;
@@ -638,6 +651,7 @@ void BFW_API BFW::Graphics::Stop()
 	glUniformMatrix3fv = nullptr;
 	glUniformMatrix4fv = nullptr;
 	glUniformHandleui64ARB = nullptr;
+	glUniformBlockBinding = nullptr;
 	glGetTextureHandleARB = nullptr;
 	glMakeTextureHandleResidentARB = nullptr;
 	glGenFramebuffers = nullptr;
@@ -645,6 +659,7 @@ void BFW_API BFW::Graphics::Stop()
 	glBindFramebuffer = nullptr;
 	glFramebufferTexture2D = nullptr;
 	glCheckFramebufferStatus = nullptr;
+	glBindBufferRange = nullptr;
 
 	dlclose(Driver);
 	Driver = nullptr;
