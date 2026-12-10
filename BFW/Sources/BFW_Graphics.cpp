@@ -26,11 +26,51 @@ static BFW::Rasterizer::Driver* Driver = nullptr;
 
 #define GL_CALLING_CONVENTION __stdcall
 
+#define WGL_ACCELERATION_ARB 0x2003
+#define WGL_FULL_ACCELERATION_ARB 0x2027
+#define WGL_DRAW_TO_WINDOW_ARB 0x2001
+#define WGL_SUPPORT_OPENGL_ARB 0x2010
+#define WGL_DOUBLE_BUFFER_ARB 0x2011
+#define WGL_PIXEL_TYPE_ARB 0x2013
+#define WGL_COLOR_BITS_ARB 0x2014
+#define WGL_DEPTH_BITS_ARB 0x2022
+#define WGL_STENCIL_BITS_ARB 0x2023
+#define WGL_TYPE_RGBA_ARB 0x202B
+#define WGL_CONTEXT_MAJOR_VERSION_ARB 0x2091
+#define WGL_CONTEXT_MINOR_VERSION_ARB 0x2092
+#define WGL_CONTEXT_PROFILE_MASK_ARB 0x9126
+#define WGL_CONTEXT_CORE_PROFILE_BIT_ARB 0x00000001
+
+static BOOL (GL_CALLING_CONVENTION* wglChoosePixelFormatARB)(HDC hdc, const int32_t* piAttribIList, const float* pfAttribFList, uint32_t nMaxFormats, int32_t* piFormats, uint32_t* nNumFormats) = nullptr;
+static HGLRC (GL_CALLING_CONVENTION* wglCreateContextAttribsARB)(HDC hDC, HGLRC hShareContext, const int32_t* attribList) = nullptr;
+static BOOL (GL_CALLING_CONVENTION* wglSwapIntervalEXT)(int32_t interval) = nullptr;
+
 #endif
 
 #ifdef BFW_LINUX_PLATFORM
 
 #define GL_CALLING_CONVENTION
+
+#define GLX_X_RENDERABLE 0x8012
+#define GLX_DRAWABLE_TYPE 0x8010
+#define GLX_WINDOW_BIT 0x00000001
+#define GLX_RENDER_TYPE 0x8011
+#define GLX_RGBA_BIT 0x00000001
+#define GLX_DOUBLEBUFFER 5
+#define GLX_RED_SIZE 8
+#define GLX_GREEN_SIZE 9
+#define GLX_BLUE_SIZE 10
+#define GLX_ALPHA_SIZE 11
+#define GLX_DEPTH_SIZE 12
+#define GLX_STENCIL_SIZE 13
+#define GLX_CONTEXT_MAJOR_VERSION_ARB 0x2091
+#define GLX_CONTEXT_MINOR_VERSION_ARB 0x2092
+#define GLX_CONTEXT_PROFILE_MASK_ARB 0x9126
+#define GLX_CONTEXT_CORE_PROFILE_BIT_ARB 0x00000001
+
+static GLXFBConfig* (GL_CALLING_CONVENTION* glXChooseFBConfig)(Display* dpy, int32_t screen, const int32_t* attrib_list, int32_t* nelements) = nullptr;
+static GLXContext (GL_CALLING_CONVENTION* glXCreateContextAttribsARB)(Display* dpy, GLXFBConfig config, GLXContext share_context, Bool direct, const int32_t* attrib_list) = nullptr;
+static int32_t (GL_CALLING_CONVENTION* glXSwapIntervalEXT)(Display* dpy, GLXDrawable drawable, int32_t interval) = nullptr;
 
 #endif
 
@@ -56,6 +96,15 @@ static BFW::Rasterizer::Driver* Driver = nullptr;
 #define GL_COMPILE_STATUS 0x8B81
 #define GL_LINK_STATUS 0x8B82
 #define GL_VALIDATE_STATUS 0x8B83
+#define GL_TEXTURE_CUBE_MAP 0x8513
+#define GL_TEXTURE_WRAP_R 0x8072
+#define GL_CLAMP_TO_EDGE 0x812F
+#define GL_TEXTURE_CUBE_MAP_POSITIVE_X 0x8515
+#define GL_TEXTURE_CUBE_MAP_NEGATIVE_X 0x8516
+#define GL_TEXTURE_CUBE_MAP_POSITIVE_Y 0x8517
+#define GL_TEXTURE_CUBE_MAP_NEGATIVE_Y 0x8518
+#define GL_TEXTURE_CUBE_MAP_POSITIVE_Z 0x8519
+#define GL_TEXTURE_CUBE_MAP_NEGATIVE_Z 0x851A
 #define GL_FRAMEBUFFER 0x8D40
 #define GL_COLOR_ATTACHMENT0 0x8CE0
 #define GL_DEPTH_ATTACHMENT 0x8D00
@@ -104,6 +153,8 @@ static void (GL_CALLING_CONVENTION* glUniformMatrix2fv)(int32_t location, int32_
 static void (GL_CALLING_CONVENTION* glUniformMatrix3fv)(int32_t location, int32_t count, uint8_t transpose, const float* value) = nullptr;
 static void (GL_CALLING_CONVENTION* glUniformMatrix4fv)(int32_t location, int32_t count, uint8_t transpose, const float* value) = nullptr;
 static void (GL_CALLING_CONVENTION* glUniformHandleui64ARB)(int32_t location, uint64_t value) = nullptr;
+static uint64_t (GL_CALLING_CONVENTION* glGetTextureHandleARB)(uint32_t texture);
+static void (GL_CALLING_CONVENTION* glMakeTextureHandleResidentARB)(uint64_t handle);
 static void (GL_CALLING_CONVENTION* glGenFramebuffers)(int32_t n, uint32_t* framebuffers) = nullptr;
 static void (GL_CALLING_CONVENTION* glDeleteFramebuffers)(int32_t n, const uint32_t* framebuffers) = nullptr;
 static void (GL_CALLING_CONVENTION* glBindFramebuffer)(uint32_t target, uint32_t framebuffer) = nullptr;
@@ -232,6 +283,9 @@ const bool BFW_API BFW::Graphics::Init()
 		return false;
 	}
 
+	BFW_GL_LOAD(wglChoosePixelFormatARB);
+	BFW_GL_LOAD(wglCreateContextAttribsARB);
+	BFW_GL_LOAD(wglSwapIntervalEXT);
 	BFW_GL_LOAD(glGenBuffers);
 	BFW_GL_LOAD(glDeleteBuffers);
 	BFW_GL_LOAD(glBindBuffer);
@@ -275,6 +329,8 @@ const bool BFW_API BFW::Graphics::Init()
 	BFW_GL_LOAD(glUniformMatrix3fv);
 	BFW_GL_LOAD(glUniformMatrix4fv);
 	BFW_GL_LOAD(glUniformHandleui64ARB);
+	BFW_GL_LOAD(glGetTextureHandleARB);
+	BFW_GL_LOAD(glMakeTextureHandleResidentARB);
 	BFW_GL_LOAD(glGenFramebuffers);
 	BFW_GL_LOAD(glDeleteFramebuffers);
 	BFW_GL_LOAD(glBindFramebuffer);
@@ -299,6 +355,9 @@ void BFW_API BFW::Graphics::Stop()
 		return;
 	}
 
+	wglChoosePixelFormatARB = nullptr;
+	wglCreateContextAttribsARB = nullptr;
+	wglSwapIntervalEXT = nullptr;
 	glGenBuffers = nullptr;
 	glDeleteBuffers = nullptr;
 	glBindBuffer = nullptr;
@@ -342,6 +401,8 @@ void BFW_API BFW::Graphics::Stop()
 	glUniformMatrix3fv = nullptr;
 	glUniformMatrix4fv = nullptr;
 	glUniformHandleui64ARB = nullptr;
+	glGetTextureHandleARB = nullptr;
+	glMakeTextureHandleResidentARB = nullptr;
 	glGenFramebuffers = nullptr;
 	glDeleteFramebuffers = nullptr;
 	glBindFramebuffer = nullptr;
@@ -458,6 +519,9 @@ const bool BFW_API BFW::Graphics::Init()
 		return false;
 	}
 
+	BFW_GL_LOAD(glXChooseFBConfig);
+	BFW_GL_LOAD(glXCreateContextAttribsARB);
+	BFW_GL_LOAD(glXSwapIntervalEXT);
 	BFW_GL_LOAD(glGenBuffers);
 	BFW_GL_LOAD(glDeleteBuffers);
 	BFW_GL_LOAD(glBindBuffer);
@@ -501,6 +565,8 @@ const bool BFW_API BFW::Graphics::Init()
 	BFW_GL_LOAD(glUniformMatrix3fv);
 	BFW_GL_LOAD(glUniformMatrix4fv);
 	BFW_GL_LOAD(glUniformHandleui64ARB);
+	BFW_GL_LOAD(glGetTextureHandleARB);
+	BFW_GL_LOAD(glMakeTextureHandleResidentARB);
 	BFW_GL_LOAD(glGenFramebuffers);
 	BFW_GL_LOAD(glDeleteFramebuffers);
 	BFW_GL_LOAD(glBindFramebuffer);
@@ -526,6 +592,9 @@ void BFW_API BFW::Graphics::Stop()
 		return;
 	}
 
+	glXChooseFBConfig = nullptr;
+	glXCreateContextAttribsARB = nullptr;
+	glXSwapIntervalEXT = nullptr;
 	glGenBuffers = nullptr;
 	glDeleteBuffers = nullptr;
 	glBindBuffer = nullptr;
@@ -569,6 +638,8 @@ void BFW_API BFW::Graphics::Stop()
 	glUniformMatrix3fv = nullptr;
 	glUniformMatrix4fv = nullptr;
 	glUniformHandleui64ARB = nullptr;
+	glGetTextureHandleARB = nullptr;
+	glMakeTextureHandleResidentARB = nullptr;
 	glGenFramebuffers = nullptr;
 	glDeleteFramebuffers = nullptr;
 	glBindFramebuffer = nullptr;
