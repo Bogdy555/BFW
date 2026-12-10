@@ -130,9 +130,71 @@ namespace BFW
 
 		class BFW_API Program;
 
-		class BFW_API TextureSDR;
+		class BFW_API TextureSDR
+		{
 
-		class BFW_API TextureHDR;
+		public:
+
+			TextureSDR();
+			TextureSDR(const TextureSDR& _Other) = delete;
+			TextureSDR(TextureSDR&& _Other) noexcept;
+			~TextureSDR();
+
+			const bool Create(const size_t _Width, const size_t _Height, const size_t _ChannelsCount, const uint8_t* _Data, const uint8_t _FilteringType, const uint8_t _MipFilteringType, const uint8_t _XWrappingType, const uint8_t _YWrappingType);
+			void Destroy();
+
+			const bool Data(const size_t _Level, const size_t _Width, const size_t _Height, const size_t _ChannelsCount, const uint8_t* _Data);
+			const bool FilteringType(const uint8_t _FilteringType, const uint8_t _MipFilteringType);
+			const bool WrappingTypes(const uint8_t _XWrappingType, const uint8_t _YWrappingType);
+
+			const bool Bind() const;
+
+			const uint64_t GetHandle() const;
+
+			TextureSDR& operator= (const TextureSDR& _Other) = delete;
+			TextureSDR& operator= (TextureSDR&& _Other) noexcept;
+
+			static void Unbind();
+
+		private:
+
+			IdType Id;
+			uint64_t Handle;
+
+		};
+
+		class BFW_API TextureHDR
+		{
+
+		public:
+
+			TextureHDR();
+			TextureHDR(const TextureHDR& _Other) = delete;
+			TextureHDR(TextureHDR&& _Other) noexcept;
+			~TextureHDR();
+
+			const bool Create(const size_t _Width, const size_t _Height, const size_t _ChannelsCount, const float* _Data, const uint8_t _FilteringType, const uint8_t _MipFilteringType, const uint8_t _XWrappingType, const uint8_t _YWrappingType);
+			void Destroy();
+
+			const bool Data(const size_t _Level, const size_t _Width, const size_t _Height, const size_t _ChannelsCount, const float* _Data);
+			const bool FilteringType(const uint8_t _FilteringType, const uint8_t _MipFilteringType);
+			const bool WrappingTypes(const uint8_t _XWrappingType, const uint8_t _YWrappingType);
+
+			const bool Bind() const;
+
+			const uint64_t GetHandle() const;
+
+			TextureHDR& operator= (const TextureHDR& _Other) = delete;
+			TextureHDR& operator= (TextureHDR&& _Other) noexcept;
+
+			static void Unbind();
+
+		private:
+
+			IdType Id;
+			uint64_t Handle;
+
+		};
 
 		class BFW_API CubeTextureSDR;
 
