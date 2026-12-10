@@ -339,6 +339,18 @@ namespace BFW
 	namespace Graphics
 	{
 
+#if defined BFW_WINDOWS_PLATFORM || defined BFW_LINUX_PLATFORM
+
+		typedef uint32_t IdType;
+
+#endif
+
+#ifdef BFW_ESP32_PLATFORM
+
+		typedef uint64_t IdType;
+
+#endif
+
 		class BFW_API VertexBuffer;
 
 		class BFW_API IndexBuffer;

@@ -68,7 +68,6 @@ static BOOL (GL_CALLING_CONVENTION* wglSwapIntervalEXT)(int32_t interval) = null
 #define GLX_CONTEXT_PROFILE_MASK_ARB 0x9126
 #define GLX_CONTEXT_CORE_PROFILE_BIT_ARB 0x00000001
 
-static GLXFBConfig* (GL_CALLING_CONVENTION* glXChooseFBConfig)(Display* dpy, int32_t screen, const int32_t* attrib_list, int32_t* nelements) = nullptr;
 static GLXContext (GL_CALLING_CONVENTION* glXCreateContextAttribsARB)(Display* dpy, GLXFBConfig config, GLXContext share_context, Bool direct, const int32_t* attrib_list) = nullptr;
 static int32_t (GL_CALLING_CONVENTION* glXSwapIntervalEXT)(Display* dpy, GLXDrawable drawable, int32_t interval) = nullptr;
 
@@ -80,6 +79,7 @@ static int32_t (GL_CALLING_CONVENTION* glXSwapIntervalEXT)(Display* dpy, GLXDraw
 #define GL_ELEMENT_ARRAY_BUFFER 0x8893
 #define GL_UNIFORM_BUFFER 0x8A11
 #define GL_DYNAMIC_DRAW 0x88E8
+#define GL_FLOAT 0x1406
 #define GL_BYTE 0x1400
 #define GL_UNSIGNED_BYTE 0x1401
 #define GL_SHORT 0x1402
@@ -88,7 +88,6 @@ static int32_t (GL_CALLING_CONVENTION* glXSwapIntervalEXT)(Display* dpy, GLXDraw
 #define GL_UNSIGNED_INT 0x1405
 #define GL_INT64_ARB 0x140E
 #define GL_UNSIGNED_INT64_ARB 0x140F
-#define GL_FLOAT 0x1406
 #define GL_VERTEX_SHADER 0x8B31
 #define GL_FRAGMENT_SHADER 0x8B30
 #define GL_GEOMETRY_SHADER 0x8DD9
@@ -163,6 +162,1034 @@ static void (GL_CALLING_CONVENTION* glBindFramebuffer)(uint32_t target, uint32_t
 static void (GL_CALLING_CONVENTION* glFramebufferTexture2D)(uint32_t target, uint32_t attachment, uint32_t textarget, uint32_t texture, int32_t level) = nullptr;
 static uint32_t (GL_CALLING_CONVENTION* glCheckFramebufferStatus)(uint32_t target) = nullptr;
 static void (GL_CALLING_CONVENTION* glBindBufferRange)(uint32_t target, uint32_t index, uint32_t buffer, intptr_t offset, size_t size) = nullptr;
+
+#endif
+
+
+
+#if defined BFW_WINDOWS_PLATFORM || defined BFW_LINUX_PLATFORM
+
+static void DriverClearErrors()
+{
+	while (glGetError() != GL_NO_ERROR)
+	{
+
+	}
+}
+
+static const bool DriverHasErrors()
+{
+	bool _Result = false;
+
+	while (glGetError() != GL_NO_ERROR)
+	{
+		_Result = true;
+	}
+
+	return _Result;
+}
+
+#endif
+
+#ifdef BFW_ESP32_PLATFORM
+
+static void DriverClearErrors()
+{
+	Driver->GetLastError();
+}
+
+static const bool DriverHasErrors()
+{
+	return Driver->GetLastError();
+}
+
+#endif
+
+
+
+#if defined BFW_WINDOWS_PLATFORM || defined BFW_LINUX_PLATFORM
+
+BFW::Graphics::VertexBuffer::VertexBuffer() : Id(0)
+{
+
+}
+
+BFW::Graphics::VertexBuffer::VertexBuffer(VertexBuffer&& _Other) noexcept : Id(_Other.Id)
+{
+	_Other.Id = 0;
+}
+
+BFW::Graphics::VertexBuffer::~VertexBuffer()
+{
+	Destroy();
+}
+
+const bool BFW::Graphics::VertexBuffer::Create(const size_t _Size, const void* _Data)
+{
+	Destroy();
+
+	if (!_Size)
+	{
+		return false;
+	}
+
+	DriverClearErrors();
+	glGenBuffers(1, &Id);
+	if (DriverHasErrors())
+	{
+		return false;
+	}
+
+	if (!Id)
+	{
+		return false;
+	}
+
+	if (!Bind())
+	{
+		Destroy();
+		return false;
+	}
+
+	DriverClearErrors();
+	glBufferData(GL_ARRAY_BUFFER, _Size, _Data, GL_DYNAMIC_DRAW);
+	if (DriverHasErrors())
+	{
+		Destroy();
+		return false;
+	}
+
+	return true;
+}
+
+void BFW::Graphics::VertexBuffer::Destroy()
+{
+	if (!Id)
+	{
+		return;
+	}
+
+	DriverClearErrors();
+	glDeleteBuffers(1, &Id);
+	DriverClearErrors();
+	Id = 0;
+}
+
+const bool BFW::Graphics::VertexBuffer::Upload(const size_t _Offset, const size_t _Size, const void* _Data)
+{
+	if (!Id || !_Size || !_Data)
+	{
+		return false;
+	}
+
+	if (!Bind())
+	{
+		return false;
+	}
+
+	DriverClearErrors();
+	glBufferSubData(GL_ARRAY_BUFFER, _Offset, _Size, _Data);
+	return !DriverHasErrors();
+}
+
+const bool BFW::Graphics::VertexBuffer::Bind() const
+{
+	DriverClearErrors();
+	glBindBuffer(GL_ARRAY_BUFFER, Id);
+	return !DriverHasErrors();
+}
+
+BFW::Graphics::VertexBuffer& BFW::Graphics::VertexBuffer::operator= (VertexBuffer&& _Other) noexcept
+{
+	if (this == &_Other)
+	{
+		return *this;
+	}
+
+	Destroy();
+
+	Id = _Other.Id;
+
+	_Other.Id = 0;
+
+	return *this;
+}
+
+void BFW::Graphics::VertexBuffer::Unbind()
+{
+	DriverClearErrors();
+	glBindBuffer(GL_ARRAY_BUFFER, 0);
+	DriverClearErrors();
+}
+
+#endif
+
+#ifdef BFW_ESP32_PLATFORM
+
+BFW::Graphics::VertexBuffer::VertexBuffer() : Id(0)
+{
+
+}
+
+BFW::Graphics::VertexBuffer::VertexBuffer(VertexBuffer&& _Other) noexcept : Id(_Other.Id)
+{
+	_Other.Id = 0;
+}
+
+BFW::Graphics::VertexBuffer::~VertexBuffer()
+{
+	Destroy();
+}
+
+const bool BFW::Graphics::VertexBuffer::Create(const size_t _Size, const void* _Data)
+{
+	Destroy();
+
+	if (!_Size)
+	{
+		return false;
+	}
+
+	DriverClearErrors();
+	Id = Driver->GenerateVertexBuffer();
+	if (DriverHasErrors())
+	{
+		return false;
+	}
+
+	if (!Id)
+	{
+		return false;
+	}
+
+	if (!Bind())
+	{
+		Destroy();
+		return false;
+	}
+
+	DriverClearErrors();
+	Driver->VertexBufferData(_Size, (const uint8_t*)(_Data));
+	if (DriverHasErrors())
+	{
+		Destroy();
+		return false;
+	}
+
+	return true;
+}
+
+void BFW::Graphics::VertexBuffer::Destroy()
+{
+	if (!Id)
+	{
+		return;
+	}
+
+	DriverClearErrors();
+	Driver->DeleteVertexBuffer(Id);
+	DriverClearErrors();
+	Id = 0;
+}
+
+const bool BFW::Graphics::VertexBuffer::Upload(const size_t _Offset, const size_t _Size, const void* _Data)
+{
+	if (!Id || !_Size || !_Data)
+	{
+		return false;
+	}
+
+	if (!Bind())
+	{
+		return false;
+	}
+
+	DriverClearErrors();
+	Driver->VertexBufferSubData(_Offset, _Size, (const uint8_t*)(_Data));
+	return !DriverHasErrors();
+}
+
+const bool BFW::Graphics::VertexBuffer::Bind() const
+{
+	DriverClearErrors();
+	Driver->BindVertexBuffer(Id);
+	return !DriverHasErrors();
+}
+
+BFW::Graphics::VertexBuffer& BFW::Graphics::VertexBuffer::operator= (VertexBuffer&& _Other) noexcept
+{
+	if (this == &_Other)
+	{
+		return *this;
+	}
+
+	Destroy();
+
+	Id = _Other.Id;
+
+	_Other.Id = 0;
+
+	return *this;
+}
+
+void BFW::Graphics::VertexBuffer::Unbind()
+{
+	DriverClearErrors();
+	Driver->BindVertexBuffer(0);
+	DriverClearErrors();
+}
+
+#endif
+
+
+
+#if defined BFW_WINDOWS_PLATFORM || defined BFW_LINUX_PLATFORM
+
+BFW::Graphics::IndexBuffer::IndexBuffer() : Id(0)
+{
+
+}
+
+BFW::Graphics::IndexBuffer::IndexBuffer(IndexBuffer&& _Other) noexcept : Id(_Other.Id)
+{
+	_Other.Id = 0;
+}
+
+BFW::Graphics::IndexBuffer::~IndexBuffer()
+{
+	Destroy();
+}
+
+const bool BFW::Graphics::IndexBuffer::Create(const size_t _Size, const void* _Data)
+{
+	Destroy();
+
+	if (!_Size)
+	{
+		return false;
+	}
+
+	DriverClearErrors();
+	glGenBuffers(1, &Id);
+	if (DriverHasErrors())
+	{
+		return false;
+	}
+
+	if (!Id)
+	{
+		return false;
+	}
+
+	if (!Bind())
+	{
+		Destroy();
+		return false;
+	}
+
+	DriverClearErrors();
+	glBufferData(GL_ELEMENT_ARRAY_BUFFER, _Size, _Data, GL_DYNAMIC_DRAW);
+	if (DriverHasErrors())
+	{
+		Destroy();
+		return false;
+	}
+
+	return true;
+}
+
+void BFW::Graphics::IndexBuffer::Destroy()
+{
+	if (!Id)
+	{
+		return;
+	}
+
+	DriverClearErrors();
+	glDeleteBuffers(1, &Id);
+	DriverClearErrors();
+	Id = 0;
+}
+
+const bool BFW::Graphics::IndexBuffer::Upload(const size_t _Offset, const size_t _Size, const void* _Data)
+{
+	if (!Id || !_Size || !_Data)
+	{
+		return false;
+	}
+
+	if (!Bind())
+	{
+		return false;
+	}
+
+	DriverClearErrors();
+	glBufferSubData(GL_ELEMENT_ARRAY_BUFFER, _Offset, _Size, _Data);
+	return !DriverHasErrors();
+}
+
+const bool BFW::Graphics::IndexBuffer::Bind() const
+{
+	DriverClearErrors();
+	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, Id);
+	return !DriverHasErrors();
+}
+
+BFW::Graphics::IndexBuffer& BFW::Graphics::IndexBuffer::operator= (IndexBuffer&& _Other) noexcept
+{
+	if (this == &_Other)
+	{
+		return *this;
+	}
+
+	Destroy();
+
+	Id = _Other.Id;
+
+	_Other.Id = 0;
+
+	return *this;
+}
+
+void BFW::Graphics::IndexBuffer::Unbind()
+{
+	DriverClearErrors();
+	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
+	DriverClearErrors();
+}
+
+#endif
+
+#ifdef BFW_ESP32_PLATFORM
+
+BFW::Graphics::IndexBuffer::IndexBuffer() : Id(0)
+{
+
+}
+
+BFW::Graphics::IndexBuffer::IndexBuffer(IndexBuffer&& _Other) noexcept : Id(_Other.Id)
+{
+	_Other.Id = 0;
+}
+
+BFW::Graphics::IndexBuffer::~IndexBuffer()
+{
+	Destroy();
+}
+
+const bool BFW::Graphics::IndexBuffer::Create(const size_t _Size, const void* _Data)
+{
+	Destroy();
+
+	if (!_Size)
+	{
+		return false;
+	}
+
+	DriverClearErrors();
+	Id = Driver->GenerateIndexBuffer();
+	if (DriverHasErrors())
+	{
+		return false;
+	}
+
+	if (!Id)
+	{
+		return false;
+	}
+
+	if (!Bind())
+	{
+		Destroy();
+		return false;
+	}
+
+	DriverClearErrors();
+	Driver->IndexBufferData(_Size, (const uint32_t*)(_Data));
+	if (DriverHasErrors())
+	{
+		Destroy();
+		return false;
+	}
+
+	return true;
+}
+
+void BFW::Graphics::IndexBuffer::Destroy()
+{
+	if (!Id)
+	{
+		return;
+	}
+
+	DriverClearErrors();
+	Driver->DeleteIndexBuffer(Id);
+	DriverClearErrors();
+	Id = 0;
+}
+
+const bool BFW::Graphics::IndexBuffer::Upload(const size_t _Offset, const size_t _Size, const void* _Data)
+{
+	if (!Id || !_Size || !_Data)
+	{
+		return false;
+	}
+
+	if (!Bind())
+	{
+		return false;
+	}
+
+	DriverClearErrors();
+	Driver->IndexBufferSubData(_Offset, _Size, (const uint32_t*)(_Data));
+	return !DriverHasErrors();
+}
+
+const bool BFW::Graphics::IndexBuffer::Bind() const
+{
+	DriverClearErrors();
+	Driver->BindIndexBuffer(Id);
+	return !DriverHasErrors();
+}
+
+BFW::Graphics::IndexBuffer& BFW::Graphics::IndexBuffer::operator= (IndexBuffer&& _Other) noexcept
+{
+	if (this == &_Other)
+	{
+		return *this;
+	}
+
+	Destroy();
+
+	Id = _Other.Id;
+
+	_Other.Id = 0;
+
+	return *this;
+}
+
+void BFW::Graphics::IndexBuffer::Unbind()
+{
+	DriverClearErrors();
+	Driver->BindIndexBuffer(0);
+	DriverClearErrors();
+}
+
+#endif
+
+
+
+#if defined BFW_WINDOWS_PLATFORM || defined BFW_LINUX_PLATFORM
+
+BFW::Graphics::UniformBuffer::UniformBuffer() : Id(0)
+{
+
+}
+
+BFW::Graphics::UniformBuffer::UniformBuffer(UniformBuffer&& _Other) noexcept : Id(_Other.Id)
+{
+	_Other.Id = 0;
+}
+
+BFW::Graphics::UniformBuffer::~UniformBuffer()
+{
+	Destroy();
+}
+
+const bool BFW::Graphics::UniformBuffer::Create(const size_t _Size, const void* _Data)
+{
+	Destroy();
+
+	if (!_Size)
+	{
+		return false;
+	}
+
+	DriverClearErrors();
+	glGenBuffers(1, &Id);
+	if (DriverHasErrors())
+	{
+		return false;
+	}
+
+	if (!Id)
+	{
+		return false;
+	}
+
+	if (!Bind())
+	{
+		Destroy();
+		return false;
+	}
+
+	DriverClearErrors();
+	glBufferData(GL_UNIFORM_BUFFER, _Size, _Data, GL_DYNAMIC_DRAW);
+	if (DriverHasErrors())
+	{
+		Destroy();
+		return false;
+	}
+
+	return true;
+}
+
+void BFW::Graphics::UniformBuffer::Destroy()
+{
+	if (!Id)
+	{
+		return;
+	}
+
+	DriverClearErrors();
+	glDeleteBuffers(1, &Id);
+	DriverClearErrors();
+	Id = 0;
+}
+
+const bool BFW::Graphics::UniformBuffer::Upload(const size_t _Offset, const size_t _Size, const void* _Data)
+{
+	if (!Id || !_Size || !_Data)
+	{
+		return false;
+	}
+
+	if (!Bind())
+	{
+		return false;
+	}
+
+	DriverClearErrors();
+	glBufferSubData(GL_UNIFORM_BUFFER, _Offset, _Size, _Data);
+	return !DriverHasErrors();
+}
+
+const bool BFW::Graphics::UniformBuffer::Bind() const
+{
+	DriverClearErrors();
+	glBindBuffer(GL_UNIFORM_BUFFER, Id);
+	return !DriverHasErrors();
+}
+
+BFW::Graphics::UniformBuffer& BFW::Graphics::UniformBuffer::operator= (UniformBuffer&& _Other) noexcept
+{
+	if (this == &_Other)
+	{
+		return *this;
+	}
+
+	Destroy();
+
+	Id = _Other.Id;
+
+	_Other.Id = 0;
+
+	return *this;
+}
+
+void BFW::Graphics::UniformBuffer::Unbind()
+{
+	DriverClearErrors();
+	glBindBuffer(GL_UNIFORM_BUFFER, 0);
+	DriverClearErrors();
+}
+
+#endif
+
+#ifdef BFW_ESP32_PLATFORM
+
+BFW::Graphics::UniformBuffer::UniformBuffer() : Id(0)
+{
+
+}
+
+BFW::Graphics::UniformBuffer::UniformBuffer(UniformBuffer&& _Other) noexcept : Id(_Other.Id)
+{
+	_Other.Id = 0;
+}
+
+BFW::Graphics::UniformBuffer::~UniformBuffer()
+{
+	Destroy();
+}
+
+const bool BFW::Graphics::UniformBuffer::Create(const size_t _Size, const void* _Data)
+{
+	Destroy();
+
+	if (!_Size)
+	{
+		return false;
+	}
+
+	DriverClearErrors();
+	Id = Driver->GenerateUniformBuffer();
+	if (DriverHasErrors())
+	{
+		return false;
+	}
+
+	if (!Id)
+	{
+		return false;
+	}
+
+	if (!Bind())
+	{
+		Destroy();
+		return false;
+	}
+
+	DriverClearErrors();
+	Driver->UniformBufferData(_Size, (const uint8_t*)(_Data));
+	if (DriverHasErrors())
+	{
+		Destroy();
+		return false;
+	}
+
+	return true;
+}
+
+void BFW::Graphics::UniformBuffer::Destroy()
+{
+	if (!Id)
+	{
+		return;
+	}
+
+	DriverClearErrors();
+	Driver->DeleteUniformBuffer(Id);
+	DriverClearErrors();
+	Id = 0;
+}
+
+const bool BFW::Graphics::UniformBuffer::Upload(const size_t _Offset, const size_t _Size, const void* _Data)
+{
+	if (!Id || !_Size || !_Data)
+	{
+		return false;
+	}
+
+	if (!Bind())
+	{
+		return false;
+	}
+
+	DriverClearErrors();
+	Driver->UniformBufferSubData(_Offset, _Size, (const uint8_t*)(_Data));
+	return !DriverHasErrors();
+}
+
+const bool BFW::Graphics::UniformBuffer::Bind() const
+{
+	DriverClearErrors();
+	Driver->BindUniformBuffer(Id);
+	return !DriverHasErrors();
+}
+
+BFW::Graphics::UniformBuffer& BFW::Graphics::UniformBuffer::operator= (UniformBuffer&& _Other) noexcept
+{
+	if (this == &_Other)
+	{
+		return *this;
+	}
+
+	Destroy();
+
+	Id = _Other.Id;
+
+	_Other.Id = 0;
+
+	return *this;
+}
+
+void BFW::Graphics::UniformBuffer::Unbind()
+{
+	DriverClearErrors();
+	Driver->BindUniformBuffer(0);
+	DriverClearErrors();
+}
+
+#endif
+
+
+
+#if defined BFW_WINDOWS_PLATFORM || defined BFW_LINUX_PLATFORM
+
+BFW::Graphics::VertexArray::VertexArray() : Id(0)
+{
+
+}
+
+BFW::Graphics::VertexArray::VertexArray(VertexArray&& _Other) noexcept : Id(_Other.Id)
+{
+	_Other.Id = 0;
+}
+
+BFW::Graphics::VertexArray::~VertexArray()
+{
+	Destroy();
+}
+
+const bool BFW::Graphics::VertexArray::Create()
+{
+	Destroy();
+
+	DriverClearErrors();
+	glGenVertexArrays(1, &Id);
+	if (DriverHasErrors())
+	{
+		return false;
+	}
+
+	if (!Id)
+	{
+		return false;
+	}
+
+	if (!Bind())
+	{
+		Destroy();
+		return false;
+	}
+
+	return true;
+}
+
+void BFW::Graphics::VertexArray::Destroy()
+{
+	if (!Id)
+	{
+		return;
+	}
+
+	DriverClearErrors();
+	glDeleteVertexArrays(1, &Id);
+	DriverClearErrors();
+	Id = 0;
+}
+
+const bool BFW::Graphics::VertexArray::EnableVertexAttributeArray(const size_t _Index)
+{
+	if (!Id)
+	{
+		return false;
+	}
+
+	if (!Bind())
+	{
+		return false;
+	}
+
+	DriverClearErrors();
+	glEnableVertexAttribArray((uint32_t)(_Index));
+	return !DriverHasErrors();
+}
+
+const bool BFW::Graphics::VertexArray::DisableVertexAttributeArray(const size_t _Index)
+{
+	if (!Id)
+	{
+		return false;
+	}
+
+	if (!Bind())
+	{
+		return false;
+	}
+
+	DriverClearErrors();
+	glDisableVertexAttribArray((uint32_t)(_Index));
+	return !DriverHasErrors();
+}
+
+const bool BFW::Graphics::VertexArray::VertexAttributePointer(const size_t _Index, const size_t _Count, const uint8_t _DataType, const bool _Normalize, const size_t _Stride, const size_t _Offset)
+{
+	static Vector<uint32_t> _DataTypes = { GL_FLOAT, GL_BYTE, GL_UNSIGNED_BYTE, GL_SHORT, GL_UNSIGNED_SHORT, GL_INT, GL_UNSIGNED_INT, GL_INT64_ARB, GL_UNSIGNED_INT64_ARB };
+
+	if (!Id || _DataType > Rasterizer::_64BitUnsignedIntDataType)
+	{
+		return false;
+	}
+
+	if (!Bind())
+	{
+		return false;
+	}
+
+	DriverClearErrors();
+	glVertexAttribPointer((uint32_t)(_Index), (int32_t)(_Count), _DataTypes[_DataType], (uint8_t)(_Normalize), (int32_t)(_Stride), (void*)(_Offset));
+	return !DriverHasErrors();
+}
+
+const bool BFW::Graphics::VertexArray::Bind() const
+{
+	DriverClearErrors();
+	glBindVertexArray(Id);
+	return !DriverHasErrors();
+}
+
+BFW::Graphics::VertexArray& BFW::Graphics::VertexArray::operator= (VertexArray&& _Other) noexcept
+{
+	if (this == &_Other)
+	{
+		return *this;
+	}
+
+	Destroy();
+
+	Id = _Other.Id;
+
+	_Other.Id = 0;
+
+	return *this;
+}
+
+void BFW::Graphics::VertexArray::Unbind()
+{
+	DriverClearErrors();
+	glBindVertexArray(0);
+	DriverClearErrors();
+}
+
+#endif
+
+#ifdef BFW_ESP32_PLATFORM
+
+BFW::Graphics::VertexArray::VertexArray() : Id(0)
+{
+
+}
+
+BFW::Graphics::VertexArray::VertexArray(VertexArray&& _Other) noexcept : Id(_Other.Id)
+{
+	_Other.Id = 0;
+}
+
+BFW::Graphics::VertexArray::~VertexArray()
+{
+	Destroy();
+}
+
+const bool BFW::Graphics::VertexArray::Create()
+{
+	Destroy();
+
+	DriverClearErrors();
+	Id = Driver->GenerateVertexArray();
+	if (DriverHasErrors())
+	{
+		return false;
+	}
+
+	if (!Id)
+	{
+		return false;
+	}
+
+	if (!Bind())
+	{
+		Destroy();
+		return false;
+	}
+
+	return true;
+}
+
+void BFW::Graphics::VertexArray::Destroy()
+{
+	if (!Id)
+	{
+		return;
+	}
+
+	DriverClearErrors();
+	Driver->DeleteVertexArray(Id);
+	DriverClearErrors();
+	Id = 0;
+}
+
+const bool BFW::Graphics::VertexArray::EnableVertexAttributeArray(const size_t _Index)
+{
+	if (!Id)
+	{
+		return false;
+	}
+
+	if (!Bind())
+	{
+		return false;
+	}
+
+	DriverClearErrors();
+	Driver->EnableVertexAttributeArray(_Index);
+	return !DriverHasErrors();
+}
+
+const bool BFW::Graphics::VertexArray::DisableVertexAttributeArray(const size_t _Index)
+{
+	if (!Id)
+	{
+		return false;
+	}
+
+	if (!Bind())
+	{
+		return false;
+	}
+
+	DriverClearErrors();
+	Driver->DisableVertexAttributeArray(_Index);
+	return !DriverHasErrors();
+}
+
+const bool BFW::Graphics::VertexArray::VertexAttributePointer(const size_t _Index, const size_t _Count, const uint8_t _DataType, const bool _Normalize, const size_t _Stride, const size_t _Offset)
+{
+	if (!Id || _DataType > Rasterizer::_64BitUnsignedIntDataType)
+	{
+		return false;
+	}
+
+	if (!Bind())
+	{
+		return false;
+	}
+
+	DriverClearErrors();
+	Driver->VertexAttributePointer(_Index, _Count, _DataType, _Normalize, _Stride, _Offset);
+	return !DriverHasErrors();
+}
+
+const bool BFW::Graphics::VertexArray::Bind() const
+{
+	DriverClearErrors();
+	Driver->BindVertexArray(Id);
+	return !DriverHasErrors();
+}
+
+BFW::Graphics::VertexArray& BFW::Graphics::VertexArray::operator= (VertexArray&& _Other) noexcept
+{
+	if (this == &_Other)
+	{
+		return *this;
+	}
+
+	Destroy();
+
+	Id = _Other.Id;
+
+	_Other.Id = 0;
+
+	return *this;
+}
+
+void BFW::Graphics::VertexArray::Unbind()
+{
+	DriverClearErrors();
+	Driver->BindVertexArray(0);
+	DriverClearErrors();
+}
 
 #endif
 
@@ -528,7 +1555,6 @@ const bool BFW_API BFW::Graphics::Init()
 		return false;
 	}
 
-	BFW_GL_LOAD(glXChooseFBConfig);
 	BFW_GL_LOAD(glXCreateContextAttribsARB);
 	BFW_GL_LOAD(glXSwapIntervalEXT);
 	BFW_GL_LOAD(glGenBuffers);
@@ -604,7 +1630,6 @@ void BFW_API BFW::Graphics::Stop()
 		return;
 	}
 
-	glXChooseFBConfig = nullptr;
 	glXCreateContextAttribsARB = nullptr;
 	glXSwapIntervalEXT = nullptr;
 	glGenBuffers = nullptr;

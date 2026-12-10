@@ -14,13 +14,119 @@ namespace BFW
 	namespace Graphics
 	{
 
-		class BFW_API VertexBuffer;
+		class BFW_API VertexBuffer
+		{
 
-		class BFW_API IndexBuffer;
+		public:
 
-		class BFW_API UniformBuffer;
+			VertexBuffer();
+			VertexBuffer(const VertexBuffer& _Other) = delete;
+			VertexBuffer(VertexBuffer&& _Other) noexcept;
+			~VertexBuffer();
 
-		class BFW_API VertexArray;
+			const bool Create(const size_t _Size, const void* _Data);
+			void Destroy();
+
+			const bool Upload(const size_t _Offset, const size_t _Size, const void* _Data);
+
+			const bool Bind() const;
+
+			VertexBuffer& operator= (const VertexBuffer& _Other) = delete;
+			VertexBuffer& operator= (VertexBuffer&& _Other) noexcept;
+
+			static void Unbind();
+
+		private:
+
+			IdType Id;
+
+		};
+
+		class BFW_API IndexBuffer
+		{
+
+		public:
+
+			IndexBuffer();
+			IndexBuffer(const IndexBuffer& _Other) = delete;
+			IndexBuffer(IndexBuffer&& _Other) noexcept;
+			~IndexBuffer();
+
+			const bool Create(const size_t _Size, const void* _Data);
+			void Destroy();
+
+			const bool Upload(const size_t _Offset, const size_t _Size, const void* _Data);
+
+			const bool Bind() const;
+
+			IndexBuffer& operator= (const IndexBuffer& _Other) = delete;
+			IndexBuffer& operator= (IndexBuffer&& _Other) noexcept;
+
+			static void Unbind();
+
+		private:
+
+			IdType Id;
+
+		};
+
+		class BFW_API UniformBuffer
+		{
+
+		public:
+
+			UniformBuffer();
+			UniformBuffer(const UniformBuffer& _Other) = delete;
+			UniformBuffer(UniformBuffer&& _Other) noexcept;
+			~UniformBuffer();
+
+			const bool Create(const size_t _Size, const void* _Data);
+			void Destroy();
+
+			const bool Upload(const size_t _Offset, const size_t _Size, const void* _Data);
+
+			const bool Bind() const;
+
+			UniformBuffer& operator= (const UniformBuffer& _Other) = delete;
+			UniformBuffer& operator= (UniformBuffer&& _Other) noexcept;
+
+			static void Unbind();
+
+		private:
+
+			IdType Id;
+
+		};
+
+		class BFW_API VertexArray
+		{
+
+		public:
+
+			VertexArray();
+			VertexArray(const VertexArray& _Other) = delete;
+			VertexArray(VertexArray&& _Other) noexcept;
+			~VertexArray();
+
+			const bool Create();
+			void Destroy();
+
+			const bool EnableVertexAttributeArray(const size_t _Index);
+			const bool DisableVertexAttributeArray(const size_t _Index);
+			const bool VertexAttributePointer(const size_t _Index, const size_t _Count, const uint8_t _DataType, const bool _Normalize, const size_t _Stride, const size_t _Offset);
+
+			const bool Bind() const;
+
+			VertexArray& operator= (const VertexArray& _Other) = delete;
+			VertexArray& operator= (VertexArray&& _Other) noexcept;
+
+			static void Unbind();
+
+		private:
+
+			IdType Id;
+
+		};
 
 		class BFW_API Program;
 
