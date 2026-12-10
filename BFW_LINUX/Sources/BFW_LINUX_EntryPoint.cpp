@@ -20,6 +20,14 @@ int main(const int32_t _ArgC, const BFW_CHAR_TYPE** _ArgV)
 		return BFW::MultiProcessing::_UnknownErrorReturnValue;
 	}
 
+	if (!BFW::Graphics::Init())
+	{
+		BFW_MESSAGE_BOX_ERROR(NULL, BFW_STRING_PREFIX("Error!"), BFW_STRING_PREFIX("An unexpected error occurred!"));
+		BFW::Time::Stop();
+		BFW_DEBUG_CALL(BFW::Log::Stop());
+		return BFW::MultiProcessing::_UnknownErrorReturnValue;
+	}
+
 	BFW_LINUX::RunTime::Application _Application;
 
 	int32_t _ReturnValue = _Application.Run(_ArgC, _ArgV, BFW_STRING_PREFIX("BFW_LINUX_Memory"), BFW_STRING_PREFIX("BFW_LINUX_Mutex"));
@@ -29,6 +37,7 @@ int main(const int32_t _ArgC, const BFW_CHAR_TYPE** _ArgV)
 		BFW_MESSAGE_BOX_ERROR(NULL, BFW_STRING_PREFIX("Error!"), BFW_STRING_PREFIX("An unexpected error occurred!"));
 	}
 
+	BFW::Graphics::Stop();
 	BFW::Time::Stop();
 	BFW_DEBUG_CALL(BFW::Log::Stop());
 

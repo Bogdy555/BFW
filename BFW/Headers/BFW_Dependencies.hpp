@@ -8,6 +8,7 @@
 
 #pragma comment(lib, "WinMM.Lib")
 #pragma comment(lib, "Xinput9_1_0.lib")
+#pragma comment(lib, "OpenGL32.lib")
 
 #endif
 
@@ -31,6 +32,8 @@
 #include <sys/mman.h>
 #include <semaphore.h>
 #include <linux/joystick.h>
+#include <X11/Xlib.h>
+#include <GL/glx.h>
 #include <dlfcn.h>
 
 #endif

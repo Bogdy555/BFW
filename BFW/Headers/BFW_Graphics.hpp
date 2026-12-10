@@ -36,8 +36,8 @@ namespace BFW
 
 		class BFW_API Context;
 
-		const bool Start();
-		void Stop();
+		const bool BFW_API Init();
+		void BFW_API Stop();
 
 	}
 

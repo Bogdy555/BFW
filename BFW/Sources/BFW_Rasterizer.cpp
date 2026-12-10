@@ -4613,7 +4613,14 @@ const bool BFW::Rasterizer::ProgramStorage::Load(const BFW_CHAR_TYPE* _Lib)
 		}
 		else
 		{
-			Handle = dlopen(_Lib, RTLD_LAZY);
+			bool _Error = false;
+
+			Handle = dlopen(BFW_MACHINE_TO_UTF8(_Lib, &_Error).c_str(), RTLD_LAZY);
+
+			if (_Error)
+			{
+				Handle = nullptr;
+			}
 		}
 	}
 	catch (...)
