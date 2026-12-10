@@ -56,6 +56,10 @@ static BFW::Rasterizer::Driver* Driver = nullptr;
 #define GL_COMPILE_STATUS 0x8B81
 #define GL_LINK_STATUS 0x8B82
 #define GL_VALIDATE_STATUS 0x8B83
+#define GL_FRAMEBUFFER 0x8D40
+#define GL_COLOR_ATTACHMENT0 0x8CE0
+#define GL_DEPTH_ATTACHMENT 0x8D00
+#define GL_FRAMEBUFFER_COMPLETE 0x8CD5
 
 static void (GL_CALLING_CONVENTION* glGenBuffers)(int32_t n, uint32_t* buffers) = nullptr;
 static void (GL_CALLING_CONVENTION* glDeleteBuffers)(int32_t n, const uint32_t* buffers) = nullptr;
@@ -100,6 +104,11 @@ static void (GL_CALLING_CONVENTION* glUniformMatrix2fv)(int32_t location, int32_
 static void (GL_CALLING_CONVENTION* glUniformMatrix3fv)(int32_t location, int32_t count, uint8_t transpose, const float* value) = nullptr;
 static void (GL_CALLING_CONVENTION* glUniformMatrix4fv)(int32_t location, int32_t count, uint8_t transpose, const float* value) = nullptr;
 static void (GL_CALLING_CONVENTION* glUniformHandleui64ARB)(int32_t location, uint64_t value) = nullptr;
+static void (GL_CALLING_CONVENTION* glGenFramebuffers)(int32_t n, uint32_t* framebuffers) = nullptr;
+static void (GL_CALLING_CONVENTION* glDeleteFramebuffers)(int32_t n, const uint32_t* framebuffers) = nullptr;
+static void (GL_CALLING_CONVENTION* glBindFramebuffer)(uint32_t target, uint32_t framebuffer) = nullptr;
+static void (GL_CALLING_CONVENTION* glFramebufferTexture2D)(uint32_t target, uint32_t attachment, uint32_t textarget, uint32_t texture, int32_t level) = nullptr;
+static uint32_t (GL_CALLING_CONVENTION* glCheckFramebufferStatus)(uint32_t target) = nullptr;
 
 #endif
 
@@ -266,6 +275,11 @@ const bool BFW_API BFW::Graphics::Init()
 	BFW_GL_LOAD(glUniformMatrix3fv);
 	BFW_GL_LOAD(glUniformMatrix4fv);
 	BFW_GL_LOAD(glUniformHandleui64ARB);
+	BFW_GL_LOAD(glGenFramebuffers);
+	BFW_GL_LOAD(glDeleteFramebuffers);
+	BFW_GL_LOAD(glBindFramebuffer);
+	BFW_GL_LOAD(glFramebufferTexture2D);
+	BFW_GL_LOAD(glCheckFramebufferStatus);
 
 	wglMakeCurrent(NULL, NULL);
 	wglDeleteContext(_wglContext);
@@ -328,6 +342,11 @@ void BFW_API BFW::Graphics::Stop()
 	glUniformMatrix3fv = nullptr;
 	glUniformMatrix4fv = nullptr;
 	glUniformHandleui64ARB = nullptr;
+	glGenFramebuffers = nullptr;
+	glDeleteFramebuffers = nullptr;
+	glBindFramebuffer = nullptr;
+	glFramebufferTexture2D = nullptr;
+	glCheckFramebufferStatus = nullptr;
 
 	FreeLibrary(Driver);
 	Driver = NULL;
@@ -482,6 +501,11 @@ const bool BFW_API BFW::Graphics::Init()
 	BFW_GL_LOAD(glUniformMatrix3fv);
 	BFW_GL_LOAD(glUniformMatrix4fv);
 	BFW_GL_LOAD(glUniformHandleui64ARB);
+	BFW_GL_LOAD(glGenFramebuffers);
+	BFW_GL_LOAD(glDeleteFramebuffers);
+	BFW_GL_LOAD(glBindFramebuffer);
+	BFW_GL_LOAD(glFramebufferTexture2D);
+	BFW_GL_LOAD(glCheckFramebufferStatus);
 
 	glXMakeCurrent(_Display, None, nullptr);
 	glXDestroyContext(_Display, _Context);
@@ -545,6 +569,11 @@ void BFW_API BFW::Graphics::Stop()
 	glUniformMatrix3fv = nullptr;
 	glUniformMatrix4fv = nullptr;
 	glUniformHandleui64ARB = nullptr;
+	glGenFramebuffers = nullptr;
+	glDeleteFramebuffers = nullptr;
+	glBindFramebuffer = nullptr;
+	glFramebufferTexture2D = nullptr;
+	glCheckFramebufferStatus = nullptr;
 
 	dlclose(Driver);
 	Driver = nullptr;
