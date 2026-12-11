@@ -3190,6 +3190,65 @@ const bool BFW::Graphics::CubeTextureHDR::Create(const size_t _Width, const size
 	return true;
 }
 
+const bool BFW::Graphics::CubeTextureHDR::CreateDepth(const size_t _Width, const size_t _Height, const uint8_t _FilteringType, const uint8_t _MipFilteringType)
+{
+	Destroy();
+
+	if (!_Width || !_Height || _FilteringType > Rasterizer::_LinearFilteringType || _MipFilteringType > Rasterizer::_LinearFilteringType)
+	{
+		return false;
+	}
+
+	DriverClearErrors();
+	Id = Driver->GenerateCubeTextureHDR();
+	if (DriverHasErrors())
+	{
+		return false;
+	}
+
+	if (!Id)
+	{
+		return false;
+	}
+
+	if (!Bind())
+	{
+		Destroy();
+		return false;
+	}
+
+	for (size_t _Face = 0; _Face < 6; _Face++)
+	{
+		DriverClearErrors();
+		Driver->CubeTextureHDRData(_Face, 0, _Width, _Height, 1, nullptr);
+		if (DriverHasErrors())
+		{
+			Destroy();
+			return false;
+		}
+	}
+
+	DriverClearErrors();
+	Driver->CubeTextureHDRFilteringTypes(_FilteringType, _FilteringType, _MipFilteringType);
+	if (DriverHasErrors())
+	{
+		Destroy();
+		return false;
+	}
+
+	Handle = GUID::Get();
+
+	DriverClearErrors();
+	Driver->SetCubeTextureHDRGUID(Id, Handle);
+	if (DriverHasErrors())
+	{
+		Destroy();
+		return false;
+	}
+
+	return true;
+}
+
 void BFW::Graphics::CubeTextureHDR::Destroy()
 {
 	if (!Id)
@@ -3219,6 +3278,23 @@ const bool BFW::Graphics::CubeTextureHDR::Data(const size_t _Face, const size_t 
 
 	DriverClearErrors();
 	Driver->CubeTextureHDRData(_Face, _Level, _Width, _Height, _ChannelsCount, _Data);
+	return !DriverHasErrors();
+}
+
+const bool BFW::Graphics::CubeTextureHDR::DataDepth(const size_t _Face, const size_t _Level, const size_t _Width, const size_t _Height, const float* _Data)
+{
+	if (!Id || _Face > Rasterizer::_BackCubeMapFace || !_Width || !_Height || !_Data)
+	{
+		return false;
+	}
+
+	if (!Bind())
+	{
+		return false;
+	}
+
+	DriverClearErrors();
+	Driver->CubeTextureHDRData(_Face, _Level, _Width, _Height, 1, _Data);
 	return !DriverHasErrors();
 }
 
