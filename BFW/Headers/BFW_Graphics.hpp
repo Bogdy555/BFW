@@ -31,6 +31,8 @@ namespace BFW
 
 			const bool Bind() const;
 
+			const bool CheckCreated() const;
+
 			VertexBuffer& operator= (const VertexBuffer& _Other) = delete;
 			VertexBuffer& operator= (VertexBuffer&& _Other) noexcept;
 
@@ -59,6 +61,8 @@ namespace BFW
 
 			const bool Bind() const;
 
+			const bool CheckCreated() const;
+
 			IndexBuffer& operator= (const IndexBuffer& _Other) = delete;
 			IndexBuffer& operator= (IndexBuffer&& _Other) noexcept;
 
@@ -86,6 +90,8 @@ namespace BFW
 			const bool Upload(const size_t _Offset, const size_t _Size, const void* _Data);
 
 			const bool Bind() const;
+
+			const bool CheckCreated() const;
 
 			UniformBuffer& operator= (const UniformBuffer& _Other) = delete;
 			UniformBuffer& operator= (UniformBuffer&& _Other) noexcept;
@@ -116,6 +122,8 @@ namespace BFW
 			const bool VertexAttributePointer(const size_t _Index, const size_t _Count, const uint8_t _DataType, const bool _Normalize, const size_t _Stride, const size_t _Offset);
 
 			const bool Bind() const;
+
+			const bool CheckCreated() const;
 
 			VertexArray& operator= (const VertexArray& _Other) = delete;
 			VertexArray& operator= (VertexArray&& _Other) noexcept;
@@ -148,6 +156,8 @@ namespace BFW
 			const bool WrappingTypes(const uint8_t _XWrappingType, const uint8_t _YWrappingType);
 
 			const bool Bind() const;
+
+			const bool CheckCreated() const;
 
 			const uint64_t GetHandle() const;
 
@@ -182,6 +192,8 @@ namespace BFW
 
 			const bool Bind() const;
 
+			const bool CheckCreated() const;
+
 			const uint64_t GetHandle() const;
 
 			TextureHDR& operator= (const TextureHDR& _Other) = delete;
@@ -196,9 +208,73 @@ namespace BFW
 
 		};
 
-		class BFW_API CubeTextureSDR;
+		class BFW_API CubeTextureSDR
+		{
 
-		class BFW_API CubeTextureHDR;
+		public:
+
+			CubeTextureSDR();
+			CubeTextureSDR(const CubeTextureSDR& _Other) = delete;
+			CubeTextureSDR(CubeTextureSDR&& _Other) noexcept;
+			~CubeTextureSDR();
+
+			const bool Create(const size_t _Width, const size_t _Height, const size_t _ChannelsCount, const uint8_t _FilteringType, const uint8_t _MipFilteringType);
+			void Destroy();
+
+			const bool Data(const size_t _Face, const size_t _Level, const size_t _Width, const size_t _Height, const size_t _ChannelsCount, const uint8_t* _Data);
+			const bool FilteringType(const uint8_t _FilteringType, const uint8_t _MipFilteringType);
+
+			const bool Bind() const;
+
+			const bool CheckCreated() const;
+
+			const uint64_t GetHandle() const;
+
+			CubeTextureSDR& operator= (const CubeTextureSDR& _Other) = delete;
+			CubeTextureSDR& operator= (CubeTextureSDR&& _Other) noexcept;
+
+			static void Unbind();
+
+		private:
+
+			IdType Id;
+			uint64_t Handle;
+
+		};
+
+		class BFW_API CubeTextureHDR
+		{
+
+		public:
+
+			CubeTextureHDR();
+			CubeTextureHDR(const CubeTextureHDR& _Other) = delete;
+			CubeTextureHDR(CubeTextureHDR&& _Other) noexcept;
+			~CubeTextureHDR();
+
+			const bool Create(const size_t _Width, const size_t _Height, const size_t _ChannelsCount, const uint8_t _FilteringType, const uint8_t _MipFilteringType);
+			void Destroy();
+
+			const bool Data(const size_t _Face, const size_t _Level, const size_t _Width, const size_t _Height, const size_t _ChannelsCount, const float* _Data);
+			const bool FilteringType(const uint8_t _FilteringType, const uint8_t _MipFilteringType);
+
+			const bool Bind() const;
+
+			const bool CheckCreated() const;
+
+			const uint64_t GetHandle() const;
+
+			CubeTextureHDR& operator= (const CubeTextureHDR& _Other) = delete;
+			CubeTextureHDR& operator= (CubeTextureHDR&& _Other) noexcept;
+
+			static void Unbind();
+
+		private:
+
+			IdType Id;
+			uint64_t Handle;
+
+		};
 
 		class BFW_API FrameBuffer;
 
