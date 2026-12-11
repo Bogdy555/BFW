@@ -137,7 +137,6 @@ static uint32_t (GL_CALLING_CONVENTION* glCreateProgram)() = nullptr;
 static void (GL_CALLING_CONVENTION* glDeleteProgram)(uint32_t program) = nullptr;
 static void (GL_CALLING_CONVENTION* glUseProgram)(uint32_t program) = nullptr;
 static void (GL_CALLING_CONVENTION* glLinkProgram)(uint32_t program) = nullptr;
-static void (GL_CALLING_CONVENTION* glValidateProgram)(uint32_t program) = nullptr;
 static void (GL_CALLING_CONVENTION* glGetProgramiv)(uint32_t program, uint32_t pname, int32_t* params) = nullptr;
 static void (GL_CALLING_CONVENTION* glGetProgramInfoLog)(uint32_t program, int32_t maxLength, int32_t* length, BFW_CHAR_TYPE_A* infoLog) = nullptr;
 static int32_t (GL_CALLING_CONVENTION* glGetUniformLocation)(uint32_t program, const BFW_CHAR_TYPE_A* name) = nullptr;
@@ -194,6 +193,89 @@ static const bool DriverHasErrors()
 	}
 
 	return _Result;
+}
+
+static const uint32_t CompileShader(const uint32_t _Type, const BFW_CHAR_TYPE_A* _Source, BFW::Vector<BFW_STRING_TYPE_A>& _Errors)
+{
+	if (!_Source)
+	{
+		return 0;
+	}
+
+	DriverClearErrors();
+	uint32_t _Shader = glCreateShader(_Type);
+	if (DriverHasErrors())
+	{
+		return 0;
+	}
+
+	if (!_Shader)
+	{
+		return 0;
+	}
+
+	DriverClearErrors();
+	glShaderSource(_Shader, 1, &_Source, nullptr);
+	if (DriverHasErrors())
+	{
+		DriverClearErrors();
+		glDeleteShader(_Shader);
+		DriverClearErrors();
+		return 0;
+	}
+
+	DriverClearErrors();
+	glCompileShader(_Shader);
+	if (DriverHasErrors())
+	{
+		DriverClearErrors();
+		glDeleteShader(_Shader);
+		DriverClearErrors();
+		return 0;
+	}
+
+	int32_t _CompileStatus = false;
+
+	DriverClearErrors();
+	glGetShaderiv(_Shader, GL_COMPILE_STATUS, &_CompileStatus);
+	if (DriverHasErrors())
+	{
+		DriverClearErrors();
+		glDeleteShader(_Shader);
+		DriverClearErrors();
+		return 0;
+	}
+
+	if (!_CompileStatus)
+	{
+		int32_t _Length = 0;
+
+		DriverClearErrors();
+		glGetShaderiv(_Shader, GL_INFO_LOG_LENGTH, &_Length);
+		if (!DriverHasErrors() && _Length > 0)
+		{
+			BFW_STRING_TYPE_A& _String = _Errors.EmplaceBack(BFW_STRING_TYPE_A());
+			_String.resize(_Length + 1);
+
+			DriverClearErrors();
+			glGetShaderInfoLog(_Shader, _Length, nullptr, _String.data());
+			if (DriverHasErrors() || _String[0] == '\0')
+			{
+				_String = "Shader compilation failed!";
+			}
+		}
+		else
+		{
+			_Errors.EmplaceBack("Shader compilation failed!");
+		}
+
+		DriverClearErrors();
+		glDeleteShader(_Shader);
+		DriverClearErrors();
+		return 0;
+	}
+
+	return _Shader;
 }
 
 #endif
@@ -1235,6 +1317,1074 @@ void BFW::Graphics::VertexArray::Unbind()
 {
 	DriverClearErrors();
 	Driver->BindVertexArray(0);
+	DriverClearErrors();
+}
+
+#endif
+
+
+
+#if defined BFW_WINDOWS_PLATFORM || defined BFW_LINUX_PLATFORM
+
+BFW::Graphics::Program::Program() : Id(0), UniformLocations()
+{
+
+}
+
+BFW::Graphics::Program::Program(Program&& _Other) noexcept : Id(_Other.Id), UniformLocations((Trie<int32_t, BFW_CHAR_TYPE_A>&&)(_Other.UniformLocations))
+{
+	_Other.Id = 0;
+}
+
+BFW::Graphics::Program::~Program()
+{
+	Destroy();
+}
+
+const bool BFW::Graphics::Program::Create(const BFW_CHAR_TYPE_A* _VertexShader, const BFW_CHAR_TYPE_A* _FragmentShader, const Vector<BFW_STRING_TYPE_A>& _UniformBlocks, const Vector<uint32_t>& _UniformBlockBindings, Vector<BFW_STRING_TYPE_A>& _Errors, const BFW_CHAR_TYPE_A* _GeometryShader)
+{
+	Destroy();
+
+	if (!_VertexShader || !_FragmentShader || _UniformBlocks.GetSize() != _UniformBlockBindings.GetSize())
+	{
+		return false;
+	}
+
+	DriverClearErrors();
+	Id = glCreateProgram();
+	if (DriverHasErrors())
+	{
+		return false;
+	}
+
+	if (!Id)
+	{
+		return false;
+	}
+
+	if (!Bind())
+	{
+		Destroy();
+		return false;
+	}
+
+	uint32_t _VS = CompileShader(GL_VERTEX_SHADER, _VertexShader, _Errors);
+
+	if (!_VS)
+	{
+		Destroy();
+		return false;
+	}
+
+	uint32_t _FS = CompileShader(GL_FRAGMENT_SHADER, _FragmentShader, _Errors);
+
+	if (!_FS)
+	{
+		DriverClearErrors();
+		glDeleteShader(_VS);
+		DriverClearErrors();
+		Destroy();
+		return false;
+	}
+
+	uint32_t _GS = CompileShader(GL_GEOMETRY_SHADER, _GeometryShader, _Errors);
+
+	if (!_GS && _GeometryShader)
+	{
+		DriverClearErrors();
+		glDeleteShader(_VS);
+		glDeleteShader(_FS);
+		DriverClearErrors();
+		Destroy();
+		return false;
+	}
+
+	DriverClearErrors();
+	glAttachShader(Id, _VS);
+	glAttachShader(Id, _FS);
+	if (_GS)
+	{
+		glAttachShader(Id, _GS);
+	}
+	if (DriverHasErrors())
+	{
+		DriverClearErrors();
+		glDetachShader(Id, _VS);
+		glDetachShader(Id, _FS);
+		if (_GS)
+		{
+			glDetachShader(Id, _GS);
+		}
+		glDeleteShader(_VS);
+		glDeleteShader(_FS);
+		if (_GS)
+		{
+			glDeleteShader(_GS);
+		}
+		DriverClearErrors();
+
+		Destroy();
+
+		return false;
+	}
+
+	DriverClearErrors();
+	glLinkProgram(Id);
+	if (DriverHasErrors())
+	{
+		DriverClearErrors();
+		glDetachShader(Id, _VS);
+		glDetachShader(Id, _FS);
+		if (_GS)
+		{
+			glDetachShader(Id, _GS);
+		}
+		glDeleteShader(_VS);
+		glDeleteShader(_FS);
+		if (_GS)
+		{
+			glDeleteShader(_GS);
+		}
+		DriverClearErrors();
+
+		Destroy();
+
+		return false;
+	}
+
+	DriverClearErrors();
+	glDetachShader(Id, _VS);
+	glDetachShader(Id, _FS);
+	if (_GS)
+	{
+		glDetachShader(Id, _GS);
+	}
+	glDeleteShader(_VS);
+	glDeleteShader(_FS);
+	if (_GS)
+	{
+		glDeleteShader(_GS);
+	}
+	DriverClearErrors();
+
+	int32_t _LinkStatus = false;
+
+	DriverClearErrors();
+	glGetProgramiv(Id, GL_LINK_STATUS, &_LinkStatus);
+	if (DriverHasErrors())
+	{
+		Destroy();
+		return false;
+	}
+
+	if (!_LinkStatus)
+	{
+		int32_t _Length = 0;
+
+		DriverClearErrors();
+		glGetProgramiv(Id, GL_INFO_LOG_LENGTH, &_Length);
+		if (!DriverHasErrors() && _Length > 0)
+		{
+			BFW_STRING_TYPE_A& _String = _Errors.EmplaceBack(BFW_STRING_TYPE_A());
+			_String.resize(_Length + 1);
+
+			DriverClearErrors();
+			glGetProgramInfoLog(Id, _Length, nullptr, _String.data());
+			if (DriverHasErrors() || _String[0] == '\0')
+			{
+				_String = "Shader linking failed!";
+			}
+		}
+		else
+		{
+			_Errors.EmplaceBack("Shader linking failed!");
+		}
+
+		Destroy();
+		return false;
+	}
+
+	for (size_t _Index = 0; _Index < _UniformBlocks.GetSize(); _Index++)
+	{
+		DriverClearErrors();
+		uint32_t _UniformBlockIndex = glGetUniformBlockIndex(Id, _UniformBlocks[_Index].c_str());
+		if (DriverHasErrors() || _UniformBlockIndex == std::numeric_limits<uint32_t>::max())
+		{
+			continue;
+		}
+
+		DriverClearErrors();
+		glUniformBlockBinding(Id, _UniformBlockIndex, (uint32_t)(_UniformBlockBindings[_Index]));
+		DriverClearErrors();
+	}
+
+	return true;
+}
+
+void BFW::Graphics::Program::Destroy()
+{
+	if (!Id)
+	{
+		return;
+	}
+
+	DriverClearErrors();
+	glDeleteProgram(Id);
+	DriverClearErrors();
+	Id = 0;
+	UniformLocations = Trie<int32_t, BFW_CHAR_TYPE_A>();
+}
+
+void BFW::Graphics::Program::Uniform1f(const BFW_CHAR_TYPE_A* _Name, const float _XVal)
+{
+	if (!Id)
+	{
+		return;
+	}
+
+	if (!Bind())
+	{
+		return;
+	}
+
+	if (!UniformLocations.GetData(_Name))
+	{
+		DriverClearErrors();
+		UniformLocations.Push(_Name, glGetUniformLocation(Id, _Name));
+		DriverClearErrors();
+	}
+
+	DriverClearErrors();
+	glUniform1f(UniformLocations[_Name], _XVal);
+	DriverClearErrors();
+}
+
+void BFW::Graphics::Program::Uniform2f(const BFW_CHAR_TYPE_A* _Name, const float _XVal, const float _YVal)
+{
+	if (!Id)
+	{
+		return;
+	}
+
+	if (!Bind())
+	{
+		return;
+	}
+
+	if (!UniformLocations.GetData(_Name))
+	{
+		DriverClearErrors();
+		UniformLocations.Push(_Name, glGetUniformLocation(Id, _Name));
+		DriverClearErrors();
+	}
+
+	DriverClearErrors();
+	glUniform2f(UniformLocations[_Name], _XVal, _YVal);
+	DriverClearErrors();
+}
+
+void BFW::Graphics::Program::Uniform3f(const BFW_CHAR_TYPE_A* _Name, const float _XVal, const float _YVal, const float _ZVal)
+{
+	if (!Id)
+	{
+		return;
+	}
+
+	if (!Bind())
+	{
+		return;
+	}
+
+	if (!UniformLocations.GetData(_Name))
+	{
+		DriverClearErrors();
+		UniformLocations.Push(_Name, glGetUniformLocation(Id, _Name));
+		DriverClearErrors();
+	}
+
+	DriverClearErrors();
+	glUniform3f(UniformLocations[_Name], _XVal, _YVal, _ZVal);
+	DriverClearErrors();
+}
+
+void BFW::Graphics::Program::Uniform4f(const BFW_CHAR_TYPE_A* _Name, const float _XVal, const float _YVal, const float _ZVal, const float _WVal)
+{
+	if (!Id)
+	{
+		return;
+	}
+
+	if (!Bind())
+	{
+		return;
+	}
+
+	if (!UniformLocations.GetData(_Name))
+	{
+		DriverClearErrors();
+		UniformLocations.Push(_Name, glGetUniformLocation(Id, _Name));
+		DriverClearErrors();
+	}
+
+	DriverClearErrors();
+	glUniform4f(UniformLocations[_Name], _XVal, _YVal, _ZVal, _WVal);
+	DriverClearErrors();
+}
+
+void BFW::Graphics::Program::Uniform1i(const BFW_CHAR_TYPE_A* _Name, const int32_t _XVal)
+{
+	if (!Id)
+	{
+		return;
+	}
+
+	if (!Bind())
+	{
+		return;
+	}
+
+	if (!UniformLocations.GetData(_Name))
+	{
+		DriverClearErrors();
+		UniformLocations.Push(_Name, glGetUniformLocation(Id, _Name));
+		DriverClearErrors();
+	}
+
+	DriverClearErrors();
+	glUniform1i(UniformLocations[_Name], _XVal);
+	DriverClearErrors();
+}
+
+void BFW::Graphics::Program::Uniform2i(const BFW_CHAR_TYPE_A* _Name, const int32_t _XVal, const int32_t _YVal)
+{
+	if (!Id)
+	{
+		return;
+	}
+
+	if (!Bind())
+	{
+		return;
+	}
+
+	if (!UniformLocations.GetData(_Name))
+	{
+		DriverClearErrors();
+		UniformLocations.Push(_Name, glGetUniformLocation(Id, _Name));
+		DriverClearErrors();
+	}
+
+	DriverClearErrors();
+	glUniform2i(UniformLocations[_Name], _XVal, _YVal);
+	DriverClearErrors();
+}
+
+void BFW::Graphics::Program::Uniform3i(const BFW_CHAR_TYPE_A* _Name, const int32_t _XVal, const int32_t _YVal, const int32_t _ZVal)
+{
+	if (!Id)
+	{
+		return;
+	}
+
+	if (!Bind())
+	{
+		return;
+	}
+
+	if (!UniformLocations.GetData(_Name))
+	{
+		DriverClearErrors();
+		UniformLocations.Push(_Name, glGetUniformLocation(Id, _Name));
+		DriverClearErrors();
+	}
+
+	DriverClearErrors();
+	glUniform3i(UniformLocations[_Name], _XVal, _YVal, _ZVal);
+	DriverClearErrors();
+}
+
+void BFW::Graphics::Program::Uniform4i(const BFW_CHAR_TYPE_A* _Name, const int32_t _XVal, const int32_t _YVal, const int32_t _ZVal, const int32_t _WVal)
+{
+	if (!Id)
+	{
+		return;
+	}
+
+	if (!Bind())
+	{
+		return;
+	}
+
+	if (!UniformLocations.GetData(_Name))
+	{
+		DriverClearErrors();
+		UniformLocations.Push(_Name, glGetUniformLocation(Id, _Name));
+		DriverClearErrors();
+	}
+
+	DriverClearErrors();
+	glUniform4i(UniformLocations[_Name], _XVal, _YVal, _ZVal, _WVal);
+	DriverClearErrors();
+}
+
+void BFW::Graphics::Program::Uniform1ui(const BFW_CHAR_TYPE_A* _Name, const uint32_t _XVal)
+{
+	if (!Id)
+	{
+		return;
+	}
+
+	if (!Bind())
+	{
+		return;
+	}
+
+	if (!UniformLocations.GetData(_Name))
+	{
+		DriverClearErrors();
+		UniformLocations.Push(_Name, glGetUniformLocation(Id, _Name));
+		DriverClearErrors();
+	}
+
+	DriverClearErrors();
+	glUniform1ui(UniformLocations[_Name], _XVal);
+	DriverClearErrors();
+}
+
+void BFW::Graphics::Program::Uniform2ui(const BFW_CHAR_TYPE_A* _Name, const uint32_t _XVal, const uint32_t _YVal)
+{
+	if (!Id)
+	{
+		return;
+	}
+
+	if (!Bind())
+	{
+		return;
+	}
+
+	if (!UniformLocations.GetData(_Name))
+	{
+		DriverClearErrors();
+		UniformLocations.Push(_Name, glGetUniformLocation(Id, _Name));
+		DriverClearErrors();
+	}
+
+	DriverClearErrors();
+	glUniform2ui(UniformLocations[_Name], _XVal, _YVal);
+	DriverClearErrors();
+}
+
+void BFW::Graphics::Program::Uniform3ui(const BFW_CHAR_TYPE_A* _Name, const uint32_t _XVal, const uint32_t _YVal, const uint32_t _ZVal)
+{
+	if (!Id)
+	{
+		return;
+	}
+
+	if (!Bind())
+	{
+		return;
+	}
+
+	if (!UniformLocations.GetData(_Name))
+	{
+		DriverClearErrors();
+		UniformLocations.Push(_Name, glGetUniformLocation(Id, _Name));
+		DriverClearErrors();
+	}
+
+	DriverClearErrors();
+	glUniform3ui(UniformLocations[_Name], _XVal, _YVal, _ZVal);
+	DriverClearErrors();
+}
+
+void BFW::Graphics::Program::Uniform4ui(const BFW_CHAR_TYPE_A* _Name, const uint32_t _XVal, const uint32_t _YVal, const uint32_t _ZVal, const uint32_t _WVal)
+{
+	if (!Id)
+	{
+		return;
+	}
+
+	if (!Bind())
+	{
+		return;
+	}
+
+	if (!UniformLocations.GetData(_Name))
+	{
+		DriverClearErrors();
+		UniformLocations.Push(_Name, glGetUniformLocation(Id, _Name));
+		DriverClearErrors();
+	}
+
+	DriverClearErrors();
+	glUniform4ui(UniformLocations[_Name], _XVal, _YVal, _ZVal, _WVal);
+	DriverClearErrors();
+}
+
+void BFW::Graphics::Program::Uniform2m(const BFW_CHAR_TYPE_A* _Name, const float* _Data)
+{
+	if (!Id)
+	{
+		return;
+	}
+
+	if (!Bind())
+	{
+		return;
+	}
+
+	if (!UniformLocations.GetData(_Name))
+	{
+		DriverClearErrors();
+		UniformLocations.Push(_Name, glGetUniformLocation(Id, _Name));
+		DriverClearErrors();
+	}
+
+	DriverClearErrors();
+	glUniformMatrix2fv(UniformLocations[_Name], 1, false, _Data);
+	DriverClearErrors();
+}
+
+void BFW::Graphics::Program::Uniform3m(const BFW_CHAR_TYPE_A* _Name, const float* _Data)
+{
+	if (!Id)
+	{
+		return;
+	}
+
+	if (!Bind())
+	{
+		return;
+	}
+
+	if (!UniformLocations.GetData(_Name))
+	{
+		DriverClearErrors();
+		UniformLocations.Push(_Name, glGetUniformLocation(Id, _Name));
+		DriverClearErrors();
+	}
+
+	DriverClearErrors();
+	glUniformMatrix3fv(UniformLocations[_Name], 1, false, _Data);
+	DriverClearErrors();
+}
+
+void BFW::Graphics::Program::Uniform4m(const BFW_CHAR_TYPE_A* _Name, const float* _Data)
+{
+	if (!Id)
+	{
+		return;
+	}
+
+	if (!Bind())
+	{
+		return;
+	}
+
+	if (!UniformLocations.GetData(_Name))
+	{
+		DriverClearErrors();
+		UniformLocations.Push(_Name, glGetUniformLocation(Id, _Name));
+		DriverClearErrors();
+	}
+
+	DriverClearErrors();
+	glUniformMatrix4fv(UniformLocations[_Name], 1, false, _Data);
+	DriverClearErrors();
+}
+
+void BFW::Graphics::Program::Uniformui64(const BFW_CHAR_TYPE_A* _Name, const uint64_t _UInt64)
+{
+	if (!Id)
+	{
+		return;
+	}
+
+	if (!Bind())
+	{
+		return;
+	}
+
+	if (!UniformLocations.GetData(_Name))
+	{
+		DriverClearErrors();
+		UniformLocations.Push(_Name, glGetUniformLocation(Id, _Name));
+		DriverClearErrors();
+	}
+
+	DriverClearErrors();
+	glUniformHandleui64ARB(UniformLocations[_Name], _UInt64);
+	DriverClearErrors();
+}
+
+const bool BFW::Graphics::Program::Bind() const
+{
+	DriverClearErrors();
+	glUseProgram(Id);
+	return !DriverHasErrors();
+}
+
+const bool BFW::Graphics::Program::CheckCreated() const
+{
+	return Id != 0;
+}
+
+BFW::Graphics::Program& BFW::Graphics::Program::operator= (Program&& _Other) noexcept
+{
+	if (this == &_Other)
+	{
+		return *this;
+	}
+
+	Destroy();
+
+	Id = _Other.Id;
+	UniformLocations = (Trie<int32_t, BFW_CHAR_TYPE_A>&&)(_Other.UniformLocations);
+
+	_Other.Id = 0;
+
+	return *this;
+}
+
+void BFW::Graphics::Program::Unbind()
+{
+	DriverClearErrors();
+	glUseProgram(0);
+	DriverClearErrors();
+}
+
+#endif
+
+#ifdef BFW_ESP32_PLATFORM
+
+BFW::Graphics::Program::Program() : Id(0)
+{
+
+}
+
+BFW::Graphics::Program::Program(Program&& _Other) noexcept : Id(_Other.Id)
+{
+	_Other.Id = 0;
+}
+
+BFW::Graphics::Program::~Program()
+{
+	Destroy();
+}
+
+const bool BFW::Graphics::Program::Create(const Rasterizer::Program& _ProgramData, Vector<BFW_STRING_TYPE_A>& _Errors)
+{
+	Destroy();
+
+	if (!_ProgramData.IsValid())
+	{
+		_Errors.PushBack("Shader linking failed!");
+		return false;
+	}
+
+	DriverClearErrors();
+	Id = Driver->GenerateProgram();
+	if (DriverHasErrors())
+	{
+		return false;
+	}
+
+	if (!Id)
+	{
+		return false;
+	}
+
+	if (!Bind())
+	{
+		Destroy();
+		return false;
+	}
+
+	DriverClearErrors();
+	Driver->LinkProgram(_ProgramData, Id);
+	if (DriverHasErrors())
+	{
+		_Errors.PushBack("Shader linking failed!");
+		Destroy();
+		return false;
+	}
+
+	DriverClearErrors();
+	if (!Driver->ValidateProgram(Id))
+	{
+		DriverClearErrors();
+		_Errors.PushBack("Shader linking failed!");
+		Destroy();
+		return false;
+	}
+	DriverClearErrors();
+
+	return true;
+}
+
+const bool BFW::Graphics::Program::Create(const BFW_CHAR_TYPE* _Lib, const BFW_CHAR_TYPE* _NameSpace, Vector<BFW_STRING_TYPE_A>& _Errors)
+{
+	Destroy();
+
+	DriverClearErrors();
+	Id = Driver->GenerateProgram();
+	if (DriverHasErrors())
+	{
+		return false;
+	}
+
+	if (!Id)
+	{
+		return false;
+	}
+
+	if (!Bind())
+	{
+		Destroy();
+		return false;
+	}
+
+	DriverClearErrors();
+	Driver->LinkProgram(_Lib, _NameSpace, Id);
+	if (DriverHasErrors())
+	{
+		_Errors.PushBack("Shader linking failed!");
+		Destroy();
+		return false;
+	}
+
+	DriverClearErrors();
+	if (!Driver->ValidateProgram(Id))
+	{
+		DriverClearErrors();
+		_Errors.PushBack("Shader linking failed!");
+		Destroy();
+		return false;
+	}
+	DriverClearErrors();
+
+	return true;
+}
+
+void BFW::Graphics::Program::Destroy()
+{
+	if (!Id)
+	{
+		return;
+	}
+
+	DriverClearErrors();
+	Driver->DeleteProgram(Id);
+	DriverClearErrors();
+	Id = 0;
+}
+
+void BFW::Graphics::Program::Uniform1f(const BFW_CHAR_TYPE_A* _Name, const float _XVal)
+{
+	if (!Id)
+	{
+		return;
+	}
+
+	if (!Bind())
+	{
+		return;
+	}
+
+	DriverClearErrors();
+	Driver->Uniform1f(_Name, _XVal);
+	DriverClearErrors();
+}
+
+void BFW::Graphics::Program::Uniform2f(const BFW_CHAR_TYPE_A* _Name, const float _XVal, const float _YVal)
+{
+	if (!Id)
+	{
+		return;
+	}
+
+	if (!Bind())
+	{
+		return;
+	}
+
+	DriverClearErrors();
+	Driver->Uniform2f(_Name, _XVal, _YVal);
+	DriverClearErrors();
+}
+
+void BFW::Graphics::Program::Uniform3f(const BFW_CHAR_TYPE_A* _Name, const float _XVal, const float _YVal, const float _ZVal)
+{
+	if (!Id)
+	{
+		return;
+	}
+
+	if (!Bind())
+	{
+		return;
+	}
+
+	DriverClearErrors();
+	Driver->Uniform3f(_Name, _XVal, _YVal, _ZVal);
+	DriverClearErrors();
+}
+
+void BFW::Graphics::Program::Uniform4f(const BFW_CHAR_TYPE_A* _Name, const float _XVal, const float _YVal, const float _ZVal, const float _WVal)
+{
+	if (!Id)
+	{
+		return;
+	}
+
+	if (!Bind())
+	{
+		return;
+	}
+
+	DriverClearErrors();
+	Driver->Uniform4f(_Name, _XVal, _YVal, _ZVal, _WVal);
+	DriverClearErrors();
+}
+
+void BFW::Graphics::Program::Uniform1i(const BFW_CHAR_TYPE_A* _Name, const int32_t _XVal)
+{
+	if (!Id)
+	{
+		return;
+	}
+
+	if (!Bind())
+	{
+		return;
+	}
+
+	DriverClearErrors();
+	Driver->Uniform1i(_Name, _XVal);
+	DriverClearErrors();
+}
+
+void BFW::Graphics::Program::Uniform2i(const BFW_CHAR_TYPE_A* _Name, const int32_t _XVal, const int32_t _YVal)
+{
+	if (!Id)
+	{
+		return;
+	}
+
+	if (!Bind())
+	{
+		return;
+	}
+
+	DriverClearErrors();
+	Driver->Uniform2i(_Name, _XVal, _YVal);
+	DriverClearErrors();
+}
+
+void BFW::Graphics::Program::Uniform3i(const BFW_CHAR_TYPE_A* _Name, const int32_t _XVal, const int32_t _YVal, const int32_t _ZVal)
+{
+	if (!Id)
+	{
+		return;
+	}
+
+	if (!Bind())
+	{
+		return;
+	}
+
+	DriverClearErrors();
+	Driver->Uniform3i(_Name, _XVal, _YVal, _ZVal);
+	DriverClearErrors();
+}
+
+void BFW::Graphics::Program::Uniform4i(const BFW_CHAR_TYPE_A* _Name, const int32_t _XVal, const int32_t _YVal, const int32_t _ZVal, const int32_t _WVal)
+{
+	if (!Id)
+	{
+		return;
+	}
+
+	if (!Bind())
+	{
+		return;
+	}
+
+	DriverClearErrors();
+	Driver->Uniform4i(_Name, _XVal, _YVal, _ZVal, _WVal);
+	DriverClearErrors();
+}
+
+void BFW::Graphics::Program::Uniform1ui(const BFW_CHAR_TYPE_A* _Name, const uint32_t _XVal)
+{
+	if (!Id)
+	{
+		return;
+	}
+
+	if (!Bind())
+	{
+		return;
+	}
+
+	DriverClearErrors();
+	Driver->Uniform1ui(_Name, _XVal);
+	DriverClearErrors();
+}
+
+void BFW::Graphics::Program::Uniform2ui(const BFW_CHAR_TYPE_A* _Name, const uint32_t _XVal, const uint32_t _YVal)
+{
+	if (!Id)
+	{
+		return;
+	}
+
+	if (!Bind())
+	{
+		return;
+	}
+
+	DriverClearErrors();
+	Driver->Uniform2ui(_Name, _XVal, _YVal);
+	DriverClearErrors();
+}
+
+void BFW::Graphics::Program::Uniform3ui(const BFW_CHAR_TYPE_A* _Name, const uint32_t _XVal, const uint32_t _YVal, const uint32_t _ZVal)
+{
+	if (!Id)
+	{
+		return;
+	}
+
+	if (!Bind())
+	{
+		return;
+	}
+
+	DriverClearErrors();
+	Driver->Uniform3ui(_Name, _XVal, _YVal, _ZVal);
+	DriverClearErrors();
+}
+
+void BFW::Graphics::Program::Uniform4ui(const BFW_CHAR_TYPE_A* _Name, const uint32_t _XVal, const uint32_t _YVal, const uint32_t _ZVal, const uint32_t _WVal)
+{
+	if (!Id)
+	{
+		return;
+	}
+
+	if (!Bind())
+	{
+		return;
+	}
+
+	DriverClearErrors();
+	Driver->Uniform4ui(_Name, _XVal, _YVal, _ZVal, _WVal);
+	DriverClearErrors();
+}
+
+void BFW::Graphics::Program::Uniform2m(const BFW_CHAR_TYPE_A* _Name, const float* _Data)
+{
+	if (!Id)
+	{
+		return;
+	}
+
+	if (!Bind())
+	{
+		return;
+	}
+
+	DriverClearErrors();
+	Driver->Uniform2m(_Name, _Data);
+	DriverClearErrors();
+}
+
+void BFW::Graphics::Program::Uniform3m(const BFW_CHAR_TYPE_A* _Name, const float* _Data)
+{
+	if (!Id)
+	{
+		return;
+	}
+
+	if (!Bind())
+	{
+		return;
+	}
+
+	DriverClearErrors();
+	Driver->Uniform3m(_Name, _Data);
+	DriverClearErrors();
+}
+
+void BFW::Graphics::Program::Uniform4m(const BFW_CHAR_TYPE_A* _Name, const float* _Data)
+{
+	if (!Id)
+	{
+		return;
+	}
+
+	if (!Bind())
+	{
+		return;
+	}
+
+	DriverClearErrors();
+	Driver->Uniform4m(_Name, _Data);
+	DriverClearErrors();
+}
+
+void BFW::Graphics::Program::Uniformui64(const BFW_CHAR_TYPE_A* _Name, const uint64_t _UInt64)
+{
+	if (!Id)
+	{
+		return;
+	}
+
+	if (!Bind())
+	{
+		return;
+	}
+
+	DriverClearErrors();
+	Driver->Uniformui64(_Name, _UInt64);
+	DriverClearErrors();
+}
+
+const bool BFW::Graphics::Program::Bind() const
+{
+	DriverClearErrors();
+	Driver->BindProgram(Id);
+	return !DriverHasErrors();
+}
+
+const bool BFW::Graphics::Program::CheckCreated() const
+{
+	return Id != 0;
+}
+
+BFW::Graphics::Program& BFW::Graphics::Program::operator= (Program&& _Other) noexcept
+{
+	if (this == &_Other)
+	{
+		return *this;
+	}
+
+	Destroy();
+
+	Id = _Other.Id;
+
+	_Other.Id = 0;
+
+	return *this;
+}
+
+void BFW::Graphics::Program::Unbind()
+{
+	DriverClearErrors();
+	Driver->BindProgram(0);
 	DriverClearErrors();
 }
 
@@ -4074,7 +5224,6 @@ const bool BFW_API BFW::Graphics::Init()
 	BFW_GL_LOAD(glDeleteProgram);
 	BFW_GL_LOAD(glUseProgram);
 	BFW_GL_LOAD(glLinkProgram);
-	BFW_GL_LOAD(glValidateProgram);
 	BFW_GL_LOAD(glGetProgramiv);
 	BFW_GL_LOAD(glGetProgramInfoLog);
 	BFW_GL_LOAD(glGetUniformLocation);
@@ -4151,7 +5300,6 @@ void BFW_API BFW::Graphics::Stop()
 	glDeleteProgram = nullptr;
 	glUseProgram = nullptr;
 	glLinkProgram = nullptr;
-	glValidateProgram = nullptr;
 	glGetProgramiv = nullptr;
 	glGetProgramInfoLog = nullptr;
 	glGetUniformLocation = nullptr;
@@ -4319,7 +5467,6 @@ const bool BFW_API BFW::Graphics::Init()
 	BFW_GL_LOAD(glDeleteProgram);
 	BFW_GL_LOAD(glUseProgram);
 	BFW_GL_LOAD(glLinkProgram);
-	BFW_GL_LOAD(glValidateProgram);
 	BFW_GL_LOAD(glGetProgramiv);
 	BFW_GL_LOAD(glGetProgramInfoLog);
 	BFW_GL_LOAD(glGetUniformLocation);
@@ -4396,7 +5543,6 @@ void BFW_API BFW::Graphics::Stop()
 	glDeleteProgram = nullptr;
 	glUseProgram = nullptr;
 	glLinkProgram = nullptr;
-	glValidateProgram = nullptr;
 	glGetProgramiv = nullptr;
 	glGetProgramInfoLog = nullptr;
 	glGetUniformLocation = nullptr;

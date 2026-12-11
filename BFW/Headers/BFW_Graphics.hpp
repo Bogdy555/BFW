@@ -136,7 +136,68 @@ namespace BFW
 
 		};
 
-		class BFW_API Program;
+		class BFW_API Program
+		{
+
+		public:
+
+			Program();
+			Program(const Program& _Other) = delete;
+			Program(Program&& _Other) noexcept;
+			~Program();
+
+#if defined BFW_WINDOWS_PLATFORM || defined BFW_LINUX_PLATFORM
+
+			const bool Create(const BFW_CHAR_TYPE_A* _VertexShader, const BFW_CHAR_TYPE_A* _FragmentShader, const Vector<BFW_STRING_TYPE_A>& _UniformBlocks, const Vector<uint32_t>& _UniformBlockBindings, Vector<BFW_STRING_TYPE_A>& _Errors, const BFW_CHAR_TYPE_A* _GeometryShader = nullptr);
+
+#endif
+
+#ifdef BFW_ESP32_PLATFORM
+
+			const bool Create(const Rasterizer::Program& _ProgramData, Vector<BFW_STRING_TYPE_A>& _Errors);
+			const bool Create(const BFW_CHAR_TYPE* _Lib, const BFW_CHAR_TYPE* _NameSpace, Vector<BFW_STRING_TYPE_A>& _Errors);
+
+#endif
+
+			void Destroy();
+
+			void Uniform1f(const BFW_CHAR_TYPE_A* _Name, const float _XVal);
+			void Uniform2f(const BFW_CHAR_TYPE_A* _Name, const float _XVal, const float _YVal);
+			void Uniform3f(const BFW_CHAR_TYPE_A* _Name, const float _XVal, const float _YVal, const float _ZVal);
+			void Uniform4f(const BFW_CHAR_TYPE_A* _Name, const float _XVal, const float _YVal, const float _ZVal, const float _WVal);
+			void Uniform1i(const BFW_CHAR_TYPE_A* _Name, const int32_t _XVal);
+			void Uniform2i(const BFW_CHAR_TYPE_A* _Name, const int32_t _XVal, const int32_t _YVal);
+			void Uniform3i(const BFW_CHAR_TYPE_A* _Name, const int32_t _XVal, const int32_t _YVal, const int32_t _ZVal);
+			void Uniform4i(const BFW_CHAR_TYPE_A* _Name, const int32_t _XVal, const int32_t _YVal, const int32_t _ZVal, const int32_t _WVal);
+			void Uniform1ui(const BFW_CHAR_TYPE_A* _Name, const uint32_t _XVal);
+			void Uniform2ui(const BFW_CHAR_TYPE_A* _Name, const uint32_t _XVal, const uint32_t _YVal);
+			void Uniform3ui(const BFW_CHAR_TYPE_A* _Name, const uint32_t _XVal, const uint32_t _YVal, const uint32_t _ZVal);
+			void Uniform4ui(const BFW_CHAR_TYPE_A* _Name, const uint32_t _XVal, const uint32_t _YVal, const uint32_t _ZVal, const uint32_t _WVal);
+			void Uniform2m(const BFW_CHAR_TYPE_A* _Name, const float* _Data);
+			void Uniform3m(const BFW_CHAR_TYPE_A* _Name, const float* _Data);
+			void Uniform4m(const BFW_CHAR_TYPE_A* _Name, const float* _Data);
+			void Uniformui64(const BFW_CHAR_TYPE_A* _Name, const uint64_t _UInt64);
+
+			const bool Bind() const;
+
+			const bool CheckCreated() const;
+
+			Program& operator= (const Program& _Other) = delete;
+			Program& operator= (Program&& _Other) noexcept;
+
+			static void Unbind();
+
+		private:
+
+			IdType Id;
+
+#if defined BFW_WINDOWS_PLATFORM || defined BFW_LINUX_PLATFORM
+
+			Trie<int32_t, BFW_CHAR_TYPE_A> UniformLocations;
+
+#endif
+
+		};
 
 		class BFW_API TextureSDR
 		{
