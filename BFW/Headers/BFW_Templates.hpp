@@ -78,114 +78,103 @@ BFW_EXTERN template class BFW_API BFW::Vector<size_t>;
 #endif
 
 BFW_EXTERN template class BFW_API BFW::UniquePointer<bool>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<float>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<void*>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<int8_t>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<uint8_t>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<int16_t>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<uint16_t>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<int32_t>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<uint32_t>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<int64_t>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<uint64_t>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<BFW_CHAR_TYPE_A>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<BFW_CHAR_TYPE_W>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<BFW_STRING_TYPE_A>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<BFW_STRING_TYPE_W>;
+
+#ifdef BFW_WINDOWS_PLATFORM
+
+BFW_EXTERN template class BFW_API BFW::UniquePointer<intptr_t>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<size_t>;
+
+#endif
+
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<bool, BFW_CHAR_TYPE_A>>;
 BFW_EXTERN template class BFW_API BFW::Trie<bool, BFW_CHAR_TYPE_A>;
-BFW_EXTERN template class BFW_API BFW::UniquePointer<float>;
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<float, BFW_CHAR_TYPE_A>>;
 BFW_EXTERN template class BFW_API BFW::Trie<float, BFW_CHAR_TYPE_A>;
-BFW_EXTERN template class BFW_API BFW::UniquePointer<void*>;
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<void*, BFW_CHAR_TYPE_A>>;
 BFW_EXTERN template class BFW_API BFW::Trie<void*, BFW_CHAR_TYPE_A>;
-BFW_EXTERN template class BFW_API BFW::UniquePointer<int8_t>;
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<int8_t, BFW_CHAR_TYPE_A>>;
 BFW_EXTERN template class BFW_API BFW::Trie<int8_t, BFW_CHAR_TYPE_A>;
-BFW_EXTERN template class BFW_API BFW::UniquePointer<uint8_t>;
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<uint8_t, BFW_CHAR_TYPE_A>>;
 BFW_EXTERN template class BFW_API BFW::Trie<uint8_t, BFW_CHAR_TYPE_A>;
-BFW_EXTERN template class BFW_API BFW::UniquePointer<int16_t>;
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<int16_t, BFW_CHAR_TYPE_A>>;
 BFW_EXTERN template class BFW_API BFW::Trie<int16_t, BFW_CHAR_TYPE_A>;
-BFW_EXTERN template class BFW_API BFW::UniquePointer<uint16_t>;
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<uint16_t, BFW_CHAR_TYPE_A>>;
 BFW_EXTERN template class BFW_API BFW::Trie<uint16_t, BFW_CHAR_TYPE_A>;
-BFW_EXTERN template class BFW_API BFW::UniquePointer<int32_t>;
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<int32_t, BFW_CHAR_TYPE_A>>;
 BFW_EXTERN template class BFW_API BFW::Trie<int32_t, BFW_CHAR_TYPE_A>;
-BFW_EXTERN template class BFW_API BFW::UniquePointer<uint32_t>;
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<uint32_t, BFW_CHAR_TYPE_A>>;
 BFW_EXTERN template class BFW_API BFW::Trie<uint32_t, BFW_CHAR_TYPE_A>;
-BFW_EXTERN template class BFW_API BFW::UniquePointer<int64_t>;
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<int64_t, BFW_CHAR_TYPE_A>>;
 BFW_EXTERN template class BFW_API BFW::Trie<int64_t, BFW_CHAR_TYPE_A>;
-BFW_EXTERN template class BFW_API BFW::UniquePointer<uint64_t>;
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<uint64_t, BFW_CHAR_TYPE_A>>;
 BFW_EXTERN template class BFW_API BFW::Trie<uint64_t, BFW_CHAR_TYPE_A>;
-BFW_EXTERN template class BFW_API BFW::UniquePointer<BFW_CHAR_TYPE_A>;
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<BFW_CHAR_TYPE_A, BFW_CHAR_TYPE_A>>;
 BFW_EXTERN template class BFW_API BFW::Trie<BFW_CHAR_TYPE_A, BFW_CHAR_TYPE_A>;
-BFW_EXTERN template class BFW_API BFW::UniquePointer<BFW_CHAR_TYPE_W>;
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<BFW_CHAR_TYPE_W, BFW_CHAR_TYPE_A>>;
 BFW_EXTERN template class BFW_API BFW::Trie<BFW_CHAR_TYPE_W, BFW_CHAR_TYPE_A>;
-BFW_EXTERN template class BFW_API BFW::UniquePointer<BFW_STRING_TYPE_A>;
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<BFW_STRING_TYPE_A, BFW_CHAR_TYPE_A>>;
 BFW_EXTERN template class BFW_API BFW::Trie<BFW_STRING_TYPE_A, BFW_CHAR_TYPE_A>;
-BFW_EXTERN template class BFW_API BFW::UniquePointer<BFW_STRING_TYPE_W>;
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<BFW_STRING_TYPE_W, BFW_CHAR_TYPE_A>>;
 BFW_EXTERN template class BFW_API BFW::Trie<BFW_STRING_TYPE_W, BFW_CHAR_TYPE_A>;
 
 #ifdef BFW_WINDOWS_PLATFORM
 
-BFW_EXTERN template class BFW_API BFW::UniquePointer<intptr_t>;
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<intptr_t, BFW_CHAR_TYPE_A>>;
 BFW_EXTERN template class BFW_API BFW::Trie<intptr_t, BFW_CHAR_TYPE_A>;
-BFW_EXTERN template class BFW_API BFW::UniquePointer<size_t>;
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<size_t, BFW_CHAR_TYPE_A>>;
 BFW_EXTERN template class BFW_API BFW::Trie<size_t, BFW_CHAR_TYPE_A>;
 
 #endif
 
-BFW_EXTERN template class BFW_API BFW::UniquePointer<bool>;
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<bool, BFW_CHAR_TYPE_W>>;
 BFW_EXTERN template class BFW_API BFW::Trie<bool, BFW_CHAR_TYPE_W>;
-BFW_EXTERN template class BFW_API BFW::UniquePointer<float>;
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<float, BFW_CHAR_TYPE_W>>;
 BFW_EXTERN template class BFW_API BFW::Trie<float, BFW_CHAR_TYPE_W>;
-BFW_EXTERN template class BFW_API BFW::UniquePointer<void*>;
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<void*, BFW_CHAR_TYPE_W>>;
 BFW_EXTERN template class BFW_API BFW::Trie<void*, BFW_CHAR_TYPE_W>;
-BFW_EXTERN template class BFW_API BFW::UniquePointer<int8_t>;
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<int8_t, BFW_CHAR_TYPE_W>>;
 BFW_EXTERN template class BFW_API BFW::Trie<int8_t, BFW_CHAR_TYPE_W>;
-BFW_EXTERN template class BFW_API BFW::UniquePointer<uint8_t>;
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<uint8_t, BFW_CHAR_TYPE_W>>;
 BFW_EXTERN template class BFW_API BFW::Trie<uint8_t, BFW_CHAR_TYPE_W>;
-BFW_EXTERN template class BFW_API BFW::UniquePointer<int16_t>;
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<int16_t, BFW_CHAR_TYPE_W>>;
 BFW_EXTERN template class BFW_API BFW::Trie<int16_t, BFW_CHAR_TYPE_W>;
-BFW_EXTERN template class BFW_API BFW::UniquePointer<uint16_t>;
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<uint16_t, BFW_CHAR_TYPE_W>>;
 BFW_EXTERN template class BFW_API BFW::Trie<uint16_t, BFW_CHAR_TYPE_W>;
-BFW_EXTERN template class BFW_API BFW::UniquePointer<int32_t>;
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<int32_t, BFW_CHAR_TYPE_W>>;
 BFW_EXTERN template class BFW_API BFW::Trie<int32_t, BFW_CHAR_TYPE_W>;
-BFW_EXTERN template class BFW_API BFW::UniquePointer<uint32_t>;
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<uint32_t, BFW_CHAR_TYPE_W>>;
 BFW_EXTERN template class BFW_API BFW::Trie<uint32_t, BFW_CHAR_TYPE_W>;
-BFW_EXTERN template class BFW_API BFW::UniquePointer<int64_t>;
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<int64_t, BFW_CHAR_TYPE_W>>;
 BFW_EXTERN template class BFW_API BFW::Trie<int64_t, BFW_CHAR_TYPE_W>;
-BFW_EXTERN template class BFW_API BFW::UniquePointer<uint64_t>;
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<uint64_t, BFW_CHAR_TYPE_W>>;
 BFW_EXTERN template class BFW_API BFW::Trie<uint64_t, BFW_CHAR_TYPE_W>;
-BFW_EXTERN template class BFW_API BFW::UniquePointer<BFW_CHAR_TYPE_A>;
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<BFW_CHAR_TYPE_A, BFW_CHAR_TYPE_W>>;
 BFW_EXTERN template class BFW_API BFW::Trie<BFW_CHAR_TYPE_A, BFW_CHAR_TYPE_W>;
-BFW_EXTERN template class BFW_API BFW::UniquePointer<BFW_CHAR_TYPE_W>;
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<BFW_CHAR_TYPE_W, BFW_CHAR_TYPE_W>>;
 BFW_EXTERN template class BFW_API BFW::Trie<BFW_CHAR_TYPE_W, BFW_CHAR_TYPE_W>;
-BFW_EXTERN template class BFW_API BFW::UniquePointer<BFW_STRING_TYPE_A>;
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<BFW_STRING_TYPE_A, BFW_CHAR_TYPE_W>>;
 BFW_EXTERN template class BFW_API BFW::Trie<BFW_STRING_TYPE_A, BFW_CHAR_TYPE_W>;
-BFW_EXTERN template class BFW_API BFW::UniquePointer<BFW_STRING_TYPE_W>;
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<BFW_STRING_TYPE_W, BFW_CHAR_TYPE_W>>;
 BFW_EXTERN template class BFW_API BFW::Trie<BFW_STRING_TYPE_W, BFW_CHAR_TYPE_W>;
 
 #ifdef BFW_WINDOWS_PLATFORM
 
-BFW_EXTERN template class BFW_API BFW::UniquePointer<intptr_t>;
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<intptr_t, BFW_CHAR_TYPE_W>>;
 BFW_EXTERN template class BFW_API BFW::Trie<intptr_t, BFW_CHAR_TYPE_W>;
-BFW_EXTERN template class BFW_API BFW::UniquePointer<size_t>;
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<size_t, BFW_CHAR_TYPE_W>>;
 BFW_EXTERN template class BFW_API BFW::Trie<size_t, BFW_CHAR_TYPE_W>;
 

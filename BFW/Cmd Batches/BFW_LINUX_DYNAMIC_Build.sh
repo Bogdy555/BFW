@@ -35,6 +35,8 @@ fi
 mkdir -p "./Binaries/BFW_DYNAMIC/Linux/$Configuration/$Platform/"
 mkdir -p "./Objects/BFW_DYNAMIC/Linux/$Configuration/$Platform/"
 
+$Compiler $CompileFlags -c -x c++-header "./BFW/Headers/BFW.hpp" -o "./BFW/Headers/BFW.hpp.gch"
+
 for File in $Files; do
 	$Compiler $CompileFlags -c "./BFW/Sources/$File.cpp" -o "./Objects/BFW_DYNAMIC/Linux/$Configuration/$Platform/$File.o" & Jobs+=($!)
 done

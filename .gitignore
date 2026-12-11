@@ -1,8 +1,10 @@
+.vs/
+.gdb_history
 Binaries/
 Objects/
-.vs/
+BFW/Headers/BFW.hpp.gch
+BFW_LINUX/Headers/BFW_LINUX.hpp.gch
 Solution Items/Digital Certificates/
-.gdb_history
 Solution Items/Dependencies/ArduinoCore/Lib/
 Solution Items/Dependencies/FS/Lib/
 Solution Items/Dependencies/SD_MMC/Lib/
