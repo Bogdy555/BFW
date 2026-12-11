@@ -168,6 +168,8 @@ namespace BFW
 
 		private:
 
+			friend FrameBuffer;
+
 			IdType Id;
 			uint64_t Handle;
 
@@ -184,9 +186,11 @@ namespace BFW
 			~TextureHDR();
 
 			const bool Create(const size_t _Width, const size_t _Height, const size_t _ChannelsCount, const float* _Data, const uint8_t _FilteringType, const uint8_t _MipFilteringType, const uint8_t _XWrappingType, const uint8_t _YWrappingType);
+			const bool CreateDepth(const size_t _Width, const size_t _Height, const float* _Data, const uint8_t _FilteringType, const uint8_t _MipFilteringType, const uint8_t _XWrappingType, const uint8_t _YWrappingType);
 			void Destroy();
 
 			const bool Data(const size_t _Level, const size_t _Width, const size_t _Height, const size_t _ChannelsCount, const float* _Data);
+			const bool DataDepth(const size_t _Level, const size_t _Width, const size_t _Height, const float* _Data);
 			const bool FilteringType(const uint8_t _FilteringType, const uint8_t _MipFilteringType);
 			const bool WrappingTypes(const uint8_t _XWrappingType, const uint8_t _YWrappingType);
 
@@ -202,6 +206,8 @@ namespace BFW
 			static void Unbind();
 
 		private:
+
+			friend FrameBuffer;
 
 			IdType Id;
 			uint64_t Handle;
@@ -237,6 +243,8 @@ namespace BFW
 
 		private:
 
+			friend FrameBuffer;
+
 			IdType Id;
 			uint64_t Handle;
 
@@ -253,9 +261,11 @@ namespace BFW
 			~CubeTextureHDR();
 
 			const bool Create(const size_t _Width, const size_t _Height, const size_t _ChannelsCount, const uint8_t _FilteringType, const uint8_t _MipFilteringType);
+			const bool CreateDepth(const size_t _Width, const size_t _Height, const uint8_t _FilteringType, const uint8_t _MipFilteringType);
 			void Destroy();
 
 			const bool Data(const size_t _Face, const size_t _Level, const size_t _Width, const size_t _Height, const size_t _ChannelsCount, const float* _Data);
+			const bool DataDepth(const size_t _Face, const size_t _Level, const size_t _Width, const size_t _Height, const float* _Data);
 			const bool FilteringType(const uint8_t _FilteringType, const uint8_t _MipFilteringType);
 
 			const bool Bind() const;
@@ -271,12 +281,52 @@ namespace BFW
 
 		private:
 
+			friend FrameBuffer;
+
 			IdType Id;
 			uint64_t Handle;
 
 		};
 
-		class BFW_API FrameBuffer;
+		class BFW_API FrameBuffer
+		{
+
+		public:
+
+			FrameBuffer();
+			FrameBuffer(const FrameBuffer& _Other) = delete;
+			FrameBuffer(FrameBuffer&& _Other) noexcept;
+			~FrameBuffer();
+
+			const bool Create();
+			void Destroy();
+
+			const bool AttachColorSDR(const TextureSDR& _Texture, const size_t _Level);
+			const bool AttachColorHDR(const TextureHDR& _Texture, const size_t _Level);
+			const bool AttachColorCubeSDR(const CubeTextureSDR& _Texture, const size_t _Face, const size_t _Level);
+			const bool AttachColorCubeHDR(const CubeTextureHDR& _Texture, const size_t _Face, const size_t _Level);
+			const bool AttachDepth(const TextureHDR& _Texture, const size_t _Level);
+			const bool DetachColor();
+			const bool DetachDepth();
+			const bool IsValid();
+			const bool ReadSDR(const intptr_t _PositionX, const intptr_t _PositionY, const size_t _Width, const size_t _Height, const size_t _ChannelsCount, uint8_t* _Data);
+			const bool ReadHDR(const intptr_t _PositionX, const intptr_t _PositionY, const size_t _Width, const size_t _Height, const size_t _ChannelsCount, float* _Data);
+			const bool ReadDepth(const intptr_t _PositionX, const intptr_t _PositionY, const size_t _Width, const size_t _Height, float* _Data);
+
+			const bool Bind() const;
+
+			const bool CheckCreated() const;
+
+			FrameBuffer& operator= (const FrameBuffer& _Other) = delete;
+			FrameBuffer& operator= (FrameBuffer&& _Other) noexcept;
+
+			static void Unbind();
+
+		private:
+
+			IdType Id;
+
+		};
 
 		class BFW_API Context;
 
