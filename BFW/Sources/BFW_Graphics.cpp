@@ -332,7 +332,10 @@ BFW::Graphics::VertexBuffer::VertexBuffer(VertexBuffer&& _Other) noexcept : Id(_
 
 BFW::Graphics::VertexBuffer::~VertexBuffer()
 {
-	Destroy();
+	if (Id)
+	{
+		BFW_MESSAGE_BOX(0, BFW_STRING_PREFIX("Error!"), BFW_STRING_PREFIX("GPU memory leak detected!"));
+	}
 }
 
 const bool BFW::Graphics::VertexBuffer::Create(const size_t _Size, const void* _Data)
@@ -473,7 +476,10 @@ BFW::Graphics::VertexBuffer::VertexBuffer(VertexBuffer&& _Other) noexcept : Id(_
 
 BFW::Graphics::VertexBuffer::~VertexBuffer()
 {
-	Destroy();
+	if (Id)
+	{
+		BFW_MESSAGE_BOX(0, BFW_STRING_PREFIX("Error!"), BFW_STRING_PREFIX("GPU memory leak detected!"));
+	}
 }
 
 const bool BFW::Graphics::VertexBuffer::Create(const size_t _Size, const void* _Data)
@@ -603,7 +609,10 @@ BFW::Graphics::IndexBuffer::IndexBuffer(IndexBuffer&& _Other) noexcept : Id(_Oth
 
 BFW::Graphics::IndexBuffer::~IndexBuffer()
 {
-	Destroy();
+	if (Id)
+	{
+		BFW_MESSAGE_BOX(0, BFW_STRING_PREFIX("Error!"), BFW_STRING_PREFIX("GPU memory leak detected!"));
+	}
 }
 
 const bool BFW::Graphics::IndexBuffer::Create(const size_t _Size, const void* _Data)
@@ -744,7 +753,10 @@ BFW::Graphics::IndexBuffer::IndexBuffer(IndexBuffer&& _Other) noexcept : Id(_Oth
 
 BFW::Graphics::IndexBuffer::~IndexBuffer()
 {
-	Destroy();
+	if (Id)
+	{
+		BFW_MESSAGE_BOX(0, BFW_STRING_PREFIX("Error!"), BFW_STRING_PREFIX("GPU memory leak detected!"));
+	}
 }
 
 const bool BFW::Graphics::IndexBuffer::Create(const size_t _Size, const void* _Data)
@@ -874,7 +886,10 @@ BFW::Graphics::UniformBuffer::UniformBuffer(UniformBuffer&& _Other) noexcept : I
 
 BFW::Graphics::UniformBuffer::~UniformBuffer()
 {
-	Destroy();
+	if (Id)
+	{
+		BFW_MESSAGE_BOX(0, BFW_STRING_PREFIX("Error!"), BFW_STRING_PREFIX("GPU memory leak detected!"));
+	}
 }
 
 const bool BFW::Graphics::UniformBuffer::Create(const size_t _Size, const void* _Data)
@@ -1015,7 +1030,10 @@ BFW::Graphics::UniformBuffer::UniformBuffer(UniformBuffer&& _Other) noexcept : I
 
 BFW::Graphics::UniformBuffer::~UniformBuffer()
 {
-	Destroy();
+	if (Id)
+	{
+		BFW_MESSAGE_BOX(0, BFW_STRING_PREFIX("Error!"), BFW_STRING_PREFIX("GPU memory leak detected!"));
+	}
 }
 
 const bool BFW::Graphics::UniformBuffer::Create(const size_t _Size, const void* _Data)
@@ -1145,7 +1163,10 @@ BFW::Graphics::VertexArray::VertexArray(VertexArray&& _Other) noexcept : Id(_Oth
 
 BFW::Graphics::VertexArray::~VertexArray()
 {
-	Destroy();
+	if (Id)
+	{
+		BFW_MESSAGE_BOX(0, BFW_STRING_PREFIX("Error!"), BFW_STRING_PREFIX("GPU memory leak detected!"));
+	}
 }
 
 const bool BFW::Graphics::VertexArray::Create()
@@ -1309,7 +1330,10 @@ BFW::Graphics::VertexArray::VertexArray(VertexArray&& _Other) noexcept : Id(_Oth
 
 BFW::Graphics::VertexArray::~VertexArray()
 {
-	Destroy();
+	if (Id)
+	{
+		BFW_MESSAGE_BOX(0, BFW_STRING_PREFIX("Error!"), BFW_STRING_PREFIX("GPU memory leak detected!"));
+	}
 }
 
 const bool BFW::Graphics::VertexArray::Create()
@@ -1460,7 +1484,10 @@ BFW::Graphics::Program::Program(Program&& _Other) noexcept : Id(_Other.Id), Unif
 
 BFW::Graphics::Program::~Program()
 {
-	Destroy();
+	if (Id)
+	{
+		BFW_MESSAGE_BOX(0, BFW_STRING_PREFIX("Error!"), BFW_STRING_PREFIX("GPU memory leak detected!"));
+	}
 }
 
 const bool BFW::Graphics::Program::Create(const BFW_CHAR_TYPE_A* _VertexShader, const BFW_CHAR_TYPE_A* _FragmentShader, const Vector<BFW_STRING_TYPE_A>& _UniformBlocks, const Vector<uint32_t>& _UniformBlockBindings, Vector<BFW_STRING_TYPE_A>& _Errors, const BFW_CHAR_TYPE_A* _GeometryShader)
@@ -2112,7 +2139,10 @@ BFW::Graphics::Program::Program(Program&& _Other) noexcept : Id(_Other.Id)
 
 BFW::Graphics::Program::~Program()
 {
-	Destroy();
+	if (Id)
+	{
+		BFW_MESSAGE_BOX(0, BFW_STRING_PREFIX("Error!"), BFW_STRING_PREFIX("GPU memory leak detected!"));
+	}
 }
 
 const bool BFW::Graphics::Program::Create(const Rasterizer::Program& _ProgramData, Vector<BFW_STRING_TYPE_A>& _Errors)
@@ -2554,7 +2584,10 @@ BFW::Graphics::TextureSDR::TextureSDR(TextureSDR&& _Other) noexcept : Id(_Other.
 
 BFW::Graphics::TextureSDR::~TextureSDR()
 {
-	Destroy();
+	if (Id)
+	{
+		BFW_MESSAGE_BOX(0, BFW_STRING_PREFIX("Error!"), BFW_STRING_PREFIX("GPU memory leak detected!"));
+	}
 }
 
 const bool BFW::Graphics::TextureSDR::Create(const size_t _Width, const size_t _Height, const size_t _ChannelsCount, const uint8_t* _Data, const uint8_t _FilteringType, const uint8_t _MipFilteringType, const uint8_t _XWrappingType, const uint8_t _YWrappingType)
@@ -2826,7 +2859,10 @@ BFW::Graphics::TextureSDR::TextureSDR(TextureSDR&& _Other) noexcept : Id(_Other.
 
 BFW::Graphics::TextureSDR::~TextureSDR()
 {
-	Destroy();
+	if (Id)
+	{
+		BFW_MESSAGE_BOX(0, BFW_STRING_PREFIX("Error!"), BFW_STRING_PREFIX("GPU memory leak detected!"));
+	}
 }
 
 const bool BFW::Graphics::TextureSDR::Create(const size_t _Width, const size_t _Height, const size_t _ChannelsCount, const uint8_t* _Data, const uint8_t _FilteringType, const uint8_t _MipFilteringType, const uint8_t _XWrappingType, const uint8_t _YWrappingType)
@@ -3026,7 +3062,10 @@ BFW::Graphics::TextureHDR::TextureHDR(TextureHDR&& _Other) noexcept : Id(_Other.
 
 BFW::Graphics::TextureHDR::~TextureHDR()
 {
-	Destroy();
+	if (Id)
+	{
+		BFW_MESSAGE_BOX(0, BFW_STRING_PREFIX("Error!"), BFW_STRING_PREFIX("GPU memory leak detected!"));
+	}
 }
 
 const bool BFW::Graphics::TextureHDR::Create(const size_t _Width, const size_t _Height, const size_t _ChannelsCount, const float* _Data, const uint8_t _FilteringType, const uint8_t _MipFilteringType, const uint8_t _XWrappingType, const uint8_t _YWrappingType)
@@ -3413,7 +3452,10 @@ BFW::Graphics::TextureHDR::TextureHDR(TextureHDR&& _Other) noexcept : Id(_Other.
 
 BFW::Graphics::TextureHDR::~TextureHDR()
 {
-	Destroy();
+	if (Id)
+	{
+		BFW_MESSAGE_BOX(0, BFW_STRING_PREFIX("Error!"), BFW_STRING_PREFIX("GPU memory leak detected!"));
+	}
 }
 
 const bool BFW::Graphics::TextureHDR::Create(const size_t _Width, const size_t _Height, const size_t _ChannelsCount, const float* _Data, const uint8_t _FilteringType, const uint8_t _MipFilteringType, const uint8_t _XWrappingType, const uint8_t _YWrappingType)
@@ -3694,7 +3736,10 @@ BFW::Graphics::CubeTextureSDR::CubeTextureSDR(CubeTextureSDR&& _Other) noexcept 
 
 BFW::Graphics::CubeTextureSDR::~CubeTextureSDR()
 {
-	Destroy();
+	if (Id)
+	{
+		BFW_MESSAGE_BOX(0, BFW_STRING_PREFIX("Error!"), BFW_STRING_PREFIX("GPU memory leak detected!"));
+	}
 }
 
 const bool BFW::Graphics::CubeTextureSDR::Create(const size_t _Width, const size_t _Height, const size_t _ChannelsCount, const uint8_t _FilteringType, const uint8_t _MipFilteringType)
@@ -3953,7 +3998,10 @@ BFW::Graphics::CubeTextureSDR::CubeTextureSDR(CubeTextureSDR&& _Other) noexcept 
 
 BFW::Graphics::CubeTextureSDR::~CubeTextureSDR()
 {
-	Destroy();
+	if (Id)
+	{
+		BFW_MESSAGE_BOX(0, BFW_STRING_PREFIX("Error!"), BFW_STRING_PREFIX("GPU memory leak detected!"));
+	}
 }
 
 const bool BFW::Graphics::CubeTextureSDR::Create(const size_t _Width, const size_t _Height, const size_t _ChannelsCount, const uint8_t _FilteringType, const uint8_t _MipFilteringType)
@@ -4131,7 +4179,10 @@ BFW::Graphics::CubeTextureHDR::CubeTextureHDR(CubeTextureHDR&& _Other) noexcept 
 
 BFW::Graphics::CubeTextureHDR::~CubeTextureHDR()
 {
-	Destroy();
+	if (Id)
+	{
+		BFW_MESSAGE_BOX(0, BFW_STRING_PREFIX("Error!"), BFW_STRING_PREFIX("GPU memory leak detected!"));
+	}
 }
 
 const bool BFW::Graphics::CubeTextureHDR::Create(const size_t _Width, const size_t _Height, const size_t _ChannelsCount, const uint8_t _FilteringType, const uint8_t _MipFilteringType)
@@ -4519,7 +4570,10 @@ BFW::Graphics::CubeTextureHDR::CubeTextureHDR(CubeTextureHDR&& _Other) noexcept 
 
 BFW::Graphics::CubeTextureHDR::~CubeTextureHDR()
 {
-	Destroy();
+	if (Id)
+	{
+		BFW_MESSAGE_BOX(0, BFW_STRING_PREFIX("Error!"), BFW_STRING_PREFIX("GPU memory leak detected!"));
+	}
 }
 
 const bool BFW::Graphics::CubeTextureHDR::Create(const size_t _Width, const size_t _Height, const size_t _ChannelsCount, const uint8_t _FilteringType, const uint8_t _MipFilteringType)
@@ -4772,7 +4826,10 @@ BFW::Graphics::FrameBuffer::FrameBuffer(FrameBuffer&& _Other) noexcept : Id(_Oth
 
 BFW::Graphics::FrameBuffer::~FrameBuffer()
 {
-	Destroy();
+	if (Id)
+	{
+		BFW_MESSAGE_BOX(0, BFW_STRING_PREFIX("Error!"), BFW_STRING_PREFIX("GPU memory leak detected!"));
+	}
 }
 
 const bool BFW::Graphics::FrameBuffer::Create()
@@ -5089,7 +5146,10 @@ BFW::Graphics::FrameBuffer::FrameBuffer(FrameBuffer&& _Other) noexcept : Id(_Oth
 
 BFW::Graphics::FrameBuffer::~FrameBuffer()
 {
-	Destroy();
+	if (Id)
+	{
+		BFW_MESSAGE_BOX(0, BFW_STRING_PREFIX("Error!"), BFW_STRING_PREFIX("GPU memory leak detected!"));
+	}
 }
 
 const bool BFW::Graphics::FrameBuffer::Create()
