@@ -351,6 +351,24 @@ namespace BFW
 
 #endif
 
+#ifdef BFW_WINDOWS_PLATFORM
+
+		typedef HGLRC HandleType;
+
+#endif
+
+#ifdef BFW_LINUX_PLATFORM
+
+		typedef GLXContext HandleType;
+
+#endif
+
+#ifdef BFW_ESP32_PLATFORM
+
+		typedef uint64_t HandleType;
+
+#endif
+
 		class BFW_API VertexBuffer;
 
 		class BFW_API IndexBuffer;

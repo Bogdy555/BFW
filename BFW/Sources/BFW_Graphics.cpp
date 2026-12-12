@@ -40,6 +40,8 @@ static BFW::Rasterizer::Driver* Driver = nullptr;
 #define WGL_CONTEXT_MINOR_VERSION_ARB 0x2092
 #define WGL_CONTEXT_PROFILE_MASK_ARB 0x9126
 #define WGL_CONTEXT_CORE_PROFILE_BIT_ARB 0x00000001
+#define WGL_CONTEXT_FLAGS_ARB 0x2094
+#define WGL_CONTEXT_DEBUG_BIT_ARB 0x0001
 
 static BOOL (GL_CALLING_CONVENTION* wglChoosePixelFormatARB)(HDC hdc, const int32_t* piAttribIList, const float* pfAttribFList, uint32_t nMaxFormats, int32_t* piFormats, uint32_t* nNumFormats) = nullptr;
 static HGLRC (GL_CALLING_CONVENTION* wglCreateContextAttribsARB)(HDC hDC, HGLRC hShareContext, const int32_t* attribList) = nullptr;
@@ -67,6 +69,7 @@ static BOOL (GL_CALLING_CONVENTION* wglSwapIntervalEXT)(int32_t interval) = null
 #define GLX_CONTEXT_MINOR_VERSION_ARB 0x2092
 #define GLX_CONTEXT_PROFILE_MASK_ARB 0x9126
 #define GLX_CONTEXT_CORE_PROFILE_BIT_ARB 0x00000001
+#define GLX_CONTEXT_FLAGS_ARB 0x2094
 
 static GLXContext (GL_CALLING_CONVENTION* glXCreateContextAttribsARB)(Display* dpy, GLXFBConfig config, GLXContext share_context, Bool direct, const int32_t* attrib_list) = nullptr;
 static int32_t (GL_CALLING_CONVENTION* glXSwapIntervalEXT)(Display* dpy, GLXDrawable drawable, int32_t interval) = nullptr;
@@ -109,6 +112,7 @@ static int32_t (GL_CALLING_CONVENTION* glXSwapIntervalEXT)(Display* dpy, GLXDraw
 #define GL_TEXTURE_CUBE_MAP_NEGATIVE_Y 0x8518
 #define GL_TEXTURE_CUBE_MAP_POSITIVE_Z 0x8519
 #define GL_TEXTURE_CUBE_MAP_NEGATIVE_Z 0x851A
+#define GL_TEXTURE_CUBE_MAP_SEAMLESS 0x884F
 #define GL_FRAMEBUFFER 0x8D40
 #define GL_COLOR_ATTACHMENT0 0x8CE0
 #define GL_DEPTH_ATTACHMENT 0x8D00
@@ -167,6 +171,8 @@ static void (GL_CALLING_CONVENTION* glDeleteFramebuffers)(int32_t n, const uint3
 static void (GL_CALLING_CONVENTION* glBindFramebuffer)(uint32_t target, uint32_t framebuffer) = nullptr;
 static void (GL_CALLING_CONVENTION* glFramebufferTexture2D)(uint32_t target, uint32_t attachment, uint32_t textarget, uint32_t texture, int32_t level) = nullptr;
 static uint32_t (GL_CALLING_CONVENTION* glCheckFramebufferStatus)(uint32_t target) = nullptr;
+static void (GL_CALLING_CONVENTION* glDrawArraysInstanced)(uint32_t mode, int32_t first, int32_t count, int32_t instancecount) = nullptr;
+static void (GL_CALLING_CONVENTION* glDrawElementsInstanced)(uint32_t mode, int32_t count, uint32_t type, const void* indices, int32_t instancecount) = nullptr;
 static void (GL_CALLING_CONVENTION* glBindBufferRange)(uint32_t target, uint32_t index, uint32_t buffer, intptr_t offset, size_t size) = nullptr;
 
 #endif
@@ -383,6 +389,12 @@ const bool BFW::Graphics::VertexBuffer::Upload(const size_t _Offset, const size_
 
 const bool BFW::Graphics::VertexBuffer::Bind() const
 {
+	if (!Id)
+	{
+		Unbind();
+		return false;
+	}
+
 	DriverClearErrors();
 	glBindBuffer(GL_ARRAY_BUFFER, Id);
 	return !DriverHasErrors();
@@ -505,6 +517,12 @@ const bool BFW::Graphics::VertexBuffer::Upload(const size_t _Offset, const size_
 
 const bool BFW::Graphics::VertexBuffer::Bind() const
 {
+	if (!Id)
+	{
+		Unbind();
+		return false;
+	}
+
 	DriverClearErrors();
 	Driver->BindVertexBuffer(Id);
 	return !DriverHasErrors();
@@ -629,6 +647,12 @@ const bool BFW::Graphics::IndexBuffer::Upload(const size_t _Offset, const size_t
 
 const bool BFW::Graphics::IndexBuffer::Bind() const
 {
+	if (!Id)
+	{
+		Unbind();
+		return false;
+	}
+
 	DriverClearErrors();
 	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, Id);
 	return !DriverHasErrors();
@@ -751,6 +775,12 @@ const bool BFW::Graphics::IndexBuffer::Upload(const size_t _Offset, const size_t
 
 const bool BFW::Graphics::IndexBuffer::Bind() const
 {
+	if (!Id)
+	{
+		Unbind();
+		return false;
+	}
+
 	DriverClearErrors();
 	Driver->BindIndexBuffer(Id);
 	return !DriverHasErrors();
@@ -875,6 +905,12 @@ const bool BFW::Graphics::UniformBuffer::Upload(const size_t _Offset, const size
 
 const bool BFW::Graphics::UniformBuffer::Bind() const
 {
+	if (!Id)
+	{
+		Unbind();
+		return false;
+	}
+
 	DriverClearErrors();
 	glBindBuffer(GL_UNIFORM_BUFFER, Id);
 	return !DriverHasErrors();
@@ -997,6 +1033,12 @@ const bool BFW::Graphics::UniformBuffer::Upload(const size_t _Offset, const size
 
 const bool BFW::Graphics::UniformBuffer::Bind() const
 {
+	if (!Id)
+	{
+		Unbind();
+		return false;
+	}
+
 	DriverClearErrors();
 	Driver->BindUniformBuffer(Id);
 	return !DriverHasErrors();
@@ -1125,7 +1167,7 @@ const bool BFW::Graphics::VertexArray::DisableVertexAttributeArray(const size_t 
 
 const bool BFW::Graphics::VertexArray::VertexAttributePointer(const size_t _Index, const size_t _Count, const uint8_t _DataType, const bool _Normalize, const size_t _Stride, const size_t _Offset)
 {
-	static thread_local const Vector<uint32_t> _DataTypes = { GL_FLOAT, GL_BYTE, GL_UNSIGNED_BYTE, GL_SHORT, GL_UNSIGNED_SHORT, GL_INT, GL_UNSIGNED_INT, GL_INT64_ARB, GL_UNSIGNED_INT64_ARB };
+	static const Vector<uint32_t> _DataTypes = { GL_FLOAT, GL_BYTE, GL_UNSIGNED_BYTE, GL_SHORT, GL_UNSIGNED_SHORT, GL_INT, GL_UNSIGNED_INT, GL_INT64_ARB, GL_UNSIGNED_INT64_ARB };
 
 	if (!Id || _DataType > Rasterizer::_64BitUnsignedIntDataType)
 	{
@@ -1144,6 +1186,12 @@ const bool BFW::Graphics::VertexArray::VertexAttributePointer(const size_t _Inde
 
 const bool BFW::Graphics::VertexArray::Bind() const
 {
+	if (!Id)
+	{
+		Unbind();
+		return false;
+	}
+
 	DriverClearErrors();
 	glBindVertexArray(Id);
 	return !DriverHasErrors();
@@ -1287,6 +1335,12 @@ const bool BFW::Graphics::VertexArray::VertexAttributePointer(const size_t _Inde
 
 const bool BFW::Graphics::VertexArray::Bind() const
 {
+	if (!Id)
+	{
+		Unbind();
+		return false;
+	}
+
 	DriverClearErrors();
 	Driver->BindVertexArray(Id);
 	return !DriverHasErrors();
@@ -1921,6 +1975,12 @@ void BFW::Graphics::Program::Uniformui64(const BFW_CHAR_TYPE_A* _Name, const uin
 
 const bool BFW::Graphics::Program::Bind() const
 {
+	if (!Id)
+	{
+		Unbind();
+		return false;
+	}
+
 	DriverClearErrors();
 	glUseProgram(Id);
 	return !DriverHasErrors();
@@ -2355,6 +2415,12 @@ void BFW::Graphics::Program::Uniformui64(const BFW_CHAR_TYPE_A* _Name, const uin
 
 const bool BFW::Graphics::Program::Bind() const
 {
+	if (!Id)
+	{
+		Unbind();
+		return false;
+	}
+
 	DriverClearErrors();
 	Driver->BindProgram(Id);
 	return !DriverHasErrors();
@@ -2412,10 +2478,10 @@ BFW::Graphics::TextureSDR::~TextureSDR()
 
 const bool BFW::Graphics::TextureSDR::Create(const size_t _Width, const size_t _Height, const size_t _ChannelsCount, const uint8_t* _Data, const uint8_t _FilteringType, const uint8_t _MipFilteringType, const uint8_t _XWrappingType, const uint8_t _YWrappingType)
 {
-	static thread_local const Vector<uint32_t> _Formats = { GL_RED, GL_RG, GL_RGB, GL_RGBA };
-	static thread_local const Vector<uint32_t> _FilteringTypes[] = { { GL_NEAREST_MIPMAP_NEAREST, GL_LINEAR_MIPMAP_NEAREST }, { GL_NEAREST_MIPMAP_LINEAR, GL_LINEAR_MIPMAP_LINEAR } };
-	static thread_local const Vector<uint32_t> _MagFilteringTypes = { GL_NEAREST, GL_LINEAR };
-	static thread_local const Vector<uint32_t> _WrappingTypes = { GL_CLAMP_TO_BORDER, GL_CLAMP_TO_EDGE, GL_REPEAT, GL_MIRRORED_REPEAT };
+	static const Vector<uint32_t> _Formats = { GL_RED, GL_RG, GL_RGB, GL_RGBA };
+	static const Vector<uint32_t> _FilteringTypes[] = { { GL_NEAREST_MIPMAP_NEAREST, GL_LINEAR_MIPMAP_NEAREST }, { GL_NEAREST_MIPMAP_LINEAR, GL_LINEAR_MIPMAP_LINEAR } };
+	static const Vector<uint32_t> _MagFilteringTypes = { GL_NEAREST, GL_LINEAR };
+	static const Vector<uint32_t> _WrappingTypes = { GL_CLAMP_TO_BORDER, GL_CLAMP_TO_EDGE, GL_REPEAT, GL_MIRRORED_REPEAT };
 
 	Destroy();
 
@@ -2531,7 +2597,7 @@ void BFW::Graphics::TextureSDR::Destroy()
 
 const bool BFW::Graphics::TextureSDR::Data(const size_t _Level, const size_t _Width, const size_t _Height, const size_t _ChannelsCount, const uint8_t* _Data)
 {
-	static thread_local const Vector<uint32_t> _Formats = { GL_RED, GL_RG, GL_RGB, GL_RGBA };
+	static const Vector<uint32_t> _Formats = { GL_RED, GL_RG, GL_RGB, GL_RGBA };
 
 	if (!Id || !_Width || !_Height || !_ChannelsCount || _ChannelsCount > 4 || !_Data)
 	{
@@ -2550,8 +2616,8 @@ const bool BFW::Graphics::TextureSDR::Data(const size_t _Level, const size_t _Wi
 
 const bool BFW::Graphics::TextureSDR::FilteringType(const uint8_t _FilteringType, const uint8_t _MipFilteringType)
 {
-	static thread_local const Vector<uint32_t> _FilteringTypes[] = { { GL_NEAREST_MIPMAP_NEAREST, GL_LINEAR_MIPMAP_NEAREST }, { GL_NEAREST_MIPMAP_LINEAR, GL_LINEAR_MIPMAP_LINEAR } };
-	static thread_local const Vector<uint32_t> _MagFilteringTypes = { GL_NEAREST, GL_LINEAR };
+	static const Vector<uint32_t> _FilteringTypes[] = { { GL_NEAREST_MIPMAP_NEAREST, GL_LINEAR_MIPMAP_NEAREST }, { GL_NEAREST_MIPMAP_LINEAR, GL_LINEAR_MIPMAP_LINEAR } };
+	static const Vector<uint32_t> _MagFilteringTypes = { GL_NEAREST, GL_LINEAR };
 
 	if (!Id || _FilteringType > Rasterizer::_LinearFilteringType || _MipFilteringType > Rasterizer::_LinearFilteringType)
 	{
@@ -2577,7 +2643,7 @@ const bool BFW::Graphics::TextureSDR::FilteringType(const uint8_t _FilteringType
 
 const bool BFW::Graphics::TextureSDR::WrappingTypes(const uint8_t _XWrappingType, const uint8_t _YWrappingType)
 {
-	static thread_local const Vector<uint32_t> _WrappingTypes = { GL_CLAMP_TO_BORDER, GL_CLAMP_TO_EDGE, GL_REPEAT, GL_MIRRORED_REPEAT };
+	static const Vector<uint32_t> _WrappingTypes = { GL_CLAMP_TO_BORDER, GL_CLAMP_TO_EDGE, GL_REPEAT, GL_MIRRORED_REPEAT };
 
 	if (!Id || _XWrappingType > Rasterizer::_MirrorWrappingType || _YWrappingType > Rasterizer::_MirrorWrappingType)
 	{
@@ -2603,6 +2669,12 @@ const bool BFW::Graphics::TextureSDR::WrappingTypes(const uint8_t _XWrappingType
 
 const bool BFW::Graphics::TextureSDR::Bind() const
 {
+	if (!Id)
+	{
+		Unbind();
+		return false;
+	}
+
 	DriverClearErrors();
 	glBindTexture(GL_TEXTURE_2D, Id);
 	return !DriverHasErrors();
@@ -2795,6 +2867,12 @@ const bool BFW::Graphics::TextureSDR::WrappingTypes(const uint8_t _XWrappingType
 
 const bool BFW::Graphics::TextureSDR::Bind() const
 {
+	if (!Id)
+	{
+		Unbind();
+		return false;
+	}
+
 	DriverClearErrors();
 	Driver->BindTextureSDR(Id);
 	return !DriverHasErrors();
@@ -2859,10 +2937,10 @@ BFW::Graphics::TextureHDR::~TextureHDR()
 
 const bool BFW::Graphics::TextureHDR::Create(const size_t _Width, const size_t _Height, const size_t _ChannelsCount, const float* _Data, const uint8_t _FilteringType, const uint8_t _MipFilteringType, const uint8_t _XWrappingType, const uint8_t _YWrappingType)
 {
-	static thread_local const Vector<uint32_t> _Formats = { GL_RED, GL_RG, GL_RGB, GL_RGBA };
-	static thread_local const Vector<uint32_t> _FilteringTypes[] = { { GL_NEAREST_MIPMAP_NEAREST, GL_LINEAR_MIPMAP_NEAREST }, { GL_NEAREST_MIPMAP_LINEAR, GL_LINEAR_MIPMAP_LINEAR } };
-	static thread_local const Vector<uint32_t> _MagFilteringTypes = { GL_NEAREST, GL_LINEAR };
-	static thread_local const Vector<uint32_t> _WrappingTypes = { GL_CLAMP_TO_BORDER, GL_CLAMP_TO_EDGE, GL_REPEAT, GL_MIRRORED_REPEAT };
+	static const Vector<uint32_t> _Formats = { GL_RED, GL_RG, GL_RGB, GL_RGBA };
+	static const Vector<uint32_t> _FilteringTypes[] = { { GL_NEAREST_MIPMAP_NEAREST, GL_LINEAR_MIPMAP_NEAREST }, { GL_NEAREST_MIPMAP_LINEAR, GL_LINEAR_MIPMAP_LINEAR } };
+	static const Vector<uint32_t> _MagFilteringTypes = { GL_NEAREST, GL_LINEAR };
+	static const Vector<uint32_t> _WrappingTypes = { GL_CLAMP_TO_BORDER, GL_CLAMP_TO_EDGE, GL_REPEAT, GL_MIRRORED_REPEAT };
 
 	Destroy();
 
@@ -2958,9 +3036,9 @@ const bool BFW::Graphics::TextureHDR::Create(const size_t _Width, const size_t _
 
 const bool BFW::Graphics::TextureHDR::CreateDepth(const size_t _Width, const size_t _Height, const float* _Data, const uint8_t _FilteringType, const uint8_t _MipFilteringType, const uint8_t _XWrappingType, const uint8_t _YWrappingType)
 {
-	static thread_local const Vector<uint32_t> _FilteringTypes[] = { { GL_NEAREST_MIPMAP_NEAREST, GL_LINEAR_MIPMAP_NEAREST }, { GL_NEAREST_MIPMAP_LINEAR, GL_LINEAR_MIPMAP_LINEAR } };
-	static thread_local const Vector<uint32_t> _MagFilteringTypes = { GL_NEAREST, GL_LINEAR };
-	static thread_local const Vector<uint32_t> _WrappingTypes = { GL_CLAMP_TO_BORDER, GL_CLAMP_TO_EDGE, GL_REPEAT, GL_MIRRORED_REPEAT };
+	static const Vector<uint32_t> _FilteringTypes[] = { { GL_NEAREST_MIPMAP_NEAREST, GL_LINEAR_MIPMAP_NEAREST }, { GL_NEAREST_MIPMAP_LINEAR, GL_LINEAR_MIPMAP_LINEAR } };
+	static const Vector<uint32_t> _MagFilteringTypes = { GL_NEAREST, GL_LINEAR };
+	static const Vector<uint32_t> _WrappingTypes = { GL_CLAMP_TO_BORDER, GL_CLAMP_TO_EDGE, GL_REPEAT, GL_MIRRORED_REPEAT };
 
 	Destroy();
 
@@ -3076,7 +3154,7 @@ void BFW::Graphics::TextureHDR::Destroy()
 
 const bool BFW::Graphics::TextureHDR::Data(const size_t _Level, const size_t _Width, const size_t _Height, const size_t _ChannelsCount, const float* _Data)
 {
-	static thread_local const Vector<uint32_t> _Formats = { GL_RED, GL_RG, GL_RGB, GL_RGBA };
+	static const Vector<uint32_t> _Formats = { GL_RED, GL_RG, GL_RGB, GL_RGBA };
 
 	if (!Id || !_Width || !_Height || !_ChannelsCount || _ChannelsCount > 4 || !_Data)
 	{
@@ -3112,8 +3190,8 @@ const bool BFW::Graphics::TextureHDR::DataDepth(const size_t _Level, const size_
 
 const bool BFW::Graphics::TextureHDR::FilteringType(const uint8_t _FilteringType, const uint8_t _MipFilteringType)
 {
-	static thread_local const Vector<uint32_t> _FilteringTypes[] = { { GL_NEAREST_MIPMAP_NEAREST, GL_LINEAR_MIPMAP_NEAREST }, { GL_NEAREST_MIPMAP_LINEAR, GL_LINEAR_MIPMAP_LINEAR } };
-	static thread_local const Vector<uint32_t> _MagFilteringTypes = { GL_NEAREST, GL_LINEAR };
+	static const Vector<uint32_t> _FilteringTypes[] = { { GL_NEAREST_MIPMAP_NEAREST, GL_LINEAR_MIPMAP_NEAREST }, { GL_NEAREST_MIPMAP_LINEAR, GL_LINEAR_MIPMAP_LINEAR } };
+	static const Vector<uint32_t> _MagFilteringTypes = { GL_NEAREST, GL_LINEAR };
 
 	if (!Id || _FilteringType > Rasterizer::_LinearFilteringType || _MipFilteringType > Rasterizer::_LinearFilteringType)
 	{
@@ -3139,7 +3217,7 @@ const bool BFW::Graphics::TextureHDR::FilteringType(const uint8_t _FilteringType
 
 const bool BFW::Graphics::TextureHDR::WrappingTypes(const uint8_t _XWrappingType, const uint8_t _YWrappingType)
 {
-	static thread_local const Vector<uint32_t> _WrappingTypes = { GL_CLAMP_TO_BORDER, GL_CLAMP_TO_EDGE, GL_REPEAT, GL_MIRRORED_REPEAT };
+	static const Vector<uint32_t> _WrappingTypes = { GL_CLAMP_TO_BORDER, GL_CLAMP_TO_EDGE, GL_REPEAT, GL_MIRRORED_REPEAT };
 
 	if (!Id || _XWrappingType > Rasterizer::_MirrorWrappingType || _YWrappingType > Rasterizer::_MirrorWrappingType)
 	{
@@ -3165,6 +3243,12 @@ const bool BFW::Graphics::TextureHDR::WrappingTypes(const uint8_t _XWrappingType
 
 const bool BFW::Graphics::TextureHDR::Bind() const
 {
+	if (!Id)
+	{
+		Unbind();
+		return false;
+	}
+
 	DriverClearErrors();
 	glBindTexture(GL_TEXTURE_2D, Id);
 	return !DriverHasErrors();
@@ -3438,6 +3522,12 @@ const bool BFW::Graphics::TextureHDR::WrappingTypes(const uint8_t _XWrappingType
 
 const bool BFW::Graphics::TextureHDR::Bind() const
 {
+	if (!Id)
+	{
+		Unbind();
+		return false;
+	}
+
 	DriverClearErrors();
 	Driver->BindTextureHDR(Id);
 	return !DriverHasErrors();
@@ -3502,11 +3592,11 @@ BFW::Graphics::CubeTextureSDR::~CubeTextureSDR()
 
 const bool BFW::Graphics::CubeTextureSDR::Create(const size_t _Width, const size_t _Height, const size_t _ChannelsCount, const uint8_t _FilteringType, const uint8_t _MipFilteringType)
 {
-	static thread_local const Vector<uint32_t> _Formats = { GL_RED, GL_RG, GL_RGB, GL_RGBA };
-	static thread_local const Vector<uint32_t> _FilteringTypes[] = { { GL_NEAREST_MIPMAP_NEAREST, GL_LINEAR_MIPMAP_NEAREST },{ GL_NEAREST_MIPMAP_LINEAR, GL_LINEAR_MIPMAP_LINEAR } };
-	static thread_local const Vector<uint32_t> _MagFilteringTypes = { GL_NEAREST, GL_LINEAR };
-	static thread_local const Vector<uint32_t> _WrappingTypes = { GL_CLAMP_TO_BORDER, GL_CLAMP_TO_EDGE, GL_REPEAT, GL_MIRRORED_REPEAT };
-	static thread_local const Vector<uint32_t> _Faces = { GL_TEXTURE_CUBE_MAP_POSITIVE_X, GL_TEXTURE_CUBE_MAP_NEGATIVE_X, GL_TEXTURE_CUBE_MAP_POSITIVE_Y, GL_TEXTURE_CUBE_MAP_NEGATIVE_Y, GL_TEXTURE_CUBE_MAP_POSITIVE_Z, GL_TEXTURE_CUBE_MAP_NEGATIVE_Z };
+	static const Vector<uint32_t> _Formats = { GL_RED, GL_RG, GL_RGB, GL_RGBA };
+	static const Vector<uint32_t> _FilteringTypes[] = { { GL_NEAREST_MIPMAP_NEAREST, GL_LINEAR_MIPMAP_NEAREST },{ GL_NEAREST_MIPMAP_LINEAR, GL_LINEAR_MIPMAP_LINEAR } };
+	static const Vector<uint32_t> _MagFilteringTypes = { GL_NEAREST, GL_LINEAR };
+	static const Vector<uint32_t> _WrappingTypes = { GL_CLAMP_TO_BORDER, GL_CLAMP_TO_EDGE, GL_REPEAT, GL_MIRRORED_REPEAT };
+	static const Vector<uint32_t> _Faces = { GL_TEXTURE_CUBE_MAP_POSITIVE_X, GL_TEXTURE_CUBE_MAP_NEGATIVE_X, GL_TEXTURE_CUBE_MAP_POSITIVE_Y, GL_TEXTURE_CUBE_MAP_NEGATIVE_Y, GL_TEXTURE_CUBE_MAP_POSITIVE_Z, GL_TEXTURE_CUBE_MAP_NEGATIVE_Z };
 
 	Destroy();
 
@@ -3633,8 +3723,8 @@ void BFW::Graphics::CubeTextureSDR::Destroy()
 
 const bool BFW::Graphics::CubeTextureSDR::Data(const size_t _Face, const size_t _Level, const size_t _Width, const size_t _Height, const size_t _ChannelsCount, const uint8_t* _Data)
 {
-	static thread_local const Vector<uint32_t> _Formats = { GL_RED, GL_RG, GL_RGB, GL_RGBA };
-	static thread_local const Vector<uint32_t> _Faces = { GL_TEXTURE_CUBE_MAP_POSITIVE_X, GL_TEXTURE_CUBE_MAP_NEGATIVE_X, GL_TEXTURE_CUBE_MAP_POSITIVE_Y, GL_TEXTURE_CUBE_MAP_NEGATIVE_Y, GL_TEXTURE_CUBE_MAP_POSITIVE_Z, GL_TEXTURE_CUBE_MAP_NEGATIVE_Z };
+	static const Vector<uint32_t> _Formats = { GL_RED, GL_RG, GL_RGB, GL_RGBA };
+	static const Vector<uint32_t> _Faces = { GL_TEXTURE_CUBE_MAP_POSITIVE_X, GL_TEXTURE_CUBE_MAP_NEGATIVE_X, GL_TEXTURE_CUBE_MAP_POSITIVE_Y, GL_TEXTURE_CUBE_MAP_NEGATIVE_Y, GL_TEXTURE_CUBE_MAP_POSITIVE_Z, GL_TEXTURE_CUBE_MAP_NEGATIVE_Z };
 
 	if (!Id || _Face > Rasterizer::_BackCubeMapFace || !_Width || !_Height || !_ChannelsCount || _ChannelsCount > 4 || !_Data)
 	{
@@ -3653,8 +3743,8 @@ const bool BFW::Graphics::CubeTextureSDR::Data(const size_t _Face, const size_t 
 
 const bool BFW::Graphics::CubeTextureSDR::FilteringType(const uint8_t _FilteringType, const uint8_t _MipFilteringType)
 {
-	static thread_local const Vector<uint32_t> _FilteringTypes[] = { { GL_NEAREST_MIPMAP_NEAREST, GL_LINEAR_MIPMAP_NEAREST },{ GL_NEAREST_MIPMAP_LINEAR, GL_LINEAR_MIPMAP_LINEAR } };
-	static thread_local const Vector<uint32_t> _MagFilteringTypes = { GL_NEAREST, GL_LINEAR };
+	static const Vector<uint32_t> _FilteringTypes[] = { { GL_NEAREST_MIPMAP_NEAREST, GL_LINEAR_MIPMAP_NEAREST },{ GL_NEAREST_MIPMAP_LINEAR, GL_LINEAR_MIPMAP_LINEAR } };
+	static const Vector<uint32_t> _MagFilteringTypes = { GL_NEAREST, GL_LINEAR };
 
 	if (!Id || _FilteringType > Rasterizer::_LinearFilteringType || _MipFilteringType > Rasterizer::_LinearFilteringType)
 	{
@@ -3680,6 +3770,12 @@ const bool BFW::Graphics::CubeTextureSDR::FilteringType(const uint8_t _Filtering
 
 const bool BFW::Graphics::CubeTextureSDR::Bind() const
 {
+	if (!Id)
+	{
+		Unbind();
+		return false;
+	}
+
 	DriverClearErrors();
 	glBindTexture(GL_TEXTURE_CUBE_MAP, Id);
 	return !DriverHasErrors();
@@ -3850,6 +3946,12 @@ const bool BFW::Graphics::CubeTextureSDR::FilteringType(const uint8_t _Filtering
 
 const bool BFW::Graphics::CubeTextureSDR::Bind() const
 {
+	if (!Id)
+	{
+		Unbind();
+		return false;
+	}
+
 	DriverClearErrors();
 	Driver->BindCubeTextureSDR(Id);
 	return !DriverHasErrors();
@@ -3914,11 +4016,11 @@ BFW::Graphics::CubeTextureHDR::~CubeTextureHDR()
 
 const bool BFW::Graphics::CubeTextureHDR::Create(const size_t _Width, const size_t _Height, const size_t _ChannelsCount, const uint8_t _FilteringType, const uint8_t _MipFilteringType)
 {
-	static thread_local const Vector<uint32_t> _Formats = { GL_RED, GL_RG, GL_RGB, GL_RGBA };
-	static thread_local const Vector<uint32_t> _FilteringTypes[] = { { GL_NEAREST_MIPMAP_NEAREST, GL_LINEAR_MIPMAP_NEAREST },{ GL_NEAREST_MIPMAP_LINEAR, GL_LINEAR_MIPMAP_LINEAR } };
-	static thread_local const Vector<uint32_t> _MagFilteringTypes = { GL_NEAREST, GL_LINEAR };
-	static thread_local const Vector<uint32_t> _WrappingTypes = { GL_CLAMP_TO_BORDER, GL_CLAMP_TO_EDGE, GL_REPEAT, GL_MIRRORED_REPEAT };
-	static thread_local const Vector<uint32_t> _Faces = { GL_TEXTURE_CUBE_MAP_POSITIVE_X, GL_TEXTURE_CUBE_MAP_NEGATIVE_X, GL_TEXTURE_CUBE_MAP_POSITIVE_Y, GL_TEXTURE_CUBE_MAP_NEGATIVE_Y, GL_TEXTURE_CUBE_MAP_POSITIVE_Z, GL_TEXTURE_CUBE_MAP_NEGATIVE_Z };
+	static const Vector<uint32_t> _Formats = { GL_RED, GL_RG, GL_RGB, GL_RGBA };
+	static const Vector<uint32_t> _FilteringTypes[] = { { GL_NEAREST_MIPMAP_NEAREST, GL_LINEAR_MIPMAP_NEAREST },{ GL_NEAREST_MIPMAP_LINEAR, GL_LINEAR_MIPMAP_LINEAR } };
+	static const Vector<uint32_t> _MagFilteringTypes = { GL_NEAREST, GL_LINEAR };
+	static const Vector<uint32_t> _WrappingTypes = { GL_CLAMP_TO_BORDER, GL_CLAMP_TO_EDGE, GL_REPEAT, GL_MIRRORED_REPEAT };
+	static const Vector<uint32_t> _Faces = { GL_TEXTURE_CUBE_MAP_POSITIVE_X, GL_TEXTURE_CUBE_MAP_NEGATIVE_X, GL_TEXTURE_CUBE_MAP_POSITIVE_Y, GL_TEXTURE_CUBE_MAP_NEGATIVE_Y, GL_TEXTURE_CUBE_MAP_POSITIVE_Z, GL_TEXTURE_CUBE_MAP_NEGATIVE_Z };
 
 	Destroy();
 
@@ -4025,10 +4127,10 @@ const bool BFW::Graphics::CubeTextureHDR::Create(const size_t _Width, const size
 
 const bool BFW::Graphics::CubeTextureHDR::CreateDepth(const size_t _Width, const size_t _Height, const uint8_t _FilteringType, const uint8_t _MipFilteringType)
 {
-	static thread_local const Vector<uint32_t> _FilteringTypes[] = { { GL_NEAREST_MIPMAP_NEAREST, GL_LINEAR_MIPMAP_NEAREST },{ GL_NEAREST_MIPMAP_LINEAR, GL_LINEAR_MIPMAP_LINEAR } };
-	static thread_local const Vector<uint32_t> _MagFilteringTypes = { GL_NEAREST, GL_LINEAR };
-	static thread_local const Vector<uint32_t> _WrappingTypes = { GL_CLAMP_TO_BORDER, GL_CLAMP_TO_EDGE, GL_REPEAT, GL_MIRRORED_REPEAT };
-	static thread_local const Vector<uint32_t> _Faces = { GL_TEXTURE_CUBE_MAP_POSITIVE_X, GL_TEXTURE_CUBE_MAP_NEGATIVE_X, GL_TEXTURE_CUBE_MAP_POSITIVE_Y, GL_TEXTURE_CUBE_MAP_NEGATIVE_Y, GL_TEXTURE_CUBE_MAP_POSITIVE_Z, GL_TEXTURE_CUBE_MAP_NEGATIVE_Z };
+	static const Vector<uint32_t> _FilteringTypes[] = { { GL_NEAREST_MIPMAP_NEAREST, GL_LINEAR_MIPMAP_NEAREST },{ GL_NEAREST_MIPMAP_LINEAR, GL_LINEAR_MIPMAP_LINEAR } };
+	static const Vector<uint32_t> _MagFilteringTypes = { GL_NEAREST, GL_LINEAR };
+	static const Vector<uint32_t> _WrappingTypes = { GL_CLAMP_TO_BORDER, GL_CLAMP_TO_EDGE, GL_REPEAT, GL_MIRRORED_REPEAT };
+	static const Vector<uint32_t> _Faces = { GL_TEXTURE_CUBE_MAP_POSITIVE_X, GL_TEXTURE_CUBE_MAP_NEGATIVE_X, GL_TEXTURE_CUBE_MAP_POSITIVE_Y, GL_TEXTURE_CUBE_MAP_NEGATIVE_Y, GL_TEXTURE_CUBE_MAP_POSITIVE_Z, GL_TEXTURE_CUBE_MAP_NEGATIVE_Z };
 
 	Destroy();
 
@@ -4155,8 +4257,8 @@ void BFW::Graphics::CubeTextureHDR::Destroy()
 
 const bool BFW::Graphics::CubeTextureHDR::Data(const size_t _Face, const size_t _Level, const size_t _Width, const size_t _Height, const size_t _ChannelsCount, const float* _Data)
 {
-	static thread_local const Vector<uint32_t> _Formats = { GL_RED, GL_RG, GL_RGB, GL_RGBA };
-	static thread_local const Vector<uint32_t> _Faces = { GL_TEXTURE_CUBE_MAP_POSITIVE_X, GL_TEXTURE_CUBE_MAP_NEGATIVE_X, GL_TEXTURE_CUBE_MAP_POSITIVE_Y, GL_TEXTURE_CUBE_MAP_NEGATIVE_Y, GL_TEXTURE_CUBE_MAP_POSITIVE_Z, GL_TEXTURE_CUBE_MAP_NEGATIVE_Z };
+	static const Vector<uint32_t> _Formats = { GL_RED, GL_RG, GL_RGB, GL_RGBA };
+	static const Vector<uint32_t> _Faces = { GL_TEXTURE_CUBE_MAP_POSITIVE_X, GL_TEXTURE_CUBE_MAP_NEGATIVE_X, GL_TEXTURE_CUBE_MAP_POSITIVE_Y, GL_TEXTURE_CUBE_MAP_NEGATIVE_Y, GL_TEXTURE_CUBE_MAP_POSITIVE_Z, GL_TEXTURE_CUBE_MAP_NEGATIVE_Z };
 
 	if (!Id || _Face > Rasterizer::_BackCubeMapFace || !_Width || !_Height || !_ChannelsCount || _ChannelsCount > 4 || !_Data)
 	{
@@ -4175,7 +4277,7 @@ const bool BFW::Graphics::CubeTextureHDR::Data(const size_t _Face, const size_t 
 
 const bool BFW::Graphics::CubeTextureHDR::DataDepth(const size_t _Face, const size_t _Level, const size_t _Width, const size_t _Height, const float* _Data)
 {
-	static thread_local const Vector<uint32_t> _Faces = { GL_TEXTURE_CUBE_MAP_POSITIVE_X, GL_TEXTURE_CUBE_MAP_NEGATIVE_X, GL_TEXTURE_CUBE_MAP_POSITIVE_Y, GL_TEXTURE_CUBE_MAP_NEGATIVE_Y, GL_TEXTURE_CUBE_MAP_POSITIVE_Z, GL_TEXTURE_CUBE_MAP_NEGATIVE_Z };
+	static const Vector<uint32_t> _Faces = { GL_TEXTURE_CUBE_MAP_POSITIVE_X, GL_TEXTURE_CUBE_MAP_NEGATIVE_X, GL_TEXTURE_CUBE_MAP_POSITIVE_Y, GL_TEXTURE_CUBE_MAP_NEGATIVE_Y, GL_TEXTURE_CUBE_MAP_POSITIVE_Z, GL_TEXTURE_CUBE_MAP_NEGATIVE_Z };
 
 	if (!Id || _Face > Rasterizer::_BackCubeMapFace || !_Width || !_Height || !_Data)
 	{
@@ -4194,8 +4296,8 @@ const bool BFW::Graphics::CubeTextureHDR::DataDepth(const size_t _Face, const si
 
 const bool BFW::Graphics::CubeTextureHDR::FilteringType(const uint8_t _FilteringType, const uint8_t _MipFilteringType)
 {
-	static thread_local const Vector<uint32_t> _FilteringTypes[] = { { GL_NEAREST_MIPMAP_NEAREST, GL_LINEAR_MIPMAP_NEAREST },{ GL_NEAREST_MIPMAP_LINEAR, GL_LINEAR_MIPMAP_LINEAR } };
-	static thread_local const Vector<uint32_t> _MagFilteringTypes = { GL_NEAREST, GL_LINEAR };
+	static const Vector<uint32_t> _FilteringTypes[] = { { GL_NEAREST_MIPMAP_NEAREST, GL_LINEAR_MIPMAP_NEAREST },{ GL_NEAREST_MIPMAP_LINEAR, GL_LINEAR_MIPMAP_LINEAR } };
+	static const Vector<uint32_t> _MagFilteringTypes = { GL_NEAREST, GL_LINEAR };
 
 	if (!Id || _FilteringType > Rasterizer::_LinearFilteringType || _MipFilteringType > Rasterizer::_LinearFilteringType)
 	{
@@ -4221,6 +4323,12 @@ const bool BFW::Graphics::CubeTextureHDR::FilteringType(const uint8_t _Filtering
 
 const bool BFW::Graphics::CubeTextureHDR::Bind() const
 {
+	if (!Id)
+	{
+		Unbind();
+		return false;
+	}
+
 	DriverClearErrors();
 	glBindTexture(GL_TEXTURE_CUBE_MAP, Id);
 	return !DriverHasErrors();
@@ -4467,6 +4575,12 @@ const bool BFW::Graphics::CubeTextureHDR::FilteringType(const uint8_t _Filtering
 
 const bool BFW::Graphics::CubeTextureHDR::Bind() const
 {
+	if (!Id)
+	{
+		Unbind();
+		return false;
+	}
+
 	DriverClearErrors();
 	Driver->BindCubeTextureHDR(Id);
 	return !DriverHasErrors();
@@ -4602,7 +4716,7 @@ const bool BFW::Graphics::FrameBuffer::AttachColorHDR(const TextureHDR& _Texture
 
 const bool BFW::Graphics::FrameBuffer::AttachColorCubeSDR(const CubeTextureSDR& _Texture, const size_t _Face, const size_t _Level)
 {
-	static thread_local const Vector<uint32_t> _Faces = { GL_TEXTURE_CUBE_MAP_POSITIVE_X, GL_TEXTURE_CUBE_MAP_NEGATIVE_X, GL_TEXTURE_CUBE_MAP_POSITIVE_Y, GL_TEXTURE_CUBE_MAP_NEGATIVE_Y, GL_TEXTURE_CUBE_MAP_POSITIVE_Z, GL_TEXTURE_CUBE_MAP_NEGATIVE_Z };
+	static const Vector<uint32_t> _Faces = { GL_TEXTURE_CUBE_MAP_POSITIVE_X, GL_TEXTURE_CUBE_MAP_NEGATIVE_X, GL_TEXTURE_CUBE_MAP_POSITIVE_Y, GL_TEXTURE_CUBE_MAP_NEGATIVE_Y, GL_TEXTURE_CUBE_MAP_POSITIVE_Z, GL_TEXTURE_CUBE_MAP_NEGATIVE_Z };
 
 	if (!Id || !_Texture.Id || _Face > Rasterizer::_BackCubeMapFace)
 	{
@@ -4621,7 +4735,7 @@ const bool BFW::Graphics::FrameBuffer::AttachColorCubeSDR(const CubeTextureSDR& 
 
 const bool BFW::Graphics::FrameBuffer::AttachColorCubeHDR(const CubeTextureHDR& _Texture, const size_t _Face, const size_t _Level)
 {
-	static thread_local const Vector<uint32_t> _Faces = { GL_TEXTURE_CUBE_MAP_POSITIVE_X, GL_TEXTURE_CUBE_MAP_NEGATIVE_X, GL_TEXTURE_CUBE_MAP_POSITIVE_Y, GL_TEXTURE_CUBE_MAP_NEGATIVE_Y, GL_TEXTURE_CUBE_MAP_POSITIVE_Z, GL_TEXTURE_CUBE_MAP_NEGATIVE_Z };
+	static const Vector<uint32_t> _Faces = { GL_TEXTURE_CUBE_MAP_POSITIVE_X, GL_TEXTURE_CUBE_MAP_NEGATIVE_X, GL_TEXTURE_CUBE_MAP_POSITIVE_Y, GL_TEXTURE_CUBE_MAP_NEGATIVE_Y, GL_TEXTURE_CUBE_MAP_POSITIVE_Z, GL_TEXTURE_CUBE_MAP_NEGATIVE_Z };
 
 	if (!Id || !_Texture.Id || _Face > Rasterizer::_BackCubeMapFace)
 	{
@@ -4698,7 +4812,7 @@ const bool BFW::Graphics::FrameBuffer::IsValid()
 
 const bool BFW::Graphics::FrameBuffer::ReadSDR(const intptr_t _PositionX, const intptr_t _PositionY, const size_t _Width, const size_t _Height, const size_t _ChannelsCount, uint8_t* _Data)
 {
-	static thread_local const Vector<uint32_t> _Formats = { GL_RED, GL_RG, GL_RGB, GL_RGBA };
+	static const Vector<uint32_t> _Formats = { GL_RED, GL_RG, GL_RGB, GL_RGBA };
 
 	if (!_Width || !_Height || !_ChannelsCount || _ChannelsCount > 4 || !_Data)
 	{
@@ -4724,7 +4838,7 @@ const bool BFW::Graphics::FrameBuffer::ReadSDR(const intptr_t _PositionX, const 
 
 const bool BFW::Graphics::FrameBuffer::ReadHDR(const intptr_t _PositionX, const intptr_t _PositionY, const size_t _Width, const size_t _Height, const size_t _ChannelsCount, float* _Data)
 {
-	static thread_local const Vector<uint32_t> _Formats = { GL_RED, GL_RG, GL_RGB, GL_RGBA };
+	static const Vector<uint32_t> _Formats = { GL_RED, GL_RG, GL_RGB, GL_RGBA };
 
 	if (!_Width || !_Height || !_ChannelsCount || _ChannelsCount > 4 || !_Data)
 	{
@@ -4774,6 +4888,12 @@ const bool BFW::Graphics::FrameBuffer::ReadDepth(const intptr_t _PositionX, cons
 
 const bool BFW::Graphics::FrameBuffer::Bind() const
 {
+	if (!Id)
+	{
+		Unbind();
+		return false;
+	}
+
 	DriverClearErrors();
 	glBindFramebuffer(GL_FRAMEBUFFER, Id);
 	return !DriverHasErrors();
@@ -5043,6 +5163,12 @@ const bool BFW::Graphics::FrameBuffer::ReadDepth(const intptr_t _PositionX, cons
 
 const bool BFW::Graphics::FrameBuffer::Bind() const
 {
+	if (!Id)
+	{
+		Unbind();
+		return false;
+	}
+
 	DriverClearErrors();
 	Driver->BindFrameBuffer(Id);
 	return !DriverHasErrors();
@@ -5074,6 +5200,1093 @@ void BFW::Graphics::FrameBuffer::Unbind()
 	DriverClearErrors();
 	Driver->BindFrameBuffer(0);
 	DriverClearErrors();
+}
+
+#endif
+
+
+
+#if defined BFW_WINDOWS_PLATFORM || defined BFW_LINUX_PLATFORM
+
+#ifdef BFW_WINDOWS_PLATFORM
+
+BFW::Graphics::Context::Context() : Handle(NULL), Wnd(NULL)
+{
+
+}
+
+BFW::Graphics::Context::Context(Context&& _Other) noexcept : Handle(_Other.Handle), Wnd(_Other.Wnd)
+{
+	_Other.Handle = NULL;
+	_Other.Wnd = NULL;
+}
+
+#endif
+
+#ifdef BFW_LINUX_PLATFORM
+
+BFW::Graphics::Context::Context() : Handle(nullptr), Disp(nullptr), Wnd(None)
+{
+
+}
+
+BFW::Graphics::Context::Context(Context&& _Other) noexcept : Handle(_Other.Handle), Disp(_Other.Disp), Wnd(_Other.Wnd)
+{
+	_Other.Handle = nullptr;
+	_Other.Disp = nullptr;
+	_Other.Wnd = None;
+}
+
+#endif
+
+BFW::Graphics::Context::~Context()
+{
+	Destroy();
+}
+
+#ifdef BFW_WINDOWS_PLATFORM
+
+const bool BFW::Graphics::Context::Create(const HWND _Wnd, const Context* _SharedContext)
+{
+	Destroy();
+
+	if (!_Wnd)
+	{
+		return false;
+	}
+
+	HDC _WndDC = GetDC(_Wnd);
+
+	if (!_WndDC)
+	{
+		return false;
+	}
+
+	int32_t _PixelDescriptionVec[] =
+	{
+		WGL_DRAW_TO_WINDOW_ARB, GL_TRUE,
+		WGL_SUPPORT_OPENGL_ARB, GL_TRUE,
+		WGL_DOUBLE_BUFFER_ARB, GL_TRUE,
+		WGL_ACCELERATION_ARB, WGL_FULL_ACCELERATION_ARB,
+		WGL_PIXEL_TYPE_ARB, WGL_TYPE_RGBA_ARB,
+		WGL_COLOR_BITS_ARB, 32,
+		WGL_DEPTH_BITS_ARB, 32,
+		WGL_STENCIL_BITS_ARB, 0,
+		0
+	};
+
+	int32_t _PixelFormat = 0;
+	uint32_t _FormatCount = 0;
+
+	if (!wglChoosePixelFormatARB(_WndDC, _PixelDescriptionVec, nullptr, 1, &_PixelFormat, &_FormatCount) || _FormatCount == 0)
+	{
+		ReleaseDC(_Wnd, _WndDC);
+		return false;
+	}
+
+	PIXELFORMATDESCRIPTOR _PFD = { 0 };
+
+	if (!DescribePixelFormat(_WndDC, _PixelFormat, sizeof(PIXELFORMATDESCRIPTOR), &_PFD))
+	{
+		ReleaseDC(_Wnd, _WndDC);
+		return false;
+	}
+
+	if (!SetPixelFormat(_WndDC, _PixelFormat, &_PFD))
+	{
+		ReleaseDC(_Wnd, _WndDC);
+		return false;
+	}
+
+	int32_t _AttribList[] =
+	{
+		WGL_CONTEXT_MAJOR_VERSION_ARB, 3,
+		WGL_CONTEXT_MINOR_VERSION_ARB, 3,
+		WGL_CONTEXT_PROFILE_MASK_ARB, WGL_CONTEXT_CORE_PROFILE_BIT_ARB,
+#ifdef BFW_DEBUG
+		WGL_CONTEXT_FLAGS_ARB, WGL_CONTEXT_DEBUG_BIT_ARB,
+#endif
+		0
+	};
+
+	if (_SharedContext)
+	{
+		Handle = wglCreateContextAttribsARB(_WndDC, _SharedContext->Handle, _AttribList);
+	}
+	else
+	{
+		Handle = wglCreateContextAttribsARB(_WndDC, NULL, _AttribList);
+	}
+
+	ReleaseDC(_Wnd, _WndDC);
+
+	if (!Handle)
+	{
+		return false;
+	}
+
+	Wnd = _Wnd;
+
+	if (!Bind())
+	{
+		Destroy();
+		return false;
+	}
+
+	DriverClearErrors();
+	glEnable(GL_TEXTURE_CUBE_MAP_SEAMLESS);
+	DriverClearErrors();
+
+	return true;
+}
+
+#endif
+
+#ifdef BFW_LINUX_PLATFORM
+
+const bool BFW::Graphics::Context::Create(Display* _Disp, Window _Wnd, const Context* _SharedContext)
+{
+	Destroy();
+
+	if (!_Disp || !_Wnd)
+	{
+		return false;
+	}
+
+	int32_t _FBConfigAttribs[] =
+	{
+		GLX_X_RENDERABLE, true,
+		GLX_DRAWABLE_TYPE, GLX_WINDOW_BIT,
+		GLX_DOUBLEBUFFER, true,
+		GLX_RENDER_TYPE, GLX_RGBA_BIT,
+		GLX_RED_SIZE, 8,
+		GLX_GREEN_SIZE, 8,
+		GLX_BLUE_SIZE, 8,
+		GLX_ALPHA_SIZE, 8,
+		GLX_DEPTH_SIZE, 24,
+		0
+	};
+
+	int32_t _FBConfigCount = 0;
+
+	GLXFBConfig* _FBConfigs = glXChooseFBConfig(_Disp, DefaultScreen(_Disp), _FBConfigAttribs, &_FBConfigCount);
+
+	if (!_FBConfigs)
+	{
+		return false;
+	}
+
+	if (_FBConfigCount == 0)
+	{
+		XFree(_FBConfigs);
+		return false;
+	}
+
+	GLXFBConfig _FBConfig = _FBConfigs[0];
+
+	XFree(_FBConfigs);
+
+	int32_t _AttribList[] =
+	{
+		GLX_CONTEXT_MAJOR_VERSION_ARB, 3,
+		GLX_CONTEXT_MINOR_VERSION_ARB, 3,
+		GLX_CONTEXT_PROFILE_MASK_ARB, GLX_CONTEXT_CORE_PROFILE_BIT_ARB,
+#ifdef BFW_DEBUG
+		GLX_CONTEXT_FLAGS_ARB, GLX_CONTEXT_DEBUG_BIT_ARB,
+#endif
+		0
+	};
+
+	if (_SharedContext)
+	{
+		Handle = glXCreateContextAttribsARB(_Disp, _FBConfig, _SharedContext->Handle, true, _AttribList);
+	}
+	else
+	{
+		Handle = glXCreateContextAttribsARB(_Disp, _FBConfig, nullptr, true, _AttribList);
+	}
+
+	if (!Handle)
+	{
+		return false;
+	}
+
+	Disp = _Disp;
+	Wnd = _Wnd;
+
+	if (!Bind())
+	{
+		Destroy();
+		return false;
+	}
+
+	DriverClearErrors();
+	glEnable(GL_TEXTURE_CUBE_MAP_SEAMLESS);
+	DriverClearErrors();
+
+	return true;
+}
+
+#endif
+
+#ifdef BFW_WINDOWS_PLATFORM
+
+void BFW::Graphics::Context::Destroy()
+{
+	if (!Handle)
+	{
+		return;
+	}
+
+	if (wglGetCurrentContext() == Handle)
+	{
+		Unbind();
+	}
+
+	wglDeleteContext(Handle);
+	Handle = NULL;
+	Wnd = NULL;
+}
+
+#endif
+
+#ifdef BFW_LINUX_PLATFORM
+
+void BFW::Graphics::Context::Destroy()
+{
+	if (!Handle)
+	{
+		return;
+	}
+
+	if (glXGetCurrentContext() == Handle)
+	{
+		Unbind();
+	}
+
+	glXDestroyContext(Disp, Handle);
+	Handle = nullptr;
+	Disp = nullptr;
+	Wnd = None;
+}
+
+#endif
+
+const bool BFW::Graphics::Context::Clear()
+{
+	if (!Bind())
+	{
+		return false;
+	}
+
+	DriverClearErrors();
+	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+	return !DriverHasErrors();
+}
+
+const bool BFW::Graphics::Context::ClearColor()
+{
+	if (!Bind())
+	{
+		return false;
+	}
+
+	DriverClearErrors();
+	glClear(GL_COLOR_BUFFER_BIT);
+	return !DriverHasErrors();
+}
+
+const bool BFW::Graphics::Context::ClearDepth()
+{
+	if (!Bind())
+	{
+		return false;
+	}
+
+	DriverClearErrors();
+	glClear(GL_DEPTH_BUFFER_BIT);
+	return !DriverHasErrors();
+}
+
+const bool BFW::Graphics::Context::DrawArrays(const uint8_t _ShapeType, const uint32_t _First, const size_t _Count, const size_t _InstanceCount)
+{
+	static const Vector<uint32_t> _ShapeTypes = { GL_POINTS, GL_LINES, GL_LINE_STRIP, GL_LINE_LOOP, GL_TRIANGLES, GL_TRIANGLE_STRIP, GL_TRIANGLE_FAN };
+
+	if (_ShapeType > Rasterizer::_TriangleFanShapeType)
+	{
+		return false;
+	}
+
+	if (!Bind())
+	{
+		return false;
+	}
+
+	DriverClearErrors();
+	glDrawArraysInstanced(_ShapeTypes[_ShapeType], _First, (int32_t)(_Count), (int32_t)(_InstanceCount));
+	return !DriverHasErrors();
+}
+
+const bool BFW::Graphics::Context::DrawElements(const uint8_t _ShapeType, const size_t _Count, const void* _Indices, const size_t _InstanceCount)
+{
+	static const Vector<uint32_t> _ShapeTypes = { GL_POINTS, GL_LINES, GL_LINE_STRIP, GL_LINE_LOOP, GL_TRIANGLES, GL_TRIANGLE_STRIP, GL_TRIANGLE_FAN };
+
+	if (_ShapeType > Rasterizer::_TriangleFanShapeType)
+	{
+		return false;
+	}
+
+	if (!Bind())
+	{
+		return false;
+	}
+
+	DriverClearErrors();
+	glDrawElementsInstanced(_ShapeTypes[_ShapeType], (int32_t)(_Count), GL_UNSIGNED_INT, _Indices, (int32_t)(_InstanceCount));
+	return !DriverHasErrors();
+}
+
+const bool BFW::Graphics::Context::SetClearColorValue(const float _XVal, const float _YVal, const float _ZVal, const float _WVal)
+{
+	if (!Bind())
+	{
+		return false;
+	}
+
+	DriverClearErrors();
+	glClearColor(_XVal, _YVal, _ZVal, _WVal);
+	return !DriverHasErrors();
+}
+
+const bool BFW::Graphics::Context::SetClearDepthValue(const float _ClearDepthValue)
+{
+	if (!Bind())
+	{
+		return false;
+	}
+
+	DriverClearErrors();
+	glClearDepth(_ClearDepthValue);
+	return !DriverHasErrors();
+}
+
+const bool BFW::Graphics::Context::SetViewPort(const intptr_t _ViewPortX, const intptr_t _ViewPortY, const size_t _ViewPortWidth, const size_t _ViewPortHeight)
+{
+	if (!Bind())
+	{
+		return false;
+	}
+
+	DriverClearErrors();
+	glViewport((int32_t)(_ViewPortX), (int32_t)(_ViewPortY), (uint32_t)(_ViewPortWidth), (uint32_t)(_ViewPortHeight));
+	return !DriverHasErrors();
+}
+
+const bool BFW::Graphics::Context::SetCullingType(const uint8_t _CullingType)
+{
+	if (_CullingType > Rasterizer::_CounterClockWiseCullingType)
+	{
+		return false;
+	}
+
+	if (!Bind())
+	{
+		return false;
+	}
+
+	DriverClearErrors();
+
+	switch (_CullingType)
+	{
+	case Rasterizer::_ClockWiseCullingType:
+	{
+		glEnable(GL_CULL_FACE);
+
+		if (DriverHasErrors())
+		{
+			return false;
+		}
+
+		DriverClearErrors();
+
+		glFrontFace(GL_CCW);
+
+		if (DriverHasErrors())
+		{
+			return false;
+		}
+
+		DriverClearErrors();
+
+		glCullFace(GL_BACK);
+
+		break;
+	}
+	case Rasterizer::_CounterClockWiseCullingType:
+	{
+		glEnable(GL_CULL_FACE);
+
+		if (DriverHasErrors())
+		{
+			return false;
+		}
+
+		DriverClearErrors();
+
+		glFrontFace(GL_CCW);
+
+		if (DriverHasErrors())
+		{
+			return false;
+		}
+
+		DriverClearErrors();
+
+		glCullFace(GL_FRONT);
+
+		break;
+	}
+	default:
+	{
+		glDisable(GL_CULL_FACE);
+		break;
+	}
+	}
+
+	return !DriverHasErrors();
+}
+
+const bool BFW::Graphics::Context::SetDepthTestingType(const uint8_t _DepthTestingType)
+{
+	if (_DepthTestingType > Rasterizer::_HigherOrEqualDepthTestingType)
+	{
+		return false;
+	}
+
+	if (!Bind())
+	{
+		return false;
+	}
+
+	DriverClearErrors();
+
+	switch (_DepthTestingType)
+	{
+	case Rasterizer::_LowerDepthTestingType:
+	{
+		glEnable(GL_DEPTH_TEST);
+
+		if (DriverHasErrors())
+		{
+			return false;
+		}
+
+		DriverClearErrors();
+
+		glDepthFunc(GL_LESS);
+
+		break;
+	}
+	case Rasterizer::_LowerOrEqualDepthTestingType:
+	{
+		glEnable(GL_DEPTH_TEST);
+
+		if (DriverHasErrors())
+		{
+			return false;
+		}
+
+		DriverClearErrors();
+
+		glDepthFunc(GL_LEQUAL);
+
+		break;
+	}
+	case Rasterizer::_HigherDepthTestingType:
+	{
+		glEnable(GL_DEPTH_TEST);
+
+		if (DriverHasErrors())
+		{
+			return false;
+		}
+
+		DriverClearErrors();
+
+		glDepthFunc(GL_GREATER);
+
+		break;
+	}
+	case Rasterizer::_HigherOrEqualDepthTestingType:
+	{
+		glEnable(GL_DEPTH_TEST);
+
+		if (DriverHasErrors())
+		{
+			return false;
+		}
+
+		DriverClearErrors();
+
+		glDepthFunc(GL_GEQUAL);
+
+		break;
+	}
+	default:
+	{
+		glDisable(GL_DEPTH_TEST);
+		break;
+	}
+	}
+
+	return !DriverHasErrors();
+}
+
+const bool BFW::Graphics::Context::SetBlendingType(const uint8_t _BlendingType)
+{
+	if (_BlendingType > Rasterizer::_AdditiveBlendingType)
+	{
+		return false;
+	}
+
+	if (!Bind())
+	{
+		return false;
+	}
+
+	DriverClearErrors();
+
+	switch (_BlendingType)
+	{
+	case Rasterizer::_AlphaBlendingType:
+	{
+		glEnable(GL_BLEND);
+
+		if (DriverHasErrors())
+		{
+			return false;
+		}
+
+		DriverClearErrors();
+
+		glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+		break;
+	}
+	case Rasterizer::_AdditiveBlendingType:
+	{
+		glEnable(GL_BLEND);
+
+		if (DriverHasErrors())
+		{
+			return false;
+		}
+
+		DriverClearErrors();
+
+		glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+
+		break;
+	}
+	default:
+	{
+		glDisable(GL_BLEND);
+		break;
+	}
+	}
+
+	return !DriverHasErrors();
+}
+
+const bool BFW::Graphics::Context::SetPointSize(const float _PointSize)
+{
+	if (!Bind())
+	{
+		return false;
+	}
+
+	DriverClearErrors();
+	glPointSize(_PointSize);
+	return !DriverHasErrors();
+}
+
+const bool BFW::Graphics::Context::SetLineWidth(const float _LineWidth)
+{
+	if (!Bind())
+	{
+		return false;
+	}
+
+	DriverClearErrors();
+	glLineWidth(_LineWidth);
+	return !DriverHasErrors();
+}
+
+const bool BFW::Graphics::Context::SetUniformBufferBinding(const size_t _Slot, const UniformBuffer& _UniformBufferBinding, const size_t _UniformBufferBindingOffset, const size_t _UniformBufferBindingSize)
+{
+	if (!_UniformBufferBinding.Id)
+	{
+		return false;
+	}
+
+	if (!Bind())
+	{
+		return false;
+	}
+
+	DriverClearErrors();
+	glBindBufferRange(GL_UNIFORM_BUFFER, (uint32_t)(_Slot), _UniformBufferBinding.Id, _UniformBufferBindingOffset, _UniformBufferBindingSize);
+	return !DriverHasErrors();
+}
+
+#ifdef BFW_WINDOWS_PLATFORM
+
+const bool BFW::Graphics::Context::SetVSync(const bool _VSync)
+{
+	if (!Bind())
+	{
+		return false;
+	}
+
+	DriverClearErrors();
+	wglSwapIntervalEXT(_VSync);
+	return !DriverHasErrors();
+}
+
+#endif
+
+#ifdef BFW_LINUX_PLATFORM
+
+const bool BFW::Graphics::Context::SetVSync(const bool _VSync)
+{
+	if (!Bind())
+	{
+		return false;
+	}
+
+	DriverClearErrors();
+	glXSwapIntervalEXT(_VSync);
+	return !DriverHasErrors();
+}
+
+#endif
+
+#ifdef BFW_WINDOWS_PLATFORM
+
+const bool BFW::Graphics::Context::Bind() const
+{
+	if (!Handle)
+	{
+		Unbind();
+		return false;
+	}
+
+	HDC _WndDC = GetDC(Wnd);
+
+	if (!_WndDC)
+	{
+		return false;
+	}
+
+	bool _Result = wglMakeCurrent(_WndDC, Handle);
+	ReleaseDC(Wnd, _WndDC);
+	return _Result;
+}
+
+#endif
+
+#ifdef BFW_LINUX_PLATFORM
+
+const bool BFW::Graphics::Context::Bind() const
+{
+	if (!Handle)
+	{
+		Unbind();
+		return false;
+	}
+
+	return glXMakeCurrent(Disp, Wnd, Handle);
+}
+
+#endif
+
+#ifdef BFW_WINDOWS_PLATFORM
+
+const bool BFW::Graphics::Context::CheckCreated() const
+{
+	return Handle != NULL;
+}
+
+#endif
+
+#ifdef BFW_LINUX_PLATFORM
+
+const bool BFW::Graphics::Context::CheckCreated() const
+{
+	return Handle != nullptr;
+}
+
+#endif
+
+#ifdef BFW_WINDOWS_PLATFORM
+
+BFW::Graphics::Context& BFW::Graphics::Context::operator= (Context&& _Other) noexcept
+{
+	if (this == &_Other)
+	{
+		return *this;
+	}
+
+	Destroy();
+
+	Handle = _Other.Handle;
+	Wnd = _Other.Wnd;
+
+	_Other.Handle = NULL;
+	_Other.Wnd = NULL;
+
+	return *this;
+}
+
+#endif
+
+#ifdef BFW_LINUX_PLATFORM
+
+BFW::Graphics::Context& BFW::Graphics::Context::operator= (Context&& _Other) noexcept
+{
+	if (this == &_Other)
+	{
+		return *this;
+	}
+
+	Destroy();
+
+	Handle = _Other.Handle;
+	Disp = _Other.Disp;
+	Wnd = _Other.Wnd;
+
+	_Other.Handle = nullptr;
+	_Other.Disp = nullptr;
+	_Other.Wnd = None;
+
+	return *this;
+}
+
+#endif
+
+#ifdef BFW_WINDOWS_PLATFORM
+
+void BFW::Graphics::Context::Unbind()
+{
+	wglMakeCurrent(NULL, NULL);
+}
+
+#endif
+
+#ifdef BFW_LINUX_PLATFORM
+
+void BFW::Graphics::Context::Unbind()
+{
+	glXMakeCurrent(nullptr, None, nullptr);
+}
+
+#endif
+
+#endif
+
+#ifdef BFW_ESP32_PLATFORM
+
+BFW::Graphics::Context::Context() : Handle(0)
+{
+
+}
+
+BFW::Graphics::Context::Context(Context&& _Other) noexcept : Handle(_Other.Handle)
+{
+	_Other.Handle = 0;
+}
+
+BFW::Graphics::Context::~Context()
+{
+	Destroy();
+}
+
+const bool BFW::Graphics::Context::Create(const Context* _SharedContext)
+{
+	Destroy();
+
+	if (_SharedContext)
+	{
+		Handle = Driver->GenerateContext(_SharedContext->Handle);
+	}
+	else
+	{
+		Handle = Driver->GenerateContext(0);
+	}
+
+	if (!Handle)
+	{
+		return false;
+	}
+
+	if (!Bind())
+	{
+		Destroy();
+		return false;
+	}
+
+	return true;
+}
+
+void BFW::Graphics::Context::Destroy()
+{
+	if (!Handle)
+	{
+		return;
+	}
+
+	if (Driver->GetBoundContext() == Handle)
+	{
+		Unbind();
+	}
+
+	Driver->DeleteContext(Handle);
+	Handle = 0;
+}
+
+const bool BFW::Graphics::Context::Clear()
+{
+	if (!Bind())
+	{
+		return false;
+	}
+
+	DriverClearErrors();
+	Driver->Clear();
+	return !DriverHasErrors();
+}
+
+const bool BFW::Graphics::Context::ClearColor()
+{
+	if (!Bind())
+	{
+		return false;
+	}
+
+	DriverClearErrors();
+	Driver->ClearColor();
+	return !DriverHasErrors();
+}
+
+const bool BFW::Graphics::Context::ClearDepth()
+{
+	if (!Bind())
+	{
+		return false;
+	}
+
+	DriverClearErrors();
+	Driver->ClearDepth();
+	return !DriverHasErrors();
+}
+
+const bool BFW::Graphics::Context::DrawArrays(const uint8_t _ShapeType, const uint32_t _First, const size_t _Count, const size_t _InstanceCount)
+{
+	if (_ShapeType > Rasterizer::_TriangleFanShapeType)
+	{
+		return false;
+	}
+
+	if (!Bind())
+	{
+		return false;
+	}
+
+	DriverClearErrors();
+	Driver->DrawArrays(_ShapeType, _First, _Count, _InstanceCount);
+	return !DriverHasErrors();
+}
+
+const bool BFW::Graphics::Context::DrawElements(const uint8_t _ShapeType, const size_t _Count, const void* _Indices, const size_t _InstanceCount)
+{
+	if (_ShapeType > Rasterizer::_TriangleFanShapeType)
+	{
+		return false;
+	}
+
+	if (!Bind())
+	{
+		return false;
+	}
+
+	DriverClearErrors();
+	Driver->DrawElements(_ShapeType, _Count, _Indices, _InstanceCount);
+	return !DriverHasErrors();
+}
+
+const bool BFW::Graphics::Context::SetClearColorValue(const float _XVal, const float _YVal, const float _ZVal, const float _WVal)
+{
+	if (!Bind())
+	{
+		return false;
+	}
+
+	DriverClearErrors();
+	Driver->SetClearColorValue(_XVal, _YVal, _ZVal, _WVal);
+	return !DriverHasErrors();
+}
+
+const bool BFW::Graphics::Context::SetClearDepthValue(const float _ClearDepthValue)
+{
+	if (!Bind())
+	{
+		return false;
+	}
+
+	DriverClearErrors();
+	Driver->SetClearDepthValue(_ClearDepthValue);
+	return !DriverHasErrors();
+}
+
+const bool BFW::Graphics::Context::SetViewPort(const intptr_t _ViewPortX, const intptr_t _ViewPortY, const size_t _ViewPortWidth, const size_t _ViewPortHeight)
+{
+	if (!Bind())
+	{
+		return false;
+	}
+
+	DriverClearErrors();
+	Driver->SetViewPort(_ViewPortX, _ViewPortY, _ViewPortWidth, _ViewPortHeight);
+	return !DriverHasErrors();
+}
+
+const bool BFW::Graphics::Context::SetCullingType(const uint8_t _CullingType)
+{
+	if (_CullingType > Rasterizer::_CounterClockWiseCullingType)
+	{
+		return false;
+	}
+
+	if (!Bind())
+	{
+		return false;
+	}
+
+	DriverClearErrors();
+	Driver->SetCullingType(_CullingType);
+	return !DriverHasErrors();
+}
+
+const bool BFW::Graphics::Context::SetDepthTestingType(const uint8_t _DepthTestingType)
+{
+	if (_DepthTestingType > Rasterizer::_HigherOrEqualDepthTestingType)
+	{
+		return false;
+	}
+
+	if (!Bind())
+	{
+		return false;
+	}
+
+	DriverClearErrors();
+	Driver->SetDepthTestingType(_DepthTestingType);
+	return !DriverHasErrors();
+}
+
+const bool BFW::Graphics::Context::SetBlendingType(const uint8_t _BlendingType)
+{
+	if (_BlendingType > Rasterizer::_AdditiveBlendingType)
+	{
+		return false;
+	}
+
+	if (!Bind())
+	{
+		return false;
+	}
+
+	DriverClearErrors();
+	Driver->SetBlendingType(_BlendingType);
+	return !DriverHasErrors();
+}
+
+const bool BFW::Graphics::Context::SetPointSize(const float _PointSize)
+{
+	if (!Bind())
+	{
+		return false;
+	}
+
+	DriverClearErrors();
+	Driver->SetPointSize(_PointSize);
+	return !DriverHasErrors();
+}
+
+const bool BFW::Graphics::Context::SetLineWidth(const float _LineWidth)
+{
+	if (!Bind())
+	{
+		return false;
+	}
+
+	DriverClearErrors();
+	Driver->SetLineWidth(_LineWidth);
+	return !DriverHasErrors();
+}
+
+const bool BFW::Graphics::Context::SetUniformBufferBinding(const size_t _Slot, const UniformBuffer& _UniformBufferBinding, const size_t _UniformBufferBindingOffset, const size_t _UniformBufferBindingSize)
+{
+	if (!Bind())
+	{
+		return false;
+	}
+
+	DriverClearErrors();
+	Driver->SetUniformBufferBinding(_Slot, _UniformBufferBinding.Id, _UniformBufferBindingOffset, _UniformBufferBindingSize);
+	return !DriverHasErrors();
+}
+
+const bool BFW::Graphics::Context::SetVSync(const bool _VSync)
+{
+	return true;
+}
+
+const bool BFW::Graphics::Context::Bind() const
+{
+	if (!Handle)
+	{
+		Unbind();
+		return false;
+	}
+
+	return Driver->BindContext(Handle);
+}
+
+const bool BFW::Graphics::Context::CheckCreated() const
+{
+	return Handle != 0;
+}
+
+BFW::Graphics::Context& BFW::Graphics::Context::operator= (Context&& _Other) noexcept
+{
+	if (this == &_Other)
+	{
+		return *this;
+	}
+
+	Destroy();
+
+	Handle = _Other.Handle;
+
+	_Other.Handle = 0;
+
+	return *this;
+}
+
+void BFW::Graphics::Context::Unbind()
+{
+	Driver->BindContext(0);
 }
 
 #endif
@@ -5254,6 +6467,8 @@ const bool BFW_API BFW::Graphics::Init()
 	BFW_GL_LOAD(glBindFramebuffer);
 	BFW_GL_LOAD(glFramebufferTexture2D);
 	BFW_GL_LOAD(glCheckFramebufferStatus);
+	BFW_GL_LOAD(glDrawArraysInstanced);
+	BFW_GL_LOAD(glDrawElementsInstanced);
 	BFW_GL_LOAD(glBindBufferRange);
 
 	wglMakeCurrent(NULL, NULL);
@@ -5330,6 +6545,8 @@ void BFW_API BFW::Graphics::Stop()
 	glBindFramebuffer = nullptr;
 	glFramebufferTexture2D = nullptr;
 	glCheckFramebufferStatus = nullptr;
+	glDrawArraysInstanced = nullptr;
+	glDrawElementsInstanced = nullptr;
 	glBindBufferRange = nullptr;
 
 	FreeLibrary(Driver);
@@ -5374,7 +6591,7 @@ const bool BFW_API BFW::Graphics::Init()
 		GLX_RGBA,
 		GLX_DOUBLEBUFFER,
 		GLX_DEPTH_SIZE, 24,
-		None
+		0
 	};
 
 	XVisualInfo* _Visual = glXChooseVisual(_Display, _Screen, _Attributes);
@@ -5408,7 +6625,7 @@ const bool BFW_API BFW::Graphics::Init()
 		return false;
 	}
 
-	GLXContext _Context = glXCreateContext(_Display, _Visual, nullptr, True);
+	GLXContext _Context = glXCreateContext(_Display, _Visual, nullptr, true);
 
 	if (!_Context)
 	{
@@ -5497,6 +6714,8 @@ const bool BFW_API BFW::Graphics::Init()
 	BFW_GL_LOAD(glBindFramebuffer);
 	BFW_GL_LOAD(glFramebufferTexture2D);
 	BFW_GL_LOAD(glCheckFramebufferStatus);
+	BFW_GL_LOAD(glDrawArraysInstanced);
+	BFW_GL_LOAD(glDrawElementsInstanced);
 	BFW_GL_LOAD(glBindBufferRange);
 
 	glXMakeCurrent(_Display, None, nullptr);
@@ -5573,6 +6792,8 @@ void BFW_API BFW::Graphics::Stop()
 	glBindFramebuffer = nullptr;
 	glFramebufferTexture2D = nullptr;
 	glCheckFramebufferStatus = nullptr;
+	glDrawArraysInstanced = nullptr;
+	glDrawElementsInstanced = nullptr;
 	glBindBufferRange = nullptr;
 
 	dlclose(Driver);

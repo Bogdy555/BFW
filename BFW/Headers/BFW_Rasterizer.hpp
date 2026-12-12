@@ -835,6 +835,7 @@ namespace BFW
 			const uint64_t GenerateContext(const uint64_t _Parent);
 			void DeleteContext(const uint64_t _GUID);
 			const bool BindContext(const uint64_t _GUID);
+			const uint64_t GetBoundContext();
 			void Clear();
 			void ClearColor();
 			void ClearDepth();

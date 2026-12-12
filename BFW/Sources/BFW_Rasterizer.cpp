@@ -7205,6 +7205,30 @@ const bool BFW::Rasterizer::Driver::BindContext(const uint64_t _GUID)
 	return false;
 }
 
+const uint64_t BFW::Rasterizer::Driver::GetBoundContext()
+{
+	if (!(ContextStorage*)(BoundContext))
+	{
+		return 0;
+	}
+
+	ContextsMutex->lock();
+
+	for (size_t _Index = 0; _Index < ContextsGUIDs.GetSize(); _Index++)
+	{
+		if ((ContextStorage*)(Contexts[BFW_TO_STRING(ContextsGUIDs[_Index]).c_str()]) == (ContextStorage*)(BoundContext))
+		{
+			uint64_t _GUIDValue = ContextsGUIDs[_Index];
+			ContextsMutex->unlock();
+			return _GUIDValue;
+		}
+	}
+
+	ContextsMutex->unlock();
+
+	return 0;
+}
+
 void BFW::Rasterizer::Driver::Clear()
 {
 	if (!(ContextStorage*)(BoundContext))

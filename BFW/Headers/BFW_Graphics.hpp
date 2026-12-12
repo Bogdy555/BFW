@@ -100,6 +100,8 @@ namespace BFW
 
 		private:
 
+			friend Context;
+
 			IdType Id;
 
 		};
@@ -389,7 +391,79 @@ namespace BFW
 
 		};
 
-		class BFW_API Context;
+		class BFW_API Context
+		{
+
+		public:
+
+			Context();
+			Context(const Context& _Other) = delete;
+			Context(Context&& _Other) noexcept;
+			~Context();
+
+#ifdef BFW_WINDOWS_PLATFORM
+
+			const bool Create(const HWND _Wnd, const Context* _SharedContext = nullptr);
+
+#endif
+
+#ifdef BFW_LINUX_PLATFORM
+
+			const bool Create(Display* _Disp, Window _Wnd, const Context* _SharedContext = nullptr);
+
+#endif
+
+#ifdef BFW_ESP32_PLATFORM
+
+			const bool Create(const Context* _SharedContext = nullptr);
+
+#endif
+
+			void Destroy();
+
+			const bool Clear();
+			const bool ClearColor();
+			const bool ClearDepth();
+			const bool DrawArrays(const uint8_t _ShapeType, const uint32_t _First, const size_t _Count, const size_t _InstanceCount);
+			const bool DrawElements(const uint8_t _ShapeType, const size_t _Count, const void* _Indices, const size_t _InstanceCount);
+			const bool SetClearColorValue(const float _XVal, const float _YVal, const float _ZVal, const float _WVal);
+			const bool SetClearDepthValue(const float _ClearDepthValue);
+			const bool SetViewPort(const intptr_t _ViewPortX, const intptr_t _ViewPortY, const size_t _ViewPortWidth, const size_t _ViewPortHeight);
+			const bool SetCullingType(const uint8_t _CullingType);
+			const bool SetDepthTestingType(const uint8_t _DepthTestingType);
+			const bool SetBlendingType(const uint8_t _BlendingType);
+			const bool SetPointSize(const float _PointSize);
+			const bool SetLineWidth(const float _LineWidth);
+			const bool SetUniformBufferBinding(const size_t _Slot, const UniformBuffer& _UniformBufferBinding, const size_t _UniformBufferBindingOffset, const size_t _UniformBufferBindingSize);
+			const bool SetVSync(const bool _VSync);
+
+			const bool Bind() const;
+
+			const bool CheckCreated() const;
+
+			Context& operator= (const Context& _Other) = delete;
+			Context& operator= (Context&& _Other) noexcept;
+
+			static void Unbind();
+
+		private:
+
+			HandleType Handle;
+
+#ifdef BFW_WINDOWS_PLATFORM
+
+			HWND Wnd;
+
+#endif
+
+#ifdef BFW_LINUX_PLATFORM
+
+			Display* Disp;
+			Window Wnd;
+
+#endif
+
+		};
 
 		const bool BFW_API Init();
 		void BFW_API Stop();
