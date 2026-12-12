@@ -22,6 +22,22 @@ static BFW::Rasterizer::Driver* Driver = nullptr;
 
 
 
+#if defined BFW_WINDOWS_PLATFORM || defined BFW_LINUX_PLATFORM
+
+static thread_local BFW::Graphics::IdType BoundVBO = 0;
+static thread_local BFW::Graphics::IdType BoundIBO = 0;
+static thread_local BFW::Graphics::IdType BoundUBO = 0;
+static thread_local BFW::Graphics::IdType BoundVAO = 0;
+static thread_local BFW::Graphics::IdType BoundProgram = 0;
+static thread_local BFW::Graphics::IdType BoundTexture = 0;
+static thread_local BFW::Graphics::IdType BoundCubeTexture = 0;
+static thread_local BFW::Graphics::IdType BoundFBO = 0;
+static thread_local BFW::Graphics::HandleType BoundContext = 0;
+
+#endif
+
+
+
 #ifdef BFW_WINDOWS_PLATFORM
 
 #define GL_CALLING_CONVENTION __stdcall
@@ -395,9 +411,21 @@ const bool BFW::Graphics::VertexBuffer::Bind() const
 		return false;
 	}
 
+	if (Id == BoundVBO)
+	{
+		return true;
+	}
+
 	DriverClearErrors();
 	glBindBuffer(GL_ARRAY_BUFFER, Id);
-	return !DriverHasErrors();
+	bool _Result = !DriverHasErrors();
+
+	if (_Result)
+	{
+		BoundVBO = Id;
+	}
+
+	return _Result;
 }
 
 const bool BFW::Graphics::VertexBuffer::CheckCreated() const
@@ -423,6 +451,7 @@ BFW::Graphics::VertexBuffer& BFW::Graphics::VertexBuffer::operator= (VertexBuffe
 
 void BFW::Graphics::VertexBuffer::Unbind()
 {
+	BoundVBO = 0;
 	DriverClearErrors();
 	glBindBuffer(GL_ARRAY_BUFFER, 0);
 	DriverClearErrors();
@@ -653,9 +682,21 @@ const bool BFW::Graphics::IndexBuffer::Bind() const
 		return false;
 	}
 
+	if (Id == BoundIBO)
+	{
+		return true;
+	}
+
 	DriverClearErrors();
 	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, Id);
-	return !DriverHasErrors();
+	bool _Result = !DriverHasErrors();
+
+	if (_Result)
+	{
+		BoundIBO = Id;
+	}
+
+	return _Result;
 }
 
 const bool BFW::Graphics::IndexBuffer::CheckCreated() const
@@ -681,6 +722,7 @@ BFW::Graphics::IndexBuffer& BFW::Graphics::IndexBuffer::operator= (IndexBuffer&&
 
 void BFW::Graphics::IndexBuffer::Unbind()
 {
+	BoundIBO = 0;
 	DriverClearErrors();
 	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
 	DriverClearErrors();
@@ -911,9 +953,21 @@ const bool BFW::Graphics::UniformBuffer::Bind() const
 		return false;
 	}
 
+	if (Id == BoundUBO)
+	{
+		return true;
+	}
+
 	DriverClearErrors();
 	glBindBuffer(GL_UNIFORM_BUFFER, Id);
-	return !DriverHasErrors();
+	bool _Result = !DriverHasErrors();
+
+	if (_Result)
+	{
+		BoundUBO = Id;
+	}
+
+	return _Result;
 }
 
 const bool BFW::Graphics::UniformBuffer::CheckCreated() const
@@ -939,6 +993,7 @@ BFW::Graphics::UniformBuffer& BFW::Graphics::UniformBuffer::operator= (UniformBu
 
 void BFW::Graphics::UniformBuffer::Unbind()
 {
+	BoundUBO = 0;
 	DriverClearErrors();
 	glBindBuffer(GL_UNIFORM_BUFFER, 0);
 	DriverClearErrors();
@@ -1192,9 +1247,21 @@ const bool BFW::Graphics::VertexArray::Bind() const
 		return false;
 	}
 
+	if (Id == BoundVAO)
+	{
+		return true;
+	}
+
 	DriverClearErrors();
 	glBindVertexArray(Id);
-	return !DriverHasErrors();
+	bool _Result = !DriverHasErrors();
+
+	if (_Result)
+	{
+		BoundVAO = Id;
+	}
+
+	return _Result;
 }
 
 const bool BFW::Graphics::VertexArray::CheckCreated() const
@@ -1220,6 +1287,7 @@ BFW::Graphics::VertexArray& BFW::Graphics::VertexArray::operator= (VertexArray&&
 
 void BFW::Graphics::VertexArray::Unbind()
 {
+	BoundVAO = 0;
 	DriverClearErrors();
 	glBindVertexArray(0);
 	DriverClearErrors();
@@ -1981,9 +2049,21 @@ const bool BFW::Graphics::Program::Bind() const
 		return false;
 	}
 
+	if (Id == BoundProgram)
+	{
+		return true;
+	}
+
 	DriverClearErrors();
 	glUseProgram(Id);
-	return !DriverHasErrors();
+	bool _Result = !DriverHasErrors();
+
+	if (_Result)
+	{
+		BoundProgram = Id;
+	}
+
+	return _Result;
 }
 
 const bool BFW::Graphics::Program::CheckCreated() const
@@ -2010,6 +2090,7 @@ BFW::Graphics::Program& BFW::Graphics::Program::operator= (Program&& _Other) noe
 
 void BFW::Graphics::Program::Unbind()
 {
+	BoundProgram = 0;
 	DriverClearErrors();
 	glUseProgram(0);
 	DriverClearErrors();
@@ -2675,9 +2756,21 @@ const bool BFW::Graphics::TextureSDR::Bind() const
 		return false;
 	}
 
+	if (Id == BoundTexture)
+	{
+		return true;
+	}
+
 	DriverClearErrors();
 	glBindTexture(GL_TEXTURE_2D, Id);
-	return !DriverHasErrors();
+	bool _Result = !DriverHasErrors();
+
+	if (_Result)
+	{
+		BoundTexture = Id;
+	}
+
+	return _Result;
 }
 
 const bool BFW::Graphics::TextureSDR::CheckCreated() const
@@ -2710,6 +2803,7 @@ BFW::Graphics::TextureSDR& BFW::Graphics::TextureSDR::operator= (TextureSDR&& _O
 
 void BFW::Graphics::TextureSDR::Unbind()
 {
+	BoundTexture = 0;
 	DriverClearErrors();
 	glBindTexture(GL_TEXTURE_2D, 0);
 	DriverClearErrors();
@@ -3249,9 +3343,21 @@ const bool BFW::Graphics::TextureHDR::Bind() const
 		return false;
 	}
 
+	if (Id == BoundTexture)
+	{
+		return true;
+	}
+
 	DriverClearErrors();
 	glBindTexture(GL_TEXTURE_2D, Id);
-	return !DriverHasErrors();
+	bool _Result = !DriverHasErrors();
+
+	if (_Result)
+	{
+		BoundTexture = Id;
+	}
+
+	return _Result;
 }
 
 const bool BFW::Graphics::TextureHDR::CheckCreated() const
@@ -3284,6 +3390,7 @@ BFW::Graphics::TextureHDR& BFW::Graphics::TextureHDR::operator= (TextureHDR&& _O
 
 void BFW::Graphics::TextureHDR::Unbind()
 {
+	BoundTexture = 0;
 	DriverClearErrors();
 	glBindTexture(GL_TEXTURE_2D, 0);
 	DriverClearErrors();
@@ -3776,9 +3883,21 @@ const bool BFW::Graphics::CubeTextureSDR::Bind() const
 		return false;
 	}
 
+	if (Id == BoundCubeTexture)
+	{
+		return true;
+	}
+
 	DriverClearErrors();
 	glBindTexture(GL_TEXTURE_CUBE_MAP, Id);
-	return !DriverHasErrors();
+	bool _Result = !DriverHasErrors();
+
+	if (_Result)
+	{
+		BoundCubeTexture = Id;
+	}
+
+	return _Result;
 }
 
 const bool BFW::Graphics::CubeTextureSDR::CheckCreated() const
@@ -3811,6 +3930,7 @@ BFW::Graphics::CubeTextureSDR& BFW::Graphics::CubeTextureSDR::operator= (CubeTex
 
 void BFW::Graphics::CubeTextureSDR::Unbind()
 {
+	BoundCubeTexture = 0;
 	DriverClearErrors();
 	glBindTexture(GL_TEXTURE_CUBE_MAP, 0);
 	DriverClearErrors();
@@ -4329,9 +4449,21 @@ const bool BFW::Graphics::CubeTextureHDR::Bind() const
 		return false;
 	}
 
+	if (Id == BoundCubeTexture)
+	{
+		return true;
+	}
+
 	DriverClearErrors();
 	glBindTexture(GL_TEXTURE_CUBE_MAP, Id);
-	return !DriverHasErrors();
+	bool _Result = !DriverHasErrors();
+
+	if (_Result)
+	{
+		BoundCubeTexture = Id;
+	}
+
+	return _Result;
 }
 
 const bool BFW::Graphics::CubeTextureHDR::CheckCreated() const
@@ -4364,6 +4496,7 @@ BFW::Graphics::CubeTextureHDR& BFW::Graphics::CubeTextureHDR::operator= (CubeTex
 
 void BFW::Graphics::CubeTextureHDR::Unbind()
 {
+	BoundCubeTexture = 0;
 	DriverClearErrors();
 	glBindTexture(GL_TEXTURE_CUBE_MAP, 0);
 	DriverClearErrors();
@@ -4894,9 +5027,21 @@ const bool BFW::Graphics::FrameBuffer::Bind() const
 		return false;
 	}
 
+	if (Id == BoundFBO)
+	{
+		return true;
+	}
+
 	DriverClearErrors();
 	glBindFramebuffer(GL_FRAMEBUFFER, Id);
-	return !DriverHasErrors();
+	bool _Result = !DriverHasErrors();
+
+	if (_Result)
+	{
+		BoundFBO = Id;
+	}
+
+	return _Result;
 }
 
 const bool BFW::Graphics::FrameBuffer::CheckCreated() const
@@ -4922,6 +5067,7 @@ BFW::Graphics::FrameBuffer& BFW::Graphics::FrameBuffer::operator= (FrameBuffer&&
 
 void BFW::Graphics::FrameBuffer::Unbind()
 {
+	BoundFBO = 0;
 	DriverClearErrors();
 	glBindFramebuffer(GL_FRAMEBUFFER, 0);
 	DriverClearErrors();
@@ -5881,6 +6027,21 @@ const bool BFW::Graphics::Context::Bind() const
 		return false;
 	}
 
+	if (Handle == BoundContext)
+	{
+		return true;
+	}
+
+	BoundVBO = 0;
+	BoundIBO = 0;
+	BoundUBO = 0;
+	BoundVAO = 0;
+	BoundProgram = 0;
+	BoundTexture = 0;
+	BoundCubeTexture = 0;
+	BoundFBO = 0;
+	BoundContext = 0;
+
 	HDC _WndDC = GetDC(Wnd);
 
 	if (!_WndDC)
@@ -5889,7 +6050,14 @@ const bool BFW::Graphics::Context::Bind() const
 	}
 
 	bool _Result = wglMakeCurrent(_WndDC, Handle);
+
 	ReleaseDC(Wnd, _WndDC);
+
+	if (_Result)
+	{
+		BoundContext = Handle;
+	}
+
 	return _Result;
 }
 
@@ -5905,7 +6073,29 @@ const bool BFW::Graphics::Context::Bind() const
 		return false;
 	}
 
-	return glXMakeCurrent(Disp, Wnd, Handle);
+	if (Handle == BoundContext)
+	{
+		return true;
+	}
+
+	BoundVBO = 0;
+	BoundIBO = 0;
+	BoundUBO = 0;
+	BoundVAO = 0;
+	BoundProgram = 0;
+	BoundTexture = 0;
+	BoundCubeTexture = 0;
+	BoundFBO = 0;
+	BoundContext = 0;
+
+	bool _Result = glXMakeCurrent(Disp, Wnd, Handle);
+
+	if (_Result)
+	{
+		BoundContext = Handle;
+	}
+
+	return _Result;
 }
 
 #endif
@@ -5978,6 +6168,15 @@ BFW::Graphics::Context& BFW::Graphics::Context::operator= (Context&& _Other) noe
 
 void BFW::Graphics::Context::Unbind()
 {
+	BoundVBO = 0;
+	BoundIBO = 0;
+	BoundUBO = 0;
+	BoundVAO = 0;
+	BoundProgram = 0;
+	BoundTexture = 0;
+	BoundCubeTexture = 0;
+	BoundFBO = 0;
+	BoundContext = 0;
 	wglMakeCurrent(NULL, NULL);
 }
 
@@ -5987,6 +6186,15 @@ void BFW::Graphics::Context::Unbind()
 
 void BFW::Graphics::Context::Unbind()
 {
+	BoundVBO = 0;
+	BoundIBO = 0;
+	BoundUBO = 0;
+	BoundVAO = 0;
+	BoundProgram = 0;
+	BoundTexture = 0;
+	BoundCubeTexture = 0;
+	BoundFBO = 0;
+	BoundContext = 0;
 	glXMakeCurrent(nullptr, None, nullptr);
 }
 
