@@ -385,7 +385,10 @@ void BFW::Graphics::VertexBuffer::Destroy()
 
 	DriverClearErrors();
 	glDeleteBuffers(1, &Id);
-	DriverClearErrors();
+	if (DriverHasErrors())
+	{
+		BFW_MESSAGE_BOX(0, BFW_STRING_PREFIX("Error!"), BFW_STRING_PREFIX("GPU memory leak detected!"));
+	}
 	Id = 0;
 }
 
@@ -529,7 +532,10 @@ void BFW::Graphics::VertexBuffer::Destroy()
 
 	DriverClearErrors();
 	Driver->DeleteVertexBuffer(Id);
-	DriverClearErrors();
+	if (DriverHasErrors())
+	{
+		BFW_MESSAGE_BOX(0, BFW_STRING_PREFIX("Error!"), BFW_STRING_PREFIX("GPU memory leak detected!"));
+	}
 	Id = 0;
 }
 
@@ -662,7 +668,10 @@ void BFW::Graphics::IndexBuffer::Destroy()
 
 	DriverClearErrors();
 	glDeleteBuffers(1, &Id);
-	DriverClearErrors();
+	if (DriverHasErrors())
+	{
+		BFW_MESSAGE_BOX(0, BFW_STRING_PREFIX("Error!"), BFW_STRING_PREFIX("GPU memory leak detected!"));
+	}
 	Id = 0;
 }
 
@@ -806,7 +815,10 @@ void BFW::Graphics::IndexBuffer::Destroy()
 
 	DriverClearErrors();
 	Driver->DeleteIndexBuffer(Id);
-	DriverClearErrors();
+	if (DriverHasErrors())
+	{
+		BFW_MESSAGE_BOX(0, BFW_STRING_PREFIX("Error!"), BFW_STRING_PREFIX("GPU memory leak detected!"));
+	}
 	Id = 0;
 }
 
@@ -939,7 +951,10 @@ void BFW::Graphics::UniformBuffer::Destroy()
 
 	DriverClearErrors();
 	glDeleteBuffers(1, &Id);
-	DriverClearErrors();
+	if (DriverHasErrors())
+	{
+		BFW_MESSAGE_BOX(0, BFW_STRING_PREFIX("Error!"), BFW_STRING_PREFIX("GPU memory leak detected!"));
+	}
 	Id = 0;
 }
 
@@ -1083,7 +1098,10 @@ void BFW::Graphics::UniformBuffer::Destroy()
 
 	DriverClearErrors();
 	Driver->DeleteUniformBuffer(Id);
-	DriverClearErrors();
+	if (DriverHasErrors())
+	{
+		BFW_MESSAGE_BOX(0, BFW_STRING_PREFIX("Error!"), BFW_STRING_PREFIX("GPU memory leak detected!"));
+	}
 	Id = 0;
 }
 
@@ -1203,7 +1221,10 @@ void BFW::Graphics::VertexArray::Destroy()
 
 	DriverClearErrors();
 	glDeleteVertexArrays(1, &Id);
-	DriverClearErrors();
+	if (DriverHasErrors())
+	{
+		BFW_MESSAGE_BOX(0, BFW_STRING_PREFIX("Error!"), BFW_STRING_PREFIX("GPU memory leak detected!"));
+	}
 	Id = 0;
 }
 
@@ -1370,7 +1391,10 @@ void BFW::Graphics::VertexArray::Destroy()
 
 	DriverClearErrors();
 	Driver->DeleteVertexArray(Id);
-	DriverClearErrors();
+	if (DriverHasErrors())
+	{
+		BFW_MESSAGE_BOX(0, BFW_STRING_PREFIX("Error!"), BFW_STRING_PREFIX("GPU memory leak detected!"));
+	}
 	Id = 0;
 }
 
@@ -1679,7 +1703,10 @@ void BFW::Graphics::Program::Destroy()
 
 	DriverClearErrors();
 	glDeleteProgram(Id);
-	DriverClearErrors();
+	if (DriverHasErrors())
+	{
+		BFW_MESSAGE_BOX(0, BFW_STRING_PREFIX("Error!"), BFW_STRING_PREFIX("GPU memory leak detected!"));
+	}
 	Id = 0;
 	UniformLocations = Trie<int32_t, BFW_CHAR_TYPE_A>();
 }
@@ -2248,7 +2275,10 @@ void BFW::Graphics::Program::Destroy()
 
 	DriverClearErrors();
 	Driver->DeleteProgram(Id);
-	DriverClearErrors();
+	if (DriverHasErrors())
+	{
+		BFW_MESSAGE_BOX(0, BFW_STRING_PREFIX("Error!"), BFW_STRING_PREFIX("GPU memory leak detected!"));
+	}
 	Id = 0;
 }
 
@@ -2704,7 +2734,10 @@ void BFW::Graphics::TextureSDR::Destroy()
 	DriverClearErrors();
 	DriverClearErrors();
 	glDeleteTextures(1, &Id);
-	DriverClearErrors();
+	if (DriverHasErrors())
+	{
+		BFW_MESSAGE_BOX(0, BFW_STRING_PREFIX("Error!"), BFW_STRING_PREFIX("GPU memory leak detected!"));
+	}
 	Id = 0;
 	Handle = 0;
 }
@@ -2939,7 +2972,10 @@ void BFW::Graphics::TextureSDR::Destroy()
 	GUID::Release(Handle);
 	DriverClearErrors();
 	Driver->DeleteTextureSDR(Id);
-	DriverClearErrors();
+	if (DriverHasErrors())
+	{
+		BFW_MESSAGE_BOX(0, BFW_STRING_PREFIX("Error!"), BFW_STRING_PREFIX("GPU memory leak detected!"));
+	}
 	Id = 0;
 	Handle = 0;
 }
@@ -3280,7 +3316,10 @@ void BFW::Graphics::TextureHDR::Destroy()
 	DriverClearErrors();
 	DriverClearErrors();
 	glDeleteTextures(1, &Id);
-	DriverClearErrors();
+	if (DriverHasErrors())
+	{
+		BFW_MESSAGE_BOX(0, BFW_STRING_PREFIX("Error!"), BFW_STRING_PREFIX("GPU memory leak detected!"));
+	}
 	Id = 0;
 	Handle = 0;
 }
@@ -3596,7 +3635,10 @@ void BFW::Graphics::TextureHDR::Destroy()
 	GUID::Release(Handle);
 	DriverClearErrors();
 	Driver->DeleteTextureHDR(Id);
-	DriverClearErrors();
+	if (DriverHasErrors())
+	{
+		BFW_MESSAGE_BOX(0, BFW_STRING_PREFIX("Error!"), BFW_STRING_PREFIX("GPU memory leak detected!"));
+	}
 	Id = 0;
 	Handle = 0;
 }
@@ -3868,7 +3910,10 @@ void BFW::Graphics::CubeTextureSDR::Destroy()
 	DriverClearErrors();
 	DriverClearErrors();
 	glDeleteTextures(1, &Id);
-	DriverClearErrors();
+	if (DriverHasErrors())
+	{
+		BFW_MESSAGE_BOX(0, BFW_STRING_PREFIX("Error!"), BFW_STRING_PREFIX("GPU memory leak detected!"));
+	}
 	Id = 0;
 	Handle = 0;
 }
@@ -4073,7 +4118,10 @@ void BFW::Graphics::CubeTextureSDR::Destroy()
 	GUID::Release(Handle);
 	DriverClearErrors();
 	Driver->DeleteCubeTextureSDR(Id);
-	DriverClearErrors();
+	if (DriverHasErrors())
+	{
+		BFW_MESSAGE_BOX(0, BFW_STRING_PREFIX("Error!"), BFW_STRING_PREFIX("GPU memory leak detected!"));
+	}
 	Id = 0;
 	Handle = 0;
 }
@@ -4421,7 +4469,10 @@ void BFW::Graphics::CubeTextureHDR::Destroy()
 	DriverClearErrors();
 	DriverClearErrors();
 	glDeleteTextures(1, &Id);
-	DriverClearErrors();
+	if (DriverHasErrors())
+	{
+		BFW_MESSAGE_BOX(0, BFW_STRING_PREFIX("Error!"), BFW_STRING_PREFIX("GPU memory leak detected!"));
+	}
 	Id = 0;
 	Handle = 0;
 }
@@ -4704,7 +4755,10 @@ void BFW::Graphics::CubeTextureHDR::Destroy()
 	GUID::Release(Handle);
 	DriverClearErrors();
 	Driver->DeleteCubeTextureHDR(Id);
-	DriverClearErrors();
+	if (DriverHasErrors())
+	{
+		BFW_MESSAGE_BOX(0, BFW_STRING_PREFIX("Error!"), BFW_STRING_PREFIX("GPU memory leak detected!"));
+	}
 	Id = 0;
 	Handle = 0;
 }
@@ -4866,7 +4920,10 @@ void BFW::Graphics::FrameBuffer::Destroy()
 
 	DriverClearErrors();
 	glDeleteFramebuffers(1, &Id);
-	DriverClearErrors();
+	if (DriverHasErrors())
+	{
+		BFW_MESSAGE_BOX(0, BFW_STRING_PREFIX("Error!"), BFW_STRING_PREFIX("GPU memory leak detected!"));
+	}
 	Id = 0;
 }
 
@@ -5186,7 +5243,10 @@ void BFW::Graphics::FrameBuffer::Destroy()
 
 	DriverClearErrors();
 	Driver->DeleteFrameBuffer(Id);
-	DriverClearErrors();
+	if (DriverHasErrors())
+	{
+		BFW_MESSAGE_BOX(0, BFW_STRING_PREFIX("Error!"), BFW_STRING_PREFIX("GPU memory leak detected!"));
+	}
 	Id = 0;
 }
 
