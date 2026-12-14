@@ -796,24 +796,117 @@ BFW::Assets::LineIndexData& BFW::Assets::LineIndexData::operator= (LineIndexData
 
 
 
-BFW::Assets::Mesh::Mesh() : MaterialName(BFW_STRING_PREFIX("")), TriangleVBO(), TriangleIBO(), LineVBO(), LineIBO()
+BFW::Assets::Mesh::Mesh() : MaterialName(BFW_STRING_PREFIX("")), TriangleVBO(), TriangleIBO(), LineVBO(), LineIBO(), GPUTriangleVBO(), GPUTriangleIBO(), GPULineVBO(), GPULineIBO()
 {
 
 }
 
-BFW::Assets::Mesh::Mesh(const Mesh& _Other) : MaterialName(_Other.MaterialName), TriangleVBO(_Other.TriangleVBO), TriangleIBO(_Other.TriangleIBO), LineVBO(_Other.LineVBO), LineIBO(_Other.LineIBO)
+BFW::Assets::Mesh::Mesh(const Mesh& _Other) : MaterialName(BFW_STRING_PREFIX("")), TriangleVBO(), TriangleIBO(), LineVBO(), LineIBO(), GPUTriangleVBO(), GPUTriangleIBO(), GPULineVBO(), GPULineIBO()
 {
+	if (_Other.GPUTriangleVBO.CheckCreated() && _Other.GPUTriangleIBO.CheckCreated() && _Other.GPULineVBO.CheckCreated() && _Other.GPULineIBO.CheckCreated())
+	{
+		Graphics::VertexArray _TempVAO;
 
+		if (!_TempVAO.Create())
+		{
+			throw nullptr;
+		}
+
+		if (!GPUTriangleVBO.Create(_Other.TriangleVBO.GetSize() * sizeof(TriangleVertexData), _Other.TriangleVBO.GetData()))
+		{
+			_TempVAO.Destroy();
+			throw nullptr;
+		}
+
+		if (!GPUTriangleIBO.Create(_Other.TriangleIBO.GetSize() * sizeof(TriangleIndexData), _Other.TriangleIBO.GetData()))
+		{
+			_TempVAO.Destroy();
+			GPUTriangleVBO.Destroy();
+			throw nullptr;
+		}
+
+		if (!GPULineVBO.Create(_Other.LineVBO.GetSize() * sizeof(LineVertexData), _Other.LineVBO.GetData()))
+		{
+			_TempVAO.Destroy();
+			GPUTriangleVBO.Destroy();
+			GPUTriangleIBO.Destroy();
+			throw nullptr;
+		}
+
+		if (!GPULineIBO.Create(_Other.LineIBO.GetSize() * sizeof(LineIndexData), _Other.LineIBO.GetData()))
+		{
+			_TempVAO.Destroy();
+			GPUTriangleVBO.Destroy();
+			GPUTriangleIBO.Destroy();
+			GPULineVBO.Destroy();
+			throw nullptr;
+		}
+
+		_TempVAO.Destroy();
+	}
+
+	MaterialName = _Other.MaterialName;
+	TriangleVBO = _Other.TriangleVBO;
+	TriangleIBO = _Other.TriangleIBO;
+	LineVBO = _Other.LineVBO;
+	LineIBO = _Other.LineIBO;
 }
 
-BFW::Assets::Mesh::Mesh(Mesh&& _Other) noexcept : MaterialName(_Other.MaterialName), TriangleVBO((Vector<TriangleVertexData>&&)(_Other.TriangleVBO)), TriangleIBO((Vector<TriangleIndexData>&&)(_Other.TriangleIBO)), LineVBO((Vector<LineVertexData>&&)(_Other.LineVBO)), LineIBO((Vector<LineIndexData>&&)(_Other.LineIBO))
+BFW::Assets::Mesh::Mesh(Mesh&& _Other) noexcept : MaterialName(_Other.MaterialName), TriangleVBO((Vector<TriangleVertexData>&&)(_Other.TriangleVBO)), TriangleIBO((Vector<TriangleIndexData>&&)(_Other.TriangleIBO)), LineVBO((Vector<LineVertexData>&&)(_Other.LineVBO)), LineIBO((Vector<LineIndexData>&&)(_Other.LineIBO)), GPUTriangleVBO((Graphics::VertexBuffer&&)(_Other.GPUTriangleVBO)), GPUTriangleIBO((Graphics::IndexBuffer&&)(_Other.GPUTriangleIBO)), GPULineVBO((Graphics::VertexBuffer&&)(_Other.GPULineVBO)), GPULineIBO((Graphics::IndexBuffer&&)(_Other.GPULineIBO))
 {
 	_Other.MaterialName = BFW_STRING_PREFIX("");
 }
 
 BFW::Assets::Mesh::~Mesh()
 {
+	GPUTriangleVBO.Destroy();
+	GPUTriangleIBO.Destroy();
+	GPULineVBO.Destroy();
+	GPULineIBO.Destroy();
+}
 
+const bool BFW::Assets::Mesh::CreateMesh()
+{
+	Graphics::VertexArray _TempVAO;
+
+	if (!_TempVAO.Create())
+	{
+		return false;
+	}
+
+	if (!GPUTriangleVBO.Create(TriangleVBO.GetSize() * sizeof(TriangleVertexData), TriangleVBO.GetData()))
+	{
+		_TempVAO.Destroy();
+		return false;
+	}
+
+	if (!GPUTriangleIBO.Create(TriangleIBO.GetSize() * sizeof(TriangleIndexData), TriangleIBO.GetData()))
+	{
+		_TempVAO.Destroy();
+		GPUTriangleVBO.Destroy();
+		return false;
+	}
+
+	if (!GPULineVBO.Create(LineVBO.GetSize() * sizeof(LineVertexData), LineVBO.GetData()))
+	{
+		_TempVAO.Destroy();
+		GPUTriangleVBO.Destroy();
+		GPUTriangleIBO.Destroy();
+		return false;
+	}
+
+	if (!GPULineIBO.Create(LineIBO.GetSize() * sizeof(LineIndexData), LineIBO.GetData()))
+	{
+		_TempVAO.Destroy();
+		GPUTriangleVBO.Destroy();
+		GPUTriangleIBO.Destroy();
+		GPULineVBO.Destroy();
+		return false;
+	}
+
+	_TempVAO.Destroy();
+
+	return true;
 }
 
 void BFW::Assets::Mesh::GenerateUnitQuad()
@@ -822,6 +915,10 @@ void BFW::Assets::Mesh::GenerateUnitQuad()
 	TriangleIBO.Clear();
 	LineVBO.Clear();
 	LineIBO.Clear();
+	GPUTriangleVBO.Destroy();
+	GPUTriangleIBO.Destroy();
+	GPULineVBO.Destroy();
+	GPULineIBO.Destroy();
 
 	TriangleVBO.EmplaceBack(TriangleVertexData(Math::Vec4(-0.5f, -0.5f, 0.0f, 1.0f), Math::Vec4(1.0f, 1.0f, 1.0f, 1.0f), Math::Vec3(0.0f, 0.0f, 1.0f), Math::Vec3(1.0f, 0.0f, 0.0f), Math::Vec3(0.0f, 0.0f, 0.0f)));
 	TriangleVBO.EmplaceBack(TriangleVertexData(Math::Vec4(-0.5f, 0.5f, 0.0f, 1.0f), Math::Vec4(1.0f, 1.0f, 1.0f, 1.0f), Math::Vec3(0.0f, 0.0f, 1.0f), Math::Vec3(1.0f, 0.0f, 0.0f), Math::Vec3(0.0f, 1.0f, 0.0f)));
@@ -838,6 +935,10 @@ void BFW::Assets::Mesh::GenerateUnitCube()
 	TriangleIBO.Clear();
 	LineVBO.Clear();
 	LineIBO.Clear();
+	GPUTriangleVBO.Destroy();
+	GPUTriangleIBO.Destroy();
+	GPULineVBO.Destroy();
+	GPULineIBO.Destroy();
 
 	TriangleVBO.EmplaceBack(TriangleVertexData(Math::Vec4(-0.5f, -0.5f, 0.5f, 1.0f), Math::Vec4(1.0f, 1.0f, 1.0f, 1.0f), Math::Vec3(-1.0f, 0.0f, 0.0f), Math::Vec3(0.0f, 0.0f, 1.0f), Math::Vec3(1.0f, 0.0f, 0.0f)));
 	TriangleVBO.EmplaceBack(TriangleVertexData(Math::Vec4(-0.5f, 0.5f, 0.5f, 1.0f), Math::Vec4(1.0f, 1.0f, 1.0f, 1.0f), Math::Vec3(-1.0f, 0.0f, 0.0f), Math::Vec3(0.0f, 0.0f, 1.0f), Math::Vec3(1.0f, 1.0f, 0.0f)));
@@ -907,6 +1008,53 @@ BFW::Assets::Mesh& BFW::Assets::Mesh::operator= (const Mesh& _Other)
 		return *this;
 	}
 
+	GPUTriangleVBO.Destroy();
+	GPUTriangleIBO.Destroy();
+	GPULineVBO.Destroy();
+	GPULineIBO.Destroy();
+
+	if (_Other.GPUTriangleVBO.CheckCreated() && _Other.GPUTriangleIBO.CheckCreated() && _Other.GPULineVBO.CheckCreated() && _Other.GPULineIBO.CheckCreated())
+	{
+		Graphics::VertexArray _TempVAO;
+
+		if (!_TempVAO.Create())
+		{
+			throw nullptr;
+		}
+
+		if (!GPUTriangleVBO.Create(_Other.TriangleVBO.GetSize() * sizeof(TriangleVertexData), _Other.TriangleVBO.GetData()))
+		{
+			_TempVAO.Destroy();
+			throw nullptr;
+		}
+
+		if (!GPUTriangleIBO.Create(_Other.TriangleIBO.GetSize() * sizeof(TriangleIndexData), _Other.TriangleIBO.GetData()))
+		{
+			_TempVAO.Destroy();
+			GPUTriangleVBO.Destroy();
+			throw nullptr;
+		}
+
+		if (!GPULineVBO.Create(_Other.LineVBO.GetSize() * sizeof(LineVertexData), _Other.LineVBO.GetData()))
+		{
+			_TempVAO.Destroy();
+			GPUTriangleVBO.Destroy();
+			GPUTriangleIBO.Destroy();
+			throw nullptr;
+		}
+
+		if (!GPULineIBO.Create(_Other.LineIBO.GetSize() * sizeof(LineIndexData), _Other.LineIBO.GetData()))
+		{
+			_TempVAO.Destroy();
+			GPUTriangleVBO.Destroy();
+			GPUTriangleIBO.Destroy();
+			GPULineVBO.Destroy();
+			throw nullptr;
+		}
+
+		_TempVAO.Destroy();
+	}
+
 	MaterialName = _Other.MaterialName;
 	TriangleVBO = _Other.TriangleVBO;
 	TriangleIBO = _Other.TriangleIBO;
@@ -923,11 +1071,20 @@ BFW::Assets::Mesh& BFW::Assets::Mesh::operator= (Mesh&& _Other) noexcept
 		return *this;
 	}
 
+	GPUTriangleVBO.Destroy();
+	GPUTriangleIBO.Destroy();
+	GPULineVBO.Destroy();
+	GPULineIBO.Destroy();
+
 	MaterialName = _Other.MaterialName;
 	TriangleVBO = (Vector<TriangleVertexData>&&)(_Other.TriangleVBO);
 	TriangleIBO = (Vector<TriangleIndexData>&&)(_Other.TriangleIBO);
 	LineVBO = (Vector<LineVertexData>&&)(_Other.LineVBO);
 	LineIBO = (Vector<LineIndexData>&&)(_Other.LineIBO);
+	GPUTriangleVBO = (Graphics::VertexBuffer&&)(_Other.GPUTriangleVBO);
+	GPUTriangleIBO = (Graphics::IndexBuffer&&)(_Other.GPUTriangleIBO);
+	GPULineVBO = (Graphics::VertexBuffer&&)(_Other.GPULineVBO);
+	GPULineIBO = (Graphics::IndexBuffer&&)(_Other.GPULineIBO);
 
 	_Other.MaterialName = BFW_STRING_PREFIX("");
 
@@ -2054,6 +2211,21 @@ const bool BFW::Assets::WaveFrontObj::Load(const FileContent& _FileContent, cons
 	MaterialLibs = (Vector<BFW_STRING_TYPE>&&)(_MaterialLibs);
 
 	return true;
+}
+
+const bool BFW::Assets::WaveFrontObj::CreateMeshes()
+{
+	bool _Result = true;
+
+	for (size_t _Index = 0; _Index < MeshNames.GetSize(); _Index++)
+	{
+		if (!Meshes[MeshNames[_Index].c_str()].CreateMesh())
+		{
+			_Result = false;
+		}
+	}
+
+	return _Result;
 }
 
 BFW::Assets::Mesh& BFW::Assets::WaveFrontObj::Push(const BFW_CHAR_TYPE* _Name, const Mesh& _Data)

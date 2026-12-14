@@ -78,6 +78,7 @@ namespace BFW
 			const bool Create(const size_t _Width, const size_t _Height, const size_t _ChannelsCount = 4);
 			const bool Load(const FileContent& _FileContent, const bool _Flip = true);
 			void Destroy();
+			const bool CreateTexture();
 
 			const FileContent Save(const bool _Flip = true) const;
 
@@ -86,6 +87,8 @@ namespace BFW
 			const size_t GetChannelsCount() const;
 			const size_t GetWidth() const;
 			const size_t GetHeight() const;
+			Graphics::TextureSDR& GetTexture();
+			const Graphics::TextureSDR& GetTexture() const;
 
 			explicit operator uint8_t* ();
 			explicit operator const uint8_t* () const;
@@ -105,6 +108,7 @@ namespace BFW
 			size_t ChannelsCount;
 			size_t Width;
 			size_t Height;
+			Graphics::TextureSDR Texture;
 
 		};
 
@@ -121,6 +125,7 @@ namespace BFW
 			const bool Create(const size_t _Width, const size_t _Height, const size_t _ChannelsCount = 4);
 			const bool Load(const FileContent& _FileContent, const bool _Flip = true);
 			void Destroy();
+			const bool CreateTexture();
 
 			const FileContent Save(const bool _Flip = true) const;
 
@@ -129,6 +134,8 @@ namespace BFW
 			const size_t GetChannelsCount() const;
 			const size_t GetWidth() const;
 			const size_t GetHeight() const;
+			Graphics::TextureHDR& GetTexture();
+			const Graphics::TextureHDR& GetTexture() const;
 
 			explicit operator float* ();
 			explicit operator const float* () const;
@@ -148,6 +155,7 @@ namespace BFW
 			size_t ChannelsCount;
 			size_t Width;
 			size_t Height;
+			Graphics::TextureHDR Texture;
 
 		};
 
@@ -291,11 +299,17 @@ namespace BFW
 			Vector<TriangleIndexData> TriangleIBO;
 			Vector<LineVertexData> LineVBO;
 			Vector<LineIndexData> LineIBO;
+			Graphics::VertexBuffer GPUTriangleVBO;
+			Graphics::IndexBuffer GPUTriangleIBO;
+			Graphics::VertexBuffer GPULineVBO;
+			Graphics::IndexBuffer GPULineIBO;
 
 			Mesh();
 			Mesh(const Mesh& _Other);
 			Mesh(Mesh&& _Other) noexcept;
 			~Mesh();
+
+			const bool CreateMesh();
 
 			void GenerateUnitQuad();
 			void GenerateUnitCube();
@@ -316,6 +330,7 @@ namespace BFW
 			~WaveFrontObj();
 
 			const bool Load(const FileContent& _FileContent, const BFW_CHAR_TYPE* _Path = nullptr, const BFW_CHAR_TYPE* _CurrentPath = nullptr);
+			const bool CreateMeshes();
 
 			Mesh& Push(const BFW_CHAR_TYPE* _Name, const Mesh& _Data);
 			Mesh& Emplace(const BFW_CHAR_TYPE* _Name, Mesh&& _Data);
@@ -809,7 +824,7 @@ namespace BFW
 			void AddDynamicJsonRef(const BFW_CHAR_TYPE* _Name, SharedPointer<Json>& _Asset);
 			void AddDynamicScriptLibRef(const BFW_CHAR_TYPE* _Name, SharedPointer<ScriptLib>& _Asset);
 
-			void Update();
+			const bool Update();
 
 			void ReleaseRawFile(const BFW_CHAR_TYPE* _Name);
 			void ReleaseBitMap(const BFW_CHAR_TYPE* _Name);

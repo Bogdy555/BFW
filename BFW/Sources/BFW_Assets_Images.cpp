@@ -416,12 +416,12 @@ static void HdrEncodeRGBE(const float _RValue, const float _GValue, const float 
 
 
 
-BFW::Assets::BitMap::BitMap() : Data(nullptr), ChannelsCount(0), Width(0), Height(0)
+BFW::Assets::BitMap::BitMap() : Data(nullptr), ChannelsCount(0), Width(0), Height(0), Texture()
 {
 
 }
 
-BFW::Assets::BitMap::BitMap(const BitMap& _Other) : Data(nullptr), ChannelsCount(0), Width(0), Height(0)
+BFW::Assets::BitMap::BitMap(const BitMap& _Other) : Data(nullptr), ChannelsCount(0), Width(0), Height(0), Texture()
 {
 	if (!_Other.Data)
 	{
@@ -430,7 +430,7 @@ BFW::Assets::BitMap::BitMap(const BitMap& _Other) : Data(nullptr), ChannelsCount
 
 	Data = new uint8_t[_Other.Width * _Other.Height * _Other.ChannelsCount];
 
-	if (!Data)
+	if (!Data || (_Other.Texture.CheckCreated() && !Texture.Create(_Other.Width, _Other.Height, _Other.ChannelsCount, _Other.Data, Rasterizer::_LinearFilteringType, Rasterizer::_LinearFilteringType, Rasterizer::_RepeatWrappingType, Rasterizer::_RepeatWrappingType)))
 	{
 		throw nullptr;
 	}
@@ -445,7 +445,7 @@ BFW::Assets::BitMap::BitMap(const BitMap& _Other) : Data(nullptr), ChannelsCount
 	}
 }
 
-BFW::Assets::BitMap::BitMap(BitMap&& _Other) noexcept : Data(_Other.Data), ChannelsCount(_Other.ChannelsCount), Width(_Other.Width), Height(_Other.Height)
+BFW::Assets::BitMap::BitMap(BitMap&& _Other) noexcept : Data(_Other.Data), ChannelsCount(_Other.ChannelsCount), Width(_Other.Width), Height(_Other.Height), Texture((Graphics::TextureSDR&&)(_Other.Texture))
 {
 	_Other.Data = nullptr;
 	_Other.ChannelsCount = 0;
@@ -456,6 +456,7 @@ BFW::Assets::BitMap::BitMap(BitMap&& _Other) noexcept : Data(_Other.Data), Chann
 BFW::Assets::BitMap::~BitMap()
 {
 	delete[] Data;
+	Texture.Destroy();
 }
 
 const bool BFW::Assets::BitMap::Create(const size_t _Width, const size_t _Height, const size_t _ChannelsCount)
@@ -672,6 +673,17 @@ void BFW::Assets::BitMap::Destroy()
 	ChannelsCount = 0;
 	Width = 0;
 	Height = 0;
+	Texture.Destroy();
+}
+
+const bool BFW::Assets::BitMap::CreateTexture()
+{
+	if (!Data)
+	{
+		return false;
+	}
+
+	return Texture.Create(Width, Height, ChannelsCount, Data, Rasterizer::_LinearFilteringType, Rasterizer::_LinearFilteringType, Rasterizer::_RepeatWrappingType, Rasterizer::_RepeatWrappingType);
 }
 
 const BFW::Assets::FileContent BFW::Assets::BitMap::Save(const bool _Flip) const
@@ -870,6 +882,16 @@ const size_t BFW::Assets::BitMap::GetHeight() const
 	return Height;
 }
 
+BFW::Graphics::TextureSDR& BFW::Assets::BitMap::GetTexture()
+{
+	return Texture;
+}
+
+const BFW::Graphics::TextureSDR& BFW::Assets::BitMap::GetTexture() const
+{
+	return Texture;
+}
+
 BFW::Assets::BitMap::operator uint8_t* ()
 {
 	return Data;
@@ -916,7 +938,7 @@ BFW::Assets::BitMap& BFW::Assets::BitMap::operator= (const BitMap& _Other)
 
 	Data = new uint8_t[_Other.Width * _Other.Height * _Other.ChannelsCount];
 
-	if (!Data)
+	if (!Data || (_Other.Texture.CheckCreated() && !Texture.Create(_Other.Width, _Other.Height, _Other.ChannelsCount, _Other.Data, Rasterizer::_LinearFilteringType, Rasterizer::_LinearFilteringType, Rasterizer::_RepeatWrappingType, Rasterizer::_RepeatWrappingType)))
 	{
 		throw nullptr;
 	}
@@ -946,6 +968,7 @@ BFW::Assets::BitMap& BFW::Assets::BitMap::operator= (BitMap&& _Other) noexcept
 	ChannelsCount = _Other.ChannelsCount;
 	Width = _Other.Width;
 	Height = _Other.Height;
+	Texture = (Graphics::TextureSDR&&)(_Other.Texture);
 
 	_Other.Data = nullptr;
 	_Other.ChannelsCount = 0;
@@ -957,12 +980,12 @@ BFW::Assets::BitMap& BFW::Assets::BitMap::operator= (BitMap&& _Other) noexcept
 
 
 
-BFW::Assets::Hdr::Hdr() : Data(nullptr), ChannelsCount(0), Width(0), Height(0)
+BFW::Assets::Hdr::Hdr() : Data(nullptr), ChannelsCount(0), Width(0), Height(0), Texture()
 {
 
 }
 
-BFW::Assets::Hdr::Hdr(const Hdr& _Other) : Data(nullptr), ChannelsCount(0), Width(0), Height(0)
+BFW::Assets::Hdr::Hdr(const Hdr& _Other) : Data(nullptr), ChannelsCount(0), Width(0), Height(0), Texture()
 {
 	if (!_Other.Data)
 	{
@@ -971,7 +994,7 @@ BFW::Assets::Hdr::Hdr(const Hdr& _Other) : Data(nullptr), ChannelsCount(0), Widt
 
 	Data = new float[_Other.Width * _Other.Height * _Other.ChannelsCount];
 
-	if (!Data)
+	if (!Data || (_Other.Texture.CheckCreated() && !Texture.Create(_Other.Width, _Other.Height, _Other.ChannelsCount, _Other.Data, Rasterizer::_LinearFilteringType, Rasterizer::_LinearFilteringType, Rasterizer::_RepeatWrappingType, Rasterizer::_RepeatWrappingType)))
 	{
 		throw nullptr;
 	}
@@ -986,7 +1009,7 @@ BFW::Assets::Hdr::Hdr(const Hdr& _Other) : Data(nullptr), ChannelsCount(0), Widt
 	}
 }
 
-BFW::Assets::Hdr::Hdr(Hdr&& _Other) noexcept : Data(_Other.Data), ChannelsCount(_Other.ChannelsCount), Width(_Other.Width), Height(_Other.Height)
+BFW::Assets::Hdr::Hdr(Hdr&& _Other) noexcept : Data(_Other.Data), ChannelsCount(_Other.ChannelsCount), Width(_Other.Width), Height(_Other.Height), Texture((Graphics::TextureHDR&&)(_Other.Texture))
 {
 	_Other.Data = nullptr;
 	_Other.ChannelsCount = 0;
@@ -997,6 +1020,7 @@ BFW::Assets::Hdr::Hdr(Hdr&& _Other) noexcept : Data(_Other.Data), ChannelsCount(
 BFW::Assets::Hdr::~Hdr()
 {
 	delete[] Data;
+	Texture.Destroy();
 }
 
 const bool BFW::Assets::Hdr::Create(const size_t _Width, const size_t _Height, const size_t _ChannelsCount)
@@ -1459,6 +1483,17 @@ void BFW::Assets::Hdr::Destroy()
 	ChannelsCount = 0;
 	Width = 0;
 	Height = 0;
+	Texture.Destroy();
+}
+
+const bool BFW::Assets::Hdr::CreateTexture()
+{
+	if (!Data)
+	{
+		return false;
+	}
+
+	return Texture.Create(Width, Height, ChannelsCount, Data, Rasterizer::_LinearFilteringType, Rasterizer::_LinearFilteringType, Rasterizer::_RepeatWrappingType, Rasterizer::_RepeatWrappingType);
 }
 
 const BFW::Assets::FileContent BFW::Assets::Hdr::Save(const bool _Flip) const
@@ -1688,6 +1723,16 @@ const size_t BFW::Assets::Hdr::GetHeight() const
 	return Height;
 }
 
+BFW::Graphics::TextureHDR& BFW::Assets::Hdr::GetTexture()
+{
+	return Texture;
+}
+
+const BFW::Graphics::TextureHDR& BFW::Assets::Hdr::GetTexture() const
+{
+	return Texture;
+}
+
 BFW::Assets::Hdr::operator float* ()
 {
 	return Data;
@@ -1734,7 +1779,7 @@ BFW::Assets::Hdr& BFW::Assets::Hdr::operator= (const Hdr& _Other)
 
 	Data = new float[_Other.Width * _Other.Height * _Other.ChannelsCount];
 
-	if (!Data)
+	if (!Data || (_Other.Texture.CheckCreated() && !Texture.Create(_Other.Width, _Other.Height, _Other.ChannelsCount, _Other.Data, Rasterizer::_LinearFilteringType, Rasterizer::_LinearFilteringType, Rasterizer::_RepeatWrappingType, Rasterizer::_RepeatWrappingType)))
 	{
 		throw nullptr;
 	}
@@ -1764,6 +1809,7 @@ BFW::Assets::Hdr& BFW::Assets::Hdr::operator= (Hdr&& _Other) noexcept
 	ChannelsCount = _Other.ChannelsCount;
 	Width = _Other.Width;
 	Height = _Other.Height;
+	Texture = (Graphics::TextureHDR&&)(_Other.Texture);
 
 	_Other.Data = nullptr;
 	_Other.ChannelsCount = 0;
