@@ -796,7 +796,7 @@ const bool BFW::Graphics::IndexBuffer::Create(const size_t _Size, const void* _D
 	}
 
 	DriverClearErrors();
-	Driver->IndexBufferData(_Size, (const uint32_t*)(_Data));
+	Driver->IndexBufferData(_Size / sizeof(uint32_t), (const uint32_t*)(_Data));
 	if (DriverHasErrors())
 	{
 		Destroy();
@@ -835,7 +835,7 @@ const bool BFW::Graphics::IndexBuffer::Upload(const size_t _Offset, const size_t
 	}
 
 	DriverClearErrors();
-	Driver->IndexBufferSubData(_Offset, _Size, (const uint32_t*)(_Data));
+	Driver->IndexBufferSubData(_Offset / sizeof(uint32_t), _Size / sizeof(uint32_t), (const uint32_t*)(_Data));
 	return !DriverHasErrors();
 }
 
