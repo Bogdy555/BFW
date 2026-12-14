@@ -11,7 +11,7 @@
 namespace BFW
 {
 
-	template <typename T, typename ValueT = float, const bool (*Rule)(const ValueT _Parent, const ValueT _Child) = [](const ValueT _Parent, const ValueT _Child) -> const bool { return _Parent <= _Child; }> requires (!std::is_const_v<ValueT>) class Heap
+	template <typename T, typename ValueT, const bool (*Rule)(const ValueT _Parent, const ValueT _Child), bool HasCopy> requires (!std::is_const_v<ValueT>) class Heap
 	{
 
 	private:
@@ -26,12 +26,12 @@ namespace BFW
 
 		}
 
-		Heap(const Heap& _Other) : Objects(_Other.Objects), Values(_Other.Values)
+		Heap(const Heap& _Other) requires HasCopy : Objects(_Other.Objects), Values(_Other.Values)
 		{
 
 		}
 
-		Heap(Heap&& _Other) noexcept : Objects((Vector<Type>&&)(_Other.Objects)), Values((Vector<ValueT>&&)(_Other.Values))
+		Heap(Heap&& _Other) noexcept : Objects((Vector<Type, HasCopy>&&)(_Other.Objects)), Values((Vector<ValueT>&&)(_Other.Values))
 		{
 
 		}
@@ -41,7 +41,7 @@ namespace BFW
 
 		}
 
-		void Push(ConstType& _Object, const ValueT _Value)
+		void Push(ConstType& _Object, const ValueT _Value) requires HasCopy
 		{
 			Objects.PushBack(_Object);
 			Values.PushBack(_Value);
@@ -175,7 +175,7 @@ namespace BFW
 			return Objects.GetSize();
 		}
 
-		Heap& operator= (const Heap& _Other)
+		Heap& operator= (const Heap& _Other) requires HasCopy
 		{
 			if (this == &_Other)
 			{
@@ -195,7 +195,7 @@ namespace BFW
 				return *this;
 			}
 
-			Objects = (Vector<Type>&&)(_Other.Objects);
+			Objects = (Vector<Type, HasCopy>&&)(_Other.Objects);
 			Values = (Vector<ValueT>&&)(_Other.Values);
 
 			return *this;
@@ -203,7 +203,7 @@ namespace BFW
 
 	private:
 
-		Vector<Type> Objects;
+		Vector<Type, HasCopy> Objects;
 		Vector<ValueT> Values;
 
 	};

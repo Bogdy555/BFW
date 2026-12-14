@@ -11,7 +11,7 @@
 namespace BFW
 {
 
-	template <typename T, typename CharT = BFW_CHAR_TYPE> requires (!std::is_const_v<CharT>) class Trie
+	template <typename T, typename CharT, bool HasCopy> requires (!std::is_const_v<CharT>) class Trie
 	{
 
 	private:
@@ -26,12 +26,12 @@ namespace BFW
 
 		}
 
-		Trie(const Trie& _Other) : Id(_Other.Id), Data(_Other.Data), Children(_Other.Children)
+		Trie(const Trie& _Other) requires HasCopy : Id(_Other.Id), Data(_Other.Data), Children(_Other.Children)
 		{
 
 		}
 
-		Trie(Trie&& _Other) noexcept : Id(_Other.Id), Data((UniquePointer<Type>&&)(_Other.Data)), Children((Vector<Trie>&&)(_Other.Children))
+		Trie(Trie&& _Other) noexcept : Id(_Other.Id), Data((UniquePointer<Type, HasCopy>&&)(_Other.Data)), Children((Vector<Trie, HasCopy>&&)(_Other.Children))
 		{
 			_Other.Id = (CharT)('\0');
 		}
@@ -41,7 +41,7 @@ namespace BFW
 
 		}
 
-		T& Push(const CharT* _Name, ConstType& _Data)
+		T& Push(const CharT* _Name, ConstType& _Data) requires HasCopy
 		{
 			if (!_Name)
 			{
@@ -50,7 +50,7 @@ namespace BFW
 
 			if (_Name[0] == (CharT)('\0'))
 			{
-				Data = UniquePointer<Type>::MakeUnique(_Data);
+				Data = UniquePointer<Type, HasCopy>::MakeUnique(_Data);
 				return *Data;
 			}
 
@@ -75,7 +75,7 @@ namespace BFW
 			return _Child->Push(_Name + 1, _Data);
 		}
 
-		T& Push(const CharT* _Name, const size_t _Length, ConstType& _Data)
+		T& Push(const CharT* _Name, const size_t _Length, ConstType& _Data) requires HasCopy
 		{
 			if (!_Name)
 			{
@@ -84,7 +84,7 @@ namespace BFW
 
 			if (_Length == 0)
 			{
-				Data = UniquePointer<Type>::MakeUnique(_Data);
+				Data = UniquePointer<Type, HasCopy>::MakeUnique(_Data);
 				return *Data;
 			}
 
@@ -118,7 +118,7 @@ namespace BFW
 
 			if (_Name[0] == (CharT)('\0'))
 			{
-				Data = UniquePointer<Type>::MakeUnique((Type&&)(_Data));
+				Data = UniquePointer<Type, HasCopy>::MakeUnique((Type&&)(_Data));
 				return *Data;
 			}
 
@@ -135,7 +135,7 @@ namespace BFW
 
 			if (_Child == nullptr)
 			{
-				Children.PushBack(Trie());
+				Children.EmplaceBack(Trie());
 				_Child = &Children[Children.GetSize() - 1];
 				_Child->Id = _Name[0];
 			}
@@ -152,7 +152,7 @@ namespace BFW
 
 			if (_Length == 0)
 			{
-				Data = UniquePointer<Type>::MakeUnique((Type&&)(_Data));
+				Data = UniquePointer<Type, HasCopy>::MakeUnique((Type&&)(_Data));
 				return *Data;
 			}
 
@@ -169,7 +169,7 @@ namespace BFW
 
 			if (_Child == nullptr)
 			{
-				Children.PushBack(Trie());
+				Children.EmplaceBack(Trie());
 				_Child = &Children[Children.GetSize() - 1];
 				_Child->Id = _Name[0];
 			}
@@ -186,7 +186,7 @@ namespace BFW
 
 			if (_Name[0] == (CharT)('\0'))
 			{
-				Data = UniquePointer<Type>();
+				Data = UniquePointer<Type, HasCopy>();
 				return;
 			}
 
@@ -215,7 +215,7 @@ namespace BFW
 
 			if (_Length == 0)
 			{
-				Data = UniquePointer<Type>();
+				Data = UniquePointer<Type, HasCopy>();
 				return;
 			}
 
@@ -238,7 +238,7 @@ namespace BFW
 		void Clear()
 		{
 			Id = (CharT)('\0');
-			Data = UniquePointer<Type>();
+			Data = UniquePointer<Type, HasCopy>();
 			Children.Clear();
 		}
 
@@ -358,7 +358,7 @@ namespace BFW
 			return *_Result;
 		}
 
-		Trie& operator= (const Trie& _Other)
+		Trie& operator= (const Trie& _Other) requires HasCopy
 		{
 			if (this == &_Other)
 			{
@@ -380,8 +380,8 @@ namespace BFW
 			}
 
 			Id = _Other.Id;
-			Data = (UniquePointer<Type>&&)(_Other.Data);
-			Children = (Vector<Trie>&&)(_Other.Children);
+			Data = (UniquePointer<Type, HasCopy>&&)(_Other.Data);
+			Children = (Vector<Trie, HasCopy>&&)(_Other.Children);
 
 			_Other.Id = (CharT)('\0');
 
@@ -391,8 +391,8 @@ namespace BFW
 	private:
 
 		CharT Id;
-		UniquePointer<Type> Data;
-		Vector<Trie> Children;
+		UniquePointer<Type, HasCopy> Data;
+		Vector<Trie, HasCopy> Children;
 
 	};
 

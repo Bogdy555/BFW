@@ -87,19 +87,19 @@ namespace BFW
 		_CurrentState = 1
 	};
 
-	template <typename T> class Vector;
+	template <typename T, bool HasCopy = true> class Vector;
 
-	template <typename T> class UniquePointer;
+	template <typename T, bool HasCopy = true> class UniquePointer;
 
-	template <typename T> class SharedPointer;
+	template <typename T, bool HasCopy = true> class SharedPointer;
 
-	template <typename T> class WeakPointer;
+	template <typename T, bool HasCopy = true> class WeakPointer;
 
 	template <typename T> class SafePointer;
 
-	template <typename T, typename CharT> requires (!std::is_const_v<CharT>) class Trie;
+	template <typename T, typename CharT = BFW_CHAR_TYPE, bool HasCopy = true> requires (!std::is_const_v<CharT>) class Trie;
 
-	template <typename T, typename ValueT, const bool (*Rule)(const ValueT _Parent, const ValueT _Child)> requires (!std::is_const_v<ValueT>) class Heap;
+	template <typename T, typename ValueT = float, const bool (*Rule)(const ValueT _Parent, const ValueT _Child) = [](const ValueT _Parent, const ValueT _Child) -> const bool { return _Parent <= _Child; }, bool HasCopy = true > requires (!std::is_const_v<ValueT>) class Heap;
 
 	namespace Animation
 	{

@@ -11,7 +11,7 @@
 namespace BFW
 {
 
-	template <typename T> class UniquePointer
+	template <typename T, bool HasCopy> class UniquePointer
 	{
 
 	private:
@@ -26,7 +26,7 @@ namespace BFW
 
 		}
 
-		UniquePointer(const UniquePointer& _Other) : Size(0), Pointer(nullptr)
+		UniquePointer(const UniquePointer& _Other) requires HasCopy : Size(0), Pointer(nullptr)
 		{
 			if (!_Other.Size)
 			{
@@ -122,7 +122,7 @@ namespace BFW
 			return Pointer[_Index];
 		}
 
-		UniquePointer& operator= (const UniquePointer& _Other)
+		UniquePointer& operator= (const UniquePointer& _Other) requires HasCopy
 		{
 			if (this == &_Other)
 			{
@@ -173,7 +173,7 @@ namespace BFW
 			return *this;
 		}
 
-		static UniquePointer MakeUnique(ConstType& _Value = Type())
+		static UniquePointer MakeUnique(ConstType& _Value = Type()) requires HasCopy
 		{
 			UniquePointer _Result;
 
@@ -263,7 +263,7 @@ namespace BFW
 
 	};
 
-	template <typename T> class SharedPointer
+	template <typename T, bool HasCopy> class SharedPointer
 	{
 
 	private:
@@ -445,13 +445,13 @@ namespace BFW
 			return *this;
 		}
 
-		static SharedPointer MakeShared(ConstType& _Value = Type())
+		static SharedPointer MakeShared(ConstType& _Value = Type()) requires HasCopy
 		{
 			SharedPointer _Result;
 
 			_Result.Mutex = new std::mutex;
 			_Result.RefCount = new size_t;
-			_Result.WeakPointers = new Vector<WeakPointer<T>*>;
+			_Result.WeakPointers = new Vector<WeakPointer<T, HasCopy>*>;
 			_Result.Size = 1;
 			_Result.Pointer = new Type[1];
 
@@ -481,7 +481,7 @@ namespace BFW
 
 			_Result.Mutex = new std::mutex;
 			_Result.RefCount = new size_t;
-			_Result.WeakPointers = new Vector<WeakPointer<T>*>;
+			_Result.WeakPointers = new Vector<WeakPointer<T, HasCopy>*>;
 			_Result.Size = 1;
 			_Result.Pointer = new Type[1];
 
@@ -516,7 +516,7 @@ namespace BFW
 
 			_Result.Mutex = new std::mutex;
 			_Result.RefCount = new size_t;
-			_Result.WeakPointers = new Vector<WeakPointer<T>*>;
+			_Result.WeakPointers = new Vector<WeakPointer<T, HasCopy>*>;
 			_Result.Size = _List.size();
 			_Result.Pointer = new Type[_Result.Size];
 
@@ -555,7 +555,7 @@ namespace BFW
 
 			_Result.Mutex = new std::mutex;
 			_Result.RefCount = new size_t;
-			_Result.WeakPointers = new Vector<WeakPointer<T>*>;
+			_Result.WeakPointers = new Vector<WeakPointer<T, HasCopy>*>;
 			_Result.Size = _Size;
 			_Result.Pointer = new Type[_Size];
 
@@ -580,17 +580,17 @@ namespace BFW
 
 	private:
 
-		friend WeakPointer<T>;
+		friend WeakPointer<T, HasCopy>;
 
 		std::mutex* Mutex;
 		size_t* RefCount;
-		Vector<WeakPointer<T>*>* WeakPointers;
+		Vector<WeakPointer<T, HasCopy>*>* WeakPointers;
 		size_t Size;
 		Type* Pointer;
 
 	};
 
-	template <typename T> class WeakPointer
+	template <typename T, bool HasCopy> class WeakPointer
 	{
 
 	private:
@@ -605,7 +605,7 @@ namespace BFW
 
 		}
 
-		WeakPointer(const SharedPointer<T>& _SharedPointer) noexcept : Mutex(_SharedPointer.Mutex), RefCount(_SharedPointer.RefCount), WeakPointers(_SharedPointer.WeakPointers), Size(_SharedPointer.Size), Pointer(_SharedPointer.Pointer)
+		WeakPointer(const SharedPointer<T, HasCopy>& _SharedPointer) noexcept : Mutex(_SharedPointer.Mutex), RefCount(_SharedPointer.RefCount), WeakPointers(_SharedPointer.WeakPointers), Size(_SharedPointer.Size), Pointer(_SharedPointer.Pointer)
 		{
 			if (Mutex)
 			{
@@ -655,9 +655,9 @@ namespace BFW
 			Release();
 		}
 
-		SharedPointer<T> Lock() requires (!std::is_const_v<T>)
+		SharedPointer<T, HasCopy> Lock() requires (!std::is_const_v<T>)
 		{
-			SharedPointer<T> _Result;
+			SharedPointer<T, HasCopy> _Result;
 
 			if (Mutex)
 			{
@@ -677,9 +677,9 @@ namespace BFW
 			return _Result;
 		}
 
-		const SharedPointer<T> Lock() const
+		const SharedPointer<T, HasCopy> Lock() const
 		{
-			SharedPointer<T> _Result;
+			SharedPointer<T, HasCopy> _Result;
 
 			if (Mutex)
 			{
@@ -724,7 +724,7 @@ namespace BFW
 			Pointer = nullptr;
 		}
 
-		WeakPointer& operator= (const SharedPointer<T>& _SharedPointer) noexcept
+		WeakPointer& operator= (const SharedPointer<T, HasCopy>& _SharedPointer) noexcept
 		{
 			Release();
 
@@ -811,11 +811,11 @@ namespace BFW
 
 	private:
 
-		friend SharedPointer<T>;
+		friend SharedPointer<T, HasCopy>;
 
 		std::mutex* Mutex;
 		size_t* RefCount;
-		Vector<WeakPointer<T>*>* WeakPointers;
+		Vector<WeakPointer<T, HasCopy>*>* WeakPointers;
 		size_t Size;
 		Type* Pointer;
 

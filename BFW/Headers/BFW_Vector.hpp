@@ -11,7 +11,7 @@
 namespace BFW
 {
 
-	template <typename T> class Vector
+	template <typename T, bool HasCopy> class Vector
 	{
 
 	private:
@@ -26,7 +26,7 @@ namespace BFW
 
 		}
 
-		Vector(const Vector& _Other) : Size(0), Capacity(0), Data(nullptr)
+		Vector(const Vector& _Other) requires HasCopy : Size(0), Capacity(0), Data(nullptr)
 		{
 			if (_Other.Capacity == 0)
 			{
@@ -105,7 +105,7 @@ namespace BFW
 			delete[] Data;
 		}
 
-		T& PushBack(const ConstType& _Object)
+		T& PushBack(const ConstType& _Object) requires HasCopy
 		{
 			if (Size == 0)
 			{
@@ -351,7 +351,7 @@ namespace BFW
 			return Data[_Index];
 		}
 
-		Vector& operator= (const Vector& _Other)
+		Vector& operator= (const Vector& _Other) requires HasCopy
 		{
 			if (this == &_Other)
 			{

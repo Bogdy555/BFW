@@ -16,16 +16,16 @@
 
 
 static thread_local bool LastError = false;
-static thread_local BFW::SharedPointer<BFW::Rasterizer::VBOStorage> BoundVBO;
-static thread_local BFW::SharedPointer<BFW::Rasterizer::UBOStorage> BoundUBO;
-static thread_local BFW::SharedPointer<BFW::Rasterizer::VAOStorage> BoundVAO;
-static thread_local BFW::SharedPointer<BFW::Rasterizer::ProgramStorage> BoundProgram;
-static thread_local BFW::SharedPointer<BFW::Rasterizer::TextureSDRStorage> BoundTextureSDR;
-static thread_local BFW::SharedPointer<BFW::Rasterizer::TextureHDRStorage> BoundTextureHDR;
-static thread_local BFW::SharedPointer<BFW::Rasterizer::CubeTextureSDRStorage> BoundCubeTextureSDR;
-static thread_local BFW::SharedPointer<BFW::Rasterizer::CubeTextureHDRStorage> BoundCubeTextureHDR;
-static thread_local BFW::SharedPointer<BFW::Rasterizer::FBOStorage> BoundFBO;
-static thread_local BFW::SharedPointer<BFW::Rasterizer::ContextStorage> BoundContext;
+static thread_local BFW::SharedPointer<BFW::Rasterizer::VBOStorage, false> BoundVBO;
+static thread_local BFW::SharedPointer<BFW::Rasterizer::UBOStorage, false> BoundUBO;
+static thread_local BFW::SharedPointer<BFW::Rasterizer::VAOStorage, false> BoundVAO;
+static thread_local BFW::SharedPointer<BFW::Rasterizer::ProgramStorage, false> BoundProgram;
+static thread_local BFW::SharedPointer<BFW::Rasterizer::TextureSDRStorage, false> BoundTextureSDR;
+static thread_local BFW::SharedPointer<BFW::Rasterizer::TextureHDRStorage, false> BoundTextureHDR;
+static thread_local BFW::SharedPointer<BFW::Rasterizer::CubeTextureSDRStorage, false> BoundCubeTextureSDR;
+static thread_local BFW::SharedPointer<BFW::Rasterizer::CubeTextureHDRStorage, false> BoundCubeTextureHDR;
+static thread_local BFW::SharedPointer<BFW::Rasterizer::FBOStorage, false> BoundFBO;
+static thread_local BFW::SharedPointer<BFW::Rasterizer::ContextStorage, false> BoundContext;
 
 
 
@@ -255,7 +255,7 @@ static void PlacePixel(BFW::Math::Vec4& _Color, float& _Depth, const size_t _XPo
 	}
 }
 
-template <typename Base, typename T> requires std::derived_from<T, BFW::Rasterizer::Storage<Base>> static void DriverDeleteAllFromContext(BFW::Trie<BFW::SharedPointer<T>>& _Objects, BFW::Vector<uint64_t>& _ObjectsGUIDs, BFW::SharedPointer<BFW::Rasterizer::ContextStorage>* _Context)
+template <typename Base, typename T> requires std::derived_from<T, BFW::Rasterizer::Storage<Base>> static void DriverDeleteAllFromContext(BFW::Trie<BFW::SharedPointer<T, false>>& _Objects, BFW::Vector<uint64_t>& _ObjectsGUIDs, BFW::SharedPointer<BFW::Rasterizer::ContextStorage, false>* _Context)
 {
 	for (size_t _Index = 0; _Index < _ObjectsGUIDs.GetSize(); _Index++)
 	{
@@ -273,7 +273,7 @@ template <typename Base, typename T> requires std::derived_from<T, BFW::Rasteriz
 	}
 }
 
-template <typename Base, typename T> requires std::derived_from<T, BFW::Rasterizer::Storage<Base>> static void DriverMoveAllFromContext(BFW::Trie<BFW::SharedPointer<T>>& _Objects, BFW::Vector<uint64_t>& _ObjectsGUIDs, BFW::SharedPointer<BFW::Rasterizer::ContextStorage>* _Context, BFW::Rasterizer::Storage<BFW::Rasterizer::Context>* _NewOwner)
+template <typename Base, typename T> requires std::derived_from<T, BFW::Rasterizer::Storage<Base>> static void DriverMoveAllFromContext(BFW::Trie<BFW::SharedPointer<T, false>>& _Objects, BFW::Vector<uint64_t>& _ObjectsGUIDs, BFW::SharedPointer<BFW::Rasterizer::ContextStorage, false>* _Context, BFW::Rasterizer::Storage<BFW::Rasterizer::Context>* _NewOwner)
 {
 	for (size_t _Index = 0; _Index < _ObjectsGUIDs.GetSize(); _Index++)
 	{
@@ -286,7 +286,7 @@ template <typename Base, typename T> requires std::derived_from<T, BFW::Rasteriz
 	}
 }
 
-template <> void DriverMoveAllFromContext<BFW::Rasterizer::Context, BFW::Rasterizer::ContextStorage>(BFW::Trie<BFW::SharedPointer<BFW::Rasterizer::ContextStorage>>& _Objects, BFW::Vector<uint64_t>& _ObjectsGUIDs, BFW::SharedPointer<BFW::Rasterizer::ContextStorage>* _Context, BFW::Rasterizer::Storage<BFW::Rasterizer::Context>* _NewOwner)
+template <> void DriverMoveAllFromContext<BFW::Rasterizer::Context, BFW::Rasterizer::ContextStorage>(BFW::Trie<BFW::SharedPointer<BFW::Rasterizer::ContextStorage, false>>& _Objects, BFW::Vector<uint64_t>& _ObjectsGUIDs, BFW::SharedPointer<BFW::Rasterizer::ContextStorage, false>* _Context, BFW::Rasterizer::Storage<BFW::Rasterizer::Context>* _NewOwner)
 {
 	for (size_t _Index = 0; _Index < _ObjectsGUIDs.GetSize(); _Index++)
 	{
@@ -4378,12 +4378,7 @@ BFW::Rasterizer::VAOStorage::VAOStorage(ContextStorage* _Owner) : Storage<Vertex
 
 }
 
-BFW::Rasterizer::VAOStorage::VAOStorage(const VAOStorage& _Other) : Storage<VertexArray>(_Other), VBOs(), IBO()
-{
-
-}
-
-BFW::Rasterizer::VAOStorage::VAOStorage(VAOStorage&& _Other) noexcept : Storage<VertexArray>((Storage&&)(_Other)), VBOs((Vector<SharedPointer<VBOStorage>>&&)(_Other.VBOs)), IBO((SharedPointer<IBOStorage>&&)(_Other.IBO))
+BFW::Rasterizer::VAOStorage::VAOStorage(VAOStorage&& _Other) noexcept : Storage<VertexArray>((Storage&&)(_Other)), VBOs((Vector<SharedPointer<VBOStorage, false>>&&)(_Other.VBOs)), IBO((SharedPointer<IBOStorage, false>&&)(_Other.IBO))
 {
 
 }
@@ -4391,11 +4386,6 @@ BFW::Rasterizer::VAOStorage::VAOStorage(VAOStorage&& _Other) noexcept : Storage<
 BFW::Rasterizer::VAOStorage::~VAOStorage()
 {
 
-}
-
-BFW::Rasterizer::VAOStorage& BFW::Rasterizer::VAOStorage::operator= (const VAOStorage& _Other)
-{
-	throw nullptr;
 }
 
 BFW::Rasterizer::VAOStorage& BFW::Rasterizer::VAOStorage::operator= (VAOStorage&& _Other) noexcept
@@ -4406,8 +4396,8 @@ BFW::Rasterizer::VAOStorage& BFW::Rasterizer::VAOStorage::operator= (VAOStorage&
 	}
 
 	Storage<VertexArray>::operator=((Storage&&)(_Other));
-	VBOs = (Vector<SharedPointer<VBOStorage>>&&)(_Other.VBOs);
-	IBO = (SharedPointer<IBOStorage>&&)(_Other.IBO);
+	VBOs = (Vector<SharedPointer<VBOStorage, false>>&&)(_Other.VBOs);
+	IBO = (SharedPointer<IBOStorage, false>&&)(_Other.IBO);
 
 	return *this;
 }
@@ -4435,33 +4425,6 @@ BFW::Rasterizer::ProgramStorage::ProgramStorage(ContextStorage* _Owner) : Storag
 #ifdef BFW_ESP32_PLATFORM
 
 BFW::Rasterizer::ProgramStorage::ProgramStorage(ContextStorage* _Owner) : Storage<Program>(_Owner), Handle()
-{
-
-}
-
-#endif
-
-#ifdef BFW_WINDOWS_PLATFORM
-
-BFW::Rasterizer::ProgramStorage::ProgramStorage(const ProgramStorage& _Other) : Storage<Program>(_Other), Handle(NULL)
-{
-
-}
-
-#endif
-
-#ifdef BFW_LINUX_PLATFORM
-
-BFW::Rasterizer::ProgramStorage::ProgramStorage(const ProgramStorage& _Other) : Storage<Program>(_Other), Handle(nullptr)
-{
-
-}
-
-#endif
-
-#ifdef BFW_ESP32_PLATFORM
-
-BFW::Rasterizer::ProgramStorage::ProgramStorage(const ProgramStorage& _Other) : Storage<Program>(_Other), Handle()
 {
 
 }
@@ -4498,11 +4461,6 @@ BFW::Rasterizer::ProgramStorage::ProgramStorage(ProgramStorage&& _Other) noexcep
 BFW::Rasterizer::ProgramStorage::~ProgramStorage()
 {
 	Unload();
-}
-
-BFW::Rasterizer::ProgramStorage& BFW::Rasterizer::ProgramStorage::operator= (const ProgramStorage& _Other)
-{
-	throw nullptr;
 }
 
 #ifdef BFW_WINDOWS_PLATFORM
@@ -4768,12 +4726,7 @@ BFW::Rasterizer::FBOStorage::FBOStorage(ContextStorage* _Owner) : Storage<FrameB
 
 }
 
-BFW::Rasterizer::FBOStorage::FBOStorage(const FBOStorage& _Other) : Storage<FrameBuffer>(_Other), ColorSDR(), ColorHDR(), CubeColorSDR(), CubeColorHDR(), Depth()
-{
-
-}
-
-BFW::Rasterizer::FBOStorage::FBOStorage(FBOStorage&& _Other) noexcept : Storage<FrameBuffer>((Storage&&)(_Other)), ColorSDR((SharedPointer<TextureSDRStorage>&&)(_Other.ColorSDR)), ColorHDR((SharedPointer<TextureHDRStorage>&&)(_Other.ColorHDR)), CubeColorSDR((SharedPointer<CubeTextureSDRStorage>&&)(_Other.CubeColorSDR)), CubeColorHDR((SharedPointer<CubeTextureHDRStorage>&&)(_Other.CubeColorHDR)), Depth((SharedPointer<TextureHDRStorage>&&)(_Other.Depth))
+BFW::Rasterizer::FBOStorage::FBOStorage(FBOStorage&& _Other) noexcept : Storage<FrameBuffer>((Storage&&)(_Other)), ColorSDR((SharedPointer<TextureSDRStorage, false>&&)(_Other.ColorSDR)), ColorHDR((SharedPointer<TextureHDRStorage, false>&&)(_Other.ColorHDR)), CubeColorSDR((SharedPointer<CubeTextureSDRStorage, false>&&)(_Other.CubeColorSDR)), CubeColorHDR((SharedPointer<CubeTextureHDRStorage, false>&&)(_Other.CubeColorHDR)), Depth((SharedPointer<TextureHDRStorage, false>&&)(_Other.Depth))
 {
 
 }
@@ -4781,11 +4734,6 @@ BFW::Rasterizer::FBOStorage::FBOStorage(FBOStorage&& _Other) noexcept : Storage<
 BFW::Rasterizer::FBOStorage::~FBOStorage()
 {
 
-}
-
-BFW::Rasterizer::FBOStorage& BFW::Rasterizer::FBOStorage::operator= (const FBOStorage& _Other)
-{
-	throw nullptr;
 }
 
 BFW::Rasterizer::FBOStorage& BFW::Rasterizer::FBOStorage::operator= (FBOStorage&& _Other) noexcept
@@ -4796,11 +4744,11 @@ BFW::Rasterizer::FBOStorage& BFW::Rasterizer::FBOStorage::operator= (FBOStorage&
 	}
 
 	Storage<FrameBuffer>::operator=((Storage&&)(_Other));
-	ColorSDR = (SharedPointer<TextureSDRStorage>&&)(_Other.ColorSDR);
-	ColorHDR = (SharedPointer<TextureHDRStorage>&&)(_Other.ColorHDR);
-	CubeColorSDR = (SharedPointer<CubeTextureSDRStorage>&&)(_Other.CubeColorSDR);
-	CubeColorHDR = (SharedPointer<CubeTextureHDRStorage>&&)(_Other.CubeColorHDR);
-	Depth = (SharedPointer<TextureHDRStorage>&&)(_Other.Depth);
+	ColorSDR = (SharedPointer<TextureSDRStorage, false>&&)(_Other.ColorSDR);
+	ColorHDR = (SharedPointer<TextureHDRStorage, false>&&)(_Other.ColorHDR);
+	CubeColorSDR = (SharedPointer<CubeTextureSDRStorage, false>&&)(_Other.CubeColorSDR);
+	CubeColorHDR = (SharedPointer<CubeTextureHDRStorage, false>&&)(_Other.CubeColorHDR);
+	Depth = (SharedPointer<TextureHDRStorage, false>&&)(_Other.Depth);
 
 	return *this;
 }
@@ -4812,12 +4760,7 @@ BFW::Rasterizer::ContextStorage::ContextStorage(ContextStorage* _Owner) : Storag
 
 }
 
-BFW::Rasterizer::ContextStorage::ContextStorage(const ContextStorage& _Other) : Storage<Context>(_Other), TextureSDRsGUIDs(), TextureSDRs(), TextureHDRsGUIDs(), TextureHDRs(), CubeTextureSDRsGUIDs(), CubeTextureSDRs(), CubeTextureHDRsGUIDs(), CubeTextureHDRs(), UniformBufferBindings()
-{
-
-}
-
-BFW::Rasterizer::ContextStorage::ContextStorage(ContextStorage&& _Other) noexcept : Storage<Context>((Storage&&)(_Other)), TextureSDRsGUIDs((Vector<uint64_t>&&)(_Other.TextureSDRsGUIDs)), TextureSDRs((Trie<SharedPointer<TextureSDRStorage>>&&)(_Other.TextureSDRs)), TextureHDRsGUIDs((Vector<uint64_t>&&)(_Other.TextureHDRsGUIDs)), TextureHDRs((Trie<SharedPointer<TextureHDRStorage>>&&)(_Other.TextureHDRs)), CubeTextureSDRsGUIDs((Vector<uint64_t>&&)(_Other.CubeTextureSDRsGUIDs)), CubeTextureSDRs((Trie<SharedPointer<CubeTextureSDRStorage>>&&)(_Other.CubeTextureSDRs)), CubeTextureHDRsGUIDs((Vector<uint64_t>&&)(_Other.CubeTextureHDRsGUIDs)), CubeTextureHDRs((Trie<SharedPointer<CubeTextureHDRStorage>>&&)(_Other.CubeTextureHDRs)), UniformBufferBindings((Vector<SharedPointer<UBOStorage>>&&)(_Other.UniformBufferBindings))
+BFW::Rasterizer::ContextStorage::ContextStorage(ContextStorage&& _Other) noexcept : Storage<Context>((Storage&&)(_Other)), TextureSDRsGUIDs((Vector<uint64_t>&&)(_Other.TextureSDRsGUIDs)), TextureSDRs((Trie<SharedPointer<TextureSDRStorage, false>>&&)(_Other.TextureSDRs)), TextureHDRsGUIDs((Vector<uint64_t>&&)(_Other.TextureHDRsGUIDs)), TextureHDRs((Trie<SharedPointer<TextureHDRStorage, false>>&&)(_Other.TextureHDRs)), CubeTextureSDRsGUIDs((Vector<uint64_t>&&)(_Other.CubeTextureSDRsGUIDs)), CubeTextureSDRs((Trie<SharedPointer<CubeTextureSDRStorage, false>>&&)(_Other.CubeTextureSDRs)), CubeTextureHDRsGUIDs((Vector<uint64_t>&&)(_Other.CubeTextureHDRsGUIDs)), CubeTextureHDRs((Trie<SharedPointer<CubeTextureHDRStorage, false>>&&)(_Other.CubeTextureHDRs)), UniformBufferBindings((Vector<SharedPointer<UBOStorage, false>>&&)(_Other.UniformBufferBindings))
 {
 
 }
@@ -4825,11 +4768,6 @@ BFW::Rasterizer::ContextStorage::ContextStorage(ContextStorage&& _Other) noexcep
 BFW::Rasterizer::ContextStorage::~ContextStorage()
 {
 
-}
-
-BFW::Rasterizer::ContextStorage& BFW::Rasterizer::ContextStorage::operator= (const ContextStorage& _Other)
-{
-	throw nullptr;
 }
 
 BFW::Rasterizer::ContextStorage& BFW::Rasterizer::ContextStorage::operator= (ContextStorage&& _Other) noexcept
@@ -4841,14 +4779,14 @@ BFW::Rasterizer::ContextStorage& BFW::Rasterizer::ContextStorage::operator= (Con
 
 	Storage<Context>::operator=((Storage&&)(_Other));
 	TextureSDRsGUIDs = (Vector<uint64_t>&&)(_Other.TextureSDRsGUIDs);
-	TextureSDRs = (Trie<SharedPointer<TextureSDRStorage>>&&)(_Other.TextureSDRs);
+	TextureSDRs = (Trie<SharedPointer<TextureSDRStorage, false>>&&)(_Other.TextureSDRs);
 	TextureHDRsGUIDs = (Vector<uint64_t>&&)(_Other.TextureHDRsGUIDs);
-	TextureHDRs = (Trie<SharedPointer<TextureHDRStorage>>&&)(_Other.TextureHDRs);
+	TextureHDRs = (Trie<SharedPointer<TextureHDRStorage, false>>&&)(_Other.TextureHDRs);
 	CubeTextureSDRsGUIDs = (Vector<uint64_t>&&)(_Other.CubeTextureSDRsGUIDs);
-	CubeTextureSDRs = (Trie<SharedPointer<CubeTextureSDRStorage>>&&)(_Other.CubeTextureSDRs);
+	CubeTextureSDRs = (Trie<SharedPointer<CubeTextureSDRStorage, false>>&&)(_Other.CubeTextureSDRs);
 	CubeTextureHDRsGUIDs = (Vector<uint64_t>&&)(_Other.CubeTextureHDRsGUIDs);
-	CubeTextureHDRs = (Trie<SharedPointer<CubeTextureHDRStorage>>&&)(_Other.CubeTextureHDRs);
-	UniformBufferBindings = (Vector<SharedPointer<UBOStorage>>&&)(_Other.UniformBufferBindings);
+	CubeTextureHDRs = (Trie<SharedPointer<CubeTextureHDRStorage, false>>&&)(_Other.CubeTextureHDRs);
+	UniformBufferBindings = (Vector<SharedPointer<UBOStorage, false>>&&)(_Other.UniformBufferBindings);
 
 	return *this;
 }
@@ -4865,7 +4803,7 @@ const uint64_t BFW::Rasterizer::Driver::GenerateVertexBuffer()
 
 	VBOsMutex->lock();
 	uint64_t _GUID = VBOsGUIDs.PushBack(GUID::Get());
-	VBOs.Emplace(BFW_TO_STRING(_GUID).c_str(), SharedPointer<VBOStorage>::MakeShared(VBOStorage((ContextStorage*)(BoundContext))));
+	VBOs.Emplace(BFW_TO_STRING(_GUID).c_str(), SharedPointer<VBOStorage, false>::MakeShared(VBOStorage((ContextStorage*)(BoundContext))));
 	VBOsMutex->unlock();
 	return _GUID;
 }
@@ -4880,7 +4818,7 @@ void BFW::Rasterizer::Driver::DeleteVertexBuffer(const uint64_t _GUID)
 
 	VBOsMutex->lock();
 
-	SharedPointer<VBOStorage>* _VBO = VBOs.GetData(BFW_TO_STRING(_GUID).c_str());
+	SharedPointer<VBOStorage, false>* _VBO = VBOs.GetData(BFW_TO_STRING(_GUID).c_str());
 
 	ShareGroupsMutex->lock();
 
@@ -4923,7 +4861,7 @@ void BFW::Rasterizer::Driver::BindVertexBuffer(const uint64_t _GUID)
 
 	VBOsMutex->lock();
 
-	SharedPointer<VBOStorage>* _VBO = VBOs.GetData(BFW_TO_STRING(_GUID).c_str());
+	SharedPointer<VBOStorage, false>* _VBO = VBOs.GetData(BFW_TO_STRING(_GUID).c_str());
 
 	ShareGroupsMutex->lock();
 
@@ -4989,7 +4927,7 @@ const uint64_t BFW::Rasterizer::Driver::GenerateIndexBuffer()
 
 	IBOsMutex->lock();
 	uint64_t _GUID = IBOsGUIDs.PushBack(GUID::Get());
-	IBOs.Emplace(BFW_TO_STRING(_GUID).c_str(), SharedPointer<IBOStorage>::MakeShared(IBOStorage((ContextStorage*)(BoundContext))));
+	IBOs.Emplace(BFW_TO_STRING(_GUID).c_str(), SharedPointer<IBOStorage, false>::MakeShared(IBOStorage((ContextStorage*)(BoundContext))));
 	IBOsMutex->unlock();
 	return _GUID;
 }
@@ -5004,7 +4942,7 @@ void BFW::Rasterizer::Driver::DeleteIndexBuffer(const uint64_t _GUID)
 
 	IBOsMutex->lock();
 
-	SharedPointer<IBOStorage>* _IBO = IBOs.GetData(BFW_TO_STRING(_GUID).c_str());
+	SharedPointer<IBOStorage, false>* _IBO = IBOs.GetData(BFW_TO_STRING(_GUID).c_str());
 
 	ShareGroupsMutex->lock();
 
@@ -5058,7 +4996,7 @@ void BFW::Rasterizer::Driver::BindIndexBuffer(const uint64_t _GUID)
 
 	IBOsMutex->lock();
 
-	SharedPointer<IBOStorage>* _IBO = IBOs.GetData(BFW_TO_STRING(_GUID).c_str());
+	SharedPointer<IBOStorage, false>* _IBO = IBOs.GetData(BFW_TO_STRING(_GUID).c_str());
 
 	ShareGroupsMutex->lock();
 
@@ -5156,7 +5094,7 @@ const uint64_t BFW::Rasterizer::Driver::GenerateUniformBuffer()
 
 	UBOsMutex->lock();
 	uint64_t _GUID = UBOsGUIDs.PushBack(GUID::Get());
-	UBOs.Emplace(BFW_TO_STRING(_GUID).c_str(), SharedPointer<UBOStorage>::MakeShared(UBOStorage((ContextStorage*)(BoundContext))));
+	UBOs.Emplace(BFW_TO_STRING(_GUID).c_str(), SharedPointer<UBOStorage, false>::MakeShared(UBOStorage((ContextStorage*)(BoundContext))));
 	UBOsMutex->unlock();
 	return _GUID;
 }
@@ -5171,7 +5109,7 @@ void BFW::Rasterizer::Driver::DeleteUniformBuffer(const uint64_t _GUID)
 
 	UBOsMutex->lock();
 
-	SharedPointer<UBOStorage>* _UBO = UBOs.GetData(BFW_TO_STRING(_GUID).c_str());
+	SharedPointer<UBOStorage, false>* _UBO = UBOs.GetData(BFW_TO_STRING(_GUID).c_str());
 
 	ShareGroupsMutex->lock();
 
@@ -5214,7 +5152,7 @@ void BFW::Rasterizer::Driver::BindUniformBuffer(const uint64_t _GUID)
 
 	UBOsMutex->lock();
 
-	SharedPointer<UBOStorage>* _UBO = UBOs.GetData(BFW_TO_STRING(_GUID).c_str());
+	SharedPointer<UBOStorage, false>* _UBO = UBOs.GetData(BFW_TO_STRING(_GUID).c_str());
 
 	ShareGroupsMutex->lock();
 
@@ -5280,7 +5218,7 @@ const uint64_t BFW::Rasterizer::Driver::GenerateVertexArray()
 
 	VAOsMutex->lock();
 	uint64_t _GUID = VAOsGUIDs.PushBack(GUID::Get());
-	VAOs.Emplace(BFW_TO_STRING(_GUID).c_str(), SharedPointer<VAOStorage>::MakeShared(VAOStorage((ContextStorage*)(BoundContext))));
+	VAOs.Emplace(BFW_TO_STRING(_GUID).c_str(), SharedPointer<VAOStorage, false>::MakeShared(VAOStorage((ContextStorage*)(BoundContext))));
 	VAOsMutex->unlock();
 	return _GUID;
 }
@@ -5295,7 +5233,7 @@ void BFW::Rasterizer::Driver::DeleteVertexArray(const uint64_t _GUID)
 
 	VAOsMutex->lock();
 
-	SharedPointer<VAOStorage>* _VAO = VAOs.GetData(BFW_TO_STRING(_GUID).c_str());
+	SharedPointer<VAOStorage, false>* _VAO = VAOs.GetData(BFW_TO_STRING(_GUID).c_str());
 
 	if (_VAO && (*_VAO)->Owner == (ContextStorage*)(BoundContext))
 	{
@@ -5334,7 +5272,7 @@ void BFW::Rasterizer::Driver::BindVertexArray(const uint64_t _GUID)
 
 	VAOsMutex->lock();
 
-	SharedPointer<VAOStorage>* _VAO = VAOs.GetData(BFW_TO_STRING(_GUID).c_str());
+	SharedPointer<VAOStorage, false>* _VAO = VAOs.GetData(BFW_TO_STRING(_GUID).c_str());
 
 	if (_VAO && (*_VAO)->Owner == (ContextStorage*)(BoundContext))
 	{
@@ -5442,7 +5380,7 @@ const uint64_t BFW::Rasterizer::Driver::GenerateProgram()
 
 	ProgramsMutex->lock();
 	uint64_t _GUID = ProgramsGUIDs.PushBack(GUID::Get());
-	Programs.Emplace(BFW_TO_STRING(_GUID).c_str(), SharedPointer<ProgramStorage>::MakeShared(ProgramStorage((ContextStorage*)(BoundContext))));
+	Programs.Emplace(BFW_TO_STRING(_GUID).c_str(), SharedPointer<ProgramStorage, false>::MakeShared(ProgramStorage((ContextStorage*)(BoundContext))));
 	ProgramsMutex->unlock();
 	return _GUID;
 }
@@ -5457,7 +5395,7 @@ void BFW::Rasterizer::Driver::DeleteProgram(const uint64_t _GUID)
 
 	ProgramsMutex->lock();
 
-	SharedPointer<ProgramStorage>* _Program = Programs.GetData(BFW_TO_STRING(_GUID).c_str());
+	SharedPointer<ProgramStorage, false>* _Program = Programs.GetData(BFW_TO_STRING(_GUID).c_str());
 
 	ShareGroupsMutex->lock();
 
@@ -5500,7 +5438,7 @@ void BFW::Rasterizer::Driver::BindProgram(const uint64_t _GUID)
 
 	ProgramsMutex->lock();
 
-	SharedPointer<ProgramStorage>* _Program = Programs.GetData(BFW_TO_STRING(_GUID).c_str());
+	SharedPointer<ProgramStorage, false>* _Program = Programs.GetData(BFW_TO_STRING(_GUID).c_str());
 
 	ShareGroupsMutex->lock();
 
@@ -5528,7 +5466,7 @@ void BFW::Rasterizer::Driver::LinkProgram(const Program& _ProgramData, const uin
 
 	ProgramsMutex->lock();
 
-	SharedPointer<ProgramStorage>* _Program = Programs.GetData(BFW_TO_STRING(_GUID).c_str());
+	SharedPointer<ProgramStorage, false>* _Program = Programs.GetData(BFW_TO_STRING(_GUID).c_str());
 
 	ShareGroupsMutex->lock();
 
@@ -5560,7 +5498,7 @@ void BFW::Rasterizer::Driver::LinkProgram(const BFW_CHAR_TYPE* _Lib, const BFW_C
 
 	ProgramsMutex->lock();
 
-	SharedPointer<ProgramStorage>* _Program = Programs.GetData(BFW_TO_STRING(_GUID).c_str());
+	SharedPointer<ProgramStorage, false>* _Program = Programs.GetData(BFW_TO_STRING(_GUID).c_str());
 
 	ShareGroupsMutex->lock();
 
@@ -5614,7 +5552,7 @@ const bool BFW::Rasterizer::Driver::ValidateProgram(const uint64_t _GUID)
 
 	ProgramsMutex->lock();
 
-	SharedPointer<ProgramStorage>* _Program = Programs.GetData(BFW_TO_STRING(_GUID).c_str());
+	SharedPointer<ProgramStorage, false>* _Program = Programs.GetData(BFW_TO_STRING(_GUID).c_str());
 
 	ShareGroupsMutex->lock();
 
@@ -6047,7 +5985,7 @@ const uint64_t BFW::Rasterizer::Driver::GenerateTextureSDR()
 
 	TextureSDRsMutex->lock();
 	uint64_t _GUID = TextureSDRsGUIDs.PushBack(GUID::Get());
-	TextureSDRs.Emplace(BFW_TO_STRING(_GUID).c_str(), SharedPointer<TextureSDRStorage>::MakeShared(TextureSDRStorage((ContextStorage*)(BoundContext))));
+	TextureSDRs.Emplace(BFW_TO_STRING(_GUID).c_str(), SharedPointer<TextureSDRStorage, false>::MakeShared(TextureSDRStorage((ContextStorage*)(BoundContext))));
 	TextureSDRsMutex->unlock();
 	return _GUID;
 }
@@ -6062,7 +6000,7 @@ void BFW::Rasterizer::Driver::DeleteTextureSDR(const uint64_t _GUID)
 
 	TextureSDRsMutex->lock();
 
-	SharedPointer<TextureSDRStorage>* _TextureSDR = TextureSDRs.GetData(BFW_TO_STRING(_GUID).c_str());
+	SharedPointer<TextureSDRStorage, false>* _TextureSDR = TextureSDRs.GetData(BFW_TO_STRING(_GUID).c_str());
 
 	ShareGroupsMutex->lock();
 
@@ -6105,7 +6043,7 @@ void BFW::Rasterizer::Driver::BindTextureSDR(const uint64_t _GUID)
 
 	TextureSDRsMutex->lock();
 
-	SharedPointer<TextureSDRStorage>* _TextureSDR = TextureSDRs.GetData(BFW_TO_STRING(_GUID).c_str());
+	SharedPointer<TextureSDRStorage, false>* _TextureSDR = TextureSDRs.GetData(BFW_TO_STRING(_GUID).c_str());
 
 	ShareGroupsMutex->lock();
 
@@ -6190,7 +6128,7 @@ const uint64_t BFW::Rasterizer::Driver::GenerateTextureHDR()
 
 	TextureHDRsMutex->lock();
 	uint64_t _GUID = TextureHDRsGUIDs.PushBack(GUID::Get());
-	TextureHDRs.Emplace(BFW_TO_STRING(_GUID).c_str(), SharedPointer<TextureHDRStorage>::MakeShared(TextureHDRStorage((ContextStorage*)(BoundContext))));
+	TextureHDRs.Emplace(BFW_TO_STRING(_GUID).c_str(), SharedPointer<TextureHDRStorage, false>::MakeShared(TextureHDRStorage((ContextStorage*)(BoundContext))));
 	TextureHDRsMutex->unlock();
 	return _GUID;
 }
@@ -6205,7 +6143,7 @@ void BFW::Rasterizer::Driver::DeleteTextureHDR(const uint64_t _GUID)
 
 	TextureHDRsMutex->lock();
 
-	SharedPointer<TextureHDRStorage>* _TextureHDR = TextureHDRs.GetData(BFW_TO_STRING(_GUID).c_str());
+	SharedPointer<TextureHDRStorage, false>* _TextureHDR = TextureHDRs.GetData(BFW_TO_STRING(_GUID).c_str());
 
 	ShareGroupsMutex->lock();
 
@@ -6248,7 +6186,7 @@ void BFW::Rasterizer::Driver::BindTextureHDR(const uint64_t _GUID)
 
 	TextureHDRsMutex->lock();
 
-	SharedPointer<TextureHDRStorage>* _TextureHDR = TextureHDRs.GetData(BFW_TO_STRING(_GUID).c_str());
+	SharedPointer<TextureHDRStorage, false>* _TextureHDR = TextureHDRs.GetData(BFW_TO_STRING(_GUID).c_str());
 
 	ShareGroupsMutex->lock();
 
@@ -6333,7 +6271,7 @@ const uint64_t BFW::Rasterizer::Driver::GenerateCubeTextureSDR()
 
 	CubeTextureSDRsMutex->lock();
 	uint64_t _GUID = CubeTextureSDRsGUIDs.PushBack(GUID::Get());
-	CubeTextureSDRs.Emplace(BFW_TO_STRING(_GUID).c_str(), SharedPointer<CubeTextureSDRStorage>::MakeShared(CubeTextureSDRStorage((ContextStorage*)(BoundContext))));
+	CubeTextureSDRs.Emplace(BFW_TO_STRING(_GUID).c_str(), SharedPointer<CubeTextureSDRStorage, false>::MakeShared(CubeTextureSDRStorage((ContextStorage*)(BoundContext))));
 	CubeTextureSDRsMutex->unlock();
 	return _GUID;
 }
@@ -6348,7 +6286,7 @@ void BFW::Rasterizer::Driver::DeleteCubeTextureSDR(const uint64_t _GUID)
 
 	CubeTextureSDRsMutex->lock();
 
-	SharedPointer<CubeTextureSDRStorage>* _CubeTextureSDR = CubeTextureSDRs.GetData(BFW_TO_STRING(_GUID).c_str());
+	SharedPointer<CubeTextureSDRStorage, false>* _CubeTextureSDR = CubeTextureSDRs.GetData(BFW_TO_STRING(_GUID).c_str());
 
 	ShareGroupsMutex->lock();
 
@@ -6391,7 +6329,7 @@ void BFW::Rasterizer::Driver::BindCubeTextureSDR(const uint64_t _GUID)
 
 	CubeTextureSDRsMutex->lock();
 
-	SharedPointer<CubeTextureSDRStorage>* _CubeTextureSDR = CubeTextureSDRs.GetData(BFW_TO_STRING(_GUID).c_str());
+	SharedPointer<CubeTextureSDRStorage, false>* _CubeTextureSDR = CubeTextureSDRs.GetData(BFW_TO_STRING(_GUID).c_str());
 
 	ShareGroupsMutex->lock();
 
@@ -6457,7 +6395,7 @@ const uint64_t BFW::Rasterizer::Driver::GenerateCubeTextureHDR()
 
 	CubeTextureHDRsMutex->lock();
 	uint64_t _GUID = CubeTextureHDRsGUIDs.PushBack(GUID::Get());
-	CubeTextureHDRs.Emplace(BFW_TO_STRING(_GUID).c_str(), SharedPointer<CubeTextureHDRStorage>::MakeShared(CubeTextureHDRStorage((ContextStorage*)(BoundContext))));
+	CubeTextureHDRs.Emplace(BFW_TO_STRING(_GUID).c_str(), SharedPointer<CubeTextureHDRStorage, false>::MakeShared(CubeTextureHDRStorage((ContextStorage*)(BoundContext))));
 	CubeTextureHDRsMutex->unlock();
 	return _GUID;
 }
@@ -6472,7 +6410,7 @@ void BFW::Rasterizer::Driver::DeleteCubeTextureHDR(const uint64_t _GUID)
 
 	CubeTextureHDRsMutex->lock();
 
-	SharedPointer<CubeTextureHDRStorage>* _CubeTextureHDR = CubeTextureHDRs.GetData(BFW_TO_STRING(_GUID).c_str());
+	SharedPointer<CubeTextureHDRStorage, false>* _CubeTextureHDR = CubeTextureHDRs.GetData(BFW_TO_STRING(_GUID).c_str());
 
 	ShareGroupsMutex->lock();
 
@@ -6515,7 +6453,7 @@ void BFW::Rasterizer::Driver::BindCubeTextureHDR(const uint64_t _GUID)
 
 	CubeTextureHDRsMutex->lock();
 
-	SharedPointer<CubeTextureHDRStorage>* _CubeTextureHDR = CubeTextureHDRs.GetData(BFW_TO_STRING(_GUID).c_str());
+	SharedPointer<CubeTextureHDRStorage, false>* _CubeTextureHDR = CubeTextureHDRs.GetData(BFW_TO_STRING(_GUID).c_str());
 
 	ShareGroupsMutex->lock();
 
@@ -6581,7 +6519,7 @@ const uint64_t BFW::Rasterizer::Driver::GenerateFrameBuffer()
 
 	FBOsMutex->lock();
 	uint64_t _GUID = FBOsGUIDs.PushBack(GUID::Get());
-	FBOs.Emplace(BFW_TO_STRING(_GUID).c_str(), SharedPointer<FBOStorage>::MakeShared(FBOStorage((ContextStorage*)(BoundContext))));
+	FBOs.Emplace(BFW_TO_STRING(_GUID).c_str(), SharedPointer<FBOStorage, false>::MakeShared(FBOStorage((ContextStorage*)(BoundContext))));
 	FBOsMutex->unlock();
 	return _GUID;
 }
@@ -6596,7 +6534,7 @@ void BFW::Rasterizer::Driver::DeleteFrameBuffer(const uint64_t _GUID)
 
 	FBOsMutex->lock();
 
-	SharedPointer<FBOStorage>* _FBO = FBOs.GetData(BFW_TO_STRING(_GUID).c_str());
+	SharedPointer<FBOStorage, false>* _FBO = FBOs.GetData(BFW_TO_STRING(_GUID).c_str());
 
 	if (_FBO && (*_FBO)->Owner == (ContextStorage*)(BoundContext))
 	{
@@ -6635,7 +6573,7 @@ void BFW::Rasterizer::Driver::BindFrameBuffer(const uint64_t _GUID)
 
 	FBOsMutex->lock();
 
-	SharedPointer<FBOStorage>* _FBO = FBOs.GetData(BFW_TO_STRING(_GUID).c_str());
+	SharedPointer<FBOStorage, false>* _FBO = FBOs.GetData(BFW_TO_STRING(_GUID).c_str());
 
 	if (_FBO && (*_FBO)->Owner == (ContextStorage*)(BoundContext))
 	{
@@ -6665,7 +6603,7 @@ void BFW::Rasterizer::Driver::FrameBufferAttachColorSDR(const uint64_t _Texture,
 
 	TextureSDRsMutex->lock();
 
-	SharedPointer<TextureSDRStorage>* _TextureStorage = TextureSDRs.GetData(BFW_TO_STRING(_Texture).c_str());
+	SharedPointer<TextureSDRStorage, false>* _TextureStorage = TextureSDRs.GetData(BFW_TO_STRING(_Texture).c_str());
 
 	ShareGroupsMutex->lock();
 
@@ -6706,7 +6644,7 @@ void BFW::Rasterizer::Driver::FrameBufferAttachColorHDR(const uint64_t _Texture,
 
 	TextureHDRsMutex->lock();
 
-	SharedPointer<TextureHDRStorage>* _TextureStorage = TextureHDRs.GetData(BFW_TO_STRING(_Texture).c_str());
+	SharedPointer<TextureHDRStorage, false>* _TextureStorage = TextureHDRs.GetData(BFW_TO_STRING(_Texture).c_str());
 
 	ShareGroupsMutex->lock();
 
@@ -6747,7 +6685,7 @@ void BFW::Rasterizer::Driver::FrameBufferAttachColorCubeSDR(const uint64_t _Text
 
 	CubeTextureSDRsMutex->lock();
 
-	SharedPointer<CubeTextureSDRStorage>* _TextureStorage = CubeTextureSDRs.GetData(BFW_TO_STRING(_Texture).c_str());
+	SharedPointer<CubeTextureSDRStorage, false>* _TextureStorage = CubeTextureSDRs.GetData(BFW_TO_STRING(_Texture).c_str());
 
 	ShareGroupsMutex->lock();
 
@@ -6788,7 +6726,7 @@ void BFW::Rasterizer::Driver::FrameBufferAttachColorCubeHDR(const uint64_t _Text
 
 	CubeTextureHDRsMutex->lock();
 
-	SharedPointer<CubeTextureHDRStorage>* _TextureStorage = CubeTextureHDRs.GetData(BFW_TO_STRING(_Texture).c_str());
+	SharedPointer<CubeTextureHDRStorage, false>* _TextureStorage = CubeTextureHDRs.GetData(BFW_TO_STRING(_Texture).c_str());
 
 	ShareGroupsMutex->lock();
 
@@ -6829,7 +6767,7 @@ void BFW::Rasterizer::Driver::FrameBufferAttachDepth(const uint64_t _Texture, co
 
 	TextureHDRsMutex->lock();
 
-	SharedPointer<TextureHDRStorage>* _TextureStorage = TextureHDRs.GetData(BFW_TO_STRING(_Texture).c_str());
+	SharedPointer<TextureHDRStorage, false>* _TextureStorage = TextureHDRs.GetData(BFW_TO_STRING(_Texture).c_str());
 
 	ShareGroupsMutex->lock();
 
@@ -6979,7 +6917,7 @@ const uint64_t BFW::Rasterizer::Driver::GenerateContext(const uint64_t _Parent)
 		ContextsMutex->lock();
 		ShareGroupsMutex->lock();
 		uint64_t _GUID = ContextsGUIDs.PushBack(GUID::Get());
-		ShareGroups.EmplaceBack({ Contexts.Emplace(BFW_TO_STRING(_GUID).c_str(), SharedPointer<ContextStorage>::MakeShared(ContextStorage(nullptr)))->Data });
+		ShareGroups.EmplaceBack({ Contexts.Emplace(BFW_TO_STRING(_GUID).c_str(), SharedPointer<ContextStorage, false>::MakeShared(ContextStorage(nullptr)))->Data });
 		ShareGroupsMutex->unlock();
 		ContextsMutex->unlock();
 		return _GUID;
@@ -6987,7 +6925,7 @@ const uint64_t BFW::Rasterizer::Driver::GenerateContext(const uint64_t _Parent)
 
 	ContextsMutex->lock();
 
-	SharedPointer<ContextStorage>* _ParentContext = Contexts.GetData(BFW_TO_STRING(_Parent).c_str());
+	SharedPointer<ContextStorage, false>* _ParentContext = Contexts.GetData(BFW_TO_STRING(_Parent).c_str());
 
 	if (!_ParentContext)
 	{
@@ -7024,7 +6962,7 @@ const uint64_t BFW::Rasterizer::Driver::GenerateContext(const uint64_t _Parent)
 	}
 
 	uint64_t _GUID = ContextsGUIDs.PushBack(GUID::Get());
-	_Group->PushBack(Contexts.Emplace(BFW_TO_STRING(_GUID).c_str(), SharedPointer<ContextStorage>::MakeShared(ContextStorage((ContextStorage*)(*_ParentContext))))->Data);
+	_Group->PushBack(Contexts.Emplace(BFW_TO_STRING(_GUID).c_str(), SharedPointer<ContextStorage, false>::MakeShared(ContextStorage((ContextStorage*)(*_ParentContext))))->Data);
 
 	ShareGroupsMutex->unlock();
 
@@ -7037,7 +6975,7 @@ void BFW::Rasterizer::Driver::DeleteContext(const uint64_t _GUID)
 {
 	ContextsMutex->lock();
 
-	SharedPointer<ContextStorage>* _Context = Contexts.GetData(BFW_TO_STRING(_GUID).c_str());
+	SharedPointer<ContextStorage, false>* _Context = Contexts.GetData(BFW_TO_STRING(_GUID).c_str());
 
 	if (!_Context)
 	{
@@ -7191,7 +7129,7 @@ const bool BFW::Rasterizer::Driver::BindContext(const uint64_t _GUID)
 
 	ContextsMutex->lock();
 
-	SharedPointer<ContextStorage>* _Context = Contexts.GetData(BFW_TO_STRING(_GUID).c_str());
+	SharedPointer<ContextStorage, false>* _Context = Contexts.GetData(BFW_TO_STRING(_GUID).c_str());
 
 	if (_Context)
 	{
@@ -8055,7 +7993,7 @@ void BFW::Rasterizer::Driver::SetTextureSDRGUID(const uint64_t _Texture, const u
 
 	TextureSDRsMutex->lock();
 
-	SharedPointer<TextureSDRStorage>* _TextureSDR = TextureSDRs.GetData(BFW_TO_STRING(_Texture).c_str());
+	SharedPointer<TextureSDRStorage, false>* _TextureSDR = TextureSDRs.GetData(BFW_TO_STRING(_Texture).c_str());
 
 	if (!_TextureSDR || !(*_TextureSDR)->CheckContextOwnership((ContextStorage*)(BoundContext), ShareGroups))
 	{
@@ -8122,7 +8060,7 @@ void BFW::Rasterizer::Driver::SetTextureHDRGUID(const uint64_t _Texture, const u
 
 	TextureHDRsMutex->lock();
 
-	SharedPointer<TextureHDRStorage>* _TextureHDR = TextureHDRs.GetData(BFW_TO_STRING(_Texture).c_str());
+	SharedPointer<TextureHDRStorage, false>* _TextureHDR = TextureHDRs.GetData(BFW_TO_STRING(_Texture).c_str());
 
 	if (!_TextureHDR || !(*_TextureHDR)->CheckContextOwnership((ContextStorage*)(BoundContext), ShareGroups))
 	{
@@ -8189,7 +8127,7 @@ void BFW::Rasterizer::Driver::SetCubeTextureSDRGUID(const uint64_t _Texture, con
 
 	CubeTextureSDRsMutex->lock();
 
-	SharedPointer<CubeTextureSDRStorage>* _CubeTextureSDR = CubeTextureSDRs.GetData(BFW_TO_STRING(_Texture).c_str());
+	SharedPointer<CubeTextureSDRStorage, false>* _CubeTextureSDR = CubeTextureSDRs.GetData(BFW_TO_STRING(_Texture).c_str());
 
 	if (!_CubeTextureSDR || !(*_CubeTextureSDR)->CheckContextOwnership((ContextStorage*)(BoundContext), ShareGroups))
 	{
@@ -8256,7 +8194,7 @@ void BFW::Rasterizer::Driver::SetCubeTextureHDRGUID(const uint64_t _Texture, con
 
 	CubeTextureHDRsMutex->lock();
 
-	SharedPointer<CubeTextureHDRStorage>* _CubeTextureHDR = CubeTextureHDRs.GetData(BFW_TO_STRING(_Texture).c_str());
+	SharedPointer<CubeTextureHDRStorage, false>* _CubeTextureHDR = CubeTextureHDRs.GetData(BFW_TO_STRING(_Texture).c_str());
 
 	if (!_CubeTextureHDR || !(*_CubeTextureHDR)->CheckContextOwnership((ContextStorage*)(BoundContext), ShareGroups))
 	{
@@ -8318,10 +8256,10 @@ void BFW::Rasterizer::Driver::SetUniformBufferBinding(const size_t _Slot, const 
 
 		for (size_t _Index = _CurrentSize; _Index < _Slot + 1; _Index++)
 		{
-			BoundContext->UniformBufferBindings.PushBack(SharedPointer<UBOStorage>());
+			BoundContext->UniformBufferBindings.PushBack(SharedPointer<UBOStorage, false>());
 		}
 
-		BoundContext->UniformBufferBindings[_Slot] = SharedPointer<UBOStorage>();
+		BoundContext->UniformBufferBindings[_Slot] = SharedPointer<UBOStorage, false>();
 
 		while (BoundContext->UniformBufferBindings.GetSize() && (UBOStorage*)(BoundContext->UniformBufferBindings[BoundContext->UniformBufferBindings.GetSize() - 1]) == nullptr)
 		{
@@ -8335,7 +8273,7 @@ void BFW::Rasterizer::Driver::SetUniformBufferBinding(const size_t _Slot, const 
 
 	UBOsMutex->lock();
 
-	SharedPointer<UBOStorage>* _UBO = UBOs.GetData(BFW_TO_STRING(_UniformBufferBinding).c_str());
+	SharedPointer<UBOStorage, false>* _UBO = UBOs.GetData(BFW_TO_STRING(_UniformBufferBinding).c_str());
 
 	if (!_UBO || !(*_UBO)->CheckContextOwnership((ContextStorage*)(BoundContext), ShareGroups))
 	{
@@ -8361,7 +8299,7 @@ void BFW::Rasterizer::Driver::SetUniformBufferBinding(const size_t _Slot, const 
 
 	for (size_t _Index = _CurrentSize; _Index < _Slot + 1; _Index++)
 	{
-		BoundContext->UniformBufferBindings.PushBack(SharedPointer<UBOStorage>());
+		BoundContext->UniformBufferBindings.PushBack(SharedPointer<UBOStorage, false>());
 	}
 
 	BoundContext->UniformBufferBindings[_Slot] = *_UBO;

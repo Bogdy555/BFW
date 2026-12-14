@@ -641,15 +641,15 @@ namespace BFW
 
 		public:
 
-			Vector<SharedPointer<VBOStorage>> VBOs;
-			SharedPointer<IBOStorage> IBO;
+			Vector<SharedPointer<VBOStorage, false>> VBOs;
+			SharedPointer<IBOStorage, false> IBO;
 
 			VAOStorage(ContextStorage* _Owner = nullptr);
-			VAOStorage(const VAOStorage& _Other);
+			VAOStorage(const VAOStorage& _Other) = delete;
 			VAOStorage(VAOStorage&& _Other) noexcept;
 			~VAOStorage();
 
-			VAOStorage& operator= (const VAOStorage& _Other);
+			VAOStorage& operator= (const VAOStorage& _Other) = delete;
 			VAOStorage& operator= (VAOStorage&& _Other) noexcept;
 
 		};
@@ -678,11 +678,11 @@ namespace BFW
 #endif
 
 			ProgramStorage(ContextStorage* _Owner = nullptr);
-			ProgramStorage(const ProgramStorage& _Other);
+			ProgramStorage(const ProgramStorage& _Other) = delete;
 			ProgramStorage(ProgramStorage&& _Other) noexcept;
 			~ProgramStorage();
 
-			ProgramStorage& operator= (const ProgramStorage& _Other);
+			ProgramStorage& operator= (const ProgramStorage& _Other) = delete;
 			ProgramStorage& operator= (ProgramStorage&& _Other) noexcept;
 
 			const bool Load(const BFW_CHAR_TYPE* _Lib);
@@ -696,18 +696,18 @@ namespace BFW
 
 		public:
 
-			SharedPointer<TextureSDRStorage> ColorSDR;
-			SharedPointer<TextureHDRStorage> ColorHDR;
-			SharedPointer<CubeTextureSDRStorage> CubeColorSDR;
-			SharedPointer<CubeTextureHDRStorage> CubeColorHDR;
-			SharedPointer<TextureHDRStorage> Depth;
+			SharedPointer<TextureSDRStorage, false> ColorSDR;
+			SharedPointer<TextureHDRStorage, false> ColorHDR;
+			SharedPointer<CubeTextureSDRStorage, false> CubeColorSDR;
+			SharedPointer<CubeTextureHDRStorage, false> CubeColorHDR;
+			SharedPointer<TextureHDRStorage, false> Depth;
 
 			FBOStorage(ContextStorage* _Owner = nullptr);
-			FBOStorage(const FBOStorage& _Other);
+			FBOStorage(const FBOStorage& _Other) = delete;
 			FBOStorage(FBOStorage&& _Other) noexcept;
 			~FBOStorage();
 
-			FBOStorage& operator= (const FBOStorage& _Other);
+			FBOStorage& operator= (const FBOStorage& _Other) = delete;
 			FBOStorage& operator= (FBOStorage&& _Other) noexcept;
 
 		};
@@ -718,21 +718,21 @@ namespace BFW
 		public:
 
 			Vector<uint64_t> TextureSDRsGUIDs;
-			Trie<SharedPointer<TextureSDRStorage>> TextureSDRs;
+			Trie<SharedPointer<TextureSDRStorage, false>> TextureSDRs;
 			Vector<uint64_t> TextureHDRsGUIDs;
-			Trie<SharedPointer<TextureHDRStorage>> TextureHDRs;
+			Trie<SharedPointer<TextureHDRStorage, false>> TextureHDRs;
 			Vector<uint64_t> CubeTextureSDRsGUIDs;
-			Trie<SharedPointer<CubeTextureSDRStorage>> CubeTextureSDRs;
+			Trie<SharedPointer<CubeTextureSDRStorage, false>> CubeTextureSDRs;
 			Vector<uint64_t> CubeTextureHDRsGUIDs;
-			Trie<SharedPointer<CubeTextureHDRStorage>> CubeTextureHDRs;
-			Vector<SharedPointer<UBOStorage>> UniformBufferBindings;
+			Trie<SharedPointer<CubeTextureHDRStorage, false>> CubeTextureHDRs;
+			Vector<SharedPointer<UBOStorage, false>> UniformBufferBindings;
 
 			ContextStorage(ContextStorage* _Owner = nullptr);
-			ContextStorage(const ContextStorage& _Other);
+			ContextStorage(const ContextStorage& _Other) = delete;
 			ContextStorage(ContextStorage&& _Other) noexcept;
 			~ContextStorage();
 
-			ContextStorage& operator= (const ContextStorage& _Other);
+			ContextStorage& operator= (const ContextStorage& _Other) = delete;
 			ContextStorage& operator= (ContextStorage&& _Other) noexcept;
 
 		};
@@ -869,47 +869,47 @@ namespace BFW
 			Driver& operator= (Driver&& _Other) noexcept = delete;
 
 			std::mutex* VBOsMutex;
-			Trie<SharedPointer<VBOStorage>> VBOs;
+			Trie<SharedPointer<VBOStorage, false>> VBOs;
 			Vector<uint64_t> VBOsGUIDs;
 
 			std::mutex* IBOsMutex;
-			Trie<SharedPointer<IBOStorage>> IBOs;
+			Trie<SharedPointer<IBOStorage, false>> IBOs;
 			Vector<uint64_t> IBOsGUIDs;
 
 			std::mutex* UBOsMutex;
-			Trie<SharedPointer<UBOStorage>> UBOs;
+			Trie<SharedPointer<UBOStorage, false>> UBOs;
 			Vector<uint64_t> UBOsGUIDs;
 
 			std::mutex* VAOsMutex;
-			Trie<SharedPointer<VAOStorage>> VAOs;
+			Trie<SharedPointer<VAOStorage, false>> VAOs;
 			Vector<uint64_t> VAOsGUIDs;
 
 			std::mutex* ProgramsMutex;
-			Trie<SharedPointer<ProgramStorage>> Programs;
+			Trie<SharedPointer<ProgramStorage, false>> Programs;
 			Vector<uint64_t> ProgramsGUIDs;
 
 			std::mutex* TextureSDRsMutex;
-			Trie<SharedPointer<TextureSDRStorage>> TextureSDRs;
+			Trie<SharedPointer<TextureSDRStorage, false>> TextureSDRs;
 			Vector<uint64_t> TextureSDRsGUIDs;
 
 			std::mutex* TextureHDRsMutex;
-			Trie<SharedPointer<TextureHDRStorage>> TextureHDRs;
+			Trie<SharedPointer<TextureHDRStorage, false>> TextureHDRs;
 			Vector<uint64_t> TextureHDRsGUIDs;
 
 			std::mutex* CubeTextureSDRsMutex;
-			Trie<SharedPointer<CubeTextureSDRStorage>> CubeTextureSDRs;
+			Trie<SharedPointer<CubeTextureSDRStorage, false>> CubeTextureSDRs;
 			Vector<uint64_t> CubeTextureSDRsGUIDs;
 
 			std::mutex* CubeTextureHDRsMutex;
-			Trie<SharedPointer<CubeTextureHDRStorage>> CubeTextureHDRs;
+			Trie<SharedPointer<CubeTextureHDRStorage, false>> CubeTextureHDRs;
 			Vector<uint64_t> CubeTextureHDRsGUIDs;
 
 			std::mutex* FBOsMutex;
-			Trie<SharedPointer<FBOStorage>> FBOs;
+			Trie<SharedPointer<FBOStorage, false>> FBOs;
 			Vector<uint64_t> FBOsGUIDs;
 
 			std::mutex* ContextsMutex;
-			Trie<SharedPointer<ContextStorage>> Contexts;
+			Trie<SharedPointer<ContextStorage, false>> Contexts;
 			Vector<uint64_t> ContextsGUIDs;
 
 			std::mutex* ShareGroupsMutex;

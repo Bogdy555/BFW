@@ -54,10 +54,7 @@ namespace BFW
 				}
 			}
 
-			Storage(const Storage& _Other) : Data(nullptr), Mutex(nullptr), Owner(nullptr)
-			{
-				throw nullptr;
-			}
+			Storage(const Storage& _Other) = delete;
 
 			Storage(Storage&& _Other) noexcept : Data(new Type), Mutex(new std::mutex), Owner(nullptr)
 			{
@@ -126,10 +123,7 @@ namespace BFW
 				return false;
 			}
 
-			Storage& operator= (const Storage& _Other)
-			{
-				throw nullptr;
-			}
+			Storage& operator= (const Storage& _Other) = delete;
 
 			Storage& operator= (Storage&& _Other) noexcept
 			{

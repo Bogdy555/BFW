@@ -2,7 +2,7 @@
 
 
 
-BFW::Math::RandomUInt64::RandomUInt64() : Engine(std::chrono::system_clock::now().time_since_epoch().count())
+BFW::Math::RandomUInt64::RandomUInt64() : Engine((uint64_t)(std::chrono::system_clock::now().time_since_epoch().count()))
 {
 
 }
@@ -63,7 +63,7 @@ BFW::Math::RandomUInt64& BFW::Math::RandomUInt64::operator= (RandomUInt64&& _Oth
 
 
 
-BFW::Math::RandomFloat::RandomFloat() : Engine(std::chrono::system_clock::now().time_since_epoch().count())
+BFW::Math::RandomFloat::RandomFloat() : Engine((uint32_t)(std::chrono::system_clock::now().time_since_epoch().count()))
 {
 
 }
