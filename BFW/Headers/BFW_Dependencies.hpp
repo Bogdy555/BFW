@@ -81,6 +81,31 @@
 namespace BFW
 {
 
+	enum BFW_API PlatformIds : const size_t
+	{
+		_WindowsPlatformId = 0,
+		_LinuxPlatformId = 1,
+		_ESP32PlatformId = 2
+	};
+
+#ifdef BFW_WINDOWS_PLATFORM
+
+	static constexpr size_t PlatformId = _WindowsPlatformId;
+
+#endif
+
+#ifdef BFW_LINUX_PLATFORM
+
+	static constexpr size_t PlatformId = _LinuxPlatformId;
+
+#endif
+
+#ifdef BFW_ESP32_PLATFORM
+
+	static constexpr size_t PlatformId = _ESP32PlatformId;
+
+#endif
+
 	enum BFW_API States : const size_t
 	{
 		_PreviousState = 0,
