@@ -467,6 +467,10 @@ namespace BFW
 
 		class BFW_API Hdr;
 
+		class BFW_API CubeBitMap;
+
+		class BFW_API CubeHdr;
+
 		struct BFW_API WaveFormat;
 
 		class BFW_API Wave;

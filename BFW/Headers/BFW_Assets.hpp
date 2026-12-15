@@ -159,6 +159,84 @@ namespace BFW
 
 		};
 
+		class BFW_API CubeBitMap
+		{
+
+		public:
+
+			CubeBitMap();
+			CubeBitMap(const CubeBitMap& _Other);
+			CubeBitMap(CubeBitMap&& _Other) noexcept;
+			~CubeBitMap();
+
+			const bool Create(const size_t _Size, const size_t _ChannelsCount = 4);
+			const bool Load(const FileContent& _FileContent);
+			void Destroy();
+			const bool CreateTexture();
+
+			const FileContent Save() const;
+
+			uint8_t* GetData(const size_t _Face);
+			const uint8_t* GetData(const size_t _Face) const;
+			const size_t GetChannelsCount() const;
+			const size_t GetSize() const;
+			Graphics::CubeTextureSDR& GetTexture();
+			const Graphics::CubeTextureSDR& GetTexture() const;
+
+			BitMap& operator[] (const size_t _Face);
+			const BitMap& operator[] (const size_t _Face) const;
+
+			CubeBitMap& operator= (const CubeBitMap& _Other);
+			CubeBitMap& operator= (CubeBitMap&& _Other) noexcept;
+
+		private:
+
+			Vector<BitMap> Images;
+			size_t ChannelsCount;
+			size_t Size;
+			Graphics::CubeTextureSDR Texture;
+
+		};
+
+		class BFW_API CubeHdr
+		{
+
+		public:
+
+			CubeHdr();
+			CubeHdr(const CubeHdr& _Other);
+			CubeHdr(CubeHdr&& _Other) noexcept;
+			~CubeHdr();
+
+			const bool Create(const size_t _Size, const size_t _ChannelsCount = 4);
+			const bool Load(const FileContent& _FileContent);
+			void Destroy();
+			const bool CreateTexture();
+
+			const FileContent Save() const;
+
+			float* GetData(const size_t _Face);
+			const float* GetData(const size_t _Face) const;
+			const size_t GetChannelsCount() const;
+			const size_t GetSize() const;
+			Graphics::CubeTextureHDR& GetTexture();
+			const Graphics::CubeTextureHDR& GetTexture() const;
+
+			Hdr& operator[] (const size_t _Face);
+			const Hdr& operator[] (const size_t _Face) const;
+
+			CubeHdr& operator= (const CubeHdr& _Other);
+			CubeHdr& operator= (CubeHdr&& _Other) noexcept;
+
+		private:
+
+			Vector<Hdr> Images;
+			size_t ChannelsCount;
+			size_t Size;
+			Graphics::CubeTextureHDR Texture;
+
+		};
+
 #pragma pack(push, 1)
 
 		struct BFW_API WaveFormat
@@ -769,6 +847,8 @@ namespace BFW
 			void QueueRawFile(const BFW_CHAR_TYPE* _Name);
 			void QueueBitMap(const BFW_CHAR_TYPE* _Name);
 			void QueueHdr(const BFW_CHAR_TYPE* _Name);
+			void QueueCubeBitMap(const BFW_CHAR_TYPE* _Name);
+			void QueueCubeHdr(const BFW_CHAR_TYPE* _Name);
 			void QueueWave(const BFW_CHAR_TYPE* _Name);
 			void QueueWaveFrontObj(const BFW_CHAR_TYPE* _Name);
 			void QueueMaterialLib(const BFW_CHAR_TYPE* _Name);
@@ -784,6 +864,8 @@ namespace BFW
 			void QueueResourceRawFile(const size_t _Id);
 			void QueueResourceBitMap(const size_t _Id);
 			void QueueResourceHdr(const size_t _Id);
+			void QueueResourceCubeBitMap(const size_t _Id);
+			void QueueResourceCubeHdr(const size_t _Id);
 			void QueueResourceWave(const size_t _Id);
 			void QueueResourceWaveFrontObj(const size_t _Id);
 			void QueueResourceMaterialLib(const size_t _Id);
@@ -801,6 +883,8 @@ namespace BFW
 			void AddDynamicRawFile(const BFW_CHAR_TYPE* _Name, SharedPointer<FileContent> _Asset);
 			void AddDynamicBitMap(const BFW_CHAR_TYPE* _Name, SharedPointer<BitMap> _Asset);
 			void AddDynamicHdr(const BFW_CHAR_TYPE* _Name, SharedPointer<Hdr> _Asset);
+			void AddDynamicCubeBitMap(const BFW_CHAR_TYPE* _Name, SharedPointer<CubeBitMap> _Asset);
+			void AddDynamicCubeHdr(const BFW_CHAR_TYPE* _Name, SharedPointer<CubeHdr> _Asset);
 			void AddDynamicWave(const BFW_CHAR_TYPE* _Name, SharedPointer<Wave> _Asset);
 			void AddDynamicWaveFrontObj(const BFW_CHAR_TYPE* _Name, SharedPointer<WaveFrontObj> _Asset);
 			void AddDynamicMaterialLib(const BFW_CHAR_TYPE* _Name, SharedPointer<MaterialLib> _Asset);
@@ -814,6 +898,8 @@ namespace BFW
 			void AddDynamicRawFileRef(const BFW_CHAR_TYPE* _Name, SharedPointer<FileContent>& _Asset);
 			void AddDynamicBitMapRef(const BFW_CHAR_TYPE* _Name, SharedPointer<BitMap>& _Asset);
 			void AddDynamicHdrRef(const BFW_CHAR_TYPE* _Name, SharedPointer<Hdr>& _Asset);
+			void AddDynamicCubeBitMapRef(const BFW_CHAR_TYPE* _Name, SharedPointer<CubeBitMap>& _Asset);
+			void AddDynamicCubeHdrRef(const BFW_CHAR_TYPE* _Name, SharedPointer<CubeHdr>& _Asset);
 			void AddDynamicWaveRef(const BFW_CHAR_TYPE* _Name, SharedPointer<Wave>& _Asset);
 			void AddDynamicWaveFrontObjRef(const BFW_CHAR_TYPE* _Name, SharedPointer<WaveFrontObj>& _Asset);
 			void AddDynamicMaterialLibRef(const BFW_CHAR_TYPE* _Name, SharedPointer<MaterialLib>& _Asset);
@@ -829,6 +915,8 @@ namespace BFW
 			void ReleaseRawFile(const BFW_CHAR_TYPE* _Name);
 			void ReleaseBitMap(const BFW_CHAR_TYPE* _Name);
 			void ReleaseHdr(const BFW_CHAR_TYPE* _Name);
+			void ReleaseCubeBitMap(const BFW_CHAR_TYPE* _Name);
+			void ReleaseCubeHdr(const BFW_CHAR_TYPE* _Name);
 			void ReleaseWave(const BFW_CHAR_TYPE* _Name);
 			void ReleaseWaveFrontObj(const BFW_CHAR_TYPE* _Name);
 			void ReleaseMaterialLib(const BFW_CHAR_TYPE* _Name);
@@ -844,6 +932,8 @@ namespace BFW
 			void ReleaseResourceRawFile(const size_t _Id);
 			void ReleaseResourceBitMap(const size_t _Id);
 			void ReleaseResourceHdr(const size_t _Id);
+			void ReleaseResourceCubeBitMap(const size_t _Id);
+			void ReleaseResourceCubeHdr(const size_t _Id);
 			void ReleaseResourceWave(const size_t _Id);
 			void ReleaseResourceWaveFrontObj(const size_t _Id);
 			void ReleaseResourceMaterialLib(const size_t _Id);
@@ -859,6 +949,8 @@ namespace BFW
 			const bool WasRawFileUpdated(const BFW_CHAR_TYPE* _Name);
 			const bool WasBitMapUpdated(const BFW_CHAR_TYPE* _Name);
 			const bool WasHdrUpdated(const BFW_CHAR_TYPE* _Name);
+			const bool WasCubeBitMapUpdated(const BFW_CHAR_TYPE* _Name);
+			const bool WasCubeHdrUpdated(const BFW_CHAR_TYPE* _Name);
 			const bool WasWaveUpdated(const BFW_CHAR_TYPE* _Name);
 			const bool WasWaveFrontObjUpdated(const BFW_CHAR_TYPE* _Name);
 			const bool WasMaterialLibUpdated(const BFW_CHAR_TYPE* _Name);
@@ -875,6 +967,10 @@ namespace BFW
 			const SharedPointer<BitMap> GetBitMap(const BFW_CHAR_TYPE* _Name) const;
 			SharedPointer<Hdr> GetHdr(const BFW_CHAR_TYPE* _Name);
 			const SharedPointer<Hdr> GetHdr(const BFW_CHAR_TYPE* _Name) const;
+			SharedPointer<CubeBitMap> GetCubeBitMap(const BFW_CHAR_TYPE* _Name);
+			const SharedPointer<CubeBitMap> GetCubeBitMap(const BFW_CHAR_TYPE* _Name) const;
+			SharedPointer<CubeHdr> GetCubeHdr(const BFW_CHAR_TYPE* _Name);
+			const SharedPointer<CubeHdr> GetCubeHdr(const BFW_CHAR_TYPE* _Name) const;
 			SharedPointer<Wave> GetWave(const BFW_CHAR_TYPE* _Name);
 			const SharedPointer<Wave> GetWave(const BFW_CHAR_TYPE* _Name) const;
 			SharedPointer<WaveFrontObj> GetWaveFrontObj(const BFW_CHAR_TYPE* _Name);
@@ -902,6 +998,10 @@ namespace BFW
 			const SharedPointer<BitMap> GetResourceBitMap(const size_t _Id) const;
 			SharedPointer<Hdr> GetResourceHdr(const size_t _Id);
 			const SharedPointer<Hdr> GetResourceHdr(const size_t _Id) const;
+			SharedPointer<CubeBitMap> GetResourceCubeBitMap(const size_t _Id);
+			const SharedPointer<CubeBitMap> GetResourceCubeBitMap(const size_t _Id) const;
+			SharedPointer<CubeHdr> GetResourceCubeHdr(const size_t _Id);
+			const SharedPointer<CubeHdr> GetResourceCubeHdr(const size_t _Id) const;
 			SharedPointer<Wave> GetResourceWave(const size_t _Id);
 			const SharedPointer<Wave> GetResourceWave(const size_t _Id) const;
 			SharedPointer<WaveFrontObj> GetResourceWaveFrontObj(const size_t _Id);
@@ -934,6 +1034,9 @@ namespace BFW
 			const bool SaveWaveFrontObj(const BFW_CHAR_TYPE* _Name, const BFW_STRING_VIEW_TYPE& _FileName, Vector<BFW_STRING_TYPE>& _Paths, Vector<FileContent>& _FileContents) const;
 			const bool SaveMaterialLib(const BFW_CHAR_TYPE* _Name, const BFW_STRING_VIEW_TYPE& _FileName, Vector<BFW_STRING_TYPE>& _Paths, Vector<FileContent>& _FileContents) const;
 
+			const CubeBitMap CompileCubeBitMap(const Vector<BFW_STRING_TYPE>& _Names);
+			const CubeHdr CompileCubeHdr(const Vector<BFW_STRING_TYPE>& _Names);
+
 			const bool StartAllScripts();
 			void StopAllScripts();
 
@@ -947,6 +1050,8 @@ namespace BFW
 			Vector<BFW_STRING_TYPE> QueuedRawFiles;
 			Vector<BFW_STRING_TYPE> QueuedBitMaps;
 			Vector<BFW_STRING_TYPE> QueuedHdrs;
+			Vector<BFW_STRING_TYPE> QueuedCubeBitMaps;
+			Vector<BFW_STRING_TYPE> QueuedCubeHdrs;
 			Vector<BFW_STRING_TYPE> QueuedWaves;
 			Vector<BFW_STRING_TYPE> QueuedWaveFrontObjs;
 			Vector<BFW_STRING_TYPE> QueuedMaterialLibs;
@@ -962,6 +1067,8 @@ namespace BFW
 			Vector<size_t> QueuedResourceRawFiles;
 			Vector<size_t> QueuedResourceBitMaps;
 			Vector<size_t> QueuedResourceHdrs;
+			Vector<size_t> QueuedResourceCubeBitMaps;
+			Vector<size_t> QueuedResourceCubeHdrs;
 			Vector<size_t> QueuedResourceWaves;
 			Vector<size_t> QueuedResourceWaveFrontObjs;
 			Vector<size_t> QueuedResourceMaterialLibs;
@@ -977,6 +1084,8 @@ namespace BFW
 			Trie<SharedPointer<FileContent>> LoadedRawFiles;
 			Trie<SharedPointer<BitMap>> LoadedBitMaps;
 			Trie<SharedPointer<Hdr>> LoadedHdrs;
+			Trie<SharedPointer<CubeBitMap>> LoadedCubeBitMaps;
+			Trie<SharedPointer<CubeHdr>> LoadedCubeHdrs;
 			Trie<SharedPointer<Wave>> LoadedWaves;
 			Trie<SharedPointer<WaveFrontObj>> LoadedWaveFrontObjs;
 			Trie<SharedPointer<MaterialLib>> LoadedMaterialLibs;
@@ -992,6 +1101,8 @@ namespace BFW
 			Trie<SharedPointer<FileContent>> LoadedResourceRawFiles;
 			Trie<SharedPointer<BitMap>> LoadedResourceBitMaps;
 			Trie<SharedPointer<Hdr>> LoadedResourceHdrs;
+			Trie<SharedPointer<CubeBitMap>> LoadedResourceCubeBitMaps;
+			Trie<SharedPointer<CubeHdr>> LoadedResourceCubeHdrs;
 			Trie<SharedPointer<Wave>> LoadedResourceWaves;
 			Trie<SharedPointer<WaveFrontObj>> LoadedResourceWaveFrontObjs;
 			Trie<SharedPointer<MaterialLib>> LoadedResourceMaterialLibs;
@@ -1007,6 +1118,8 @@ namespace BFW
 			mutable Vector<BFW_STRING_TYPE> CachedRawFileNames;
 			mutable Vector<BFW_STRING_TYPE> CachedBitMapNames;
 			mutable Vector<BFW_STRING_TYPE> CachedHdrNames;
+			mutable Vector<BFW_STRING_TYPE> CachedCubeBitMapNames;
+			mutable Vector<BFW_STRING_TYPE> CachedCubeHdrNames;
 			mutable Vector<BFW_STRING_TYPE> CachedWaveNames;
 			mutable Vector<BFW_STRING_TYPE> CachedWaveFrontObjNames;
 			mutable Vector<BFW_STRING_TYPE> CachedMaterialLibNames;
@@ -1020,6 +1133,8 @@ namespace BFW
 			mutable Trie<WeakPointer<FileContent>> CachedRawFiles;
 			mutable Trie<WeakPointer<BitMap>> CachedBitMaps;
 			mutable Trie<WeakPointer<Hdr>> CachedHdrs;
+			mutable Trie<WeakPointer<CubeBitMap>> CachedCubeBitMaps;
+			mutable Trie<WeakPointer<CubeHdr>> CachedCubeHdrs;
 			mutable Trie<WeakPointer<Wave>> CachedWaves;
 			mutable Trie<WeakPointer<WaveFrontObj>> CachedWaveFrontObjs;
 			mutable Trie<WeakPointer<MaterialLib>> CachedMaterialLibs;
@@ -1033,6 +1148,8 @@ namespace BFW
 			mutable Trie<uint64_t> LastWriteRawFiles;
 			mutable Trie<uint64_t> LastWriteBitMaps;
 			mutable Trie<uint64_t> LastWriteHdrs;
+			mutable Trie<uint64_t> LastWriteCubeBitMaps;
+			mutable Trie<uint64_t> LastWriteCubeHdrs;
 			mutable Trie<uint64_t> LastWriteWaves;
 			mutable Trie<uint64_t> LastWriteWaveFrontObjs;
 			mutable Trie<uint64_t> LastWriteMaterialLibs;
@@ -1046,6 +1163,8 @@ namespace BFW
 			mutable Trie<uint64_t> OldLastWriteRawFiles;
 			mutable Trie<uint64_t> OldLastWriteBitMaps;
 			mutable Trie<uint64_t> OldLastWriteHdrs;
+			mutable Trie<uint64_t> OldLastWriteCubeBitMaps;
+			mutable Trie<uint64_t> OldLastWriteCubeHdrs;
 			mutable Trie<uint64_t> OldLastWriteWaves;
 			mutable Trie<uint64_t> OldLastWriteWaveFrontObjs;
 			mutable Trie<uint64_t> OldLastWriteMaterialLibs;
@@ -1061,6 +1180,8 @@ namespace BFW
 			mutable Vector<BFW_STRING_TYPE> CachedResourceRawFileNames;
 			mutable Vector<BFW_STRING_TYPE> CachedResourceBitMapNames;
 			mutable Vector<BFW_STRING_TYPE> CachedResourceHdrNames;
+			mutable Vector<BFW_STRING_TYPE> CachedResourceCubeBitMapNames;
+			mutable Vector<BFW_STRING_TYPE> CachedResourceCubeHdrNames;
 			mutable Vector<BFW_STRING_TYPE> CachedResourceWaveNames;
 			mutable Vector<BFW_STRING_TYPE> CachedResourceWaveFrontObjNames;
 			mutable Vector<BFW_STRING_TYPE> CachedResourceMaterialLibNames;
@@ -1074,6 +1195,8 @@ namespace BFW
 			mutable Trie<WeakPointer<FileContent>> CachedResourceRawFiles;
 			mutable Trie<WeakPointer<BitMap>> CachedResourceBitMaps;
 			mutable Trie<WeakPointer<Hdr>> CachedResourceHdrs;
+			mutable Trie<WeakPointer<CubeBitMap>> CachedResourceCubeBitMaps;
+			mutable Trie<WeakPointer<CubeHdr>> CachedResourceCubeHdrs;
 			mutable Trie<WeakPointer<Wave>> CachedResourceWaves;
 			mutable Trie<WeakPointer<WaveFrontObj>> CachedResourceWaveFrontObjs;
 			mutable Trie<WeakPointer<MaterialLib>> CachedResourceMaterialLibs;

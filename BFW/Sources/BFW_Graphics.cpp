@@ -5536,8 +5536,8 @@ const bool BFW::Graphics::Context::Create(const HWND _Wnd, const Context* _Share
 		WGL_ACCELERATION_ARB, WGL_FULL_ACCELERATION_ARB,
 		WGL_PIXEL_TYPE_ARB, WGL_TYPE_RGBA_ARB,
 		WGL_COLOR_BITS_ARB, 32,
-		WGL_DEPTH_BITS_ARB, 32,
-		WGL_STENCIL_BITS_ARB, 0,
+		WGL_DEPTH_BITS_ARB, 24,
+		WGL_STENCIL_BITS_ARB, 8,
 		0
 	};
 
@@ -6131,7 +6131,7 @@ const bool BFW::Graphics::Context::SetVSync(const bool _VSync)
 	}
 
 	DriverClearErrors();
-	glXSwapIntervalEXT(_VSync);
+	glXSwapIntervalEXT(Disp, Wnd, _VSync);
 	return !DriverHasErrors();
 }
 
@@ -6686,8 +6686,8 @@ const bool BFW_API BFW::Graphics::Init()
 	_PFD.iPixelType = PFD_TYPE_RGBA;
 	_PFD.cColorBits = 24;
 	_PFD.cAlphaBits = 8;
-	_PFD.cDepthBits = 32;
-	_PFD.cStencilBits = 0;
+	_PFD.cDepthBits = 24;
+	_PFD.cStencilBits = 8;
 	_PFD.iLayerType = PFD_MAIN_PLANE;
 
 	int32_t _PF = ChoosePixelFormat(_WndDC, &_PFD);

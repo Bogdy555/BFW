@@ -1968,17 +1968,17 @@ BFW::Rasterizer::CubeTextureSDR::CubeTextureSDR() : CubeTexture(), Textures(6)
 
 BFW::Rasterizer::CubeTextureSDR::CubeTextureSDR(const CubeTextureSDR& _Other) : CubeTexture((const CubeTexture&)(_Other)), Textures(6)
 {
-	for (size_t _Index = 0; _Index < 6; _Index++)
+	for (size_t _Face = 0; _Face < 6; _Face++)
 	{
-		Textures[_Index] = _Other.Textures[_Index];
+		Textures[_Face] = _Other.Textures[_Face];
 	}
 }
 
 BFW::Rasterizer::CubeTextureSDR::CubeTextureSDR(CubeTextureSDR&& _Other) noexcept : CubeTexture((CubeTexture&&)(_Other)), Textures(6)
 {
-	for (size_t _Index = 0; _Index < 6; _Index++)
+	for (size_t _Face = 0; _Face < 6; _Face++)
 	{
-		Textures[_Index] = (TextureSDR&&)(_Other.Textures[_Index]);
+		Textures[_Face] = (TextureSDR&&)(_Other.Textures[_Face]);
 	}
 }
 
@@ -2000,10 +2000,10 @@ void BFW::Rasterizer::CubeTextureSDR::Data(const size_t _Face, const size_t _Lev
 
 void BFW::Rasterizer::CubeTextureSDR::FilteringTypes(const uint8_t _XFilteringType, const uint8_t _YFilteringType, const uint8_t _ZFilteringType)
 {
-	for (size_t _Index = 0; _Index < 6; _Index++)
+	for (size_t _Face = 0; _Face < 6; _Face++)
 	{
-		Textures[_Index].FilteringTypes(_XFilteringType, _YFilteringType, _ZFilteringType);
-		Textures[_Index].WrappingTypes(_ClampWrappingType, _ClampWrappingType);
+		Textures[_Face].FilteringTypes(_XFilteringType, _YFilteringType, _ZFilteringType);
+		Textures[_Face].WrappingTypes(_ClampWrappingType, _ClampWrappingType);
 	}
 }
 
@@ -2014,9 +2014,9 @@ const BFW::Math::Vec4 BFW::Rasterizer::CubeTextureSDR::Sample(const Math::Vec3& 
 		return Math::Vec4(0.0f, 0.0f, 0.0f, 1.0f);
 	}
 
-	for (size_t _Index = 0; _Index < 6; _Index++)
+	for (size_t _Face = 0; _Face < 6; _Face++)
 	{
-		if (!Textures[_Index].TextureChain.GetSize() || !Textures[_Index].FilteringTypeSet)
+		if (!Textures[_Face].TextureChain.GetSize() || !Textures[_Face].FilteringTypeSet)
 		{
 			return Math::Vec4(0.0f, 0.0f, 0.0f, 1.0f);
 		}
@@ -2082,9 +2082,9 @@ BFW::Rasterizer::CubeTextureSDR& BFW::Rasterizer::CubeTextureSDR::operator= (con
 
 	CubeTexture::operator=((const CubeTexture&)(_Other));
 
-	for (size_t _Index = 0; _Index < 6; _Index++)
+	for (size_t _Face = 0; _Face < 6; _Face++)
 	{
-		Textures[_Index] = _Other.Textures[_Index];
+		Textures[_Face] = _Other.Textures[_Face];
 	}
 
 	return *this;
@@ -2099,9 +2099,9 @@ BFW::Rasterizer::CubeTextureSDR& BFW::Rasterizer::CubeTextureSDR::operator= (Cub
 
 	CubeTexture::operator=((CubeTexture&&)(_Other));
 
-	for (size_t _Index = 0; _Index < 6; _Index++)
+	for (size_t _Face = 0; _Face < 6; _Face++)
 	{
-		Textures[_Index] = (TextureSDR&&)(_Other.Textures[_Index]);
+		Textures[_Face] = (TextureSDR&&)(_Other.Textures[_Face]);
 	}
 
 	return *this;
@@ -2116,17 +2116,17 @@ BFW::Rasterizer::CubeTextureHDR::CubeTextureHDR() : CubeTexture(), Textures(6)
 
 BFW::Rasterizer::CubeTextureHDR::CubeTextureHDR(const CubeTextureHDR& _Other) : CubeTexture((const CubeTexture&)(_Other)), Textures(6)
 {
-	for (size_t _Index = 0; _Index < 6; _Index++)
+	for (size_t _Face = 0; _Face < 6; _Face++)
 	{
-		Textures[_Index] = _Other.Textures[_Index];
+		Textures[_Face] = _Other.Textures[_Face];
 	}
 }
 
 BFW::Rasterizer::CubeTextureHDR::CubeTextureHDR(CubeTextureHDR&& _Other) noexcept : CubeTexture((CubeTexture&&)(_Other)), Textures(6)
 {
-	for (size_t _Index = 0; _Index < 6; _Index++)
+	for (size_t _Face = 0; _Face < 6; _Face++)
 	{
-		Textures[_Index] = (TextureHDR&&)(_Other.Textures[_Index]);
+		Textures[_Face] = (TextureHDR&&)(_Other.Textures[_Face]);
 	}
 }
 
@@ -2148,10 +2148,10 @@ void BFW::Rasterizer::CubeTextureHDR::Data(const size_t _Face, const size_t _Lev
 
 void BFW::Rasterizer::CubeTextureHDR::FilteringTypes(const uint8_t _XFilteringType, const uint8_t _YFilteringType, const uint8_t _ZFilteringType)
 {
-	for (size_t _Index = 0; _Index < 6; _Index++)
+	for (size_t _Face = 0; _Face < 6; _Face++)
 	{
-		Textures[_Index].FilteringTypes(_XFilteringType, _YFilteringType, _ZFilteringType);
-		Textures[_Index].WrappingTypes(_ClampWrappingType, _ClampWrappingType);
+		Textures[_Face].FilteringTypes(_XFilteringType, _YFilteringType, _ZFilteringType);
+		Textures[_Face].WrappingTypes(_ClampWrappingType, _ClampWrappingType);
 	}
 }
 
@@ -2162,9 +2162,9 @@ const BFW::Math::Vec4 BFW::Rasterizer::CubeTextureHDR::Sample(const Math::Vec3& 
 		return Math::Vec4(0.0f, 0.0f, 0.0f, 1.0f);
 	}
 
-	for (size_t _Index = 0; _Index < 6; _Index++)
+	for (size_t _Face = 0; _Face < 6; _Face++)
 	{
-		if (!Textures[_Index].TextureChain.GetSize() || !Textures[_Index].FilteringTypeSet)
+		if (!Textures[_Face].TextureChain.GetSize() || !Textures[_Face].FilteringTypeSet)
 		{
 			return Math::Vec4(0.0f, 0.0f, 0.0f, 1.0f);
 		}
@@ -2230,9 +2230,9 @@ BFW::Rasterizer::CubeTextureHDR& BFW::Rasterizer::CubeTextureHDR::operator= (con
 
 	CubeTexture::operator=((const CubeTexture&)(_Other));
 
-	for (size_t _Index = 0; _Index < 6; _Index++)
+	for (size_t _Face = 0; _Face < 6; _Face++)
 	{
-		Textures[_Index] = _Other.Textures[_Index];
+		Textures[_Face] = _Other.Textures[_Face];
 	}
 
 	return *this;
@@ -2247,9 +2247,9 @@ BFW::Rasterizer::CubeTextureHDR& BFW::Rasterizer::CubeTextureHDR::operator= (Cub
 
 	CubeTexture::operator=((CubeTexture&&)(_Other));
 
-	for (size_t _Index = 0; _Index < 6; _Index++)
+	for (size_t _Face = 0; _Face < 6; _Face++)
 	{
-		Textures[_Index] = (TextureHDR&&)(_Other.Textures[_Index]);
+		Textures[_Face] = (TextureHDR&&)(_Other.Textures[_Face]);
 	}
 
 	return *this;
