@@ -2105,7 +2105,7 @@ void BFW::Assets::FileContent::Destroy()
 
 const bool BFW::Assets::FileContent::Save(std::ofstream& _File) const
 {
-	if (!Data || Length < 1 || !_File.is_open())
+	if (!Data || Length <= 1 || !_File.is_open())
 	{
 		return false;
 	}
