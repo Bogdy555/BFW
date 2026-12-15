@@ -75,8 +75,6 @@ template <typename T> static void ManagerFlushAllocate(BFW::Vector<BFW_STRING_TY
 	{
 		if (_Loaded.GetData(_Queued[_Index].c_str()))
 		{
-			_Queued.Erase(_Index);
-			_Index--;
 			continue;
 		}
 
@@ -89,8 +87,6 @@ template <typename T> static void ManagerFlushAllocate(BFW::Vector<BFW_STRING_TY
 			if ((T*)(_CachedShared))
 			{
 				_Loaded.Emplace(_Queued[_Index].c_str(), (BFW::SharedPointer<T>&&)(_CachedShared));
-				_Queued.Erase(_Index);
-				_Index--;
 				continue;
 			}
 		}
@@ -255,8 +251,6 @@ template <typename T> static void ManagerFlushAllocateResource(BFW::Vector<size_
 	{
 		if (_Loaded.GetData(BFW_TO_STRING_PTR(_Queued[_Index])))
 		{
-			_Queued.Erase(_Index);
-			_Index--;
 			continue;
 		}
 
@@ -269,8 +263,6 @@ template <typename T> static void ManagerFlushAllocateResource(BFW::Vector<size_
 			if ((T*)(_CachedShared))
 			{
 				_Loaded.Emplace(BFW_TO_STRING_PTR(_Queued[_Index]), (BFW::SharedPointer<T>&&)(_CachedShared));
-				_Queued.Erase(_Index);
-				_Index--;
 				continue;
 			}
 		}
@@ -3180,10 +3172,10 @@ const bool BFW::Assets::Manager::Flush()
 	ManagerFlushQueueNext<MaterialLib, Hdr>(QueuedMaterialLibs, LoadedMaterialLibs, LoadedHdrs, LoadedResourceHdrs, CachedHdrs, CachedResourceHdrs, _NewQueuedHdrs, _TrieNewQueuedHdrs, _NewQueuedResourceHdrs, _TrieNewQueuedResourceHdrs, &MaterialLib::GetHdrs);
 	ManagerFlushQueueNext<ShaderProgram, FileContent>(QueuedShaderPrograms, LoadedShaderPrograms, LoadedGLSLs, LoadedResourceGLSLs, CachedGLSLs, CachedResourceGLSLs, _NewQueuedGLSLs, _TrieNewQueuedGLSLs, _NewQueuedResourceGLSLs, _TrieNewQueuedResourceGLSLs, &ShaderProgram::GetGLSLs);
 
-	ManagerFlushResourceQueueNext<WaveFrontObj, MaterialLib>(QueuedResourceWaveFrontObjs, LoadedWaveFrontObjs, LoadedMaterialLibs, LoadedResourceMaterialLibs, CachedMaterialLibs, CachedResourceMaterialLibs, _NewQueuedMaterialLibs, _TrieNewQueuedMaterialLibs, _NewQueuedResourceMaterialLibs, _TrieNewQueuedResourceMaterialLibs, &WaveFrontObj::GetMaterialLibs);
-	ManagerFlushResourceQueueNext<MaterialLib, BitMap>(QueuedResourceMaterialLibs, LoadedMaterialLibs, LoadedBitMaps, LoadedResourceBitMaps, CachedBitMaps, CachedResourceBitMaps, _NewQueuedBitMaps, _TrieNewQueuedBitMaps, _NewQueuedResourceBitMaps, _TrieNewQueuedResourceBitMaps, &MaterialLib::GetBitMaps);
-	ManagerFlushResourceQueueNext<MaterialLib, Hdr>(QueuedResourceMaterialLibs, LoadedMaterialLibs, LoadedHdrs, LoadedResourceHdrs, CachedHdrs, CachedResourceHdrs, _NewQueuedHdrs, _TrieNewQueuedHdrs, _NewQueuedResourceHdrs, _TrieNewQueuedResourceHdrs, &MaterialLib::GetHdrs);
-	ManagerFlushResourceQueueNext<ShaderProgram, FileContent>(QueuedResourceShaderPrograms, LoadedShaderPrograms, LoadedGLSLs, LoadedResourceGLSLs, CachedGLSLs, CachedResourceGLSLs, _NewQueuedGLSLs, _TrieNewQueuedGLSLs, _NewQueuedResourceGLSLs, _TrieNewQueuedResourceGLSLs, &ShaderProgram::GetGLSLs);
+	ManagerFlushResourceQueueNext<WaveFrontObj, MaterialLib>(QueuedResourceWaveFrontObjs, LoadedResourceWaveFrontObjs, LoadedMaterialLibs, LoadedResourceMaterialLibs, CachedMaterialLibs, CachedResourceMaterialLibs, _NewQueuedMaterialLibs, _TrieNewQueuedMaterialLibs, _NewQueuedResourceMaterialLibs, _TrieNewQueuedResourceMaterialLibs, &WaveFrontObj::GetMaterialLibs);
+	ManagerFlushResourceQueueNext<MaterialLib, BitMap>(QueuedResourceMaterialLibs, LoadedResourceMaterialLibs, LoadedBitMaps, LoadedResourceBitMaps, CachedBitMaps, CachedResourceBitMaps, _NewQueuedBitMaps, _TrieNewQueuedBitMaps, _NewQueuedResourceBitMaps, _TrieNewQueuedResourceBitMaps, &MaterialLib::GetBitMaps);
+	ManagerFlushResourceQueueNext<MaterialLib, Hdr>(QueuedResourceMaterialLibs, LoadedResourceMaterialLibs, LoadedHdrs, LoadedResourceHdrs, CachedHdrs, CachedResourceHdrs, _NewQueuedHdrs, _TrieNewQueuedHdrs, _NewQueuedResourceHdrs, _TrieNewQueuedResourceHdrs, &MaterialLib::GetHdrs);
+	ManagerFlushResourceQueueNext<ShaderProgram, FileContent>(QueuedResourceShaderPrograms, LoadedResourceShaderPrograms, LoadedGLSLs, LoadedResourceGLSLs, CachedGLSLs, CachedResourceGLSLs, _NewQueuedGLSLs, _TrieNewQueuedGLSLs, _NewQueuedResourceGLSLs, _TrieNewQueuedResourceGLSLs, &ShaderProgram::GetGLSLs);
 
 #endif
 
