@@ -199,6 +199,24 @@ static void (GL_CALLING_CONVENTION* glBindBufferRange)(uint32_t target, uint32_t
 
 static void DriverClearErrors()
 {
+#ifdef BFW_WINDOWS_PLATFORM
+
+	if (!wglGetCurrentContext())
+	{
+		return;
+	}
+
+#endif
+
+#ifdef BFW_LINUX_PLATFORM
+
+	if (!glXGetCurrentContext())
+	{
+		return;
+	}
+
+#endif
+
 	while (glGetError() != GL_NO_ERROR)
 	{
 
@@ -207,6 +225,24 @@ static void DriverClearErrors()
 
 static const bool DriverHasErrors()
 {
+#ifdef BFW_WINDOWS_PLATFORM
+
+	if (!wglGetCurrentContext())
+	{
+		return true;
+	}
+
+#endif
+
+#ifdef BFW_LINUX_PLATFORM
+
+	if (!glXGetCurrentContext())
+	{
+		return true;
+	}
+
+#endif
+
 	bool _Result = false;
 
 	while (glGetError() != GL_NO_ERROR)
@@ -1514,7 +1550,7 @@ BFW::Graphics::Program::~Program()
 	}
 }
 
-const bool BFW::Graphics::Program::Create(const BFW_CHAR_TYPE_A* _VertexShader, const BFW_CHAR_TYPE_A* _FragmentShader, const Vector<BFW_STRING_TYPE_A>& _UniformBlocks, const Vector<uint32_t>& _UniformBlockBindings, Vector<BFW_STRING_TYPE_A>& _Errors, const BFW_CHAR_TYPE_A* _GeometryShader)
+const bool BFW::Graphics::Program::Create(const BFW_CHAR_TYPE_A* _VertexShader, const BFW_CHAR_TYPE_A* _FragmentShader, const Vector<BFW_STRING_TYPE_A>& _UniformBlocks, const Vector<size_t>& _UniformBlockBindings, Vector<BFW_STRING_TYPE_A>& _Errors, const BFW_CHAR_TYPE_A* _GeometryShader)
 {
 	Destroy();
 

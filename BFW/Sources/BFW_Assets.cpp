@@ -27,6 +27,7 @@ static const bool (*ManagerWaveLoader)(BFW::Assets::FileContent& _FileContent, B
 static const bool (*ManagerWaveFrontObjLoader)(BFW::Assets::FileContent& _FileContent, BFW::SharedPointer<BFW::Assets::WaveFrontObj>& _Asset, const BFW_CHAR_TYPE* _Path, const BFW_CHAR_TYPE* _CurrentPath) = ManagerLoaderWithPath<BFW::Assets::WaveFrontObj>;
 static const bool (*ManagerMaterialLibLoader)(BFW::Assets::FileContent& _FileContent, BFW::SharedPointer<BFW::Assets::MaterialLib>& _Asset, const BFW_CHAR_TYPE* _Path, const BFW_CHAR_TYPE* _CurrentPath) = ManagerLoaderWithPath<BFW::Assets::MaterialLib>;
 static const bool (*ManagerGLSLLoader)(BFW::Assets::FileContent& _FileContent, BFW::SharedPointer<BFW::Assets::FileContent>& _Asset, const BFW_CHAR_TYPE* _Path, const BFW_CHAR_TYPE* _CurrentPath) = ManagerMoveLoader;
+static const bool (*ManagerShaderProgramLoader)(BFW::Assets::FileContent& _FileContent, BFW::SharedPointer<BFW::Assets::ShaderProgram>& _Asset, const BFW_CHAR_TYPE* _Path, const BFW_CHAR_TYPE* _CurrentPath) = ManagerLoaderWithPath<BFW::Assets::ShaderProgram>;
 static const bool (*ManagerXMLLoader)(BFW::Assets::FileContent& _FileContent, BFW::SharedPointer<BFW::Assets::XML>& _Asset, const BFW_CHAR_TYPE* _Path, const BFW_CHAR_TYPE* _CurrentPath) = ManagerDefaultLoader<BFW::Assets::XML>;
 static const bool (*ManagerCSSLoader)(BFW::Assets::FileContent& _FileContent, BFW::SharedPointer<BFW::Assets::FileContent>& _Asset, const BFW_CHAR_TYPE* _Path, const BFW_CHAR_TYPE* _CurrentPath) = ManagerMoveLoader;
 static const bool (*ManagerJavaScriptLoader)(BFW::Assets::FileContent& _FileContent, BFW::SharedPointer<BFW::Assets::FileContent>& _Asset, const BFW_CHAR_TYPE* _Path, const BFW_CHAR_TYPE* _CurrentPath) = ManagerMoveLoader;
@@ -765,7 +766,7 @@ static const bool ManagerWasUpdated(const BFW_CHAR_TYPE* _Name, const BFW::Trie<
 
 	if (!_OldLastWritePtr)
 	{
-		return true;
+		return false;
 	}
 
 	return *_LastWritePtr != *_OldLastWritePtr;
@@ -1340,6 +1341,210 @@ template <typename T> static BFW::SharedPointer<T> ManagerGetResourceMeshes(cons
 	}
 
 	if (!_Shared->CreateMeshes())
+	{
+		return BFW::SharedPointer<T>();
+	}
+
+	_Cached.Emplace(BFW_TO_STRING_PTR(_Id), _Shared);
+
+	for (size_t _Index = 0; _Index < _CachedNames.GetSize(); _Index++)
+	{
+		if (_CachedNames[_Index] == BFW_TO_STRING_PTR(_Id))
+		{
+			return _Shared;
+		}
+	}
+
+	_CachedNames.PushBack(BFW_TO_STRING_PTR(_Id));
+
+	return _Shared;
+}
+
+#endif
+
+template <typename T> static BFW::SharedPointer<T> ManagerGetProgram(const BFW_CHAR_TYPE* _Name, BFW::Trie<BFW::WeakPointer<T>>& _Cached, BFW::Trie<uint64_t>& _LastWrite, BFW::Vector<BFW_STRING_TYPE>& _CachedNames, const bool (*_Loader)(BFW::Assets::FileContent& _FileContent, BFW::SharedPointer<T>& _Asset, const BFW_CHAR_TYPE* _Path, const BFW_CHAR_TYPE* _CurrentPath), const BFW::Assets::Manager& _Manager)
+{
+	if (!_Name || _Name[0] == BFW_STRING_PREFIX('\0'))
+	{
+		return BFW::SharedPointer<T>();
+	}
+
+	BFW::WeakPointer<T>* _CachedWeak = _Cached.GetData(_Name);
+
+	if (_CachedWeak)
+	{
+		BFW::SharedPointer<T> _CachedShared = _CachedWeak->Lock();
+
+		if ((T*)(_CachedShared))
+		{
+			return _CachedShared;
+		}
+	}
+
+	std::ifstream _InStream;
+
+#if defined BFW_WINDOWS_PLATFORM || defined BFW_LINUX_PLATFORM
+
+	_InStream.open(_Name, std::ios::binary);
+
+#endif
+
+#ifdef BFW_ESP32_PLATFORM
+
+	if (BFW_STRING_TYPE(_Name).starts_with(BFW_STRING_PREFIX("../")))
+	{
+		throw nullptr;
+	}
+	else if (BFW_STRING_TYPE(_Name) == BFW_STRING_PREFIX("."))
+	{
+		throw nullptr;
+	}
+	else if (BFW_STRING_TYPE(_Name) == BFW_STRING_PREFIX(".."))
+	{
+		throw nullptr;
+	}
+	else if (BFW_STRING_TYPE(_Name).starts_with(BFW_STRING_PREFIX("./")))
+	{
+		_InStream.open(BFW_STRING_TYPE("/sdcard/") + (_Name + 2), std::ios::binary);
+	}
+	else if (BFW_STRING_TYPE(_Name).starts_with(BFW_STRING_PREFIX("/sdcard")))
+	{
+		_InStream.open(_Name, std::ios::binary);
+	}
+	else if (BFW_STRING_TYPE(_Name).starts_with(BFW_STRING_PREFIX("/")))
+	{
+		_InStream.open(BFW_STRING_TYPE("/sdcard/") + (_Name + 1), std::ios::binary);
+	}
+	else
+	{
+		_InStream.open(BFW_STRING_TYPE("/sdcard/") + _Name, std::ios::binary);
+	}
+
+#endif
+
+	if (!_InStream.is_open())
+	{
+		return BFW::SharedPointer<T>();
+	}
+
+	BFW::Assets::FileContent _FileContent;
+
+	if (!_FileContent.Load(_InStream))
+	{
+		return BFW::SharedPointer<T>();
+	}
+
+	BFW::SharedPointer<T> _Shared = BFW::SharedPointer<T>::MakeShared(T());
+
+	if (!_Loader(_FileContent, _Shared, _Name, BFW_WINDOWS_PLATFORM_CALL(BFW_STRING_PREFIX("./")) BFW_LINUX_PLATFORM_CALL(BFW_STRING_PREFIX("./")) BFW_ESP32_PLATFORM_CALL(BFW_STRING_PREFIX("/sdcard/"))))
+	{
+		return BFW::SharedPointer<T>();
+	}
+
+	BFW::Vector<BFW_STRING_TYPE_A> _Errors;
+
+	if (!_Shared->CreateProgram(_Manager, _Errors))
+	{
+		return BFW::SharedPointer<T>();
+	}
+
+	uint64_t _LastWriteValue = 0;
+
+	try
+	{
+#if defined BFW_WINDOWS_PLATFORM || defined BFW_LINUX_PLATFORM
+
+		_LastWriteValue = std::filesystem::directory_entry(_Name).last_write_time().time_since_epoch().count();
+
+#endif
+
+#ifdef BFW_ESP32_PLATFORM
+
+		if (BFW_STRING_TYPE(_Name).starts_with(BFW_STRING_PREFIX("../")))
+		{
+			throw nullptr;
+		}
+		else if (BFW_STRING_TYPE(_Name) == BFW_STRING_PREFIX("."))
+		{
+			throw nullptr;
+		}
+		else if (BFW_STRING_TYPE(_Name) == BFW_STRING_PREFIX(".."))
+		{
+			throw nullptr;
+		}
+		else if (BFW_STRING_TYPE(_Name).starts_with(BFW_STRING_PREFIX("./")))
+		{
+			_LastWriteValue = std::filesystem::directory_entry(BFW_STRING_TYPE("/sdcard/") + (_Name + 2)).last_write_time().time_since_epoch().count();
+		}
+		else if (BFW_STRING_TYPE(_Name).starts_with(BFW_STRING_PREFIX("/sdcard")))
+		{
+			_LastWriteValue = std::filesystem::directory_entry(_Name).last_write_time().time_since_epoch().count();
+		}
+		else if (BFW_STRING_TYPE(_Name).starts_with(BFW_STRING_PREFIX("/")))
+		{
+			_LastWriteValue = std::filesystem::directory_entry(BFW_STRING_TYPE("/sdcard/") + (_Name + 1)).last_write_time().time_since_epoch().count();
+		}
+		else
+		{
+			_LastWriteValue = std::filesystem::directory_entry(BFW_STRING_TYPE("/sdcard/") + _Name).last_write_time().time_since_epoch().count();
+		}
+
+#endif
+	}
+	catch (...)
+	{
+		return BFW::SharedPointer<T>();
+	}
+
+	_Cached.Emplace(_Name, _Shared);
+	_LastWrite.Push(_Name, _LastWriteValue);
+
+	for (size_t _Index = 0; _Index < _CachedNames.GetSize(); _Index++)
+	{
+		if (_CachedNames[_Index] == _Name)
+		{
+			return _Shared;
+		}
+	}
+
+	_CachedNames.PushBack(_Name);
+
+	return _Shared;
+}
+
+#ifdef BFW_WINDOWS_PLATFORM
+
+template <typename T> static BFW::SharedPointer<T> ManagerGetResourceProgram(const size_t _Id, const size_t _ResourceType, BFW::Trie<BFW::WeakPointer<T>>& _Cached, BFW::Vector<BFW_STRING_TYPE>& _CachedNames, const bool (*_Loader)(BFW::Assets::FileContent& _FileContent, BFW::SharedPointer<T>& _Asset, const BFW_CHAR_TYPE* _Path, const BFW_CHAR_TYPE* _CurrentPath), const BFW::Assets::Manager& _Manager)
+{
+	BFW::WeakPointer<T>* _CachedWeak = _Cached.GetData(BFW_TO_STRING_PTR(_Id));
+
+	if (_CachedWeak)
+	{
+		BFW::SharedPointer<T> _CachedShared = _CachedWeak->Lock();
+
+		if ((T*)(_CachedShared))
+		{
+			return _CachedShared;
+		}
+	}
+
+	BFW::Assets::FileContent _FileContent;
+
+	if (!_FileContent.Load(_ResourceType, _Id))
+	{
+		return BFW::SharedPointer<T>();
+	}
+
+	BFW::SharedPointer<T> _Shared = BFW::SharedPointer<T>::MakeShared(T());
+
+	if (!_Loader(_FileContent, _Shared, (BFW_STRING_TYPE(BFW_STRING_PREFIX("./")) + BFW_TO_STRING(_Id)).c_str(), BFW_WINDOWS_PLATFORM_CALL(BFW_STRING_PREFIX("./")) BFW_LINUX_PLATFORM_CALL(BFW_STRING_PREFIX("./")) BFW_ESP32_PLATFORM_CALL(BFW_STRING_PREFIX("/sdcard/"))))
+	{
+		return BFW::SharedPointer<T>();
+	}
+
+	BFW::Vector<BFW_STRING_TYPE_A> _Errors;
+
+	if (!_Shared->CreateProgram(_Manager, _Errors))
 	{
 		return BFW::SharedPointer<T>();
 	}
@@ -2064,6 +2269,7 @@ BFW::Assets::Manager::Manager() :
 	QueuedWaveFrontObjs(),
 	QueuedMaterialLibs(),
 	QueuedGLSLs(),
+	QueuedShaderPrograms(),
 	QueuedXMLs(),
 	QueuedCSSs(),
 	QueuedJavaScripts(),
@@ -2079,6 +2285,7 @@ BFW::Assets::Manager::Manager() :
 	QueuedResourceWaveFrontObjs(),
 	QueuedResourceMaterialLibs(),
 	QueuedResourceGLSLs(),
+	QueuedResourceShaderPrograms(),
 	QueuedResourceXMLs(),
 	QueuedResourceCSSs(),
 	QueuedResourceJavaScripts(),
@@ -2094,6 +2301,7 @@ BFW::Assets::Manager::Manager() :
 	LoadedWaveFrontObjs(),
 	LoadedMaterialLibs(),
 	LoadedGLSLs(),
+	LoadedShaderPrograms(),
 	LoadedXMLs(),
 	LoadedCSSs(),
 	LoadedJavaScripts(),
@@ -2109,6 +2317,7 @@ BFW::Assets::Manager::Manager() :
 	LoadedResourceWaveFrontObjs(),
 	LoadedResourceMaterialLibs(),
 	LoadedResourceGLSLs(),
+	LoadedResourceShaderPrograms(),
 	LoadedResourceXMLs(),
 	LoadedResourceCSSs(),
 	LoadedResourceJavaScripts(),
@@ -2124,6 +2333,7 @@ BFW::Assets::Manager::Manager() :
 	CachedWaveFrontObjNames(),
 	CachedMaterialLibNames(),
 	CachedGLSLNames(),
+	CachedShaderProgramNames(),
 	CachedXMLNames(),
 	CachedCSSNames(),
 	CachedJavaScriptNames(),
@@ -2139,6 +2349,7 @@ BFW::Assets::Manager::Manager() :
 	CachedWaveFrontObjs(),
 	CachedMaterialLibs(),
 	CachedGLSLs(),
+	CachedShaderPrograms(),
 	CachedXMLs(),
 	CachedCSSs(),
 	CachedJavaScripts(),
@@ -2154,6 +2365,7 @@ BFW::Assets::Manager::Manager() :
 	LastWriteWaveFrontObjs(),
 	LastWriteMaterialLibs(),
 	LastWriteGLSLs(),
+	LastWriteShaderPrograms(),
 	LastWriteXMLs(),
 	LastWriteCSSs(),
 	LastWriteJavaScripts(),
@@ -2169,6 +2381,7 @@ BFW::Assets::Manager::Manager() :
 	OldLastWriteWaveFrontObjs(),
 	OldLastWriteMaterialLibs(),
 	OldLastWriteGLSLs(),
+	OldLastWriteShaderPrograms(),
 	OldLastWriteXMLs(),
 	OldLastWriteCSSs(),
 	OldLastWriteJavaScripts(),
@@ -2184,6 +2397,7 @@ BFW::Assets::Manager::Manager() :
 	CachedResourceWaveFrontObjNames(),
 	CachedResourceMaterialLibNames(),
 	CachedResourceGLSLNames(),
+	CachedResourceShaderProgramNames(),
 	CachedResourceXMLNames(),
 	CachedResourceCSSNames(),
 	CachedResourceJavaScriptNames(),
@@ -2199,6 +2413,7 @@ BFW::Assets::Manager::Manager() :
 	CachedResourceWaveFrontObjs(),
 	CachedResourceMaterialLibs(),
 	CachedResourceGLSLs(),
+	CachedResourceShaderPrograms(),
 	CachedResourceXMLs(),
 	CachedResourceCSSs(),
 	CachedResourceJavaScripts(),
@@ -2218,6 +2433,7 @@ BFW::Assets::Manager::Manager(Manager&& _Other) noexcept :
 	QueuedWaveFrontObjs((Vector<BFW_STRING_TYPE>&&)(_Other.QueuedWaveFrontObjs)),
 	QueuedMaterialLibs((Vector<BFW_STRING_TYPE>&&)(_Other.QueuedMaterialLibs)),
 	QueuedGLSLs((Vector<BFW_STRING_TYPE>&&)(_Other.QueuedGLSLs)),
+	QueuedShaderPrograms((Vector<BFW_STRING_TYPE>&&)(_Other.QueuedShaderPrograms)),
 	QueuedXMLs((Vector<BFW_STRING_TYPE>&&)(_Other.QueuedXMLs)),
 	QueuedCSSs((Vector<BFW_STRING_TYPE>&&)(_Other.QueuedCSSs)),
 	QueuedJavaScripts((Vector<BFW_STRING_TYPE>&&)(_Other.QueuedJavaScripts)),
@@ -2233,6 +2449,7 @@ BFW::Assets::Manager::Manager(Manager&& _Other) noexcept :
 	QueuedResourceWaveFrontObjs((Vector<size_t>&&)(_Other.QueuedResourceWaveFrontObjs)),
 	QueuedResourceMaterialLibs((Vector<size_t>&&)(_Other.QueuedResourceMaterialLibs)),
 	QueuedResourceGLSLs((Vector<size_t>&&)(_Other.QueuedResourceGLSLs)),
+	QueuedResourceShaderPrograms((Vector<size_t>&&)(_Other.QueuedResourceShaderPrograms)),
 	QueuedResourceXMLs((Vector<size_t>&&)(_Other.QueuedResourceXMLs)),
 	QueuedResourceCSSs((Vector<size_t>&&)(_Other.QueuedResourceCSSs)),
 	QueuedResourceJavaScripts((Vector<size_t>&&)(_Other.QueuedResourceJavaScripts)),
@@ -2248,6 +2465,7 @@ BFW::Assets::Manager::Manager(Manager&& _Other) noexcept :
 	LoadedWaveFrontObjs((Trie<SharedPointer<WaveFrontObj>>&&)(_Other.LoadedWaveFrontObjs)),
 	LoadedMaterialLibs((Trie<SharedPointer<MaterialLib>>&&)(_Other.LoadedMaterialLibs)),
 	LoadedGLSLs((Trie<SharedPointer<FileContent>>&&)(_Other.LoadedGLSLs)),
+	LoadedShaderPrograms((Trie<SharedPointer<ShaderProgram>>&&)(_Other.LoadedShaderPrograms)),
 	LoadedXMLs((Trie<SharedPointer<XML>>&&)(_Other.LoadedXMLs)),
 	LoadedCSSs((Trie<SharedPointer<FileContent>>&&)(_Other.LoadedCSSs)),
 	LoadedJavaScripts((Trie<SharedPointer<FileContent>>&&)(_Other.LoadedJavaScripts)),
@@ -2263,6 +2481,7 @@ BFW::Assets::Manager::Manager(Manager&& _Other) noexcept :
 	LoadedResourceWaveFrontObjs((Trie<SharedPointer<WaveFrontObj>>&&)(_Other.LoadedResourceWaveFrontObjs)),
 	LoadedResourceMaterialLibs((Trie<SharedPointer<MaterialLib>>&&)(_Other.LoadedResourceMaterialLibs)),
 	LoadedResourceGLSLs((Trie<SharedPointer<FileContent>>&&)(_Other.LoadedResourceGLSLs)),
+	LoadedResourceShaderPrograms((Trie<SharedPointer<ShaderProgram>>&&)(_Other.LoadedResourceShaderPrograms)),
 	LoadedResourceXMLs((Trie<SharedPointer<XML>>&&)(_Other.LoadedResourceXMLs)),
 	LoadedResourceCSSs((Trie<SharedPointer<FileContent>>&&)(_Other.LoadedResourceCSSs)),
 	LoadedResourceJavaScripts((Trie<SharedPointer<FileContent>>&&)(_Other.LoadedResourceJavaScripts)),
@@ -2278,6 +2497,7 @@ BFW::Assets::Manager::Manager(Manager&& _Other) noexcept :
 	CachedWaveFrontObjNames((Vector<BFW_STRING_TYPE>&&)(_Other.CachedWaveFrontObjNames)),
 	CachedMaterialLibNames((Vector<BFW_STRING_TYPE>&&)(_Other.CachedMaterialLibNames)),
 	CachedGLSLNames((Vector<BFW_STRING_TYPE>&&)(_Other.CachedGLSLNames)),
+	CachedShaderProgramNames((Vector<BFW_STRING_TYPE>&&)(_Other.CachedShaderProgramNames)),
 	CachedXMLNames((Vector<BFW_STRING_TYPE>&&)(_Other.CachedXMLNames)),
 	CachedCSSNames((Vector<BFW_STRING_TYPE>&&)(_Other.CachedCSSNames)),
 	CachedJavaScriptNames((Vector<BFW_STRING_TYPE>&&)(_Other.CachedJavaScriptNames)),
@@ -2293,6 +2513,7 @@ BFW::Assets::Manager::Manager(Manager&& _Other) noexcept :
 	CachedWaveFrontObjs((Trie<WeakPointer<WaveFrontObj>>&&)(_Other.CachedWaveFrontObjs)),
 	CachedMaterialLibs((Trie<WeakPointer<MaterialLib>>&&)(_Other.CachedMaterialLibs)),
 	CachedGLSLs((Trie<WeakPointer<FileContent>>&&)(_Other.CachedGLSLs)),
+	CachedShaderPrograms((Trie<WeakPointer<ShaderProgram>>&&)(_Other.CachedShaderPrograms)),
 	CachedXMLs((Trie<WeakPointer<XML>>&&)(_Other.CachedXMLs)),
 	CachedCSSs((Trie<WeakPointer<FileContent>>&&)(_Other.CachedCSSs)),
 	CachedJavaScripts((Trie<WeakPointer<FileContent>>&&)(_Other.CachedJavaScripts)),
@@ -2308,6 +2529,7 @@ BFW::Assets::Manager::Manager(Manager&& _Other) noexcept :
 	LastWriteWaveFrontObjs((Trie<uint64_t>&&)(_Other.LastWriteWaveFrontObjs)),
 	LastWriteMaterialLibs((Trie<uint64_t>&&)(_Other.LastWriteMaterialLibs)),
 	LastWriteGLSLs((Trie<uint64_t>&&)(_Other.LastWriteGLSLs)),
+	LastWriteShaderPrograms((Trie<uint64_t>&&)(_Other.LastWriteShaderPrograms)),
 	LastWriteXMLs((Trie<uint64_t>&&)(_Other.LastWriteXMLs)),
 	LastWriteCSSs((Trie<uint64_t>&&)(_Other.LastWriteCSSs)),
 	LastWriteJavaScripts((Trie<uint64_t>&&)(_Other.LastWriteJavaScripts)),
@@ -2323,6 +2545,7 @@ BFW::Assets::Manager::Manager(Manager&& _Other) noexcept :
 	OldLastWriteWaveFrontObjs((Trie<uint64_t>&&)(_Other.OldLastWriteWaveFrontObjs)),
 	OldLastWriteMaterialLibs((Trie<uint64_t>&&)(_Other.OldLastWriteMaterialLibs)),
 	OldLastWriteGLSLs((Trie<uint64_t>&&)(_Other.OldLastWriteGLSLs)),
+	OldLastWriteShaderPrograms((Trie<uint64_t>&&)(_Other.OldLastWriteShaderPrograms)),
 	OldLastWriteXMLs((Trie<uint64_t>&&)(_Other.OldLastWriteXMLs)),
 	OldLastWriteCSSs((Trie<uint64_t>&&)(_Other.OldLastWriteCSSs)),
 	OldLastWriteJavaScripts((Trie<uint64_t>&&)(_Other.OldLastWriteJavaScripts)),
@@ -2338,6 +2561,7 @@ BFW::Assets::Manager::Manager(Manager&& _Other) noexcept :
 	CachedResourceWaveFrontObjNames((Vector<BFW_STRING_TYPE>&&)(_Other.CachedResourceWaveFrontObjNames)),
 	CachedResourceMaterialLibNames((Vector<BFW_STRING_TYPE>&&)(_Other.CachedResourceMaterialLibNames)),
 	CachedResourceGLSLNames((Vector<BFW_STRING_TYPE>&&)(_Other.CachedResourceGLSLNames)),
+	CachedResourceShaderProgramNames((Vector<BFW_STRING_TYPE>&&)(_Other.CachedResourceShaderProgramNames)),
 	CachedResourceXMLNames((Vector<BFW_STRING_TYPE>&&)(_Other.CachedResourceXMLNames)),
 	CachedResourceCSSNames((Vector<BFW_STRING_TYPE>&&)(_Other.CachedResourceCSSNames)),
 	CachedResourceJavaScriptNames((Vector<BFW_STRING_TYPE>&&)(_Other.CachedResourceJavaScriptNames)),
@@ -2353,6 +2577,7 @@ BFW::Assets::Manager::Manager(Manager&& _Other) noexcept :
 	CachedResourceWaveFrontObjs((Trie<WeakPointer<WaveFrontObj>>&&)(_Other.CachedResourceWaveFrontObjs)),
 	CachedResourceMaterialLibs((Trie<WeakPointer<MaterialLib>>&&)(_Other.CachedResourceMaterialLibs)),
 	CachedResourceGLSLs((Trie<WeakPointer<FileContent>>&&)(_Other.CachedResourceGLSLs)),
+	CachedResourceShaderPrograms((Trie<WeakPointer<ShaderProgram>>&&)(_Other.CachedResourceShaderPrograms)),
 	CachedResourceXMLs((Trie<WeakPointer<XML>>&&)(_Other.CachedResourceXMLs)),
 	CachedResourceCSSs((Trie<WeakPointer<FileContent>>&&)(_Other.CachedResourceCSSs)),
 	CachedResourceJavaScripts((Trie<WeakPointer<FileContent>>&&)(_Other.CachedResourceJavaScripts)),
@@ -2376,6 +2601,7 @@ BFW::Assets::Manager::Manager() :
 	QueuedWaveFrontObjs(),
 	QueuedMaterialLibs(),
 	QueuedGLSLs(),
+	QueuedShaderPrograms(),
 	QueuedXMLs(),
 	QueuedCSSs(),
 	QueuedJavaScripts(),
@@ -2391,6 +2617,7 @@ BFW::Assets::Manager::Manager() :
 	LoadedWaveFrontObjs(),
 	LoadedMaterialLibs(),
 	LoadedGLSLs(),
+	LoadedShaderPrograms(),
 	LoadedXMLs(),
 	LoadedCSSs(),
 	LoadedJavaScripts(),
@@ -2406,6 +2633,7 @@ BFW::Assets::Manager::Manager() :
 	CachedWaveFrontObjNames(),
 	CachedMaterialLibNames(),
 	CachedGLSLNames(),
+	CachedShaderProgramNames(),
 	CachedXMLNames(),
 	CachedCSSNames(),
 	CachedJavaScriptNames(),
@@ -2421,6 +2649,7 @@ BFW::Assets::Manager::Manager() :
 	CachedWaveFrontObjs(),
 	CachedMaterialLibs(),
 	CachedGLSLs(),
+	CachedShaderPrograms(),
 	CachedXMLs(),
 	CachedCSSs(),
 	CachedJavaScripts(),
@@ -2436,6 +2665,7 @@ BFW::Assets::Manager::Manager() :
 	LastWriteWaveFrontObjs(),
 	LastWriteMaterialLibs(),
 	LastWriteGLSLs(),
+	LastWriteShaderPrograms(),
 	LastWriteXMLs(),
 	LastWriteCSSs(),
 	LastWriteJavaScripts(),
@@ -2451,6 +2681,7 @@ BFW::Assets::Manager::Manager() :
 	OldLastWriteWaveFrontObjs(),
 	OldLastWriteMaterialLibs(),
 	OldLastWriteGLSLs(),
+	OldLastWriteShaderPrograms(),
 	OldLastWriteXMLs(),
 	OldLastWriteCSSs(),
 	OldLastWriteJavaScripts(),
@@ -2470,6 +2701,7 @@ BFW::Assets::Manager::Manager(Manager&& _Other) noexcept :
 	QueuedWaveFrontObjs((Vector<BFW_STRING_TYPE>&&)(_Other.QueuedWaveFrontObjs)),
 	QueuedMaterialLibs((Vector<BFW_STRING_TYPE>&&)(_Other.QueuedMaterialLibs)),
 	QueuedGLSLs((Vector<BFW_STRING_TYPE>&&)(_Other.QueuedGLSLs)),
+	QueuedShaderPrograms((Vector<BFW_STRING_TYPE>&&)(_Other.QueuedShaderPrograms)),
 	QueuedXMLs((Vector<BFW_STRING_TYPE>&&)(_Other.QueuedXMLs)),
 	QueuedCSSs((Vector<BFW_STRING_TYPE>&&)(_Other.QueuedCSSs)),
 	QueuedJavaScripts((Vector<BFW_STRING_TYPE>&&)(_Other.QueuedJavaScripts)),
@@ -2485,6 +2717,7 @@ BFW::Assets::Manager::Manager(Manager&& _Other) noexcept :
 	LoadedWaveFrontObjs((Trie<SharedPointer<WaveFrontObj>>&&)(_Other.LoadedWaveFrontObjs)),
 	LoadedMaterialLibs((Trie<SharedPointer<MaterialLib>>&&)(_Other.LoadedMaterialLibs)),
 	LoadedGLSLs((Trie<SharedPointer<FileContent>>&&)(_Other.LoadedGLSLs)),
+	LoadedShaderPrograms((Trie<SharedPointer<ShaderProgram>>&&)(_Other.LoadedShaderPrograms)),
 	LoadedXMLs((Trie<SharedPointer<XML>>&&)(_Other.LoadedXMLs)),
 	LoadedCSSs((Trie<SharedPointer<FileContent>>&&)(_Other.LoadedCSSs)),
 	LoadedJavaScripts((Trie<SharedPointer<FileContent>>&&)(_Other.LoadedJavaScripts)),
@@ -2500,6 +2733,7 @@ BFW::Assets::Manager::Manager(Manager&& _Other) noexcept :
 	CachedWaveFrontObjNames((Vector<BFW_STRING_TYPE>&&)(_Other.CachedWaveFrontObjNames)),
 	CachedMaterialLibNames((Vector<BFW_STRING_TYPE>&&)(_Other.CachedMaterialLibNames)),
 	CachedGLSLNames((Vector<BFW_STRING_TYPE>&&)(_Other.CachedGLSLNames)),
+	CachedShaderProgramNames((Vector<BFW_STRING_TYPE>&&)(_Other.CachedShaderProgramNames)),
 	CachedXMLNames((Vector<BFW_STRING_TYPE>&&)(_Other.CachedXMLNames)),
 	CachedCSSNames((Vector<BFW_STRING_TYPE>&&)(_Other.CachedCSSNames)),
 	CachedJavaScriptNames((Vector<BFW_STRING_TYPE>&&)(_Other.CachedJavaScriptNames)),
@@ -2515,6 +2749,7 @@ BFW::Assets::Manager::Manager(Manager&& _Other) noexcept :
 	CachedWaveFrontObjs((Trie<WeakPointer<WaveFrontObj>>&&)(_Other.CachedWaveFrontObjs)),
 	CachedMaterialLibs((Trie<WeakPointer<MaterialLib>>&&)(_Other.CachedMaterialLibs)),
 	CachedGLSLs((Trie<WeakPointer<FileContent>>&&)(_Other.CachedGLSLs)),
+	CachedShaderPrograms((Trie<WeakPointer<ShaderProgram>>&&)(_Other.CachedShaderPrograms)),
 	CachedXMLs((Trie<WeakPointer<XML>>&&)(_Other.CachedXMLs)),
 	CachedCSSs((Trie<WeakPointer<FileContent>>&&)(_Other.CachedCSSs)),
 	CachedJavaScripts((Trie<WeakPointer<FileContent>>&&)(_Other.CachedJavaScripts)),
@@ -2530,6 +2765,7 @@ BFW::Assets::Manager::Manager(Manager&& _Other) noexcept :
 	LastWriteWaveFrontObjs((Trie<uint64_t>&&)(_Other.LastWriteWaveFrontObjs)),
 	LastWriteMaterialLibs((Trie<uint64_t>&&)(_Other.LastWriteMaterialLibs)),
 	LastWriteGLSLs((Trie<uint64_t>&&)(_Other.LastWriteGLSLs)),
+	LastWriteShaderPrograms((Trie<uint64_t>&&)(_Other.LastWriteShaderPrograms)),
 	LastWriteXMLs((Trie<uint64_t>&&)(_Other.LastWriteXMLs)),
 	LastWriteCSSs((Trie<uint64_t>&&)(_Other.LastWriteCSSs)),
 	LastWriteJavaScripts((Trie<uint64_t>&&)(_Other.LastWriteJavaScripts)),
@@ -2545,6 +2781,7 @@ BFW::Assets::Manager::Manager(Manager&& _Other) noexcept :
 	OldLastWriteWaveFrontObjs((Trie<uint64_t>&&)(_Other.OldLastWriteWaveFrontObjs)),
 	OldLastWriteMaterialLibs((Trie<uint64_t>&&)(_Other.OldLastWriteMaterialLibs)),
 	OldLastWriteGLSLs((Trie<uint64_t>&&)(_Other.OldLastWriteGLSLs)),
+	OldLastWriteShaderPrograms((Trie<uint64_t>&&)(_Other.OldLastWriteShaderPrograms)),
 	OldLastWriteXMLs((Trie<uint64_t>&&)(_Other.OldLastWriteXMLs)),
 	OldLastWriteCSSs((Trie<uint64_t>&&)(_Other.OldLastWriteCSSs)),
 	OldLastWriteJavaScripts((Trie<uint64_t>&&)(_Other.OldLastWriteJavaScripts)),
@@ -2604,6 +2841,11 @@ void BFW::Assets::Manager::QueueMaterialLib(const BFW_CHAR_TYPE* _Name)
 void BFW::Assets::Manager::QueueGLSL(const BFW_CHAR_TYPE* _Name)
 {
 	ManagerQueue(_Name, QueuedGLSLs);
+}
+
+void BFW::Assets::Manager::QueueShaderProgram(const BFW_CHAR_TYPE* _Name)
+{
+	ManagerQueue(_Name, QueuedShaderPrograms);
 }
 
 void BFW::Assets::Manager::QueueXML(const BFW_CHAR_TYPE* _Name)
@@ -2678,6 +2920,11 @@ void BFW::Assets::Manager::QueueResourceGLSL(const size_t _Id)
 	ManagerQueueResource(_Id, QueuedResourceGLSLs);
 }
 
+void BFW::Assets::Manager::QueueResourceShaderProgram(const size_t _Id)
+{
+	ManagerQueueResource(_Id, QueuedResourceShaderPrograms);
+}
+
 void BFW::Assets::Manager::QueueResourceXML(const size_t _Id)
 {
 	ManagerQueueResource(_Id, QueuedResourceXMLs);
@@ -2721,6 +2968,7 @@ const bool BFW::Assets::Manager::Flush()
 	ManagerFlushAllocate<WaveFrontObj>(QueuedWaveFrontObjs, LoadedWaveFrontObjs, CachedWaveFrontObjs, LastWriteWaveFrontObjs, CachedWaveFrontObjNames);
 	ManagerFlushAllocate<MaterialLib>(QueuedMaterialLibs, LoadedMaterialLibs, CachedMaterialLibs, LastWriteMaterialLibs, CachedMaterialLibNames);
 	ManagerFlushAllocate<FileContent>(QueuedGLSLs, LoadedGLSLs, CachedGLSLs, LastWriteGLSLs, CachedGLSLNames);
+	ManagerFlushAllocate<ShaderProgram>(QueuedShaderPrograms, LoadedShaderPrograms, CachedShaderPrograms, LastWriteShaderPrograms, CachedShaderProgramNames);
 	ManagerFlushAllocate<XML>(QueuedXMLs, LoadedXMLs, CachedXMLs, LastWriteXMLs, CachedXMLNames);
 	ManagerFlushAllocate<FileContent>(QueuedCSSs, LoadedCSSs, CachedCSSs, LastWriteCSSs, CachedCSSNames);
 	ManagerFlushAllocate<FileContent>(QueuedJavaScripts, LoadedJavaScripts, CachedJavaScripts, LastWriteJavaScripts, CachedJavaScriptNames);
@@ -2736,6 +2984,7 @@ const bool BFW::Assets::Manager::Flush()
 	ManagerFlushSpawn<WaveFrontObj>(_Threads, _Fail, QueuedWaveFrontObjs, LoadedWaveFrontObjs, LastWriteWaveFrontObjs, ManagerWaveFrontObjLoader);
 	ManagerFlushSpawn<MaterialLib>(_Threads, _Fail, QueuedMaterialLibs, LoadedMaterialLibs, LastWriteMaterialLibs, ManagerMaterialLibLoader);
 	ManagerFlushSpawn<FileContent>(_Threads, _Fail, QueuedGLSLs, LoadedGLSLs, LastWriteGLSLs, ManagerGLSLLoader);
+	ManagerFlushSpawn<ShaderProgram>(_Threads, _Fail, QueuedShaderPrograms, LoadedShaderPrograms, LastWriteShaderPrograms, ManagerShaderProgramLoader);
 	ManagerFlushSpawn<XML>(_Threads, _Fail, QueuedXMLs, LoadedXMLs, LastWriteXMLs, ManagerXMLLoader);
 	ManagerFlushSpawn<FileContent>(_Threads, _Fail, QueuedCSSs, LoadedCSSs, LastWriteCSSs, ManagerCSSLoader);
 	ManagerFlushSpawn<FileContent>(_Threads, _Fail, QueuedJavaScripts, LoadedJavaScripts, LastWriteJavaScripts, ManagerJavaScriptLoader);
@@ -2753,6 +3002,7 @@ const bool BFW::Assets::Manager::Flush()
 	ManagerFlushAllocateResource<WaveFrontObj>(QueuedResourceWaveFrontObjs, LoadedResourceWaveFrontObjs, CachedResourceWaveFrontObjs, CachedResourceWaveFrontObjNames);
 	ManagerFlushAllocateResource<MaterialLib>(QueuedResourceMaterialLibs, LoadedResourceMaterialLibs, CachedResourceMaterialLibs, CachedResourceMaterialLibNames);
 	ManagerFlushAllocateResource<FileContent>(QueuedResourceGLSLs, LoadedResourceGLSLs, CachedResourceGLSLs, CachedResourceGLSLNames);
+	ManagerFlushAllocateResource<ShaderProgram>(QueuedResourceShaderPrograms, LoadedResourceShaderPrograms, CachedResourceShaderPrograms, CachedResourceShaderProgramNames);
 	ManagerFlushAllocateResource<XML>(QueuedResourceXMLs, LoadedResourceXMLs, CachedResourceXMLs, CachedResourceXMLNames);
 	ManagerFlushAllocateResource<FileContent>(QueuedResourceCSSs, LoadedResourceCSSs, CachedResourceCSSs, CachedResourceCSSNames);
 	ManagerFlushAllocateResource<FileContent>(QueuedResourceJavaScripts, LoadedResourceJavaScripts, CachedResourceJavaScripts, CachedResourceJavaScriptNames);
@@ -2768,6 +3018,7 @@ const bool BFW::Assets::Manager::Flush()
 	ManagerFlushSpawnResource<WaveFrontObj>(_Threads, _Fail, QueuedResourceWaveFrontObjs, BFW_WFOBJ_RESOURCE, LoadedResourceWaveFrontObjs, ManagerWaveFrontObjLoader);
 	ManagerFlushSpawnResource<MaterialLib>(_Threads, _Fail, QueuedResourceMaterialLibs, BFW_MTL_RESOURCE, LoadedResourceMaterialLibs, ManagerMaterialLibLoader);
 	ManagerFlushSpawnResource<FileContent>(_Threads, _Fail, QueuedResourceGLSLs, BFW_GLSL_RESOURCE, LoadedResourceGLSLs, ManagerGLSLLoader);
+	ManagerFlushSpawnResource<ShaderProgram>(_Threads, _Fail, QueuedResourceShaderPrograms, BFW_JSON_RESOURCE, LoadedResourceShaderPrograms, ManagerShaderProgramLoader);
 	ManagerFlushSpawnResource<XML>(_Threads, _Fail, QueuedResourceXMLs, BFW_XML_RESOURCE, LoadedResourceXMLs, ManagerXMLLoader);
 	ManagerFlushSpawnResource<FileContent>(_Threads, _Fail, QueuedResourceCSSs, BFW_CSS_RESOURCE, LoadedResourceCSSs, ManagerCSSLoader);
 	ManagerFlushSpawnResource<FileContent>(_Threads, _Fail, QueuedResourceJavaScripts, BFW_JS_RESOURCE, LoadedResourceJavaScripts, ManagerJavaScriptLoader);
@@ -2792,6 +3043,7 @@ const bool BFW::Assets::Manager::Flush()
 		QueuedWaveFrontObjs.Clear();
 		QueuedMaterialLibs.Clear();
 		QueuedGLSLs.Clear();
+		QueuedShaderPrograms.Clear();
 		QueuedXMLs.Clear();
 		QueuedCSSs.Clear();
 		QueuedJavaScripts.Clear();
@@ -2809,6 +3061,7 @@ const bool BFW::Assets::Manager::Flush()
 		QueuedResourceWaveFrontObjs.Clear();
 		QueuedResourceMaterialLibs.Clear();
 		QueuedResourceGLSLs.Clear();
+		QueuedResourceShaderPrograms.Clear();
 		QueuedResourceXMLs.Clear();
 		QueuedResourceCSSs.Clear();
 		QueuedResourceJavaScripts.Clear();
@@ -2820,128 +3073,21 @@ const bool BFW::Assets::Manager::Flush()
 		return false;
 	}
 
-	for (size_t _Index = 0; _Index < QueuedBitMaps.GetSize(); _Index++)
-	{
-		if (!LoadedBitMaps[QueuedBitMaps[_Index].c_str()]->CreateTexture())
-		{
-			_Fail = true;
-		}
-	}
-
-	for (size_t _Index = 0; _Index < QueuedHdrs.GetSize(); _Index++)
-	{
-		if (!LoadedHdrs[QueuedHdrs[_Index].c_str()]->CreateTexture())
-		{
-			_Fail = true;
-		}
-	}
-
-	for (size_t _Index = 0; _Index < QueuedCubeBitMaps.GetSize(); _Index++)
-	{
-		if (!LoadedCubeBitMaps[QueuedCubeBitMaps[_Index].c_str()]->CreateTexture())
-		{
-			_Fail = true;
-		}
-	}
-
-	for (size_t _Index = 0; _Index < QueuedCubeHdrs.GetSize(); _Index++)
-	{
-		if (!LoadedCubeHdrs[QueuedCubeHdrs[_Index].c_str()]->CreateTexture())
-		{
-			_Fail = true;
-		}
-	}
-
-	for (size_t _Index = 0; _Index < QueuedWaveFrontObjs.GetSize(); _Index++)
-	{
-		if (!LoadedWaveFrontObjs[QueuedWaveFrontObjs[_Index].c_str()]->CreateMeshes())
-		{
-			_Fail = true;
-		}
-	}
-
-#ifdef BFW_WINDOWS_PLATFORM
-
-	for (size_t _Index = 0; _Index < QueuedResourceBitMaps.GetSize(); _Index++)
-	{
-		if (!LoadedResourceBitMaps[BFW_TO_STRING(QueuedResourceBitMaps[_Index]).c_str()]->CreateTexture())
-		{
-			_Fail = true;
-		}
-	}
-
-	for (size_t _Index = 0; _Index < QueuedResourceHdrs.GetSize(); _Index++)
-	{
-		if (!LoadedResourceHdrs[BFW_TO_STRING(QueuedResourceHdrs[_Index]).c_str()]->CreateTexture())
-		{
-			_Fail = true;
-		}
-	}
-
-	for (size_t _Index = 0; _Index < QueuedResourceCubeBitMaps.GetSize(); _Index++)
-	{
-		if (!LoadedResourceCubeBitMaps[BFW_TO_STRING(QueuedResourceCubeBitMaps[_Index]).c_str()]->CreateTexture())
-		{
-			_Fail = true;
-		}
-	}
-
-	for (size_t _Index = 0; _Index < QueuedResourceCubeHdrs.GetSize(); _Index++)
-	{
-		if (!LoadedResourceCubeHdrs[BFW_TO_STRING(QueuedResourceCubeHdrs[_Index]).c_str()]->CreateTexture())
-		{
-			_Fail = true;
-		}
-	}
-
-	for (size_t _Index = 0; _Index < QueuedResourceWaveFrontObjs.GetSize(); _Index++)
-	{
-		if (!LoadedResourceWaveFrontObjs[BFW_TO_STRING(QueuedResourceWaveFrontObjs[_Index]).c_str()]->CreateMeshes())
-		{
-			_Fail = true;
-		}
-	}
-
-#endif
-
-	if (_Fail)
-	{
-		QueuedRawFiles.Clear();
-		QueuedBitMaps.Clear();
-		QueuedHdrs.Clear();
-		QueuedCubeBitMaps.Clear();
-		QueuedCubeHdrs.Clear();
-		QueuedWaves.Clear();
-		QueuedWaveFrontObjs.Clear();
-		QueuedMaterialLibs.Clear();
-		QueuedGLSLs.Clear();
-		QueuedXMLs.Clear();
-		QueuedCSSs.Clear();
-		QueuedJavaScripts.Clear();
-		QueuedJsons.Clear();
-		QueuedScriptLibs.Clear();
-
-#ifdef BFW_WINDOWS_PLATFORM
-
-		QueuedResourceRawFiles.Clear();
-		QueuedResourceBitMaps.Clear();
-		QueuedResourceHdrs.Clear();
-		QueuedResourceCubeBitMaps.Clear();
-		QueuedResourceCubeHdrs.Clear();
-		QueuedResourceWaves.Clear();
-		QueuedResourceWaveFrontObjs.Clear();
-		QueuedResourceMaterialLibs.Clear();
-		QueuedResourceGLSLs.Clear();
-		QueuedResourceXMLs.Clear();
-		QueuedResourceCSSs.Clear();
-		QueuedResourceJavaScripts.Clear();
-		QueuedResourceJsons.Clear();
-		QueuedResourceScriptLibs.Clear();
-
-#endif
-
-		return false;
-	}
+	Vector<BFW_STRING_TYPE> _OldQueuedRawFiles = QueuedRawFiles;
+	Vector<BFW_STRING_TYPE> _OldQueuedBitMaps = QueuedBitMaps;
+	Vector<BFW_STRING_TYPE> _OldQueuedHdrs = QueuedHdrs;
+	Vector<BFW_STRING_TYPE> _OldQueuedCubeBitMaps = QueuedCubeBitMaps;
+	Vector<BFW_STRING_TYPE> _OldQueuedCubeHdrs = QueuedCubeHdrs;
+	Vector<BFW_STRING_TYPE> _OldQueuedWaves = QueuedWaves;
+	Vector<BFW_STRING_TYPE> _OldQueuedWaveFrontObjs = QueuedWaveFrontObjs;
+	Vector<BFW_STRING_TYPE> _OldQueuedMaterialLibs = QueuedMaterialLibs;
+	Vector<BFW_STRING_TYPE> _OldQueuedGLSLs = QueuedGLSLs;
+	Vector<BFW_STRING_TYPE> _OldQueuedShaderPrograms = QueuedShaderPrograms;
+	Vector<BFW_STRING_TYPE> _OldQueuedXMLs = QueuedXMLs;
+	Vector<BFW_STRING_TYPE> _OldQueuedCSSs = QueuedCSSs;
+	Vector<BFW_STRING_TYPE> _OldQueuedJavaScripts = QueuedJavaScripts;
+	Vector<BFW_STRING_TYPE> _OldQueuedJsons = QueuedJsons;
+	Vector<BFW_STRING_TYPE> _OldQueuedScriptLibs = QueuedScriptLibs;
 
 	Vector<BFW_STRING_TYPE> _NewQueuedRawFiles;
 	Vector<BFW_STRING_TYPE> _NewQueuedBitMaps;
@@ -2952,6 +3098,7 @@ const bool BFW::Assets::Manager::Flush()
 	Vector<BFW_STRING_TYPE> _NewQueuedWaveFrontObjs;
 	Vector<BFW_STRING_TYPE> _NewQueuedMaterialLibs;
 	Vector<BFW_STRING_TYPE> _NewQueuedGLSLs;
+	Vector<BFW_STRING_TYPE> _NewQueuedShaderPrograms;
 	Vector<BFW_STRING_TYPE> _NewQueuedXMLs;
 	Vector<BFW_STRING_TYPE> _NewQueuedCSSs;
 	Vector<BFW_STRING_TYPE> _NewQueuedJavaScripts;
@@ -2967,6 +3114,7 @@ const bool BFW::Assets::Manager::Flush()
 	Trie<bool> _TrieNewQueuedWaveFrontObjs;
 	Trie<bool> _TrieNewQueuedMaterialLibs;
 	Trie<bool> _TrieNewQueuedGLSLs;
+	Trie<bool> _TrieNewQueuedShaderPrograms;
 	Trie<bool> _TrieNewQueuedXMLs;
 	Trie<bool> _TrieNewQueuedCSSs;
 	Trie<bool> _TrieNewQueuedJavaScripts;
@@ -2974,6 +3122,22 @@ const bool BFW::Assets::Manager::Flush()
 	Trie<bool> _TrieNewQueuedScriptLibs;
 
 #ifdef BFW_WINDOWS_PLATFORM
+
+	Vector<size_t> _OldQueuedResourceRawFiles = QueuedResourceRawFiles;
+	Vector<size_t> _OldQueuedResourceBitMaps = QueuedResourceBitMaps;
+	Vector<size_t> _OldQueuedResourceHdrs = QueuedResourceHdrs;
+	Vector<size_t> _OldQueuedResourceCubeBitMaps = QueuedResourceCubeBitMaps;
+	Vector<size_t> _OldQueuedResourceCubeHdrs = QueuedResourceCubeHdrs;
+	Vector<size_t> _OldQueuedResourceWaves = QueuedResourceWaves;
+	Vector<size_t> _OldQueuedResourceWaveFrontObjs = QueuedResourceWaveFrontObjs;
+	Vector<size_t> _OldQueuedResourceMaterialLibs = QueuedResourceMaterialLibs;
+	Vector<size_t> _OldQueuedResourceGLSLs = QueuedResourceGLSLs;
+	Vector<size_t> _OldQueuedResourceShaderPrograms = QueuedResourceShaderPrograms;
+	Vector<size_t> _OldQueuedResourceXMLs = QueuedResourceXMLs;
+	Vector<size_t> _OldQueuedResourceCSSs = QueuedResourceCSSs;
+	Vector<size_t> _OldQueuedResourceJavaScripts = QueuedResourceJavaScripts;
+	Vector<size_t> _OldQueuedResourceJsons = QueuedResourceJsons;
+	Vector<size_t> _OldQueuedResourceScriptLibs = QueuedResourceScriptLibs;
 
 	Vector<size_t> _NewQueuedResourceRawFiles;
 	Vector<size_t> _NewQueuedResourceBitMaps;
@@ -2984,6 +3148,7 @@ const bool BFW::Assets::Manager::Flush()
 	Vector<size_t> _NewQueuedResourceWaveFrontObjs;
 	Vector<size_t> _NewQueuedResourceMaterialLibs;
 	Vector<size_t> _NewQueuedResourceGLSLs;
+	Vector<size_t> _NewQueuedResourceShaderPrograms;
 	Vector<size_t> _NewQueuedResourceXMLs;
 	Vector<size_t> _NewQueuedResourceCSSs;
 	Vector<size_t> _NewQueuedResourceJavaScripts;
@@ -2999,6 +3164,7 @@ const bool BFW::Assets::Manager::Flush()
 	Trie<bool> _TrieNewQueuedResourceWaveFrontObjs;
 	Trie<bool> _TrieNewQueuedResourceMaterialLibs;
 	Trie<bool> _TrieNewQueuedResourceGLSLs;
+	Trie<bool> _TrieNewQueuedResourceShaderPrograms;
 	Trie<bool> _TrieNewQueuedResourceXMLs;
 	Trie<bool> _TrieNewQueuedResourceCSSs;
 	Trie<bool> _TrieNewQueuedResourceJavaScripts;
@@ -3012,10 +3178,12 @@ const bool BFW::Assets::Manager::Flush()
 	ManagerFlushQueueNext<WaveFrontObj, MaterialLib>(QueuedWaveFrontObjs, LoadedWaveFrontObjs, LoadedMaterialLibs, LoadedResourceMaterialLibs, CachedMaterialLibs, CachedResourceMaterialLibs, _NewQueuedMaterialLibs, _TrieNewQueuedMaterialLibs, _NewQueuedResourceMaterialLibs, _TrieNewQueuedResourceMaterialLibs, &WaveFrontObj::GetMaterialLibs);
 	ManagerFlushQueueNext<MaterialLib, BitMap>(QueuedMaterialLibs, LoadedMaterialLibs, LoadedBitMaps, LoadedResourceBitMaps, CachedBitMaps, CachedResourceBitMaps, _NewQueuedBitMaps, _TrieNewQueuedBitMaps, _NewQueuedResourceBitMaps, _TrieNewQueuedResourceBitMaps, &MaterialLib::GetBitMaps);
 	ManagerFlushQueueNext<MaterialLib, Hdr>(QueuedMaterialLibs, LoadedMaterialLibs, LoadedHdrs, LoadedResourceHdrs, CachedHdrs, CachedResourceHdrs, _NewQueuedHdrs, _TrieNewQueuedHdrs, _NewQueuedResourceHdrs, _TrieNewQueuedResourceHdrs, &MaterialLib::GetHdrs);
+	ManagerFlushQueueNext<ShaderProgram, FileContent>(QueuedShaderPrograms, LoadedShaderPrograms, LoadedGLSLs, LoadedResourceGLSLs, CachedGLSLs, CachedResourceGLSLs, _NewQueuedGLSLs, _TrieNewQueuedGLSLs, _NewQueuedResourceGLSLs, _TrieNewQueuedResourceGLSLs, &ShaderProgram::GetGLSLs);
 
 	ManagerFlushResourceQueueNext<WaveFrontObj, MaterialLib>(QueuedResourceWaveFrontObjs, LoadedWaveFrontObjs, LoadedMaterialLibs, LoadedResourceMaterialLibs, CachedMaterialLibs, CachedResourceMaterialLibs, _NewQueuedMaterialLibs, _TrieNewQueuedMaterialLibs, _NewQueuedResourceMaterialLibs, _TrieNewQueuedResourceMaterialLibs, &WaveFrontObj::GetMaterialLibs);
 	ManagerFlushResourceQueueNext<MaterialLib, BitMap>(QueuedResourceMaterialLibs, LoadedMaterialLibs, LoadedBitMaps, LoadedResourceBitMaps, CachedBitMaps, CachedResourceBitMaps, _NewQueuedBitMaps, _TrieNewQueuedBitMaps, _NewQueuedResourceBitMaps, _TrieNewQueuedResourceBitMaps, &MaterialLib::GetBitMaps);
 	ManagerFlushResourceQueueNext<MaterialLib, Hdr>(QueuedResourceMaterialLibs, LoadedMaterialLibs, LoadedHdrs, LoadedResourceHdrs, CachedHdrs, CachedResourceHdrs, _NewQueuedHdrs, _TrieNewQueuedHdrs, _NewQueuedResourceHdrs, _TrieNewQueuedResourceHdrs, &MaterialLib::GetHdrs);
+	ManagerFlushResourceQueueNext<ShaderProgram, FileContent>(QueuedResourceShaderPrograms, LoadedShaderPrograms, LoadedGLSLs, LoadedResourceGLSLs, CachedGLSLs, CachedResourceGLSLs, _NewQueuedGLSLs, _TrieNewQueuedGLSLs, _NewQueuedResourceGLSLs, _TrieNewQueuedResourceGLSLs, &ShaderProgram::GetGLSLs);
 
 #endif
 
@@ -3024,6 +3192,7 @@ const bool BFW::Assets::Manager::Flush()
 	ManagerFlushQueueNext<WaveFrontObj, MaterialLib>(QueuedWaveFrontObjs, LoadedWaveFrontObjs, LoadedMaterialLibs, CachedMaterialLibs, _NewQueuedMaterialLibs, _TrieNewQueuedMaterialLibs, &WaveFrontObj::GetMaterialLibs);
 	ManagerFlushQueueNext<MaterialLib, BitMap>(QueuedMaterialLibs, LoadedMaterialLibs, LoadedBitMaps, CachedBitMaps, _NewQueuedBitMaps, _TrieNewQueuedBitMaps, &MaterialLib::GetBitMaps);
 	ManagerFlushQueueNext<MaterialLib, Hdr>(QueuedMaterialLibs, LoadedMaterialLibs, LoadedHdrs, CachedHdrs, _NewQueuedHdrs, _TrieNewQueuedHdrs, &MaterialLib::GetHdrs);
+	ManagerFlushQueueNext<ShaderProgram, FileContent>(QueuedShaderPrograms, LoadedShaderPrograms, LoadedGLSLs, CachedGLSLs, _NewQueuedGLSLs, _TrieNewQueuedGLSLs, &ShaderProgram::GetGLSLs);
 
 #endif
 
@@ -3036,6 +3205,7 @@ const bool BFW::Assets::Manager::Flush()
 	QueuedWaveFrontObjs = (Vector<BFW_STRING_TYPE>&&)(_NewQueuedWaveFrontObjs);
 	QueuedMaterialLibs = (Vector<BFW_STRING_TYPE>&&)(_NewQueuedMaterialLibs);
 	QueuedGLSLs = (Vector<BFW_STRING_TYPE>&&)(_NewQueuedGLSLs);
+	QueuedShaderPrograms = (Vector<BFW_STRING_TYPE>&&)(_NewQueuedShaderPrograms);
 	QueuedXMLs = (Vector<BFW_STRING_TYPE>&&)(_NewQueuedXMLs);
 	QueuedCSSs = (Vector<BFW_STRING_TYPE>&&)(_NewQueuedCSSs);
 	QueuedJavaScripts = (Vector<BFW_STRING_TYPE>&&)(_NewQueuedJavaScripts);
@@ -3053,6 +3223,7 @@ const bool BFW::Assets::Manager::Flush()
 	QueuedResourceWaveFrontObjs = (Vector<size_t>&&)(_NewQueuedResourceWaveFrontObjs);
 	QueuedResourceMaterialLibs = (Vector<size_t>&&)(_NewQueuedResourceMaterialLibs);
 	QueuedResourceGLSLs = (Vector<size_t>&&)(_NewQueuedResourceGLSLs);
+	QueuedResourceShaderPrograms = (Vector<size_t>&&)(_NewQueuedResourceShaderPrograms);
 	QueuedResourceXMLs = (Vector<size_t>&&)(_NewQueuedResourceXMLs);
 	QueuedResourceCSSs = (Vector<size_t>&&)(_NewQueuedResourceCSSs);
 	QueuedResourceJavaScripts = (Vector<size_t>&&)(_NewQueuedResourceJavaScripts);
@@ -3060,6 +3231,8 @@ const bool BFW::Assets::Manager::Flush()
 	QueuedResourceScriptLibs = (Vector<size_t>&&)(_NewQueuedResourceScriptLibs);
 
 #endif
+
+	bool _RecursionFail = false;
 
 	if
 	(
@@ -3072,6 +3245,7 @@ const bool BFW::Assets::Manager::Flush()
 		QueuedWaveFrontObjs.GetSize() ||
 		QueuedMaterialLibs.GetSize() ||
 		QueuedGLSLs.GetSize() ||
+		QueuedShaderPrograms.GetSize() ||
 		QueuedXMLs.GetSize() ||
 		QueuedCSSs.GetSize() ||
 		QueuedJavaScripts.GetSize() ||
@@ -3079,7 +3253,7 @@ const bool BFW::Assets::Manager::Flush()
 		QueuedScriptLibs.GetSize()
 	)
 	{
-		return Flush();
+		_RecursionFail = !Flush();
 	}
 
 #ifdef BFW_WINDOWS_PLATFORM
@@ -3095,6 +3269,7 @@ const bool BFW::Assets::Manager::Flush()
 		QueuedResourceWaveFrontObjs.GetSize() ||
 		QueuedResourceMaterialLibs.GetSize() ||
 		QueuedResourceGLSLs.GetSize() ||
+		QueuedResourceShaderPrograms.GetSize() ||
 		QueuedResourceXMLs.GetSize() ||
 		QueuedResourceCSSs.GetSize() ||
 		QueuedResourceJavaScripts.GetSize() ||
@@ -3102,7 +3277,116 @@ const bool BFW::Assets::Manager::Flush()
 		QueuedResourceScriptLibs.GetSize()
 	)
 	{
-		return Flush();
+		_RecursionFail = !Flush();
+	}
+
+#endif
+
+	if (_RecursionFail)
+	{
+		return false;
+	}
+
+	for (size_t _Index = 0; _Index < _OldQueuedBitMaps.GetSize(); _Index++)
+	{
+		if (!LoadedBitMaps[_OldQueuedBitMaps[_Index].c_str()]->CreateTexture())
+		{
+			return false;
+		}
+	}
+
+	for (size_t _Index = 0; _Index < _OldQueuedHdrs.GetSize(); _Index++)
+	{
+		if (!LoadedHdrs[_OldQueuedHdrs[_Index].c_str()]->CreateTexture())
+		{
+			return false;
+		}
+	}
+
+	for (size_t _Index = 0; _Index < _OldQueuedCubeBitMaps.GetSize(); _Index++)
+	{
+		if (!LoadedCubeBitMaps[_OldQueuedCubeBitMaps[_Index].c_str()]->CreateTexture())
+		{
+			return false;
+		}
+	}
+
+	for (size_t _Index = 0; _Index < _OldQueuedCubeHdrs.GetSize(); _Index++)
+	{
+		if (!LoadedCubeHdrs[_OldQueuedCubeHdrs[_Index].c_str()]->CreateTexture())
+		{
+			return false;
+		}
+	}
+
+	for (size_t _Index = 0; _Index < _OldQueuedWaveFrontObjs.GetSize(); _Index++)
+	{
+		if (!LoadedWaveFrontObjs[_OldQueuedWaveFrontObjs[_Index].c_str()]->CreateMeshes())
+		{
+			return false;
+		}
+	}
+
+	for (size_t _Index = 0; _Index < _OldQueuedShaderPrograms.GetSize(); _Index++)
+	{
+		Vector<BFW_STRING_TYPE_A> _Errors;
+
+		if (!LoadedShaderPrograms[_OldQueuedShaderPrograms[_Index].c_str()]->CreateProgram(*this, _Errors))
+		{
+			return false;
+		}
+	}
+
+#ifdef BFW_WINDOWS_PLATFORM
+
+	for (size_t _Index = 0; _Index < _OldQueuedResourceBitMaps.GetSize(); _Index++)
+	{
+		if (!LoadedResourceBitMaps[BFW_TO_STRING(_OldQueuedResourceBitMaps[_Index]).c_str()]->CreateTexture())
+		{
+			return false;
+		}
+	}
+
+	for (size_t _Index = 0; _Index < _OldQueuedResourceHdrs.GetSize(); _Index++)
+	{
+		if (!LoadedResourceHdrs[BFW_TO_STRING(_OldQueuedResourceHdrs[_Index]).c_str()]->CreateTexture())
+		{
+			return false;
+		}
+	}
+
+	for (size_t _Index = 0; _Index < _OldQueuedResourceCubeBitMaps.GetSize(); _Index++)
+	{
+		if (!LoadedResourceCubeBitMaps[BFW_TO_STRING(_OldQueuedResourceCubeBitMaps[_Index]).c_str()]->CreateTexture())
+		{
+			return false;
+		}
+	}
+
+	for (size_t _Index = 0; _Index < _OldQueuedResourceCubeHdrs.GetSize(); _Index++)
+	{
+		if (!LoadedResourceCubeHdrs[BFW_TO_STRING(_OldQueuedResourceCubeHdrs[_Index]).c_str()]->CreateTexture())
+		{
+			return false;
+		}
+	}
+
+	for (size_t _Index = 0; _Index < _OldQueuedResourceWaveFrontObjs.GetSize(); _Index++)
+	{
+		if (!LoadedResourceWaveFrontObjs[BFW_TO_STRING(_OldQueuedResourceWaveFrontObjs[_Index]).c_str()]->CreateMeshes())
+		{
+			return false;
+		}
+	}
+
+	for (size_t _Index = 0; _Index < _OldQueuedResourceShaderPrograms.GetSize(); _Index++)
+	{
+		Vector<BFW_STRING_TYPE_A> _Errors;
+
+		if (!LoadedResourceShaderPrograms[BFW_TO_STRING(_OldQueuedResourceShaderPrograms[_Index]).c_str()]->CreateProgram(*this, _Errors))
+		{
+			return false;
+		}
 	}
 
 #endif
@@ -3153,6 +3437,11 @@ void BFW::Assets::Manager::AddDynamicMaterialLib(const BFW_CHAR_TYPE* _Name, Sha
 void BFW::Assets::Manager::AddDynamicGLSL(const BFW_CHAR_TYPE* _Name, SharedPointer<FileContent> _Asset)
 {
 	ManagerAddDynamic<FileContent>(_Name, _Asset, LoadedGLSLs, CachedGLSLs, CachedGLSLNames);
+}
+
+void BFW::Assets::Manager::AddDynamicShaderProgram(const BFW_CHAR_TYPE* _Name, SharedPointer<ShaderProgram> _Asset)
+{
+	ManagerAddDynamic<ShaderProgram>(_Name, _Asset, LoadedShaderPrograms, CachedShaderPrograms, CachedShaderProgramNames);
 }
 
 void BFW::Assets::Manager::AddDynamicXML(const BFW_CHAR_TYPE* _Name, SharedPointer<XML> _Asset)
@@ -3225,6 +3514,11 @@ void BFW::Assets::Manager::AddDynamicGLSLRef(const BFW_CHAR_TYPE* _Name, SharedP
 	ManagerAddDynamicRef<FileContent>(_Name, _Asset, CachedGLSLs, CachedGLSLNames);
 }
 
+void BFW::Assets::Manager::AddDynamicShaderProgramRef(const BFW_CHAR_TYPE* _Name, SharedPointer<ShaderProgram>& _Asset)
+{
+	ManagerAddDynamicRef<ShaderProgram>(_Name, _Asset, CachedShaderPrograms, CachedShaderProgramNames);
+}
+
 void BFW::Assets::Manager::AddDynamicXMLRef(const BFW_CHAR_TYPE* _Name, SharedPointer<XML>& _Asset)
 {
 	ManagerAddDynamicRef<XML>(_Name, _Asset, CachedXMLs, CachedXMLNames);
@@ -3263,6 +3557,7 @@ const bool BFW::Assets::Manager::Update()
 	OldLastWriteWaveFrontObjs = LastWriteWaveFrontObjs;
 	OldLastWriteMaterialLibs = LastWriteMaterialLibs;
 	OldLastWriteGLSLs = LastWriteGLSLs;
+	OldLastWriteShaderPrograms = LastWriteShaderPrograms;
 	OldLastWriteXMLs = LastWriteXMLs;
 	OldLastWriteCSSs = LastWriteCSSs;
 	OldLastWriteJavaScripts = LastWriteJavaScripts;
@@ -3280,6 +3575,7 @@ const bool BFW::Assets::Manager::Update()
 	ManagerUpdate<WaveFrontObj>(_Threads, CachedWaveFrontObjs, LastWriteWaveFrontObjs, CachedWaveFrontObjNames, ManagerWaveFrontObjLoader);
 	ManagerUpdate<MaterialLib>(_Threads, CachedMaterialLibs, LastWriteMaterialLibs, CachedMaterialLibNames, ManagerMaterialLibLoader);
 	ManagerUpdate<FileContent>(_Threads, CachedGLSLs, LastWriteGLSLs, CachedGLSLNames, ManagerGLSLLoader);
+	ManagerUpdate<ShaderProgram>(_Threads, CachedShaderPrograms, LastWriteShaderPrograms, CachedShaderProgramNames, ManagerShaderProgramLoader);
 	ManagerUpdate<XML>(_Threads, CachedXMLs, LastWriteXMLs, CachedXMLNames, ManagerXMLLoader);
 	ManagerUpdate<FileContent>(_Threads, CachedCSSs, LastWriteCSSs, CachedCSSNames, ManagerCSSLoader);
 	ManagerUpdate<FileContent>(_Threads, CachedJavaScripts, LastWriteJavaScripts, CachedJavaScriptNames, ManagerJavaScriptLoader);
@@ -3333,49 +3629,15 @@ const bool BFW::Assets::Manager::Update()
 		}
 	}
 
-#ifdef BFW_WINDOWS_PLATFORM
-
-	for (size_t _Index = 0; _Index < CachedResourceBitMapNames.GetSize(); _Index++)
+	for (size_t _Index = 0; _Index < CachedShaderProgramNames.GetSize(); _Index++)
 	{
-		if (WasBitMapUpdated(CachedResourceBitMapNames[_Index].c_str()) && !CachedResourceBitMaps[CachedResourceBitMapNames[_Index].c_str()].Lock()->CreateTexture())
+		Vector<BFW_STRING_TYPE_A> _Errors;
+
+		if (WasShaderProgramUpdated(CachedShaderProgramNames[_Index].c_str()) && !CachedShaderPrograms[CachedShaderProgramNames[_Index].c_str()].Lock()->CreateProgram(*this, _Errors))
 		{
 			_Result = false;
 		}
 	}
-
-	for (size_t _Index = 0; _Index < CachedResourceHdrNames.GetSize(); _Index++)
-	{
-		if (WasHdrUpdated(CachedResourceHdrNames[_Index].c_str()) && !CachedResourceHdrs[CachedResourceHdrNames[_Index].c_str()].Lock()->CreateTexture())
-		{
-			_Result = false;
-		}
-	}
-
-	for (size_t _Index = 0; _Index < CachedResourceCubeBitMapNames.GetSize(); _Index++)
-	{
-		if (WasCubeBitMapUpdated(CachedResourceCubeBitMapNames[_Index].c_str()) && !CachedResourceCubeBitMaps[CachedResourceCubeBitMapNames[_Index].c_str()].Lock()->CreateTexture())
-		{
-			_Result = false;
-		}
-	}
-
-	for (size_t _Index = 0; _Index < CachedResourceCubeHdrNames.GetSize(); _Index++)
-	{
-		if (WasCubeHdrUpdated(CachedResourceCubeHdrNames[_Index].c_str()) && !CachedResourceCubeHdrs[CachedResourceCubeHdrNames[_Index].c_str()].Lock()->CreateTexture())
-		{
-			_Result = false;
-		}
-	}
-
-	for (size_t _Index = 0; _Index < CachedResourceWaveFrontObjNames.GetSize(); _Index++)
-	{
-		if (WasWaveFrontObjUpdated(CachedResourceWaveFrontObjNames[_Index].c_str()) && !CachedResourceWaveFrontObjs[CachedResourceWaveFrontObjNames[_Index].c_str()].Lock()->CreateMeshes())
-		{
-			_Result = false;
-		}
-	}
-
-#endif
 
 	return _Result;
 }
@@ -3423,6 +3685,11 @@ void BFW::Assets::Manager::ReleaseMaterialLib(const BFW_CHAR_TYPE* _Name)
 void BFW::Assets::Manager::ReleaseGLSL(const BFW_CHAR_TYPE* _Name)
 {
 	ManagerRelease<FileContent>(_Name, LoadedGLSLs);
+}
+
+void BFW::Assets::Manager::ReleaseShaderProgram(const BFW_CHAR_TYPE* _Name)
+{
+	ManagerRelease<ShaderProgram>(_Name, LoadedShaderPrograms);
 }
 
 void BFW::Assets::Manager::ReleaseXML(const BFW_CHAR_TYPE* _Name)
@@ -3497,6 +3764,11 @@ void BFW::Assets::Manager::ReleaseResourceGLSL(const size_t _Id)
 	ManagerReleaseResource<FileContent>(_Id, LoadedResourceGLSLs);
 }
 
+void BFW::Assets::Manager::ReleaseResourceShaderProgram(const size_t _Id)
+{
+	ManagerReleaseResource<ShaderProgram>(_Id, LoadedResourceShaderPrograms);
+}
+
 void BFW::Assets::Manager::ReleaseResourceXML(const size_t _Id)
 {
 	ManagerReleaseResource<XML>(_Id, LoadedResourceXMLs);
@@ -3568,6 +3840,58 @@ const bool BFW::Assets::Manager::WasGLSLUpdated(const BFW_CHAR_TYPE* _Name)
 {
 	return ManagerWasUpdated(_Name, LastWriteGLSLs, OldLastWriteGLSLs);
 }
+
+#if defined BFW_WINDOWS_PLATFORM || defined BFW_LINUX_PLATFORM
+
+const bool BFW::Assets::Manager::WasShaderProgramUpdated(const BFW_CHAR_TYPE* _Name)
+{
+	if (ManagerWasUpdated(_Name, LastWriteShaderPrograms, OldLastWriteShaderPrograms))
+	{
+		return true;
+	}
+
+	WeakPointer<ShaderProgram>* _CachedWeak = CachedShaderPrograms.GetData(_Name);
+
+	if (!_CachedWeak)
+	{
+		return false;
+	}
+
+	SharedPointer<ShaderProgram> _CachedShared = _CachedWeak->Lock();
+
+	if (!(ShaderProgram*)(_CachedShared))
+	{
+		return false;
+	}
+
+	if (ManagerWasUpdated(_CachedShared->VertexGLSL.c_str(), LastWriteGLSLs, OldLastWriteGLSLs))
+	{
+		return true;
+	}
+
+	if (ManagerWasUpdated(_CachedShared->FragmentGLSL.c_str(), LastWriteGLSLs, OldLastWriteGLSLs))
+	{
+		return true;
+	}
+
+	if (ManagerWasUpdated(_CachedShared->GeometryGLSL.c_str(), LastWriteGLSLs, OldLastWriteGLSLs))
+	{
+		return true;
+	}
+
+	return false;
+}
+
+#endif
+
+#ifdef BFW_ESP32_PLATFORM
+
+const bool BFW::Assets::Manager::WasShaderProgramUpdated(const BFW_CHAR_TYPE* _Name)
+{
+	return ManagerWasUpdated(_Name, LastWriteShaderPrograms, OldLastWriteShaderPrograms);
+}
+
+#endif
 
 const bool BFW::Assets::Manager::WasXMLUpdated(const BFW_CHAR_TYPE* _Name)
 {
@@ -3684,6 +4008,16 @@ const BFW::SharedPointer<BFW::Assets::FileContent> BFW::Assets::Manager::GetGLSL
 	return ManagerGet<FileContent>(_Name, CachedGLSLs, LastWriteGLSLs, CachedGLSLNames, ManagerGLSLLoader);
 }
 
+BFW::SharedPointer<BFW::Assets::ShaderProgram> BFW::Assets::Manager::GetShaderProgram(const BFW_CHAR_TYPE* _Name)
+{
+	return ManagerGetProgram<ShaderProgram>(_Name, CachedShaderPrograms, LastWriteShaderPrograms, CachedShaderProgramNames, ManagerShaderProgramLoader, *this);
+}
+
+const BFW::SharedPointer<BFW::Assets::ShaderProgram> BFW::Assets::Manager::GetShaderProgram(const BFW_CHAR_TYPE* _Name) const
+{
+	return ManagerGetProgram<ShaderProgram>(_Name, CachedShaderPrograms, LastWriteShaderPrograms, CachedShaderProgramNames, ManagerShaderProgramLoader, *this);
+}
+
 BFW::SharedPointer<BFW::Assets::XML> BFW::Assets::Manager::GetXML(const BFW_CHAR_TYPE* _Name)
 {
 	return ManagerGet<XML>(_Name, CachedXMLs, LastWriteXMLs, CachedXMLNames, ManagerXMLLoader);
@@ -3748,42 +4082,42 @@ const BFW::SharedPointer<BFW::Assets::FileContent> BFW::Assets::Manager::GetReso
 
 BFW::SharedPointer<BFW::Assets::BitMap> BFW::Assets::Manager::GetResourceBitMap(const size_t _Id)
 {
-	return ManagerGetResource<BitMap>(_Id, BFW_BMP_RESOURCE, CachedResourceBitMaps, CachedResourceBitMapNames, ManagerBitMapLoader);
+	return ManagerGetResourceTexture<BitMap>(_Id, BFW_BMP_RESOURCE, CachedResourceBitMaps, CachedResourceBitMapNames, ManagerBitMapLoader);
 }
 
 const BFW::SharedPointer<BFW::Assets::BitMap> BFW::Assets::Manager::GetResourceBitMap(const size_t _Id) const
 {
-	return ManagerGetResource<BitMap>(_Id, BFW_BMP_RESOURCE, CachedResourceBitMaps, CachedResourceBitMapNames, ManagerBitMapLoader);
+	return ManagerGetResourceTexture<BitMap>(_Id, BFW_BMP_RESOURCE, CachedResourceBitMaps, CachedResourceBitMapNames, ManagerBitMapLoader);
 }
 
 BFW::SharedPointer<BFW::Assets::Hdr> BFW::Assets::Manager::GetResourceHdr(const size_t _Id)
 {
-	return ManagerGetResource<Hdr>(_Id, BFW_HDR_RESOURCE, CachedResourceHdrs, CachedResourceHdrNames, ManagerHdrLoader);
+	return ManagerGetResourceTexture<Hdr>(_Id, BFW_HDR_RESOURCE, CachedResourceHdrs, CachedResourceHdrNames, ManagerHdrLoader);
 }
 
 const BFW::SharedPointer<BFW::Assets::Hdr> BFW::Assets::Manager::GetResourceHdr(const size_t _Id) const
 {
-	return ManagerGetResource<Hdr>(_Id, BFW_HDR_RESOURCE, CachedResourceHdrs, CachedResourceHdrNames, ManagerHdrLoader);
+	return ManagerGetResourceTexture<Hdr>(_Id, BFW_HDR_RESOURCE, CachedResourceHdrs, CachedResourceHdrNames, ManagerHdrLoader);
 }
 
 BFW::SharedPointer<BFW::Assets::CubeBitMap> BFW::Assets::Manager::GetResourceCubeBitMap(const size_t _Id)
 {
-	return ManagerGetResource<CubeBitMap>(_Id, BFW_BMP_RESOURCE, CachedResourceCubeBitMaps, CachedResourceCubeBitMapNames, ManagerCubeBitMapLoader);
+	return ManagerGetResourceTexture<CubeBitMap>(_Id, BFW_BMP_RESOURCE, CachedResourceCubeBitMaps, CachedResourceCubeBitMapNames, ManagerCubeBitMapLoader);
 }
 
 const BFW::SharedPointer<BFW::Assets::CubeBitMap> BFW::Assets::Manager::GetResourceCubeBitMap(const size_t _Id) const
 {
-	return ManagerGetResource<CubeBitMap>(_Id, BFW_BMP_RESOURCE, CachedResourceCubeBitMaps, CachedResourceCubeBitMapNames, ManagerCubeBitMapLoader);
+	return ManagerGetResourceTexture<CubeBitMap>(_Id, BFW_BMP_RESOURCE, CachedResourceCubeBitMaps, CachedResourceCubeBitMapNames, ManagerCubeBitMapLoader);
 }
 
 BFW::SharedPointer<BFW::Assets::CubeHdr> BFW::Assets::Manager::GetResourceCubeHdr(const size_t _Id)
 {
-	return ManagerGetResource<CubeHdr>(_Id, BFW_HDR_RESOURCE, CachedResourceCubeHdrs, CachedResourceCubeHdrNames, ManagerCubeHdrLoader);
+	return ManagerGetResourceTexture<CubeHdr>(_Id, BFW_HDR_RESOURCE, CachedResourceCubeHdrs, CachedResourceCubeHdrNames, ManagerCubeHdrLoader);
 }
 
 const BFW::SharedPointer<BFW::Assets::CubeHdr> BFW::Assets::Manager::GetResourceCubeHdr(const size_t _Id) const
 {
-	return ManagerGetResource<CubeHdr>(_Id, BFW_HDR_RESOURCE, CachedResourceCubeHdrs, CachedResourceCubeHdrNames, ManagerCubeHdrLoader);
+	return ManagerGetResourceTexture<CubeHdr>(_Id, BFW_HDR_RESOURCE, CachedResourceCubeHdrs, CachedResourceCubeHdrNames, ManagerCubeHdrLoader);
 }
 
 BFW::SharedPointer<BFW::Assets::Wave> BFW::Assets::Manager::GetResourceWave(const size_t _Id)
@@ -3798,12 +4132,12 @@ const BFW::SharedPointer<BFW::Assets::Wave> BFW::Assets::Manager::GetResourceWav
 
 BFW::SharedPointer<BFW::Assets::WaveFrontObj> BFW::Assets::Manager::GetResourceWaveFrontObj(const size_t _Id)
 {
-	return ManagerGetResource<WaveFrontObj>(_Id, BFW_WFOBJ_RESOURCE, CachedResourceWaveFrontObjs, CachedResourceWaveFrontObjNames, ManagerWaveFrontObjLoader);
+	return ManagerGetResourceMeshes<WaveFrontObj>(_Id, BFW_WFOBJ_RESOURCE, CachedResourceWaveFrontObjs, CachedResourceWaveFrontObjNames, ManagerWaveFrontObjLoader);
 }
 
 const BFW::SharedPointer<BFW::Assets::WaveFrontObj> BFW::Assets::Manager::GetResourceWaveFrontObj(const size_t _Id) const
 {
-	return ManagerGetResource<WaveFrontObj>(_Id, BFW_WFOBJ_RESOURCE, CachedResourceWaveFrontObjs, CachedResourceWaveFrontObjNames, ManagerWaveFrontObjLoader);
+	return ManagerGetResourceMeshes<WaveFrontObj>(_Id, BFW_WFOBJ_RESOURCE, CachedResourceWaveFrontObjs, CachedResourceWaveFrontObjNames, ManagerWaveFrontObjLoader);
 }
 
 BFW::SharedPointer<BFW::Assets::MaterialLib> BFW::Assets::Manager::GetResourceMaterialLib(const size_t _Id)
@@ -3824,6 +4158,16 @@ BFW::SharedPointer<BFW::Assets::FileContent> BFW::Assets::Manager::GetResourceGL
 const BFW::SharedPointer<BFW::Assets::FileContent> BFW::Assets::Manager::GetResourceGLSL(const size_t _Id) const
 {
 	return ManagerGetResource<FileContent>(_Id, BFW_GLSL_RESOURCE, CachedResourceGLSLs, CachedResourceGLSLNames, ManagerGLSLLoader);
+}
+
+BFW::SharedPointer<BFW::Assets::ShaderProgram> BFW::Assets::Manager::GetResourceShaderProgram(const size_t _Id)
+{
+	return ManagerGetResourceProgram<ShaderProgram>(_Id, BFW_JSON_RESOURCE, CachedResourceShaderPrograms, CachedResourceShaderProgramNames, ManagerShaderProgramLoader, *this);
+}
+
+const BFW::SharedPointer<BFW::Assets::ShaderProgram> BFW::Assets::Manager::GetResourceShaderProgram(const size_t _Id) const
+{
+	return ManagerGetResourceProgram<ShaderProgram>(_Id, BFW_JSON_RESOURCE, CachedResourceShaderPrograms, CachedResourceShaderProgramNames, ManagerShaderProgramLoader, *this);
 }
 
 BFW::SharedPointer<BFW::Assets::XML> BFW::Assets::Manager::GetResourceXML(const size_t _Id)
@@ -4596,6 +4940,7 @@ BFW::Assets::Manager& BFW::Assets::Manager::operator= (Manager&& _Other) noexcep
 	QueuedWaveFrontObjs = (Vector<BFW_STRING_TYPE>&&)(_Other.QueuedWaveFrontObjs);
 	QueuedMaterialLibs = (Vector<BFW_STRING_TYPE>&&)(_Other.QueuedMaterialLibs);
 	QueuedGLSLs = (Vector<BFW_STRING_TYPE>&&)(_Other.QueuedGLSLs);
+	QueuedShaderPrograms = (Vector<BFW_STRING_TYPE>&&)(_Other.QueuedShaderPrograms);
 	QueuedXMLs = (Vector<BFW_STRING_TYPE>&&)(_Other.QueuedXMLs);
 	QueuedCSSs = (Vector<BFW_STRING_TYPE>&&)(_Other.QueuedCSSs);
 	QueuedJavaScripts = (Vector<BFW_STRING_TYPE>&&)(_Other.QueuedJavaScripts);
@@ -4611,6 +4956,7 @@ BFW::Assets::Manager& BFW::Assets::Manager::operator= (Manager&& _Other) noexcep
 	QueuedResourceWaveFrontObjs = (Vector<size_t>&&)(_Other.QueuedResourceWaveFrontObjs);
 	QueuedResourceMaterialLibs = (Vector<size_t>&&)(_Other.QueuedResourceMaterialLibs);
 	QueuedResourceGLSLs = (Vector<size_t>&&)(_Other.QueuedResourceGLSLs);
+	QueuedResourceShaderPrograms = (Vector<size_t>&&)(_Other.QueuedResourceShaderPrograms);
 	QueuedResourceXMLs = (Vector<size_t>&&)(_Other.QueuedResourceXMLs);
 	QueuedResourceCSSs = (Vector<size_t>&&)(_Other.QueuedResourceCSSs);
 	QueuedResourceJavaScripts = (Vector<size_t>&&)(_Other.QueuedResourceJavaScripts);
@@ -4626,6 +4972,7 @@ BFW::Assets::Manager& BFW::Assets::Manager::operator= (Manager&& _Other) noexcep
 	LoadedWaveFrontObjs = (Trie<SharedPointer<WaveFrontObj>>&&)(_Other.LoadedWaveFrontObjs);
 	LoadedMaterialLibs = (Trie<SharedPointer<MaterialLib>>&&)(_Other.LoadedMaterialLibs);
 	LoadedGLSLs = (Trie<SharedPointer<FileContent>>&&)(_Other.LoadedGLSLs);
+	LoadedShaderPrograms = (Trie<SharedPointer<ShaderProgram>>&&)(_Other.LoadedShaderPrograms);
 	LoadedXMLs = (Trie<SharedPointer<XML>>&&)(_Other.LoadedXMLs);
 	LoadedCSSs = (Trie<SharedPointer<FileContent>>&&)(_Other.LoadedCSSs);
 	LoadedJavaScripts = (Trie<SharedPointer<FileContent>>&&)(_Other.LoadedJavaScripts);
@@ -4641,6 +4988,7 @@ BFW::Assets::Manager& BFW::Assets::Manager::operator= (Manager&& _Other) noexcep
 	LoadedResourceWaveFrontObjs = (Trie<SharedPointer<WaveFrontObj>>&&)(_Other.LoadedResourceWaveFrontObjs);
 	LoadedResourceMaterialLibs = (Trie<SharedPointer<MaterialLib>>&&)(_Other.LoadedResourceMaterialLibs);
 	LoadedResourceGLSLs = (Trie<SharedPointer<FileContent>>&&)(_Other.LoadedResourceGLSLs);
+	LoadedResourceShaderPrograms = (Trie<SharedPointer<ShaderProgram>>&&)(_Other.LoadedResourceShaderPrograms);
 	LoadedResourceXMLs = (Trie<SharedPointer<XML>>&&)(_Other.LoadedResourceXMLs);
 	LoadedResourceCSSs = (Trie<SharedPointer<FileContent>>&&)(_Other.LoadedResourceCSSs);
 	LoadedResourceJavaScripts = (Trie<SharedPointer<FileContent>>&&)(_Other.LoadedResourceJavaScripts);
@@ -4656,6 +5004,7 @@ BFW::Assets::Manager& BFW::Assets::Manager::operator= (Manager&& _Other) noexcep
 	CachedWaveFrontObjNames = (Vector<BFW_STRING_TYPE>&&)(_Other.CachedWaveFrontObjNames);
 	CachedMaterialLibNames = (Vector<BFW_STRING_TYPE>&&)(_Other.CachedMaterialLibNames);
 	CachedGLSLNames = (Vector<BFW_STRING_TYPE>&&)(_Other.CachedGLSLNames);
+	CachedShaderProgramNames = (Vector<BFW_STRING_TYPE>&&)(_Other.CachedShaderProgramNames);
 	CachedXMLNames = (Vector<BFW_STRING_TYPE>&&)(_Other.CachedXMLNames);
 	CachedCSSNames = (Vector<BFW_STRING_TYPE>&&)(_Other.CachedCSSNames);
 	CachedJavaScriptNames = (Vector<BFW_STRING_TYPE>&&)(_Other.CachedJavaScriptNames);
@@ -4671,6 +5020,7 @@ BFW::Assets::Manager& BFW::Assets::Manager::operator= (Manager&& _Other) noexcep
 	CachedWaveFrontObjs = (Trie<WeakPointer<WaveFrontObj>>&&)(_Other.CachedWaveFrontObjs);
 	CachedMaterialLibs = (Trie<WeakPointer<MaterialLib>>&&)(_Other.CachedMaterialLibs);
 	CachedGLSLs = (Trie<WeakPointer<FileContent>>&&)(_Other.CachedGLSLs);
+	CachedShaderPrograms = (Trie<WeakPointer<ShaderProgram>>&&)(_Other.CachedShaderPrograms);
 	CachedXMLs = (Trie<WeakPointer<XML>>&&)(_Other.CachedXMLs);
 	CachedCSSs = (Trie<WeakPointer<FileContent>>&&)(_Other.CachedCSSs);
 	CachedJavaScripts = (Trie<WeakPointer<FileContent>>&&)(_Other.CachedJavaScripts);
@@ -4686,6 +5036,7 @@ BFW::Assets::Manager& BFW::Assets::Manager::operator= (Manager&& _Other) noexcep
 	LastWriteWaveFrontObjs = (Trie<uint64_t>&&)(_Other.LastWriteWaveFrontObjs);
 	LastWriteMaterialLibs = (Trie<uint64_t>&&)(_Other.LastWriteMaterialLibs);
 	LastWriteGLSLs = (Trie<uint64_t>&&)(_Other.LastWriteGLSLs);
+	LastWriteShaderPrograms = (Trie<uint64_t>&&)(_Other.LastWriteShaderPrograms);
 	LastWriteXMLs = (Trie<uint64_t>&&)(_Other.LastWriteXMLs);
 	LastWriteCSSs = (Trie<uint64_t>&&)(_Other.LastWriteCSSs);
 	LastWriteJavaScripts = (Trie<uint64_t>&&)(_Other.LastWriteJavaScripts);
@@ -4701,6 +5052,7 @@ BFW::Assets::Manager& BFW::Assets::Manager::operator= (Manager&& _Other) noexcep
 	OldLastWriteWaveFrontObjs = (Trie<uint64_t>&&)(_Other.OldLastWriteWaveFrontObjs);
 	OldLastWriteMaterialLibs = (Trie<uint64_t>&&)(_Other.OldLastWriteMaterialLibs);
 	OldLastWriteGLSLs = (Trie<uint64_t>&&)(_Other.OldLastWriteGLSLs);
+	OldLastWriteShaderPrograms = (Trie<uint64_t>&&)(_Other.OldLastWriteShaderPrograms);
 	OldLastWriteXMLs = (Trie<uint64_t>&&)(_Other.OldLastWriteXMLs);
 	OldLastWriteCSSs = (Trie<uint64_t>&&)(_Other.OldLastWriteCSSs);
 	OldLastWriteJavaScripts = (Trie<uint64_t>&&)(_Other.OldLastWriteJavaScripts);
@@ -4716,6 +5068,7 @@ BFW::Assets::Manager& BFW::Assets::Manager::operator= (Manager&& _Other) noexcep
 	CachedResourceWaveFrontObjNames = (Vector<BFW_STRING_TYPE>&&)(_Other.CachedResourceWaveFrontObjNames);
 	CachedResourceMaterialLibNames = (Vector<BFW_STRING_TYPE>&&)(_Other.CachedResourceMaterialLibNames);
 	CachedResourceGLSLNames = (Vector<BFW_STRING_TYPE>&&)(_Other.CachedResourceGLSLNames);
+	CachedResourceShaderProgramNames = (Vector<BFW_STRING_TYPE>&&)(_Other.CachedResourceShaderProgramNames);
 	CachedResourceXMLNames = (Vector<BFW_STRING_TYPE>&&)(_Other.CachedResourceXMLNames);
 	CachedResourceCSSNames = (Vector<BFW_STRING_TYPE>&&)(_Other.CachedResourceCSSNames);
 	CachedResourceJavaScriptNames = (Vector<BFW_STRING_TYPE>&&)(_Other.CachedResourceJavaScriptNames);
@@ -4731,6 +5084,7 @@ BFW::Assets::Manager& BFW::Assets::Manager::operator= (Manager&& _Other) noexcep
 	CachedResourceWaveFrontObjs = (Trie<WeakPointer<WaveFrontObj>>&&)(_Other.CachedResourceWaveFrontObjs);
 	CachedResourceMaterialLibs = (Trie<WeakPointer<MaterialLib>>&&)(_Other.CachedResourceMaterialLibs);
 	CachedResourceGLSLs = (Trie<WeakPointer<FileContent>>&&)(_Other.CachedResourceGLSLs);
+	CachedResourceShaderPrograms = (Trie<WeakPointer<ShaderProgram>>&&)(_Other.CachedResourceShaderPrograms);
 	CachedResourceXMLs = (Trie<WeakPointer<XML>>&&)(_Other.CachedResourceXMLs);
 	CachedResourceCSSs = (Trie<WeakPointer<FileContent>>&&)(_Other.CachedResourceCSSs);
 	CachedResourceJavaScripts = (Trie<WeakPointer<FileContent>>&&)(_Other.CachedResourceJavaScripts);
@@ -4760,6 +5114,7 @@ BFW::Assets::Manager& BFW::Assets::Manager::operator= (Manager&& _Other) noexcep
 	QueuedWaveFrontObjs = (Vector<BFW_STRING_TYPE>&&)(_Other.QueuedWaveFrontObjs);
 	QueuedMaterialLibs = (Vector<BFW_STRING_TYPE>&&)(_Other.QueuedMaterialLibs);
 	QueuedGLSLs = (Vector<BFW_STRING_TYPE>&&)(_Other.QueuedGLSLs);
+	QueuedShaderPrograms = (Vector<BFW_STRING_TYPE>&&)(_Other.QueuedShaderPrograms);
 	QueuedXMLs = (Vector<BFW_STRING_TYPE>&&)(_Other.QueuedXMLs);
 	QueuedCSSs = (Vector<BFW_STRING_TYPE>&&)(_Other.QueuedCSSs);
 	QueuedJavaScripts = (Vector<BFW_STRING_TYPE>&&)(_Other.QueuedJavaScripts);
@@ -4775,6 +5130,7 @@ BFW::Assets::Manager& BFW::Assets::Manager::operator= (Manager&& _Other) noexcep
 	LoadedWaveFrontObjs = (Trie<SharedPointer<WaveFrontObj>>&&)(_Other.LoadedWaveFrontObjs);
 	LoadedMaterialLibs = (Trie<SharedPointer<MaterialLib>>&&)(_Other.LoadedMaterialLibs);
 	LoadedGLSLs = (Trie<SharedPointer<FileContent>>&&)(_Other.LoadedGLSLs);
+	LoadedShaderPrograms = (Trie<SharedPointer<ShaderProgram>>&&)(_Other.LoadedShaderPrograms);
 	LoadedXMLs = (Trie<SharedPointer<XML>>&&)(_Other.LoadedXMLs);
 	LoadedCSSs = (Trie<SharedPointer<FileContent>>&&)(_Other.LoadedCSSs);
 	LoadedJavaScripts = (Trie<SharedPointer<FileContent>>&&)(_Other.LoadedJavaScripts);
@@ -4790,6 +5146,7 @@ BFW::Assets::Manager& BFW::Assets::Manager::operator= (Manager&& _Other) noexcep
 	CachedWaveFrontObjNames = (Vector<BFW_STRING_TYPE>&&)(_Other.CachedWaveFrontObjNames);
 	CachedMaterialLibNames = (Vector<BFW_STRING_TYPE>&&)(_Other.CachedMaterialLibNames);
 	CachedGLSLNames = (Vector<BFW_STRING_TYPE>&&)(_Other.CachedGLSLNames);
+	CachedShaderProgramNames = (Vector<BFW_STRING_TYPE>&&)(_Other.CachedShaderProgramNames);
 	CachedXMLNames = (Vector<BFW_STRING_TYPE>&&)(_Other.CachedXMLNames);
 	CachedCSSNames = (Vector<BFW_STRING_TYPE>&&)(_Other.CachedCSSNames);
 	CachedJavaScriptNames = (Vector<BFW_STRING_TYPE>&&)(_Other.CachedJavaScriptNames);
@@ -4805,6 +5162,7 @@ BFW::Assets::Manager& BFW::Assets::Manager::operator= (Manager&& _Other) noexcep
 	CachedWaveFrontObjs = (Trie<WeakPointer<WaveFrontObj>>&&)(_Other.CachedWaveFrontObjs);
 	CachedMaterialLibs = (Trie<WeakPointer<MaterialLib>>&&)(_Other.CachedMaterialLibs);
 	CachedGLSLs = (Trie<WeakPointer<FileContent>>&&)(_Other.CachedGLSLs);
+	CachedShaderPrograms = (Trie<WeakPointer<ShaderProgram>>&&)(_Other.CachedShaderPrograms);
 	CachedXMLs = (Trie<WeakPointer<XML>>&&)(_Other.CachedXMLs);
 	CachedCSSs = (Trie<WeakPointer<FileContent>>&&)(_Other.CachedCSSs);
 	CachedJavaScripts = (Trie<WeakPointer<FileContent>>&&)(_Other.CachedJavaScripts);
@@ -4820,6 +5178,7 @@ BFW::Assets::Manager& BFW::Assets::Manager::operator= (Manager&& _Other) noexcep
 	LastWriteWaveFrontObjs = (Trie<uint64_t>&&)(_Other.LastWriteWaveFrontObjs);
 	LastWriteMaterialLibs = (Trie<uint64_t>&&)(_Other.LastWriteMaterialLibs);
 	LastWriteGLSLs = (Trie<uint64_t>&&)(_Other.LastWriteGLSLs);
+	LastWriteShaderPrograms = (Trie<uint64_t>&&)(_Other.LastWriteShaderPrograms);
 	LastWriteXMLs = (Trie<uint64_t>&&)(_Other.LastWriteXMLs);
 	LastWriteCSSs = (Trie<uint64_t>&&)(_Other.LastWriteCSSs);
 	LastWriteJavaScripts = (Trie<uint64_t>&&)(_Other.LastWriteJavaScripts);
@@ -4835,6 +5194,7 @@ BFW::Assets::Manager& BFW::Assets::Manager::operator= (Manager&& _Other) noexcep
 	OldLastWriteWaveFrontObjs = (Trie<uint64_t>&&)(_Other.OldLastWriteWaveFrontObjs);
 	OldLastWriteMaterialLibs = (Trie<uint64_t>&&)(_Other.OldLastWriteMaterialLibs);
 	OldLastWriteGLSLs = (Trie<uint64_t>&&)(_Other.OldLastWriteGLSLs);
+	OldLastWriteShaderPrograms = (Trie<uint64_t>&&)(_Other.OldLastWriteShaderPrograms);
 	OldLastWriteXMLs = (Trie<uint64_t>&&)(_Other.OldLastWriteXMLs);
 	OldLastWriteCSSs = (Trie<uint64_t>&&)(_Other.OldLastWriteCSSs);
 	OldLastWriteJavaScripts = (Trie<uint64_t>&&)(_Other.OldLastWriteJavaScripts);
@@ -4857,6 +5217,7 @@ void BFW::Assets::Manager::RefreshCache()
 	ManagerRefreshCache<WaveFrontObj>(CachedWaveFrontObjs, LastWriteWaveFrontObjs, CachedWaveFrontObjNames);
 	ManagerRefreshCache<MaterialLib>(CachedMaterialLibs, LastWriteMaterialLibs, CachedMaterialLibNames);
 	ManagerRefreshCache<FileContent>(CachedGLSLs, LastWriteGLSLs, CachedGLSLNames);
+	ManagerRefreshCache<ShaderProgram>(CachedShaderPrograms, LastWriteShaderPrograms, CachedShaderProgramNames);
 	ManagerRefreshCache<XML>(CachedXMLs, LastWriteXMLs, CachedXMLNames);
 	ManagerRefreshCache<FileContent>(CachedCSSs, LastWriteCSSs, CachedCSSNames);
 	ManagerRefreshCache<FileContent>(CachedJavaScripts, LastWriteJavaScripts, CachedJavaScriptNames);
@@ -4874,6 +5235,7 @@ void BFW::Assets::Manager::RefreshCache()
 	ManagerRefreshResourceCache<WaveFrontObj>(CachedResourceWaveFrontObjs, CachedResourceWaveFrontObjNames);
 	ManagerRefreshResourceCache<MaterialLib>(CachedResourceMaterialLibs, CachedResourceMaterialLibNames);
 	ManagerRefreshResourceCache<FileContent>(CachedResourceGLSLs, CachedResourceGLSLNames);
+	ManagerRefreshResourceCache<ShaderProgram>(CachedResourceShaderPrograms, CachedResourceShaderProgramNames);
 	ManagerRefreshResourceCache<XML>(CachedResourceXMLs, CachedResourceXMLNames);
 	ManagerRefreshResourceCache<FileContent>(CachedResourceCSSs, CachedResourceCSSNames);
 	ManagerRefreshResourceCache<FileContent>(CachedResourceJavaScripts, CachedResourceJavaScriptNames);

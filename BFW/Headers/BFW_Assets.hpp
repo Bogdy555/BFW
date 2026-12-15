@@ -605,6 +605,56 @@ namespace BFW
 
 		};
 
+		class BFW_API ShaderProgram
+		{
+
+		public:
+
+#if defined BFW_WINDOWS_PLATFORM || defined BFW_LINUX_PLATFORM
+
+			BFW_STRING_TYPE VertexGLSL;
+			BFW_STRING_TYPE FragmentGLSL;
+			BFW_STRING_TYPE GeometryGLSL;
+			Vector<BFW_STRING_TYPE_A> UniformBlocks;
+			Vector<size_t> UniformBlockBindings;
+
+#endif
+
+#ifdef BFW_ESP32_PLATFORM
+
+			BFW_STRING_TYPE Lib;
+			BFW_STRING_TYPE NameSpace;
+
+#endif
+
+			Graphics::Program Program;
+
+			ShaderProgram();
+			ShaderProgram(const ShaderProgram& _Other);
+			ShaderProgram(ShaderProgram&& _Other) noexcept;
+			~ShaderProgram();
+
+			const bool Load(const FileContent& _FileContent, const BFW_CHAR_TYPE* _Path = nullptr, const BFW_CHAR_TYPE* _CurrentPath = nullptr);
+			void Destroy();
+			const bool CreateProgram(const Manager& _Manager, Vector<BFW_STRING_TYPE_A>& _Errors);
+
+			const FileContent Save() const;
+
+			const Vector<BFW_STRING_TYPE> GetGLSLs() const;
+
+			ShaderProgram& operator= (const ShaderProgram& _Other);
+			ShaderProgram& operator= (ShaderProgram&& _Other) noexcept;
+
+		private:
+
+#if defined BFW_WINDOWS_PLATFORM || defined BFW_LINUX_PLATFORM
+
+			const Manager* ManagerPtr;
+
+#endif
+
+		};
+
 		enum BFW_API XMLNodeTypes : const uint8_t
 		{
 			_NodeXMLNodeType = 0,
@@ -853,6 +903,7 @@ namespace BFW
 			void QueueWaveFrontObj(const BFW_CHAR_TYPE* _Name);
 			void QueueMaterialLib(const BFW_CHAR_TYPE* _Name);
 			void QueueGLSL(const BFW_CHAR_TYPE* _Name);
+			void QueueShaderProgram(const BFW_CHAR_TYPE* _Name);
 			void QueueXML(const BFW_CHAR_TYPE* _Name);
 			void QueueCSS(const BFW_CHAR_TYPE* _Name);
 			void QueueJavaScript(const BFW_CHAR_TYPE* _Name);
@@ -870,6 +921,7 @@ namespace BFW
 			void QueueResourceWaveFrontObj(const size_t _Id);
 			void QueueResourceMaterialLib(const size_t _Id);
 			void QueueResourceGLSL(const size_t _Id);
+			void QueueResourceShaderProgram(const size_t _Id);
 			void QueueResourceXML(const size_t _Id);
 			void QueueResourceCSS(const size_t _Id);
 			void QueueResourceJavaScript(const size_t _Id);
@@ -889,6 +941,7 @@ namespace BFW
 			void AddDynamicWaveFrontObj(const BFW_CHAR_TYPE* _Name, SharedPointer<WaveFrontObj> _Asset);
 			void AddDynamicMaterialLib(const BFW_CHAR_TYPE* _Name, SharedPointer<MaterialLib> _Asset);
 			void AddDynamicGLSL(const BFW_CHAR_TYPE* _Name, SharedPointer<FileContent> _Asset);
+			void AddDynamicShaderProgram(const BFW_CHAR_TYPE* _Name, SharedPointer<ShaderProgram> _Asset);
 			void AddDynamicXML(const BFW_CHAR_TYPE* _Name, SharedPointer<XML> _Asset);
 			void AddDynamicCSS(const BFW_CHAR_TYPE* _Name, SharedPointer<FileContent> _Asset);
 			void AddDynamicJavaScript(const BFW_CHAR_TYPE* _Name, SharedPointer<FileContent> _Asset);
@@ -904,6 +957,7 @@ namespace BFW
 			void AddDynamicWaveFrontObjRef(const BFW_CHAR_TYPE* _Name, SharedPointer<WaveFrontObj>& _Asset);
 			void AddDynamicMaterialLibRef(const BFW_CHAR_TYPE* _Name, SharedPointer<MaterialLib>& _Asset);
 			void AddDynamicGLSLRef(const BFW_CHAR_TYPE* _Name, SharedPointer<FileContent>& _Asset);
+			void AddDynamicShaderProgramRef(const BFW_CHAR_TYPE* _Name, SharedPointer<ShaderProgram>& _Asset);
 			void AddDynamicXMLRef(const BFW_CHAR_TYPE* _Name, SharedPointer<XML>& _Asset);
 			void AddDynamicCSSRef(const BFW_CHAR_TYPE* _Name, SharedPointer<FileContent>& _Asset);
 			void AddDynamicJavaScriptRef(const BFW_CHAR_TYPE* _Name, SharedPointer<FileContent>& _Asset);
@@ -921,6 +975,7 @@ namespace BFW
 			void ReleaseWaveFrontObj(const BFW_CHAR_TYPE* _Name);
 			void ReleaseMaterialLib(const BFW_CHAR_TYPE* _Name);
 			void ReleaseGLSL(const BFW_CHAR_TYPE* _Name);
+			void ReleaseShaderProgram(const BFW_CHAR_TYPE* _Name);
 			void ReleaseXML(const BFW_CHAR_TYPE* _Name);
 			void ReleaseCSS(const BFW_CHAR_TYPE* _Name);
 			void ReleaseJavaScript(const BFW_CHAR_TYPE* _Name);
@@ -938,6 +993,7 @@ namespace BFW
 			void ReleaseResourceWaveFrontObj(const size_t _Id);
 			void ReleaseResourceMaterialLib(const size_t _Id);
 			void ReleaseResourceGLSL(const size_t _Id);
+			void ReleaseResourceShaderProgram(const size_t _Id);
 			void ReleaseResourceXML(const size_t _Id);
 			void ReleaseResourceCSS(const size_t _Id);
 			void ReleaseResourceJavaScript(const size_t _Id);
@@ -955,6 +1011,7 @@ namespace BFW
 			const bool WasWaveFrontObjUpdated(const BFW_CHAR_TYPE* _Name);
 			const bool WasMaterialLibUpdated(const BFW_CHAR_TYPE* _Name);
 			const bool WasGLSLUpdated(const BFW_CHAR_TYPE* _Name);
+			const bool WasShaderProgramUpdated(const BFW_CHAR_TYPE* _Name);
 			const bool WasXMLUpdated(const BFW_CHAR_TYPE* _Name);
 			const bool WasCSSUpdated(const BFW_CHAR_TYPE* _Name);
 			const bool WasJavaScriptUpdated(const BFW_CHAR_TYPE* _Name);
@@ -979,6 +1036,8 @@ namespace BFW
 			const SharedPointer<MaterialLib> GetMaterialLib(const BFW_CHAR_TYPE* _Name) const;
 			SharedPointer<FileContent> GetGLSL(const BFW_CHAR_TYPE* _Name);
 			const SharedPointer<FileContent> GetGLSL(const BFW_CHAR_TYPE* _Name) const;
+			SharedPointer<ShaderProgram> GetShaderProgram(const BFW_CHAR_TYPE* _Name);
+			const SharedPointer<ShaderProgram> GetShaderProgram(const BFW_CHAR_TYPE* _Name) const;
 			SharedPointer<XML> GetXML(const BFW_CHAR_TYPE* _Name);
 			const SharedPointer<XML> GetXML(const BFW_CHAR_TYPE* _Name) const;
 			SharedPointer<FileContent> GetCSS(const BFW_CHAR_TYPE* _Name);
@@ -1010,6 +1069,8 @@ namespace BFW
 			const SharedPointer<MaterialLib> GetResourceMaterialLib(const size_t _Id) const;
 			SharedPointer<FileContent> GetResourceGLSL(const size_t _Id);
 			const SharedPointer<FileContent> GetResourceGLSL(const size_t _Id) const;
+			SharedPointer<ShaderProgram> GetResourceShaderProgram(const size_t _Id);
+			const SharedPointer<ShaderProgram> GetResourceShaderProgram(const size_t _Id) const;
 			SharedPointer<XML> GetResourceXML(const size_t _Id);
 			const SharedPointer<XML> GetResourceXML(const size_t _Id) const;
 			SharedPointer<FileContent> GetResourceCSS(const size_t _Id);
@@ -1056,6 +1117,7 @@ namespace BFW
 			Vector<BFW_STRING_TYPE> QueuedWaveFrontObjs;
 			Vector<BFW_STRING_TYPE> QueuedMaterialLibs;
 			Vector<BFW_STRING_TYPE> QueuedGLSLs;
+			Vector<BFW_STRING_TYPE> QueuedShaderPrograms;
 			Vector<BFW_STRING_TYPE> QueuedXMLs;
 			Vector<BFW_STRING_TYPE> QueuedCSSs;
 			Vector<BFW_STRING_TYPE> QueuedJavaScripts;
@@ -1073,6 +1135,7 @@ namespace BFW
 			Vector<size_t> QueuedResourceWaveFrontObjs;
 			Vector<size_t> QueuedResourceMaterialLibs;
 			Vector<size_t> QueuedResourceGLSLs;
+			Vector<size_t> QueuedResourceShaderPrograms;
 			Vector<size_t> QueuedResourceXMLs;
 			Vector<size_t> QueuedResourceCSSs;
 			Vector<size_t> QueuedResourceJavaScripts;
@@ -1090,6 +1153,7 @@ namespace BFW
 			Trie<SharedPointer<WaveFrontObj>> LoadedWaveFrontObjs;
 			Trie<SharedPointer<MaterialLib>> LoadedMaterialLibs;
 			Trie<SharedPointer<FileContent>> LoadedGLSLs;
+			Trie<SharedPointer<ShaderProgram>> LoadedShaderPrograms;
 			Trie<SharedPointer<XML>> LoadedXMLs;
 			Trie<SharedPointer<FileContent>> LoadedCSSs;
 			Trie<SharedPointer<FileContent>> LoadedJavaScripts;
@@ -1107,6 +1171,7 @@ namespace BFW
 			Trie<SharedPointer<WaveFrontObj>> LoadedResourceWaveFrontObjs;
 			Trie<SharedPointer<MaterialLib>> LoadedResourceMaterialLibs;
 			Trie<SharedPointer<FileContent>> LoadedResourceGLSLs;
+			Trie<SharedPointer<ShaderProgram>> LoadedResourceShaderPrograms;
 			Trie<SharedPointer<XML>> LoadedResourceXMLs;
 			Trie<SharedPointer<FileContent>> LoadedResourceCSSs;
 			Trie<SharedPointer<FileContent>> LoadedResourceJavaScripts;
@@ -1124,6 +1189,7 @@ namespace BFW
 			mutable Vector<BFW_STRING_TYPE> CachedWaveFrontObjNames;
 			mutable Vector<BFW_STRING_TYPE> CachedMaterialLibNames;
 			mutable Vector<BFW_STRING_TYPE> CachedGLSLNames;
+			mutable Vector<BFW_STRING_TYPE> CachedShaderProgramNames;
 			mutable Vector<BFW_STRING_TYPE> CachedXMLNames;
 			mutable Vector<BFW_STRING_TYPE> CachedCSSNames;
 			mutable Vector<BFW_STRING_TYPE> CachedJavaScriptNames;
@@ -1139,6 +1205,7 @@ namespace BFW
 			mutable Trie<WeakPointer<WaveFrontObj>> CachedWaveFrontObjs;
 			mutable Trie<WeakPointer<MaterialLib>> CachedMaterialLibs;
 			mutable Trie<WeakPointer<FileContent>> CachedGLSLs;
+			mutable Trie<WeakPointer<ShaderProgram>> CachedShaderPrograms;
 			mutable Trie<WeakPointer<XML>> CachedXMLs;
 			mutable Trie<WeakPointer<FileContent>> CachedCSSs;
 			mutable Trie<WeakPointer<FileContent>> CachedJavaScripts;
@@ -1154,6 +1221,7 @@ namespace BFW
 			mutable Trie<uint64_t> LastWriteWaveFrontObjs;
 			mutable Trie<uint64_t> LastWriteMaterialLibs;
 			mutable Trie<uint64_t> LastWriteGLSLs;
+			mutable Trie<uint64_t> LastWriteShaderPrograms;
 			mutable Trie<uint64_t> LastWriteXMLs;
 			mutable Trie<uint64_t> LastWriteCSSs;
 			mutable Trie<uint64_t> LastWriteJavaScripts;
@@ -1169,6 +1237,7 @@ namespace BFW
 			mutable Trie<uint64_t> OldLastWriteWaveFrontObjs;
 			mutable Trie<uint64_t> OldLastWriteMaterialLibs;
 			mutable Trie<uint64_t> OldLastWriteGLSLs;
+			mutable Trie<uint64_t> OldLastWriteShaderPrograms;
 			mutable Trie<uint64_t> OldLastWriteXMLs;
 			mutable Trie<uint64_t> OldLastWriteCSSs;
 			mutable Trie<uint64_t> OldLastWriteJavaScripts;
@@ -1186,6 +1255,7 @@ namespace BFW
 			mutable Vector<BFW_STRING_TYPE> CachedResourceWaveFrontObjNames;
 			mutable Vector<BFW_STRING_TYPE> CachedResourceMaterialLibNames;
 			mutable Vector<BFW_STRING_TYPE> CachedResourceGLSLNames;
+			mutable Vector<BFW_STRING_TYPE> CachedResourceShaderProgramNames;
 			mutable Vector<BFW_STRING_TYPE> CachedResourceXMLNames;
 			mutable Vector<BFW_STRING_TYPE> CachedResourceCSSNames;
 			mutable Vector<BFW_STRING_TYPE> CachedResourceJavaScriptNames;
@@ -1201,6 +1271,7 @@ namespace BFW
 			mutable Trie<WeakPointer<WaveFrontObj>> CachedResourceWaveFrontObjs;
 			mutable Trie<WeakPointer<MaterialLib>> CachedResourceMaterialLibs;
 			mutable Trie<WeakPointer<FileContent>> CachedResourceGLSLs;
+			mutable Trie<WeakPointer<ShaderProgram>> CachedResourceShaderPrograms;
 			mutable Trie<WeakPointer<XML>> CachedResourceXMLs;
 			mutable Trie<WeakPointer<FileContent>> CachedResourceCSSs;
 			mutable Trie<WeakPointer<FileContent>> CachedResourceJavaScripts;

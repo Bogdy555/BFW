@@ -348,7 +348,7 @@ namespace BFW
 			Trie<size_t, BFW_CHAR_TYPE_A> UniformBlockBindings;
 
 			Program();
-			Program(const VertexShaderFnc _VertexShader, const GeometryShaderFnc _GeometryShader, const FragmentShaderFnc _FragmentShader, const size_t _ThreadsCountVertexShader, const size_t _ThreadsCountGeometryShader, const size_t _ThreadsCountFragmentShader, const uint8_t _GeometryShaderInShapeType, const uint8_t _GeometryShaderOutShapeType, const size_t _VaryingsVertexToGeometry, const size_t _FlatsVertexToGeometry, const size_t _VaryingsGeometryToFragment, const size_t _FlatsGeometryToFragment, const Vector<BFW_STRING_TYPE_A>& _UniformBlocks);
+			Program(const VertexShaderFnc _VertexShader, const GeometryShaderFnc _GeometryShader, const FragmentShaderFnc _FragmentShader, const size_t _ThreadsCountVertexShader, const size_t _ThreadsCountGeometryShader, const size_t _ThreadsCountFragmentShader, const uint8_t _GeometryShaderInShapeType, const uint8_t _GeometryShaderOutShapeType, const size_t _VaryingsVertexToGeometry, const size_t _FlatsVertexToGeometry, const size_t _VaryingsGeometryToFragment, const size_t _FlatsGeometryToFragment, const Vector<BFW_STRING_TYPE_A>& _UniformBlocks, const Vector<size_t>& _UniformBlockBindings);
 			Program(const Program& _Other);
 			Program(Program&& _Other) noexcept;
 			~Program();

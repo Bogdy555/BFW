@@ -1225,7 +1225,7 @@ BFW::Rasterizer::Program::Program() :
 
 }
 
-BFW::Rasterizer::Program::Program(const VertexShaderFnc _VertexShader, const GeometryShaderFnc _GeometryShader, const FragmentShaderFnc _FragmentShader, const size_t _ThreadsCountVertexShader, const size_t _ThreadsCountGeometryShader, const size_t _ThreadsCountFragmentShader, const uint8_t _GeometryShaderInShapeType, const uint8_t _GeometryShaderOutShapeType, const size_t _VaryingsVertexToGeometry, const size_t _FlatsVertexToGeometry, const size_t _VaryingsGeometryToFragment, const size_t _FlatsGeometryToFragment, const Vector<BFW_STRING_TYPE_A>& _UniformBlocks) :
+BFW::Rasterizer::Program::Program(const VertexShaderFnc _VertexShader, const GeometryShaderFnc _GeometryShader, const FragmentShaderFnc _FragmentShader, const size_t _ThreadsCountVertexShader, const size_t _ThreadsCountGeometryShader, const size_t _ThreadsCountFragmentShader, const uint8_t _GeometryShaderInShapeType, const uint8_t _GeometryShaderOutShapeType, const size_t _VaryingsVertexToGeometry, const size_t _FlatsVertexToGeometry, const size_t _VaryingsGeometryToFragment, const size_t _FlatsGeometryToFragment, const Vector<BFW_STRING_TYPE_A>& _UniformBlocks, const Vector<size_t>& _UniformBlockBindings) :
 	VertexShader(_VertexShader), GeometryShader(_GeometryShader), FragmentShader(_FragmentShader),
 	ThreadsCountVertexShader(_ThreadsCountVertexShader), ThreadsCountGeometryShader(_ThreadsCountGeometryShader), ThreadsCountFragmentShader(_ThreadsCountFragmentShader),
 	GeometryShaderInShapeType(_GeometryShaderInShapeType), GeometryShaderOutShapeType(_GeometryShaderOutShapeType),
@@ -1233,7 +1233,15 @@ BFW::Rasterizer::Program::Program(const VertexShaderFnc _VertexShader, const Geo
 	VaryingsGeometryToFragment(_VaryingsGeometryToFragment), FlatsGeometryToFragment(_FlatsGeometryToFragment),
 	UniformBlocks(_UniformBlocks), Uniforms(), UniformBlockBindings()
 {
+	if (_UniformBlocks.GetSize() != _UniformBlockBindings.GetSize())
+	{
+		throw nullptr;
+	}
 
+	for (size_t _Index = 0; _Index < _UniformBlocks.GetSize(); _Index++)
+	{
+		UniformBlockBindings.Push(_UniformBlocks[_Index].c_str(), _UniformBlockBindings[_Index]);
+	}
 }
 
 BFW::Rasterizer::Program::Program(const Program& _Other) :

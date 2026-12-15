@@ -493,6 +493,8 @@ namespace BFW
 
 		class BFW_API MaterialLib;
 
+		class BFW_API ShaderProgram;
+
 		enum BFW_API XMLNodeTypes : const uint8_t;
 
 		class BFW_API XMLNode;
