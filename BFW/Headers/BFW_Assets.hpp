@@ -485,6 +485,8 @@ namespace BFW
 			float Metalness;
 			float AmbientOcclusion;
 			Math::Vec3 AmbientColor;
+			float ThinFilm;
+			float ThinFilmIOR;
 			float Sheen;
 			Math::Vec3 SheenColor;
 			float ClearCoat;
@@ -510,6 +512,7 @@ namespace BFW
 			BFW_STRING_TYPE MetalnessTexture;
 			BFW_STRING_TYPE AmbientOcclusionTexture;
 			BFW_STRING_TYPE AmbientColorTexture;
+			BFW_STRING_TYPE ThinFilmTexture;
 			BFW_STRING_TYPE SheenTexture;
 			BFW_STRING_TYPE SheenColorTexture;
 			BFW_STRING_TYPE ClearCoatTexture;
@@ -535,6 +538,7 @@ namespace BFW
 			TextureSettings MetalnessTextureSettings;
 			TextureSettings AmbientOcclusionTextureSettings;
 			TextureSettings AmbientColorTextureSettings;
+			TextureSettings ThinFilmTextureSettings;
 			TextureSettings SheenTextureSettings;
 			TextureSettings SheenColorTextureSettings;
 			TextureSettings ClearCoatTextureSettings;

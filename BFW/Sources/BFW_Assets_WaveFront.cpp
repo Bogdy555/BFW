@@ -597,7 +597,7 @@ static const bool MaterialLibSaveMap(BFW_STRING_STREAM_TYPE_A& _Stream, const BF
 		_Stream << " -bm " << _TextureSettings.BumpMultiplier;
 	}
 
-	if (BFW_STRING_TYPE_A("bump") == _Type || BFW_STRING_TYPE_A("decal") == _Type || BFW_STRING_TYPE_A("map_Ns") == _Type || BFW_STRING_TYPE_A("map_Pr") == _Type || BFW_STRING_TYPE_A("map_Pm") == _Type || BFW_STRING_TYPE_A("map_Pao") == _Type || BFW_STRING_TYPE_A("map_Ps") == _Type || BFW_STRING_TYPE_A("map_Pc") == _Type || BFW_STRING_TYPE_A("map_Pcr") == _Type || BFW_STRING_TYPE_A("map_aniso") == _Type || BFW_STRING_TYPE_A("map_anisor") == _Type || BFW_STRING_TYPE_A("map_d") == _Type || BFW_STRING_TYPE_A("disp") == _Type)
+	if (BFW_STRING_TYPE_A("bump") == _Type || BFW_STRING_TYPE_A("decal") == _Type || BFW_STRING_TYPE_A("map_Ns") == _Type || BFW_STRING_TYPE_A("map_Pr") == _Type || BFW_STRING_TYPE_A("map_Pm") == _Type || BFW_STRING_TYPE_A("map_Pao") == _Type || BFW_STRING_TYPE_A("map_Ptf") == _Type || BFW_STRING_TYPE_A("map_Ps") == _Type || BFW_STRING_TYPE_A("map_Pc") == _Type || BFW_STRING_TYPE_A("map_Pcr") == _Type || BFW_STRING_TYPE_A("map_aniso") == _Type || BFW_STRING_TYPE_A("map_anisor") == _Type || BFW_STRING_TYPE_A("map_d") == _Type || BFW_STRING_TYPE_A("disp") == _Type)
 	{
 		_Stream << " -imfchan " << _TextureSettings.Channel;
 	}
@@ -2743,6 +2743,8 @@ BFW::Assets::Material::Material() :
 	Metalness(0.0f),
 	AmbientOcclusion(1.0f),
 	AmbientColor(Math::Vec3(1.0f, 1.0f, 1.0f)),
+	ThinFilm(0.0f),
+	ThinFilmIOR(1.5f),
 	Sheen(0.0f),
 	SheenColor(Math::Vec3(1.0f, 1.0f, 1.0f)),
 	ClearCoat(0.0f),
@@ -2768,6 +2770,7 @@ BFW::Assets::Material::Material() :
 	MetalnessTexture(BFW_STRING_PREFIX("")),
 	AmbientOcclusionTexture(BFW_STRING_PREFIX("")),
 	AmbientColorTexture(BFW_STRING_PREFIX("")),
+	ThinFilmTexture(BFW_STRING_PREFIX("")),
 	SheenTexture(BFW_STRING_PREFIX("")),
 	SheenColorTexture(BFW_STRING_PREFIX("")),
 	ClearCoatTexture(BFW_STRING_PREFIX("")),
@@ -2793,6 +2796,7 @@ BFW::Assets::Material::Material() :
 	MetalnessTextureSettings(),
 	AmbientOcclusionTextureSettings(),
 	AmbientColorTextureSettings(),
+	ThinFilmTextureSettings(),
 	SheenTextureSettings(),
 	SheenColorTextureSettings(),
 	ClearCoatTextureSettings(),
@@ -2822,6 +2826,8 @@ BFW::Assets::Material::Material(const Material& _Other) :
 	Metalness(_Other.Metalness),
 	AmbientOcclusion(_Other.AmbientOcclusion),
 	AmbientColor(_Other.AmbientColor),
+	ThinFilm(_Other.ThinFilm),
+	ThinFilmIOR(_Other.ThinFilmIOR),
 	Sheen(_Other.Sheen),
 	SheenColor(_Other.SheenColor),
 	ClearCoat(_Other.ClearCoat),
@@ -2847,6 +2853,7 @@ BFW::Assets::Material::Material(const Material& _Other) :
 	MetalnessTexture(_Other.MetalnessTexture),
 	AmbientOcclusionTexture(_Other.AmbientOcclusionTexture),
 	AmbientColorTexture(_Other.AmbientColorTexture),
+	ThinFilmTexture(_Other.ThinFilmTexture),
 	SheenTexture(_Other.SheenTexture),
 	SheenColorTexture(_Other.SheenColorTexture),
 	ClearCoatTexture(_Other.ClearCoatTexture),
@@ -2872,6 +2879,7 @@ BFW::Assets::Material::Material(const Material& _Other) :
 	MetalnessTextureSettings(_Other.MetalnessTextureSettings),
 	AmbientOcclusionTextureSettings(_Other.AmbientOcclusionTextureSettings),
 	AmbientColorTextureSettings(_Other.AmbientColorTextureSettings),
+	ThinFilmTextureSettings(_Other.ThinFilmTextureSettings),
 	SheenTextureSettings(_Other.SheenTextureSettings),
 	SheenColorTextureSettings(_Other.SheenColorTextureSettings),
 	ClearCoatTextureSettings(_Other.ClearCoatTextureSettings),
@@ -2901,6 +2909,8 @@ BFW::Assets::Material::Material(Material&& _Other) noexcept :
 	Metalness(_Other.Metalness),
 	AmbientOcclusion(_Other.AmbientOcclusion),
 	AmbientColor(_Other.AmbientColor),
+	ThinFilm(_Other.ThinFilm),
+	ThinFilmIOR(_Other.ThinFilmIOR),
 	Sheen(_Other.Sheen),
 	SheenColor(_Other.SheenColor),
 	ClearCoat(_Other.ClearCoat),
@@ -2926,6 +2936,7 @@ BFW::Assets::Material::Material(Material&& _Other) noexcept :
 	MetalnessTexture(_Other.MetalnessTexture),
 	AmbientOcclusionTexture(_Other.AmbientOcclusionTexture),
 	AmbientColorTexture(_Other.AmbientColorTexture),
+	ThinFilmTexture(_Other.ThinFilmTexture),
 	SheenTexture(_Other.SheenTexture),
 	SheenColorTexture(_Other.SheenColorTexture),
 	ClearCoatTexture(_Other.ClearCoatTexture),
@@ -2951,6 +2962,7 @@ BFW::Assets::Material::Material(Material&& _Other) noexcept :
 	MetalnessTextureSettings(_Other.MetalnessTextureSettings),
 	AmbientOcclusionTextureSettings(_Other.AmbientOcclusionTextureSettings),
 	AmbientColorTextureSettings(_Other.AmbientColorTextureSettings),
+	ThinFilmTextureSettings(_Other.ThinFilmTextureSettings),
 	SheenTextureSettings(_Other.SheenTextureSettings),
 	SheenColorTextureSettings(_Other.SheenColorTextureSettings),
 	ClearCoatTextureSettings(_Other.ClearCoatTextureSettings),
@@ -2988,6 +3000,8 @@ const bool BFW::Assets::Material::IsValid() const
 		Metalness,
 		AmbientOcclusion,
 		AmbientColor.x, AmbientColor.y, AmbientColor.z,
+		ThinFilm,
+		ThinFilmIOR,
 		Sheen,
 		SheenColor.x, SheenColor.y, SheenColor.z,
 		ClearCoat,
@@ -3048,6 +3062,16 @@ const bool BFW::Assets::Material::IsValid() const
 	}
 
 	if (AmbientColor.x < 0.0f || AmbientColor.x > 1.0f || AmbientColor.y < 0.0f || AmbientColor.y > 1.0f || AmbientColor.z < 0.0f || AmbientColor.z > 1.0f)
+	{
+		return false;
+	}
+
+	if (ThinFilm < 0.0f)
+	{
+		return false;
+	}
+
+	if (ThinFilmIOR < 0.001f || ThinFilmIOR > 10.0f)
 	{
 		return false;
 	}
@@ -3163,6 +3187,11 @@ const bool BFW::Assets::Material::IsValid() const
 	}
 
 	if (!AmbientColorTextureSettings.IsValid() || AmbientColorTextureSettings.BumpMultiplier != 1.0f || AmbientColorTextureSettings.ReflectionType != BFW_STRING_TYPE(BFW_STRING_PREFIX("")))
+	{
+		return false;
+	}
+
+	if (!ThinFilmTextureSettings.IsValid() || ThinFilmTextureSettings.BumpMultiplier != 1.0f || ThinFilmTextureSettings.ReflectionType != BFW_STRING_TYPE(BFW_STRING_PREFIX("")))
 	{
 		return false;
 	}
@@ -3314,6 +3343,8 @@ BFW::Assets::Material& BFW::Assets::Material::operator= (const Material& _Other)
 	Metalness = _Other.Metalness;
 	AmbientOcclusion = _Other.AmbientOcclusion;
 	AmbientColor = _Other.AmbientColor;
+	ThinFilm = _Other.ThinFilm;
+	ThinFilmIOR = _Other.ThinFilmIOR;
 	Sheen = _Other.Sheen;
 	SheenColor = _Other.SheenColor;
 	ClearCoat = _Other.ClearCoat;
@@ -3339,6 +3370,7 @@ BFW::Assets::Material& BFW::Assets::Material::operator= (const Material& _Other)
 	MetalnessTexture = _Other.MetalnessTexture;
 	AmbientOcclusionTexture = _Other.AmbientOcclusionTexture;
 	AmbientColorTexture = _Other.AmbientColorTexture;
+	ThinFilmTexture = _Other.ThinFilmTexture;
 	SheenTexture = _Other.SheenTexture;
 	SheenColorTexture = _Other.SheenColorTexture;
 	ClearCoatTexture = _Other.ClearCoatTexture;
@@ -3364,6 +3396,7 @@ BFW::Assets::Material& BFW::Assets::Material::operator= (const Material& _Other)
 	MetalnessTextureSettings = _Other.MetalnessTextureSettings;
 	AmbientOcclusionTextureSettings = _Other.AmbientOcclusionTextureSettings;
 	AmbientColorTextureSettings = _Other.AmbientColorTextureSettings;
+	ThinFilmTextureSettings = _Other.ThinFilmTextureSettings;
 	SheenTextureSettings = _Other.SheenTextureSettings;
 	SheenColorTextureSettings = _Other.SheenColorTextureSettings;
 	ClearCoatTextureSettings = _Other.ClearCoatTextureSettings;
@@ -3399,6 +3432,8 @@ BFW::Assets::Material& BFW::Assets::Material::operator= (Material&& _Other) noex
 	Metalness = _Other.Metalness;
 	AmbientOcclusion = _Other.AmbientOcclusion;
 	AmbientColor = _Other.AmbientColor;
+	ThinFilm = _Other.ThinFilm;
+	ThinFilmIOR = _Other.ThinFilmIOR;
 	Sheen = _Other.Sheen;
 	SheenColor = _Other.SheenColor;
 	ClearCoat = _Other.ClearCoat;
@@ -3424,6 +3459,7 @@ BFW::Assets::Material& BFW::Assets::Material::operator= (Material&& _Other) noex
 	MetalnessTexture = _Other.MetalnessTexture;
 	AmbientOcclusionTexture = _Other.AmbientOcclusionTexture;
 	AmbientColorTexture = _Other.AmbientColorTexture;
+	ThinFilmTexture = _Other.ThinFilmTexture;
 	SheenTexture = _Other.SheenTexture;
 	SheenColorTexture = _Other.SheenColorTexture;
 	ClearCoatTexture = _Other.ClearCoatTexture;
@@ -3449,6 +3485,7 @@ BFW::Assets::Material& BFW::Assets::Material::operator= (Material&& _Other) noex
 	MetalnessTextureSettings = _Other.MetalnessTextureSettings;
 	AmbientOcclusionTextureSettings = _Other.AmbientOcclusionTextureSettings;
 	AmbientColorTextureSettings = _Other.AmbientColorTextureSettings;
+	ThinFilmTextureSettings = _Other.ThinFilmTextureSettings;
 	SheenTextureSettings = _Other.SheenTextureSettings;
 	SheenColorTextureSettings = _Other.SheenColorTextureSettings;
 	ClearCoatTextureSettings = _Other.ClearCoatTextureSettings;
@@ -3518,6 +3555,8 @@ const bool BFW::Assets::MaterialLib::Load(const FileContent& _FileContent, const
 	bool _Found_Pm = false;
 	bool _Found_Pao = false;
 	bool _Found_Ka = false;
+	bool _Found_Ptf = false;
+	bool _Found_PtfIOR = false;
 	bool _Found_Ps = false;
 	bool _Found_Psc = false;
 	bool _Found_Pc = false;
@@ -3541,6 +3580,7 @@ const bool BFW::Assets::MaterialLib::Load(const FileContent& _FileContent, const
 	bool _Found_map_Pm = false;
 	bool _Found_map_Pao = false;
 	bool _Found_map_Ka = false;
+	bool _Found_map_Ptf = false;
 	bool _Found_map_Ps = false;
 	bool _Found_map_Psc = false;
 	bool _Found_map_Pc = false;
@@ -3822,6 +3862,8 @@ const bool BFW::Assets::MaterialLib::Load(const FileContent& _FileContent, const
 			_Found_Pm = false;
 			_Found_Pao = false;
 			_Found_Ka = false;
+			_Found_Ptf = false;
+			_Found_PtfIOR = false;
 			_Found_Ps = false;
 			_Found_Psc = false;
 			_Found_Pc = false;
@@ -3845,6 +3887,7 @@ const bool BFW::Assets::MaterialLib::Load(const FileContent& _FileContent, const
 			_Found_map_Pm = false;
 			_Found_map_Pao = false;
 			_Found_map_Ka = false;
+			_Found_map_Ptf = false;
 			_Found_map_Ps = false;
 			_Found_map_Psc = false;
 			_Found_map_Pc = false;
@@ -4031,6 +4074,46 @@ const bool BFW::Assets::MaterialLib::Load(const FileContent& _FileContent, const
 				{
 					return false;
 				}
+			}
+
+			continue;
+		}
+
+		if (_LineTokens[0] == "Ptf")
+		{
+			if (_LineTokens.GetSize() != 2 || _Names.GetSize() == 0 || _Found_Ptf)
+			{
+				return false;
+			}
+
+			_Found_Ptf = true;
+
+			BFW_STRING_STREAM_TYPE_A _Stream(_LineTokens[1]);
+			_Stream.imbue(std::locale::classic());
+
+			if (!(_Stream >> _Materials[_Materials.GetSize() - 1].ThinFilm) || !_Stream.eof() || !std::isfinite(_Materials[_Materials.GetSize() - 1].ThinFilm))
+			{
+				return false;
+			}
+
+			continue;
+		}
+
+		if (_LineTokens[0] == "PtfIOR")
+		{
+			if (_LineTokens.GetSize() != 2 || _Names.GetSize() == 0 || _Found_PtfIOR)
+			{
+				return false;
+			}
+
+			_Found_PtfIOR = true;
+
+			BFW_STRING_STREAM_TYPE_A _Stream(_LineTokens[1]);
+			_Stream.imbue(std::locale::classic());
+
+			if (!(_Stream >> _Materials[_Materials.GetSize() - 1].ThinFilmIOR) || !_Stream.eof() || !std::isfinite(_Materials[_Materials.GetSize() - 1].ThinFilmIOR))
+			{
+				return false;
 			}
 
 			continue;
@@ -4524,6 +4607,23 @@ const bool BFW::Assets::MaterialLib::Load(const FileContent& _FileContent, const
 			_Found_map_Ka = true;
 
 			if (!MaterialLibLoadMap(_Path, _CurrentPath, _LineTokens, "map_Ka", _Materials[_Materials.GetSize() - 1].AmbientColorTexture, _Materials[_Materials.GetSize() - 1].AmbientColorTextureSettings))
+			{
+				return false;
+			}
+
+			continue;
+		}
+
+		if (_LineTokens[0] == "map_Ptf")
+		{
+			if (_LineTokens.GetSize() < 2 || _Names.GetSize() == 0 || _Found_map_Ptf || !_Found_illum)
+			{
+				return false;
+			}
+
+			_Found_map_Ptf = true;
+
+			if (!MaterialLibLoadMap(_Path, _CurrentPath, _LineTokens, "map_Ptf", _Materials[_Materials.GetSize() - 1].ThinFilmTexture, _Materials[_Materials.GetSize() - 1].ThinFilmTextureSettings))
 			{
 				return false;
 			}
@@ -5061,6 +5161,8 @@ const BFW::Assets::FileContent BFW::Assets::MaterialLib::Save() const
 		_Stream << "Pm " << _CurrentMaterial.Metalness BFW_WINDOWS_PLATFORM_CALL(<< '\r') << '\n';
 		_Stream << "Pao " << _CurrentMaterial.AmbientOcclusion BFW_WINDOWS_PLATFORM_CALL(<< '\r') << '\n';
 		_Stream << "Ka " << _CurrentMaterial.AmbientColor.x << ' ' << _CurrentMaterial.AmbientColor.y << ' ' << _CurrentMaterial.AmbientColor.z BFW_WINDOWS_PLATFORM_CALL(<< '\r') << '\n';
+		_Stream << "Ptf " << _CurrentMaterial.ThinFilm BFW_WINDOWS_PLATFORM_CALL(<< '\r') << '\n';
+		_Stream << "PtfIOR " << _CurrentMaterial.ThinFilmIOR BFW_WINDOWS_PLATFORM_CALL(<< '\r') << '\n';
 		_Stream << "Ps " << _CurrentMaterial.Sheen BFW_WINDOWS_PLATFORM_CALL(<< '\r') << '\n';
 		_Stream << "Psc " << _CurrentMaterial.SheenColor.x << ' ' << _CurrentMaterial.SheenColor.y << ' ' << _CurrentMaterial.SheenColor.z BFW_WINDOWS_PLATFORM_CALL(<< '\r') << '\n';
 		_Stream << "Pc " << _CurrentMaterial.ClearCoat BFW_WINDOWS_PLATFORM_CALL(<< '\r') << '\n';
@@ -5124,6 +5226,11 @@ const BFW::Assets::FileContent BFW::Assets::MaterialLib::Save() const
 		}
 
 		if (!MaterialLibSaveMap(_Stream, "map_Ka", _CurrentMaterial.AmbientColorTextureSettings, _CurrentMaterial.AmbientColorTexture))
+		{
+			return FileContent();
+		}
+
+		if (!MaterialLibSaveMap(_Stream, "map_Ptf", _CurrentMaterial.ThinFilmTextureSettings, _CurrentMaterial.ThinFilmTexture))
 		{
 			return FileContent();
 		}
@@ -5434,6 +5541,12 @@ const BFW::Vector<BFW_STRING_TYPE> BFW::Assets::MaterialLib::GetHdrs() const
 		{
 			_Found.Push(_Material->EmissionColorTexture.c_str(), true);
 			_Result.PushBack(_Material->EmissionColorTexture);
+		}
+
+		if (_Material->ThinFilmTexture.size() && !_Found.GetData(_Material->ThinFilmTexture.c_str()))
+		{
+			_Found.Push(_Material->ThinFilmTexture.c_str(), true);
+			_Result.PushBack(_Material->ThinFilmTexture);
 		}
 
 		if (_Material->TransmissionFilterTexture.size() && !_Found.GetData(_Material->TransmissionFilterTexture.c_str()))

@@ -4505,6 +4505,7 @@ const bool BFW::Assets::Manager::SaveWaveFrontObj(const BFW_CHAR_TYPE* _Name, co
 			_Material.MetalnessTexture = _BitMapTextureNames[_Material.MetalnessTexture.c_str()];
 			_Material.AmbientOcclusionTexture = _BitMapTextureNames[_Material.AmbientOcclusionTexture.c_str()];
 			_Material.AmbientColorTexture = _BitMapTextureNames[_Material.AmbientColorTexture.c_str()];
+			_Material.ThinFilmTexture = _HdrTextureNames[_Material.ThinFilmTexture.c_str()];
 			_Material.SheenTexture = _BitMapTextureNames[_Material.SheenTexture.c_str()];
 			_Material.SheenColorTexture = _BitMapTextureNames[_Material.SheenColorTexture.c_str()];
 			_Material.ClearCoatTexture = _BitMapTextureNames[_Material.ClearCoatTexture.c_str()];
@@ -4704,6 +4705,7 @@ const bool BFW::Assets::Manager::SaveMaterialLib(const BFW_CHAR_TYPE* _Name, con
 		_Material.MetalnessTexture = _BitMapTextureNames[_Material.MetalnessTexture.c_str()];
 		_Material.AmbientOcclusionTexture = _BitMapTextureNames[_Material.AmbientOcclusionTexture.c_str()];
 		_Material.AmbientColorTexture = _BitMapTextureNames[_Material.AmbientColorTexture.c_str()];
+		_Material.ThinFilmTexture = _HdrTextureNames[_Material.ThinFilmTexture.c_str()];
 		_Material.SheenTexture = _BitMapTextureNames[_Material.SheenTexture.c_str()];
 		_Material.SheenColorTexture = _BitMapTextureNames[_Material.SheenColorTexture.c_str()];
 		_Material.ClearCoatTexture = _BitMapTextureNames[_Material.ClearCoatTexture.c_str()];
