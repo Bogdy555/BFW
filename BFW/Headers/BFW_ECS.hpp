@@ -147,6 +147,7 @@ namespace BFW
 
 			const BFW_STRING_TYPE& GetScriptLibName() const;
 			const BFW_STRING_TYPE& GetNameSpace() const;
+			Assets::Json& GetSerializedData();
 			const Assets::Json& GetSerializedData() const;
 
 			ScriptComponent& operator= (const ScriptComponent& _Other);
@@ -179,7 +180,7 @@ namespace BFW
 			Entity(Entity&& _Other) noexcept;
 			~Entity();
 
-			const bool Deserialize(const Assets::Json& _Json);
+			const bool Deserialize(const Assets::Json& _Json, const Assets::Manager& _Manager, Trie<Assets::Json>* _OldPrefabs = nullptr);
 
 			void SetCurrentScene(Scene* _CurrentScene);
 
@@ -212,6 +213,7 @@ namespace BFW
 			const Scene* GetCurrentScene() const;
 			const BFW_STRING_TYPE& GetGUID() const;
 			const BFW_STRING_TYPE& GetName() const;
+			const BFW_STRING_TYPE& GetPrefab() const;
 			const Vector<BFW_STRING_TYPE>& GetTagsList() const;
 			Entity* GetParent();
 			const Entity* GetParent() const;
@@ -230,13 +232,17 @@ namespace BFW
 
 		private:
 
+			const bool ApplyDiff(const Assets::Json& _OldJson, const Assets::Json& _NewJson);
+
 			friend SafePointer<Entity>;
+			friend Scene;
 
 			mutable Vector<SafePointer<Entity>*> SafePointers;
 
 			Scene* CurrentScene;
 			BFW_STRING_TYPE GUID;
 			BFW_STRING_TYPE Name;
+			BFW_STRING_TYPE Prefab;
 			Vector<BFW_STRING_TYPE> TagsList;
 			Trie<bool> Tags;
 			SafePointer<Entity> Parent;
@@ -257,7 +263,7 @@ namespace BFW
 			Scene(Scene&& _Other) noexcept;
 			~Scene();
 
-			const bool Deserialize(const Assets::Json& _Json);
+			const bool Deserialize(const Assets::Json& _Json, const Assets::Manager& _Manager);
 
 			const bool Setup(RunTime::Application& _Application, RunTime::Menu& _Menu, Assets::Manager& _Manager, Vector<BFW_STRING_TYPE>& _Errors);
 			void Update(RunTime::Application& _Application, RunTime::Menu& _Menu, Assets::Manager& _Manager, Vector<BFW_STRING_TYPE>& _Errors);
@@ -266,10 +272,12 @@ namespace BFW
 			void Render(RunTime::Application& _Application, RunTime::Menu& _Menu, Assets::Manager& _Manager, Vector<BFW_STRING_TYPE>& _Errors);
 			void Stop(RunTime::Application& _Application, RunTime::Menu& _Menu, Assets::Manager& _Manager, Vector<BFW_STRING_TYPE>& _Errors);
 
+			void UpdatePrefabs(const Assets::Manager& _Manager);
+
 			Entity& Add(Entity* _Parent = nullptr);
 			Entity& Add(const Entity& _Entity, Entity* _Parent = nullptr);
 			Entity& Add(Entity&& _Entity, Entity* _Parent = nullptr);
-			Entity* AddPrefab(const Assets::Json& _Json, Entity* _Parent = nullptr);
+			Entity* AddPrefab(const Assets::Manager& _Manager, const BFW_STRING_VIEW_TYPE& _Prefab, Entity* _Parent = nullptr);
 
 			void Remove(const size_t _Index);
 			void Remove(const BFW_STRING_VIEW_TYPE& _GUID);
@@ -320,6 +328,8 @@ namespace BFW
 			Vector<CameraComponent> CameraComponents;
 			Vector<LightComponent> LightComponents;
 			Vector<ScriptComponent> ScriptComponents;
+
+			Trie<Assets::Json> OldPrefabs;
 
 			Vector<Entity> SpawnQueue;
 			Vector<SafePointer<Entity>> DespawnQueue;

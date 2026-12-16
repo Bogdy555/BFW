@@ -1006,21 +1006,21 @@ namespace BFW
 
 #endif
 
-			const bool WasRawFileUpdated(const BFW_CHAR_TYPE* _Name);
-			const bool WasBitMapUpdated(const BFW_CHAR_TYPE* _Name);
-			const bool WasHdrUpdated(const BFW_CHAR_TYPE* _Name);
-			const bool WasCubeBitMapUpdated(const BFW_CHAR_TYPE* _Name);
-			const bool WasCubeHdrUpdated(const BFW_CHAR_TYPE* _Name);
-			const bool WasWaveUpdated(const BFW_CHAR_TYPE* _Name);
-			const bool WasWaveFrontObjUpdated(const BFW_CHAR_TYPE* _Name);
-			const bool WasMaterialLibUpdated(const BFW_CHAR_TYPE* _Name);
-			const bool WasGLSLUpdated(const BFW_CHAR_TYPE* _Name);
-			const bool WasShaderProgramUpdated(const BFW_CHAR_TYPE* _Name);
-			const bool WasXMLUpdated(const BFW_CHAR_TYPE* _Name);
-			const bool WasCSSUpdated(const BFW_CHAR_TYPE* _Name);
-			const bool WasJavaScriptUpdated(const BFW_CHAR_TYPE* _Name);
-			const bool WasJsonUpdated(const BFW_CHAR_TYPE* _Name);
-			const bool WasScriptLibUpdated(const BFW_CHAR_TYPE* _Name);
+			const bool WasRawFileUpdated(const BFW_CHAR_TYPE* _Name) const;
+			const bool WasBitMapUpdated(const BFW_CHAR_TYPE* _Name) const;
+			const bool WasHdrUpdated(const BFW_CHAR_TYPE* _Name) const;
+			const bool WasCubeBitMapUpdated(const BFW_CHAR_TYPE* _Name) const;
+			const bool WasCubeHdrUpdated(const BFW_CHAR_TYPE* _Name) const;
+			const bool WasWaveUpdated(const BFW_CHAR_TYPE* _Name) const;
+			const bool WasWaveFrontObjUpdated(const BFW_CHAR_TYPE* _Name) const;
+			const bool WasMaterialLibUpdated(const BFW_CHAR_TYPE* _Name) const;
+			const bool WasGLSLUpdated(const BFW_CHAR_TYPE* _Name) const;
+			const bool WasShaderProgramUpdated(const BFW_CHAR_TYPE* _Name) const;
+			const bool WasXMLUpdated(const BFW_CHAR_TYPE* _Name) const;
+			const bool WasCSSUpdated(const BFW_CHAR_TYPE* _Name) const;
+			const bool WasJavaScriptUpdated(const BFW_CHAR_TYPE* _Name) const;
+			const bool WasJsonUpdated(const BFW_CHAR_TYPE* _Name) const;
+			const bool WasScriptLibUpdated(const BFW_CHAR_TYPE* _Name) const;
 
 			SharedPointer<FileContent> GetRawFile(const BFW_CHAR_TYPE* _Name);
 			const SharedPointer<FileContent> GetRawFile(const BFW_CHAR_TYPE* _Name) const;
@@ -1099,8 +1099,8 @@ namespace BFW
 			const bool SaveWaveFrontObj(const BFW_CHAR_TYPE* _Name, const BFW_STRING_VIEW_TYPE& _FileName, Vector<BFW_STRING_TYPE>& _Paths, Vector<FileContent>& _FileContents) const;
 			const bool SaveMaterialLib(const BFW_CHAR_TYPE* _Name, const BFW_STRING_VIEW_TYPE& _FileName, Vector<BFW_STRING_TYPE>& _Paths, Vector<FileContent>& _FileContents) const;
 
-			const CubeBitMap CompileCubeBitMap(const Vector<BFW_STRING_TYPE>& _Names);
-			const CubeHdr CompileCubeHdr(const Vector<BFW_STRING_TYPE>& _Names);
+			const CubeBitMap CompileCubeBitMap(const Vector<BFW_STRING_TYPE>& _Names) const;
+			const CubeHdr CompileCubeHdr(const Vector<BFW_STRING_TYPE>& _Names) const;
 
 			const bool StartAllScripts();
 			void StopAllScripts();

@@ -3788,54 +3788,54 @@ void BFW::Assets::Manager::ReleaseResourceScriptLib(const size_t _Id)
 
 #endif
 
-const bool BFW::Assets::Manager::WasRawFileUpdated(const BFW_CHAR_TYPE* _Name)
+const bool BFW::Assets::Manager::WasRawFileUpdated(const BFW_CHAR_TYPE* _Name) const
 {
 	return ManagerWasUpdated(_Name, LastWriteRawFiles, OldLastWriteRawFiles);
 }
 
-const bool BFW::Assets::Manager::WasBitMapUpdated(const BFW_CHAR_TYPE* _Name)
+const bool BFW::Assets::Manager::WasBitMapUpdated(const BFW_CHAR_TYPE* _Name) const
 {
 	return ManagerWasUpdated(_Name, LastWriteBitMaps, OldLastWriteBitMaps);
 }
 
-const bool BFW::Assets::Manager::WasHdrUpdated(const BFW_CHAR_TYPE* _Name)
+const bool BFW::Assets::Manager::WasHdrUpdated(const BFW_CHAR_TYPE* _Name) const
 {
 	return ManagerWasUpdated(_Name, LastWriteHdrs, OldLastWriteHdrs);
 }
 
-const bool BFW::Assets::Manager::WasCubeBitMapUpdated(const BFW_CHAR_TYPE* _Name)
+const bool BFW::Assets::Manager::WasCubeBitMapUpdated(const BFW_CHAR_TYPE* _Name) const
 {
 	return ManagerWasUpdated(_Name, LastWriteCubeBitMaps, OldLastWriteCubeBitMaps);
 }
 
-const bool BFW::Assets::Manager::WasCubeHdrUpdated(const BFW_CHAR_TYPE* _Name)
+const bool BFW::Assets::Manager::WasCubeHdrUpdated(const BFW_CHAR_TYPE* _Name) const
 {
 	return ManagerWasUpdated(_Name, LastWriteCubeHdrs, OldLastWriteCubeHdrs);
 }
 
-const bool BFW::Assets::Manager::WasWaveUpdated(const BFW_CHAR_TYPE* _Name)
+const bool BFW::Assets::Manager::WasWaveUpdated(const BFW_CHAR_TYPE* _Name) const
 {
 	return ManagerWasUpdated(_Name, LastWriteWaves, OldLastWriteWaves);
 }
 
-const bool BFW::Assets::Manager::WasWaveFrontObjUpdated(const BFW_CHAR_TYPE* _Name)
+const bool BFW::Assets::Manager::WasWaveFrontObjUpdated(const BFW_CHAR_TYPE* _Name) const
 {
 	return ManagerWasUpdated(_Name, LastWriteWaveFrontObjs, OldLastWriteWaveFrontObjs);
 }
 
-const bool BFW::Assets::Manager::WasMaterialLibUpdated(const BFW_CHAR_TYPE* _Name)
+const bool BFW::Assets::Manager::WasMaterialLibUpdated(const BFW_CHAR_TYPE* _Name) const
 {
 	return ManagerWasUpdated(_Name, LastWriteMaterialLibs, OldLastWriteMaterialLibs);
 }
 
-const bool BFW::Assets::Manager::WasGLSLUpdated(const BFW_CHAR_TYPE* _Name)
+const bool BFW::Assets::Manager::WasGLSLUpdated(const BFW_CHAR_TYPE* _Name) const
 {
 	return ManagerWasUpdated(_Name, LastWriteGLSLs, OldLastWriteGLSLs);
 }
 
 #if defined BFW_WINDOWS_PLATFORM || defined BFW_LINUX_PLATFORM
 
-const bool BFW::Assets::Manager::WasShaderProgramUpdated(const BFW_CHAR_TYPE* _Name)
+const bool BFW::Assets::Manager::WasShaderProgramUpdated(const BFW_CHAR_TYPE* _Name) const
 {
 	if (ManagerWasUpdated(_Name, LastWriteShaderPrograms, OldLastWriteShaderPrograms))
 	{
@@ -3878,34 +3878,34 @@ const bool BFW::Assets::Manager::WasShaderProgramUpdated(const BFW_CHAR_TYPE* _N
 
 #ifdef BFW_ESP32_PLATFORM
 
-const bool BFW::Assets::Manager::WasShaderProgramUpdated(const BFW_CHAR_TYPE* _Name)
+const bool BFW::Assets::Manager::WasShaderProgramUpdated(const BFW_CHAR_TYPE* _Name) const
 {
 	return ManagerWasUpdated(_Name, LastWriteShaderPrograms, OldLastWriteShaderPrograms);
 }
 
 #endif
 
-const bool BFW::Assets::Manager::WasXMLUpdated(const BFW_CHAR_TYPE* _Name)
+const bool BFW::Assets::Manager::WasXMLUpdated(const BFW_CHAR_TYPE* _Name) const
 {
 	return ManagerWasUpdated(_Name, LastWriteXMLs, OldLastWriteXMLs);
 }
 
-const bool BFW::Assets::Manager::WasCSSUpdated(const BFW_CHAR_TYPE* _Name)
+const bool BFW::Assets::Manager::WasCSSUpdated(const BFW_CHAR_TYPE* _Name) const
 {
 	return ManagerWasUpdated(_Name, LastWriteCSSs, OldLastWriteCSSs);
 }
 
-const bool BFW::Assets::Manager::WasJavaScriptUpdated(const BFW_CHAR_TYPE* _Name)
+const bool BFW::Assets::Manager::WasJavaScriptUpdated(const BFW_CHAR_TYPE* _Name) const
 {
 	return ManagerWasUpdated(_Name, LastWriteJavaScripts, OldLastWriteJavaScripts);
 }
 
-const bool BFW::Assets::Manager::WasJsonUpdated(const BFW_CHAR_TYPE* _Name)
+const bool BFW::Assets::Manager::WasJsonUpdated(const BFW_CHAR_TYPE* _Name) const
 {
 	return ManagerWasUpdated(_Name, LastWriteJsons, OldLastWriteJsons);
 }
 
-const bool BFW::Assets::Manager::WasScriptLibUpdated(const BFW_CHAR_TYPE* _Name)
+const bool BFW::Assets::Manager::WasScriptLibUpdated(const BFW_CHAR_TYPE* _Name) const
 {
 	return ManagerWasUpdated(_Name, LastWriteScriptLibs, OldLastWriteScriptLibs);
 }
@@ -4748,7 +4748,7 @@ const bool BFW::Assets::Manager::SaveMaterialLib(const BFW_CHAR_TYPE* _Name, con
 	return true;
 }
 
-const BFW::Assets::CubeBitMap BFW::Assets::Manager::CompileCubeBitMap(const Vector<BFW_STRING_TYPE>& _Names)
+const BFW::Assets::CubeBitMap BFW::Assets::Manager::CompileCubeBitMap(const Vector<BFW_STRING_TYPE>& _Names) const
 {
 	if (_Names.GetSize() != 6)
 	{
@@ -4808,7 +4808,7 @@ const BFW::Assets::CubeBitMap BFW::Assets::Manager::CompileCubeBitMap(const Vect
 	return _Result;
 }
 
-const BFW::Assets::CubeHdr BFW::Assets::Manager::CompileCubeHdr(const Vector<BFW_STRING_TYPE>& _Names)
+const BFW::Assets::CubeHdr BFW::Assets::Manager::CompileCubeHdr(const Vector<BFW_STRING_TYPE>& _Names) const
 {
 	if (_Names.GetSize() != 6)
 	{
