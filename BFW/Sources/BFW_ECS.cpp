@@ -2,7 +2,7 @@
 
 
 
-static const bool ScriptSerializedDataTheSame(const BFW::Assets::Json& _SerializedData1, const BFW::Assets::Json& _SerializedData2)
+static const bool JsonTheSame(const BFW::Assets::Json& _SerializedData1, const BFW::Assets::Json& _SerializedData2)
 {
 	BFW::Assets::FileContent _File1 = _SerializedData1.Save();
 	BFW::Assets::FileContent _File2 = _SerializedData2.Save();
@@ -1578,7 +1578,7 @@ const bool BFW::ECS::Entity::Deserialize(const Assets::Json& _Json, const Assets
 		return false;
 	}
 
-	if (!ApplyDiff(_Json, *_NewJson))
+	if (!ApplyDiff(_Json, *_NewJson, _Manager))
 	{
 		*this = Entity();
 		return false;
@@ -2062,7 +2062,7 @@ BFW::ECS::Entity& BFW::ECS::Entity::operator= (Entity&& _Other) noexcept
 	return *this;
 }
 
-const bool BFW::ECS::Entity::ApplyDiff(const Assets::Json& _OldJson, const Assets::Json& _NewJson)
+const bool BFW::ECS::Entity::ApplyDiff(const Assets::Json& _OldJson, const Assets::Json& _NewJson, const Assets::Manager& _Manager)
 {
 	Assets::Json _EntityJson = Serialize();
 
@@ -2113,47 +2113,40 @@ const bool BFW::ECS::Entity::ApplyDiff(const Assets::Json& _OldJson, const Asset
 				return false;
 			};
 
-		try
+		for (size_t _IndexEntity = 0; _IndexEntity < _EntityTagsList.GetSize(); _IndexEntity++)
 		{
-			for (size_t _IndexEntity = 0; _IndexEntity < _EntityTagsList.GetSize(); _IndexEntity++)
+			size_t _IndexOld = 0;
+			size_t _IndexNew = 0;
+
+			if (_Find(_OldTagsList, _EntityTagsList[_IndexEntity].GetString(), _IndexOld) && !_Find(_NewTagsList, _EntityTagsList[_IndexEntity].GetString(), _IndexNew))
 			{
-				size_t _IndexOld = 0;
-				size_t _IndexNew = 0;
+				bool _Error = false;
 
-				if (_Find(_OldTagsList, _EntityTagsList[_IndexEntity].GetString(), _IndexOld) && !_Find(_NewTagsList, _EntityTagsList[_IndexEntity].GetString(), _IndexNew))
+				RemoveTag(BFW_UTF8_TO_MACHINE(_EntityTagsList[_IndexEntity].GetString(), &_Error));
+
+				if (_Error)
 				{
-					bool _Error = false;
-
-					RemoveTag(BFW_UTF8_TO_MACHINE(_EntityTagsList[_IndexEntity].GetString(), &_Error));
-
-					if (_Error)
-					{
-						_Result = false;
-					}
-				}
-			}
-
-			for (size_t _IndexNew = 0; _IndexNew < _NewTagsList.GetSize(); _IndexNew++)
-			{
-				size_t _IndexEntity = 0;
-				size_t _IndexOld = 0;
-
-				if (!_Find(_EntityTagsList, _NewTagsList[_IndexNew].GetString(), _IndexEntity) && !_Find(_OldTagsList, _NewTagsList[_IndexNew].GetString(), _IndexOld))
-				{
-					bool _Error = false;
-
-					AddTag(BFW_UTF8_TO_MACHINE(_NewTagsList[_IndexNew].GetString(), &_Error));
-
-					if (_Error)
-					{
-						_Result = false;
-					}
+					_Result = false;
 				}
 			}
 		}
-		catch (...)
+
+		for (size_t _IndexNew = 0; _IndexNew < _NewTagsList.GetSize(); _IndexNew++)
 		{
-			_Result = false;
+			size_t _IndexEntity = 0;
+			size_t _IndexOld = 0;
+
+			if (!_Find(_EntityTagsList, _NewTagsList[_IndexNew].GetString(), _IndexEntity) && !_Find(_OldTagsList, _NewTagsList[_IndexNew].GetString(), _IndexOld))
+			{
+				bool _Error = false;
+
+				AddTag(BFW_UTF8_TO_MACHINE(_NewTagsList[_IndexNew].GetString(), &_Error));
+
+				if (_Error)
+				{
+					_Result = false;
+				}
+			}
 		}
 	}
 	catch (...)
@@ -2459,7 +2452,7 @@ const bool BFW::ECS::Entity::ApplyDiff(const Assets::Json& _OldJson, const Asset
 		{
 			if ((ScriptComponent*)(Script) && _OldHasScript && _NewHasScript)
 			{
-				if (Script->GetScriptLibName() == _OldScript.GetScriptLibName() && Script->GetNameSpace() == _OldScript.GetNameSpace() && ScriptSerializedDataTheSame(Script->GetSerializedData(), _OldScript.GetSerializedData()))
+				if (Script->GetScriptLibName() == _OldScript.GetScriptLibName() && Script->GetNameSpace() == _OldScript.GetNameSpace() && JsonTheSame(Script->GetSerializedData(), _OldScript.GetSerializedData()))
 				{
 					*Script = _NewScript;
 				}
@@ -2473,7 +2466,7 @@ const bool BFW::ECS::Entity::ApplyDiff(const Assets::Json& _OldJson, const Asset
 			}
 			else if ((ScriptComponent*)(Script) && _OldHasScript && !_NewHasScript)
 			{
-				if (Script->GetScriptLibName() == _OldScript.GetScriptLibName() && Script->GetNameSpace() == _OldScript.GetNameSpace() && ScriptSerializedDataTheSame(Script->GetSerializedData(), _OldScript.GetSerializedData()))
+				if (Script->GetScriptLibName() == _OldScript.GetScriptLibName() && Script->GetNameSpace() == _OldScript.GetNameSpace() && JsonTheSame(Script->GetSerializedData(), _OldScript.GetSerializedData()))
 				{
 					if (CurrentScene)
 					{
@@ -2484,7 +2477,163 @@ const bool BFW::ECS::Entity::ApplyDiff(const Assets::Json& _OldJson, const Asset
 		}
 	}
 
-	...;
+	try
+	{
+		Vector<Assets::Json>& _EntityChildren = _EntityJson.GetObjectData()["Children"].GetArray();
+		const Vector<Assets::Json>& _OldChildren = _OldJson.GetObjectData()["Children"].GetArray();
+		const Vector<Assets::Json>& _NewChildren = _NewJson.GetObjectData()["Children"].GetArray();
+
+		Vector<BFW_STRING_TYPE_A> _UniqueNames;
+
+		for (size_t _Index = 0; _Index < _EntityChildren.GetSize(); _Index++)
+		{
+			bool _Found = false;
+
+			for (size_t _IndexUnique = 0; _IndexUnique < _UniqueNames.GetSize(); _IndexUnique++)
+			{
+				if (_EntityChildren[_Index].GetObjectData()["Name"].GetString() == _UniqueNames[_IndexUnique])
+				{
+					_Found = true;
+					break;
+				}
+			}
+
+			if (_Found)
+			{
+				continue;
+			}
+
+			_UniqueNames.PushBack(_EntityChildren[_Index].GetObjectData()["Name"].GetString());
+		}
+
+		for (size_t _Index = 0; _Index < _OldChildren.GetSize(); _Index++)
+		{
+			bool _Found = false;
+
+			for (size_t _IndexUnique = 0; _IndexUnique < _UniqueNames.GetSize(); _IndexUnique++)
+			{
+				if (_OldChildren[_Index].GetObjectData()["Name"].GetString() == _UniqueNames[_IndexUnique])
+				{
+					_Found = true;
+					break;
+				}
+			}
+
+			if (_Found)
+			{
+				continue;
+			}
+
+			_UniqueNames.PushBack(_OldChildren[_Index].GetObjectData()["Name"].GetString());
+		}
+
+		for (size_t _Index = 0; _Index < _NewChildren.GetSize(); _Index++)
+		{
+			bool _Found = false;
+
+			for (size_t _IndexUnique = 0; _IndexUnique < _UniqueNames.GetSize(); _IndexUnique++)
+			{
+				if (_NewChildren[_Index].GetObjectData()["Name"].GetString() == _UniqueNames[_IndexUnique])
+				{
+					_Found = true;
+					break;
+				}
+			}
+
+			if (_Found)
+			{
+				continue;
+			}
+
+			_UniqueNames.PushBack(_NewChildren[_Index].GetObjectData()["Name"].GetString());
+		}
+
+		const bool (*_Find)(const Vector<Assets::Json>& _Vector, const BFW_STRING_VIEW_TYPE_A& _Element, size_t& _ElementIndex) =
+			[](const Vector<Assets::Json>& _Vector, const BFW_STRING_VIEW_TYPE_A& _Element, size_t& _ElementIndex) -> const bool
+			{
+				for (size_t _Index = _ElementIndex; _Index < _Vector.GetSize(); _Index++)
+				{
+					if (_Vector[_Index].GetObjectData()["Name"].GetString() == _Element)
+					{
+						_ElementIndex = _Index;
+						return true;
+					}
+				}
+
+				return false;
+			};
+
+		Heap<size_t, size_t, [](const size_t _Parent, const size_t _Child) -> const bool { return _Parent >= _Child; }> _Removes;
+		Heap<size_t, size_t> _Additions;
+
+		for (size_t _IndexUnique = 0; _IndexUnique < _UniqueNames.GetSize(); _IndexUnique++)
+		{
+			size_t _IndexEntity = 0;
+			size_t _IndexOld = 0;
+			size_t _IndexNew = 0;
+
+			bool _FoundEntity = _Find(_EntityChildren, _UniqueNames[_IndexUnique], _IndexEntity);
+			bool _FoundOld = _Find(_OldChildren, _UniqueNames[_IndexUnique], _IndexOld);
+			bool _FoundNew = _Find(_NewChildren, _UniqueNames[_IndexUnique], _IndexNew);
+
+			while (_FoundEntity || _FoundOld || _FoundNew)
+			{
+				if (_FoundEntity && _FoundOld && _FoundNew)
+				{
+					if (!Children[_IndexEntity].ApplyDiff(_OldChildren[_IndexOld], _NewChildren[_IndexNew], _Manager))
+					{
+						_Result = false;
+					}
+				}
+
+				if (!_FoundEntity && !_FoundOld && _FoundNew)
+				{
+					_Additions.Push(_IndexNew, _IndexNew);
+				}
+
+				if (_FoundEntity && _FoundOld && !_FoundNew && JsonTheSame(_EntityChildren[_IndexEntity], _OldChildren[_IndexOld]))
+				{
+					_Removes.Push(_IndexEntity, _IndexEntity);
+				}
+
+				if (_FoundEntity)
+				{
+					_IndexEntity++;
+				}
+
+				if (_FoundOld)
+				{
+					_IndexOld++;
+				}
+
+				if (_FoundNew)
+				{
+					_IndexNew++;
+				}
+
+				_FoundEntity = _Find(_EntityChildren, _UniqueNames[_IndexUnique], _IndexEntity);
+				_FoundOld = _Find(_OldChildren, _UniqueNames[_IndexUnique], _IndexOld);
+				_FoundNew = _Find(_NewChildren, _UniqueNames[_IndexUnique], _IndexNew);
+			}
+		}
+
+		while (_Removes.GetSize())
+		{
+			Children.Erase(_Removes.Pop());
+		}
+
+		while (_Additions.GetSize())
+		{
+			if (!EmplaceChild(Entity()).Deserialize(_NewChildren[_Additions.Pop()], _Manager, ))
+			{
+				_Result = false;
+			}
+		}
+	}
+	catch (...)
+	{
+		_Result = false;
+	}
 
 	return _Result;
 }
@@ -3135,7 +3284,7 @@ void BFW::ECS::Scene::UpdatePrefabs(const Assets::Manager& _Manager)
 				Entity _NewEntity = *_Current;
 				SharedPointer<Assets::Json> _NewJson = _Manager.GetJson(_Current->GetPrefab().c_str());
 
-				if ((Assets::Json*)(_NewJson) && _NewEntity.ApplyDiff(OldPrefabs[_Current->GetPrefab().c_str()], *_NewJson))
+				if ((Assets::Json*)(_NewJson) && _NewEntity.ApplyDiff(OldPrefabs[_Current->GetPrefab().c_str()], *_NewJson, _Manager))
 				{
 					*_Current = (Entity&&)(_NewEntity);
 					_NewJsons.PushBack(_NewJson);
