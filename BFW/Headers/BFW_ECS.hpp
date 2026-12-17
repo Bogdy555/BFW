@@ -232,7 +232,7 @@ namespace BFW
 
 		private:
 
-			const bool ApplyDiff(const Assets::Json& _OldJson, const Assets::Json& _NewJson, const Assets::Manager& _Manager);
+			const bool ApplyDiff(const Assets::Json& _OldJson, const Assets::Json& _NewJson, const Assets::Manager& _Manager, Trie<Assets::Json>* _OldPrefabs = nullptr);
 
 			friend SafePointer<Entity>;
 			friend Scene;

@@ -1584,7 +1584,7 @@ const bool BFW::ECS::Entity::Deserialize(const Assets::Json& _Json, const Assets
 		return false;
 	}
 
-	if (_OldPrefabs)
+	if (_OldPrefabs && !_OldPrefabs->GetData(Prefab.c_str()))
 	{
 		_OldPrefabs->Push(Prefab.c_str(), _Json);
 	}
@@ -2062,7 +2062,7 @@ BFW::ECS::Entity& BFW::ECS::Entity::operator= (Entity&& _Other) noexcept
 	return *this;
 }
 
-const bool BFW::ECS::Entity::ApplyDiff(const Assets::Json& _OldJson, const Assets::Json& _NewJson, const Assets::Manager& _Manager)
+const bool BFW::ECS::Entity::ApplyDiff(const Assets::Json& _OldJson, const Assets::Json& _NewJson, const Assets::Manager& _Manager, Trie<Assets::Json>* _OldPrefabs)
 {
 	Assets::Json _EntityJson = Serialize();
 
@@ -2580,7 +2580,7 @@ const bool BFW::ECS::Entity::ApplyDiff(const Assets::Json& _OldJson, const Asset
 			{
 				if (_FoundEntity && _FoundOld && _FoundNew)
 				{
-					if (!Children[_IndexEntity].ApplyDiff(_OldChildren[_IndexOld], _NewChildren[_IndexNew], _Manager))
+					if (!Children[_IndexEntity].ApplyDiff(_OldChildren[_IndexOld], _NewChildren[_IndexNew], _Manager, _OldPrefabs))
 					{
 						_Result = false;
 					}
@@ -2624,7 +2624,7 @@ const bool BFW::ECS::Entity::ApplyDiff(const Assets::Json& _OldJson, const Asset
 
 		while (_Additions.GetSize())
 		{
-			if (!EmplaceChild(Entity()).Deserialize(_NewChildren[_Additions.Pop()], _Manager, ))
+			if (!EmplaceChild(Entity()).Deserialize(_NewChildren[_Additions.Pop()], _Manager, _OldPrefabs))
 			{
 				_Result = false;
 			}
@@ -3284,7 +3284,7 @@ void BFW::ECS::Scene::UpdatePrefabs(const Assets::Manager& _Manager)
 				Entity _NewEntity = *_Current;
 				SharedPointer<Assets::Json> _NewJson = _Manager.GetJson(_Current->GetPrefab().c_str());
 
-				if ((Assets::Json*)(_NewJson) && _NewEntity.ApplyDiff(OldPrefabs[_Current->GetPrefab().c_str()], *_NewJson, _Manager))
+				if ((Assets::Json*)(_NewJson) && _NewEntity.ApplyDiff(OldPrefabs[_Current->GetPrefab().c_str()], *_NewJson, _Manager, &OldPrefabs))
 				{
 					*_Current = (Entity&&)(_NewEntity);
 					_NewJsons.PushBack(_NewJson);
