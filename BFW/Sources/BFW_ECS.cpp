@@ -286,6 +286,9 @@ const bool BFW::ECS::TransformComponent::Deserialize(const Assets::Json& _Json)
 			FlipAxis.z = _ObjectData.Object[_Index].GetNumber();
 			continue;
 		}
+
+		*this = TransformComponent();
+		return false;
 	}
 
 	return true;
@@ -590,6 +593,9 @@ const bool BFW::ECS::CameraComponent::Deserialize(const Assets::Json& _Json)
 			XRatioFOV = _ObjectData.Object[_Index].GetBool();
 			continue;
 		}
+
+		*this = CameraComponent();
+		return false;
 	}
 
 	return true;
@@ -766,7 +772,7 @@ const bool BFW::ECS::LightComponent::Deserialize(const Assets::Json& _Json)
 				return false;
 			}
 
-			float _Type = (uint8_t)(_ObjectData.Object[_Index].GetNumber());
+			float _Type = _ObjectData.Object[_Index].GetNumber();
 
 			if (_Type < 0.0f || _Type > 2.0f || _Type != floorf(_Type))
 			{
@@ -886,6 +892,9 @@ const bool BFW::ECS::LightComponent::Deserialize(const Assets::Json& _Json)
 			ThetaFade = _ObjectData.Object[_Index].GetNumber();
 			continue;
 		}
+
+		*this = LightComponent();
+		return false;
 	}
 
 	return true;
@@ -1054,6 +1063,12 @@ const bool BFW::ECS::ScriptComponent::Deserialize(const Assets::Json& _Json)
 		return false;
 	}
 
+	if (!_ObjectData.Object[2].Save().GetLength())
+	{
+		*this = ScriptComponent();
+		return false;
+	}
+
 	SerializedData = _ObjectData.Object[2];
 
 	return true;
@@ -1061,11 +1076,15 @@ const bool BFW::ECS::ScriptComponent::Deserialize(const Assets::Json& _Json)
 
 void BFW::ECS::ScriptComponent::SetScript(const BFW_STRING_VIEW_TYPE& _ScriptLibName, const SharedPointer<Assets::ScriptLib> _ScriptLib, const BFW_STRING_VIEW_TYPE& _NameSpace)
 {
+	if (ScriptLibName != _ScriptLibName || NameSpace != _NameSpace)
+	{
+		SerializedData = Assets::Json();
+	}
+
 	ScriptLibName = _ScriptLibName;
 	ScriptLib = _ScriptLib;
 	NameSpace = _NameSpace;
 	Object = Assets::Json();
-	SerializedData = Assets::Json();
 }
 
 void BFW::ECS::ScriptComponent::OnSetup(Entity& _Entity, RunTime::Application& _Application, RunTime::Menu& _Menu, Assets::Manager& _Manager, Scene& _Scene)
@@ -1211,6 +1230,11 @@ const BFW::Assets::Json BFW::ECS::ScriptComponent::Serialize() const
 		return Assets::Json();
 	}
 
+	if (!SerializedData.Save().GetLength())
+	{
+		return Assets::Json();
+	}
+
 	_ObjectData.Tags.PushBack("SerializedData");
 	_ObjectData.Object.PushBack(SerializedData);
 
@@ -1225,6 +1249,11 @@ const BFW_STRING_TYPE& BFW::ECS::ScriptComponent::GetScriptLibName() const
 const BFW_STRING_TYPE& BFW::ECS::ScriptComponent::GetNameSpace() const
 {
 	return NameSpace;
+}
+
+BFW::Assets::Json& BFW::ECS::ScriptComponent::GetSerializedData()
+{
+	return SerializedData;
 }
 
 const BFW::Assets::Json& BFW::ECS::ScriptComponent::GetSerializedData() const
@@ -1325,7 +1354,11 @@ BFW::ECS::Entity::~Entity()
 
 const bool BFW::ECS::Entity::Deserialize(const Assets::Json& _Json)
 {
+	SafePointer<Entity> _Parent = Parent;
+	Scene* _CurrentScene = CurrentScene;
 	*this = Entity();
+	CurrentScene = _CurrentScene;
+	Parent = _Parent;
 
 	if (_Json.GetType() != Assets::_ObjectJsonType)
 	{
@@ -1345,7 +1378,11 @@ const bool BFW::ECS::Entity::Deserialize(const Assets::Json& _Json)
 		{
 			if (_ObjectData.Object[_Index].GetType() != Assets::_StringJsonType)
 			{
+				SafePointer<Entity> _Parent = Parent;
+				Scene* _CurrentScene = CurrentScene;
 				*this = Entity();
+				CurrentScene = _CurrentScene;
+				Parent = _Parent;
 				return false;
 			}
 
@@ -1356,7 +1393,11 @@ const bool BFW::ECS::Entity::Deserialize(const Assets::Json& _Json)
 
 			if (_Error || !GUID.size())
 			{
+				SafePointer<Entity> _Parent = Parent;
+				Scene* _CurrentScene = CurrentScene;
 				*this = Entity();
+				CurrentScene = _CurrentScene;
+				Parent = _Parent;
 				return false;
 			}
 
@@ -1366,7 +1407,11 @@ const bool BFW::ECS::Entity::Deserialize(const Assets::Json& _Json)
 
 			if (!(_Stream >> _GUID) || !_Stream.eof())
 			{
+				SafePointer<Entity> _Parent = Parent;
+				Scene* _CurrentScene = CurrentScene;
 				*this = Entity();
+				CurrentScene = _CurrentScene;
+				Parent = _Parent;
 				return false;
 			}
 
@@ -1386,7 +1431,11 @@ const bool BFW::ECS::Entity::Deserialize(const Assets::Json& _Json)
 		{
 			if (_ObjectData.Object[_Index].GetType() != Assets::_StringJsonType)
 			{
+				SafePointer<Entity> _Parent = Parent;
+				Scene* _CurrentScene = CurrentScene;
 				*this = Entity();
+				CurrentScene = _CurrentScene;
+				Parent = _Parent;
 				return false;
 			}
 
@@ -1396,7 +1445,11 @@ const bool BFW::ECS::Entity::Deserialize(const Assets::Json& _Json)
 
 			if (_Error || !Name.size())
 			{
+				SafePointer<Entity> _Parent = Parent;
+				Scene* _CurrentScene = CurrentScene;
 				*this = Entity();
+				CurrentScene = _CurrentScene;
+				Parent = _Parent;
 				return false;
 			}
 
@@ -1407,7 +1460,11 @@ const bool BFW::ECS::Entity::Deserialize(const Assets::Json& _Json)
 		{
 			if (_ObjectData.Object[_Index].GetType() != Assets::_ArrayJsonType)
 			{
+				SafePointer<Entity> _Parent = Parent;
+				Scene* _CurrentScene = CurrentScene;
 				*this = Entity();
+				CurrentScene = _CurrentScene;
+				Parent = _Parent;
 				return false;
 			}
 
@@ -1417,7 +1474,11 @@ const bool BFW::ECS::Entity::Deserialize(const Assets::Json& _Json)
 			{
 				if (_TagsList[_TagIndex].GetType() != Assets::_StringJsonType)
 				{
+					SafePointer<Entity> _Parent = Parent;
+					Scene* _CurrentScene = CurrentScene;
 					*this = Entity();
+					CurrentScene = _CurrentScene;
+					Parent = _Parent;
 					return false;
 				}
 
@@ -1427,7 +1488,11 @@ const bool BFW::ECS::Entity::Deserialize(const Assets::Json& _Json)
 
 				if (_Error)
 				{
+					SafePointer<Entity> _Parent = Parent;
+					Scene* _CurrentScene = CurrentScene;
 					*this = Entity();
+					CurrentScene = _CurrentScene;
+					Parent = _Parent;
 					return false;
 				}
 			}
@@ -1439,40 +1504,56 @@ const bool BFW::ECS::Entity::Deserialize(const Assets::Json& _Json)
 		{
 			if (!Transform.Deserialize(_ObjectData.Object[_Index]))
 			{
+				SafePointer<Entity> _Parent = Parent;
+				Scene* _CurrentScene = CurrentScene;
 				*this = Entity();
+				CurrentScene = _CurrentScene;
+				Parent = _Parent;
 				return false;
 			}
 
 			continue;
 		}
 
-		if (_ObjectData.Tags[_Index] == "Camera" && CurrentScene)
+		if (_ObjectData.Tags[_Index] == "Camera")
 		{
-			if (!AddCameraComponent().Deserialize(_ObjectData.Object[_Index]))
+			if (!CurrentScene || !AddCameraComponent().Deserialize(_ObjectData.Object[_Index]))
 			{
+				SafePointer<Entity> _Parent = Parent;
+				Scene* _CurrentScene = CurrentScene;
 				*this = Entity();
+				CurrentScene = _CurrentScene;
+				Parent = _Parent;
 				return false;
 			}
 
 			continue;
 		}
 
-		if (_ObjectData.Tags[_Index] == "Light" && CurrentScene)
+		if (_ObjectData.Tags[_Index] == "Light")
 		{
-			if (!AddLightComponent().Deserialize(_ObjectData.Object[_Index]))
+			if (!CurrentScene || !AddLightComponent().Deserialize(_ObjectData.Object[_Index]))
 			{
+				SafePointer<Entity> _Parent = Parent;
+				Scene* _CurrentScene = CurrentScene;
 				*this = Entity();
+				CurrentScene = _CurrentScene;
+				Parent = _Parent;
 				return false;
 			}
 
 			continue;
 		}
 
-		if (_ObjectData.Tags[_Index] == "Script" && CurrentScene)
+		if (_ObjectData.Tags[_Index] == "Script")
 		{
-			if (!AddScriptComponent().Deserialize(_ObjectData.Object[_Index]))
+			if (!CurrentScene || !AddScriptComponent().Deserialize(_ObjectData.Object[_Index]))
 			{
+				SafePointer<Entity> _Parent = Parent;
+				Scene* _CurrentScene = CurrentScene;
 				*this = Entity();
+				CurrentScene = _CurrentScene;
+				Parent = _Parent;
 				return false;
 			}
 
@@ -1483,7 +1564,11 @@ const bool BFW::ECS::Entity::Deserialize(const Assets::Json& _Json)
 		{
 			if (_ObjectData.Object[_Index].GetType() != Assets::_ArrayJsonType)
 			{
+				SafePointer<Entity> _Parent = Parent;
+				Scene* _CurrentScene = CurrentScene;
 				*this = Entity();
+				CurrentScene = _CurrentScene;
+				Parent = _Parent;
 				return false;
 			}
 
@@ -1493,13 +1578,24 @@ const bool BFW::ECS::Entity::Deserialize(const Assets::Json& _Json)
 			{
 				if (!EmplaceChild(Entity()).Deserialize(_Children[_ChildIndex]))
 				{
+					SafePointer<Entity> _Parent = Parent;
+					Scene* _CurrentScene = CurrentScene;
 					*this = Entity();
+					CurrentScene = _CurrentScene;
+					Parent = _Parent;
 					return false;
 				}
 			}
 
 			continue;
 		}
+
+		SafePointer<Entity> _Parent = Parent;
+		Scene* _CurrentScene = CurrentScene;
+		*this = Entity();
+		CurrentScene = _CurrentScene;
+		Parent = _Parent;
+		return false;
 	}
 
 	return true;
@@ -1752,29 +1848,36 @@ const BFW::Assets::Json BFW::ECS::Entity::Serialize() const
 	}
 
 	_ObjectData.Tags.PushBack("Transform");
-	_ObjectData.Object.PushBack(Transform.Serialize());
+	if (_ObjectData.Object.PushBack(Transform.Serialize()).GetType() == Assets::_NullJsonType)
+	{
+		return Assets::Json();
+	}
 
 	if ((const CameraComponent*)(Camera))
 	{
 		_ObjectData.Tags.PushBack("Camera");
-		_ObjectData.Object.PushBack(Camera->Serialize());
+		if (_ObjectData.Object.PushBack(Camera->Serialize()).GetType() == Assets::_NullJsonType)
+		{
+			return Assets::Json();
+		}
 	}
 
 	if ((const LightComponent*)(Light))
 	{
 		_ObjectData.Tags.PushBack("Light");
-		_ObjectData.Object.PushBack(Light->Serialize());
+		if (_ObjectData.Object.PushBack(Light->Serialize()).GetType() == Assets::_NullJsonType)
+		{
+			return Assets::Json();
+		}
 	}
 
 	if ((const ScriptComponent*)(Script))
 	{
 		_ObjectData.Tags.PushBack("Script");
-		_ObjectData.Object.PushBack(Script->Serialize());
-	}
-
-	if (!Children.GetSize())
-	{
-		return _Result;
+		if (_ObjectData.Object.PushBack(Script->Serialize()).GetType() == Assets::_NullJsonType)
+		{
+			return Assets::Json();
+		}
 	}
 
 	_ObjectData.Tags.PushBack("Children");
@@ -2128,6 +2231,9 @@ const bool BFW::ECS::Scene::Deserialize(const Assets::Json& _Json)
 
 			continue;
 		}
+
+		*this = Scene();
+		return false;
 	}
 
 	const Vector<Assets::Json>& _Entities = _Json.GetArray();

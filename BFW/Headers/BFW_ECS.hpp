@@ -147,6 +147,7 @@ namespace BFW
 
 			const BFW_STRING_TYPE& GetScriptLibName() const;
 			const BFW_STRING_TYPE& GetNameSpace() const;
+			Assets::Json& GetSerializedData();
 			const Assets::Json& GetSerializedData() const;
 
 			ScriptComponent& operator= (const ScriptComponent& _Other);
