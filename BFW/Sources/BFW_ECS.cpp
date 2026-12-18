@@ -1063,7 +1063,7 @@ const bool BFW::ECS::ScriptComponent::Deserialize(const Assets::Json& _Json)
 		return false;
 	}
 
-	if (!_ObjectData.Object[2].Save().GetLength())
+	if (_ObjectData.Object[2].GetType() == Assets::_ObjectJsonType && !_ObjectData.Object[2].Save().GetLength())
 	{
 		*this = ScriptComponent();
 		return false;
@@ -1230,7 +1230,7 @@ const BFW::Assets::Json BFW::ECS::ScriptComponent::Serialize() const
 		return Assets::Json();
 	}
 
-	if (!SerializedData.Save().GetLength())
+	if (SerializedData.GetType() == Assets::_ObjectJsonType && !SerializedData.Save().GetLength())
 	{
 		return Assets::Json();
 	}
@@ -1488,17 +1488,7 @@ const bool BFW::ECS::Entity::Deserialize(const Assets::Json& _Json)
 
 		if (_ObjectData.Tags[_Index] == "PrefabJson")
 		{
-			if (_ObjectData.Object[_Index].GetType() != Assets::_ObjectJsonType)
-			{
-				SafePointer<Entity> _Parent = Parent;
-				Scene* _CurrentScene = CurrentScene;
-				*this = Entity();
-				CurrentScene = _CurrentScene;
-				Parent = _Parent;
-				return false;
-			}
-
-			if (!_ObjectData.Object[_Index].Save().GetLength())
+			if ((_ObjectData.Object[_Index].GetType() == Assets::_ObjectJsonType && !_ObjectData.Object[_Index].Save().GetLength()) || _ObjectData.Object[_Index].GetType() != Assets::_NullJsonType)
 			{
 				SafePointer<Entity> _Parent = Parent;
 				Scene* _CurrentScene = CurrentScene;
