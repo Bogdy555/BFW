@@ -222,6 +222,7 @@ const bool BFW::Assets::ShaderProgram::Load(const FileContent& _FileContent, con
 		_Config.GetObjectData().Tags[1] != "FragmentShader" ||
 		_Config.GetObjectData().Tags[2] != "GeometryShader" ||
 		_Config.GetObjectData().Tags[3] != "UniformBlocks" ||
+		_Config.GetObjectData().Object.GetSize() != 4 ||
 		_Config.GetObjectData().Object[0].GetType() != _StringJsonType ||
 		_Config.GetObjectData().Object[1].GetType() != _StringJsonType ||
 		_Config.GetObjectData().Object[2].GetType() != _StringJsonType ||
@@ -240,6 +241,7 @@ const bool BFW::Assets::ShaderProgram::Load(const FileContent& _FileContent, con
 			_UniformBlocksArray[_Index].GetObjectData().Tags.GetSize() != 2 ||
 			_UniformBlocksArray[_Index].GetObjectData().Tags[0] != "Name" ||
 			_UniformBlocksArray[_Index].GetObjectData().Tags[1] != "Slot" ||
+			_UniformBlocksArray[_Index].GetObjectData().Object.GetSize() != 2 ||
 			_UniformBlocksArray[_Index].GetObjectData().Object[0].GetType() != _StringJsonType ||
 			_UniformBlocksArray[_Index].GetObjectData().Object[1].GetType() != _NumberJsonType ||
 			_UniformBlocksArray[_Index].GetObjectData().Object[0].GetString().size() == 0 ||
@@ -662,6 +664,7 @@ const bool BFW::Assets::ShaderProgram::Load(const FileContent& _FileContent, con
 		_Config.GetObjectData().Tags.GetSize() != 2 ||
 		_Config.GetObjectData().Tags[0] != "Lib" ||
 		_Config.GetObjectData().Tags[1] != "NameSpace" ||
+		_Config.GetObjectData().Object.GetSize() != 2 ||
 		_Config.GetObjectData().Object[0].GetType() != _StringJsonType ||
 		_Config.GetObjectData().Object[1].GetType() != _StringJsonType ||
 		_Config.GetObjectData().Object[0].GetString().size() == 0 ||
