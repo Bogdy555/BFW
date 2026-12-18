@@ -1645,6 +1645,22 @@ const bool BFW::ECS::Entity::Deserialize(const Assets::Json& _Json)
 		return false;
 	}
 
+	if (Prefab == BFW_STRING_PREFIX(""))
+	{
+		PrefabJson = Assets::Json();
+		return true;
+	}
+
+	if (PrefabJson.GetType() != Assets::_ObjectJsonType)
+	{
+		SafePointer<Entity> _Parent = Parent;
+		Scene* _CurrentScene = CurrentScene;
+		*this = Entity();
+		CurrentScene = _CurrentScene;
+		Parent = _Parent;
+		return false;
+	}
+
 	return true;
 }
 
