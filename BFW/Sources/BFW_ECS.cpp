@@ -2819,7 +2819,7 @@ BFW::ECS::Entity& BFW::ECS::Scene::Add(Entity&& _Entity, Entity* _Parent)
 	return _NewEntity;
 }
 
-BFW::ECS::Entity* BFW::ECS::Scene::AddPrefab(const Assets::Json& _Json, Entity* _Parent)
+BFW::ECS::Entity* BFW::ECS::Scene::AddPrefab(const Assets::Manager& _Manager, const BFW_STRING_VIEW_TYPE& _Prefab, Entity* _Parent)
 {
 	if (_Parent && _Parent->GetCurrentScene() != this)
 	{
@@ -2831,11 +2831,37 @@ BFW::ECS::Entity* BFW::ECS::Scene::AddPrefab(const Assets::Json& _Json, Entity* 
 	_NewEntity.SetCurrentScene(this);
 	_NewEntity.SetParent(_Parent);
 
-	if (!_NewEntity.Deserialize(_Json))
+	SharedPointer<Assets::Json> _Json = _Manager.GetJson(BFW_STRING_TYPE(_Prefab).c_str());
+
+#ifdef BFW_WINDOWS_PLATFORM
+
+	if (!(Assets::Json*)(_Json))
+	{
+		size_t _Id = 0;
+		BFW_STRING_STREAM_TYPE _Stream(BFW_STRING_TYPE(_Prefab).c_str());
+
+		if ((_Stream >> _Id) && _Stream.eof())
+		{
+			_Json = _Manager.GetResourceJson(_Id);
+		}
+	}
+
+#endif
+
+	if (!(Assets::Json*)(_Json))
 	{
 		SpawnQueue.Erase(SpawnQueue.GetSize() - 1);
 		return nullptr;
 	}
+
+	if (!_NewEntity.Deserialize(*_Json))
+	{
+		SpawnQueue.Erase(SpawnQueue.GetSize() - 1);
+		return nullptr;
+	}
+
+	_NewEntity.Prefab = _Prefab;
+	_NewEntity.PrefabJson = *_Json;
 
 	return &SpawnQueue[SpawnQueue.GetSize() - 1];
 }
