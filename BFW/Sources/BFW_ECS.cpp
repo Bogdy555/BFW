@@ -1300,12 +1300,12 @@ BFW::ECS::ScriptComponent& BFW::ECS::ScriptComponent::operator= (ScriptComponent
 
 
 
-BFW::ECS::Entity::Entity() : Transform(), SafePointers(), CurrentScene(nullptr), GUID(GUID::GetString()), Name(BFW_STRING_PREFIX("Name")), TagsList(), Tags(), Parent(nullptr), Children(), Camera(), Light(), Script()
+BFW::ECS::Entity::Entity() : Transform(), SafePointers(), CurrentScene(nullptr), GUID(GUID::GetString()), Name(BFW_STRING_PREFIX("Name")), Prefab(BFW_STRING_PREFIX("")), PrefabJson(), TagsList(), Tags(), Parent(nullptr), Children(), Camera(), Light(), Script()
 {
 
 }
 
-BFW::ECS::Entity::Entity(const Entity& _Other) : Transform(_Other.Transform), SafePointers(), CurrentScene(_Other.CurrentScene), GUID(GUID::GetString()), Name(_Other.Name), TagsList(_Other.TagsList), Tags(_Other.Tags), Parent(nullptr), Children(_Other.Children), Camera(), Light(), Script()
+BFW::ECS::Entity::Entity(const Entity& _Other) : Transform(_Other.Transform), SafePointers(), CurrentScene(_Other.CurrentScene), GUID(GUID::GetString()), Name(_Other.Name), Prefab(_Other.Prefab), PrefabJson(_Other.PrefabJson), TagsList(_Other.TagsList), Tags(_Other.Tags), Parent(nullptr), Children(_Other.Children), Camera(), Light(), Script()
 {
 	for (size_t _Index = 0; _Index < Children.GetSize(); _Index++)
 	{
@@ -1333,13 +1333,14 @@ BFW::ECS::Entity::Entity(const Entity& _Other) : Transform(_Other.Transform), Sa
 	}
 }
 
-BFW::ECS::Entity::Entity(Entity&& _Other) noexcept : Transform((TransformComponent&&)(_Other.Transform)), SafePointers(), CurrentScene(_Other.CurrentScene), GUID(_Other.GUID), Name(_Other.Name), TagsList((Vector<BFW_STRING_TYPE>&&)(_Other.TagsList)), Tags((Trie<bool>&&)(_Other.Tags)), Parent((SafePointer<Entity>&&)(_Other.Parent)), Children((Vector<Entity>&&)(_Other.Children)), Camera((SafePointer<CameraComponent>&&)(_Other.Camera)), Light((SafePointer<LightComponent>&&)(_Other.Light)), Script((SafePointer<ScriptComponent>&&)(_Other.Script))
+BFW::ECS::Entity::Entity(Entity&& _Other) noexcept : Transform((TransformComponent&&)(_Other.Transform)), SafePointers(), CurrentScene(_Other.CurrentScene), GUID(_Other.GUID), Name(_Other.Name), Prefab(_Other.Prefab), PrefabJson((Assets::Json&&)(_Other.PrefabJson)), TagsList((Vector<BFW_STRING_TYPE>&&)(_Other.TagsList)), Tags((Trie<bool>&&)(_Other.Tags)), Parent((SafePointer<Entity>&&)(_Other.Parent)), Children((Vector<Entity>&&)(_Other.Children)), Camera((SafePointer<CameraComponent>&&)(_Other.Camera)), Light((SafePointer<LightComponent>&&)(_Other.Light)), Script((SafePointer<ScriptComponent>&&)(_Other.Script))
 {
 	SafePointer<Entity>::MoveAll(this, &_Other);
 
 	_Other.CurrentScene = nullptr;
 	_Other.GUID = GUID::GetString();
 	_Other.Name = BFW_STRING_PREFIX("Name");
+	_Other.Prefab = BFW_STRING_PREFIX("");
 }
 
 BFW::ECS::Entity::~Entity()
@@ -1452,6 +1453,62 @@ const bool BFW::ECS::Entity::Deserialize(const Assets::Json& _Json)
 				Parent = _Parent;
 				return false;
 			}
+
+			continue;
+		}
+
+		if (_ObjectData.Tags[_Index] == "Prefab")
+		{
+			if (_ObjectData.Object[_Index].GetType() != Assets::_StringJsonType)
+			{
+				SafePointer<Entity> _Parent = Parent;
+				Scene* _CurrentScene = CurrentScene;
+				*this = Entity();
+				CurrentScene = _CurrentScene;
+				Parent = _Parent;
+				return false;
+			}
+
+			bool _Error = false;
+
+			Prefab = BFW_UTF8_TO_MACHINE(_ObjectData.Object[_Index].GetString(), &_Error);
+
+			if (_Error)
+			{
+				SafePointer<Entity> _Parent = Parent;
+				Scene* _CurrentScene = CurrentScene;
+				*this = Entity();
+				CurrentScene = _CurrentScene;
+				Parent = _Parent;
+				return false;
+			}
+
+			continue;
+		}
+
+		if (_ObjectData.Tags[_Index] == "PrefabJson")
+		{
+			if (_ObjectData.Object[_Index].GetType() != Assets::_ObjectJsonType)
+			{
+				SafePointer<Entity> _Parent = Parent;
+				Scene* _CurrentScene = CurrentScene;
+				*this = Entity();
+				CurrentScene = _CurrentScene;
+				Parent = _Parent;
+				return false;
+			}
+
+			if (!_ObjectData.Object[_Index].Save().GetLength())
+			{
+				SafePointer<Entity> _Parent = Parent;
+				Scene* _CurrentScene = CurrentScene;
+				*this = Entity();
+				CurrentScene = _CurrentScene;
+				Parent = _Parent;
+				return false;
+			}
+
+			PrefabJson = _ObjectData.Object[_Index];
 
 			continue;
 		}
@@ -1833,6 +1890,17 @@ const BFW::Assets::Json BFW::ECS::Entity::Serialize() const
 		return Assets::Json();
 	}
 
+	_ObjectData.Tags.PushBack("Prefab");
+	_ObjectData.Object.PushBack(Assets::Json()).SetString(BFW_MACHINE_TO_UTF8(Prefab, &_Error));
+
+	if (_Error)
+	{
+		return Assets::Json();
+	}
+
+	_ObjectData.Tags.PushBack("PrefabJson");
+	_ObjectData.Object.PushBack(PrefabJson);
+
 	_ObjectData.Tags.PushBack("TagsList");
 	_ObjectData.Object.PushBack(Assets::Json()).SetArray();
 	Vector<Assets::Json>& _TagsList = _ObjectData.Object[_ObjectData.Object.GetSize() - 1].GetArray();
@@ -1920,6 +1988,11 @@ const BFW_STRING_TYPE& BFW::ECS::Entity::GetName() const
 	return Name;
 }
 
+const BFW_STRING_TYPE& BFW::ECS::Entity::GetPrefab() const
+{
+	return Prefab;
+}
+
 const BFW::Vector<BFW_STRING_TYPE>& BFW::ECS::Entity::GetTagsList() const
 {
 	return TagsList;
@@ -1996,6 +2069,8 @@ BFW::ECS::Entity& BFW::ECS::Entity::operator= (const Entity& _Other)
 	CurrentScene = _Other.CurrentScene;
 	GUID = GUID::GetString();
 	Name = _Other.Name;
+	Prefab = _Other.Prefab;
+	PrefabJson = _Other.PrefabJson;
 	TagsList = _Other.TagsList;
 	Tags = _Other.Tags;
 	Parent = nullptr;
@@ -2047,6 +2122,8 @@ BFW::ECS::Entity& BFW::ECS::Entity::operator= (Entity&& _Other) noexcept
 	CurrentScene = _Other.CurrentScene;
 	GUID = _Other.GUID;
 	Name = _Other.Name;
+	Prefab = _Other.Prefab;
+	PrefabJson = (Assets::Json&&)(_Other.PrefabJson);
 	TagsList = (Vector<BFW_STRING_TYPE>&&)(_Other.TagsList);
 	Tags = (Trie<bool>&&)(_Other.Tags);
 	Parent = (SafePointer<Entity>&&)(_Other.Parent);
@@ -2058,6 +2135,7 @@ BFW::ECS::Entity& BFW::ECS::Entity::operator= (Entity&& _Other) noexcept
 	_Other.CurrentScene = nullptr;
 	_Other.GUID = GUID::GetString();
 	_Other.Name = BFW_STRING_PREFIX("Name");
+	_Other.Prefab = BFW_STRING_PREFIX("");
 
 	return *this;
 }
@@ -2717,6 +2795,8 @@ BFW::ECS::Entity& BFW::ECS::Scene::Add(const Entity& _Entity, Entity* _Parent)
 	_NewEntity = _Entity;
 	_NewEntity.SetCurrentScene(this);
 	_NewEntity.SetParent(_Parent);
+	_NewEntity.Prefab = BFW_STRING_PREFIX("");
+	_NewEntity.PrefabJson = Assets::Json();
 
 	return _NewEntity;
 }
@@ -2733,6 +2813,8 @@ BFW::ECS::Entity& BFW::ECS::Scene::Add(Entity&& _Entity, Entity* _Parent)
 	_NewEntity = (Entity&&)(_Entity);
 	_NewEntity.SetCurrentScene(this);
 	_NewEntity.SetParent(_Parent);
+	_NewEntity.Prefab = BFW_STRING_PREFIX("");
+	_NewEntity.PrefabJson = Assets::Json();
 
 	return _NewEntity;
 }

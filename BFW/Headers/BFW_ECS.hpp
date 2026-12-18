@@ -213,6 +213,7 @@ namespace BFW
 			const Scene* GetCurrentScene() const;
 			const BFW_STRING_TYPE& GetGUID() const;
 			const BFW_STRING_TYPE& GetName() const;
+			const BFW_STRING_TYPE& GetPrefab() const;
 			const Vector<BFW_STRING_TYPE>& GetTagsList() const;
 			Entity* GetParent();
 			const Entity* GetParent() const;
@@ -232,12 +233,15 @@ namespace BFW
 		private:
 
 			friend SafePointer<Entity>;
+			friend Scene;
 
 			mutable Vector<SafePointer<Entity>*> SafePointers;
 
 			Scene* CurrentScene;
 			BFW_STRING_TYPE GUID;
 			BFW_STRING_TYPE Name;
+			BFW_STRING_TYPE Prefab;
+			Assets::Json PrefabJson;
 			Vector<BFW_STRING_TYPE> TagsList;
 			Trie<bool> Tags;
 			SafePointer<Entity> Parent;
