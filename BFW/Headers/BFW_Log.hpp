@@ -95,6 +95,14 @@ namespace BFW
 
 #endif
 
+		void BFW_API Info(const BFW_STRING_VIEW_TYPE& _Text);
+		void BFW_API Warning(const BFW_STRING_VIEW_TYPE& _Text);
+		void BFW_API Error(const BFW_STRING_VIEW_TYPE& _Text);
+
+		const Vector<BFW_STRING_TYPE> BFW_API GetInfo();
+		const Vector<BFW_STRING_TYPE> BFW_API GetWarning();
+		const Vector<BFW_STRING_TYPE> BFW_API GetError();
+
 	}
 
 }

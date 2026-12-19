@@ -17,6 +17,13 @@ static uint16_t DefaultAttribute = BFW::Log::_TxtWhiteAttribute | BFW::Log::_Bkg
 
 #endif
 
+static std::mutex InfoMutex;
+static BFW::Vector<BFW_STRING_TYPE> Infos;
+static std::mutex WarningMutex;
+static BFW::Vector<BFW_STRING_TYPE> Warnings;
+static std::mutex ErrorMutex;
+static BFW::Vector<BFW_STRING_TYPE> Errors;
+
 
 
 BFW_API std::mutex* BFW::Log::Mutex = &::Mutex;
@@ -444,3 +451,57 @@ const uint16_t BFW_API BFW::Log::GetDefaultAttribute()
 }
 
 #endif
+
+void BFW_API BFW::Log::Info(const BFW_STRING_VIEW_TYPE& _Text)
+{
+	InfoMutex.lock();
+	Infos.PushBack(BFW_STRING_TYPE(_Text));
+	InfoMutex.unlock();
+}
+
+void BFW_API BFW::Log::Warning(const BFW_STRING_VIEW_TYPE& _Text)
+{
+	WarningMutex.lock();
+	Warnings.PushBack(BFW_STRING_TYPE(_Text));
+	WarningMutex.unlock();
+}
+
+void BFW_API BFW::Log::Error(const BFW_STRING_VIEW_TYPE& _Text)
+{
+	ErrorMutex.lock();
+	Errors.PushBack(BFW_STRING_TYPE(_Text));
+	ErrorMutex.unlock();
+}
+
+const BFW::Vector<BFW_STRING_TYPE> BFW_API BFW::Log::GetInfo()
+{
+	BFW::Vector<BFW_STRING_TYPE> _Result;
+
+	InfoMutex.lock();
+	_Result = Infos;
+	InfoMutex.unlock();
+
+	return _Result;
+}
+
+const BFW::Vector<BFW_STRING_TYPE> BFW_API BFW::Log::GetWarning()
+{
+	BFW::Vector<BFW_STRING_TYPE> _Result;
+
+	WarningMutex.lock();
+	_Result = Warnings;
+	WarningMutex.unlock();
+
+	return _Result;
+}
+
+const BFW::Vector<BFW_STRING_TYPE> BFW_API BFW::Log::GetError()
+{
+	BFW::Vector<BFW_STRING_TYPE> _Result;
+
+	ErrorMutex.lock();
+	_Result = Errors;
+	ErrorMutex.unlock();
+
+	return _Result;
+}
