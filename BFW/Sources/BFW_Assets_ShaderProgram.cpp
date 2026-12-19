@@ -161,18 +161,14 @@ BFW::Assets::ShaderProgram::ShaderProgram(const ShaderProgram& _Other) : VertexG
 
 		if (!(FileContent*)(_GS) || !_GS->GetData())
 		{
-			Vector<BFW_STRING_TYPE_A> _Errors;
-
-			if (!Program.Create((const BFW_CHAR_TYPE_A*)(_VS->GetData()), (const BFW_CHAR_TYPE_A*)(_FS->GetData()), _Other.UniformBlocks, _Other.UniformBlockBindings, _Errors))
+			if (!Program.Create((const BFW_CHAR_TYPE_A*)(_VS->GetData()), (const BFW_CHAR_TYPE_A*)(_FS->GetData()), _Other.UniformBlocks, _Other.UniformBlockBindings))
 			{
 				throw nullptr;
 			}
 		}
 		else
 		{
-			Vector<BFW_STRING_TYPE_A> _Errors;
-
-			if (!Program.Create((const BFW_CHAR_TYPE_A*)(_VS->GetData()), (const BFW_CHAR_TYPE_A*)(_FS->GetData()), _Other.UniformBlocks, _Other.UniformBlockBindings, _Errors, (const BFW_CHAR_TYPE_A*)(_GS->GetData())))
+			if (!Program.Create((const BFW_CHAR_TYPE_A*)(_VS->GetData()), (const BFW_CHAR_TYPE_A*)(_FS->GetData()), _Other.UniformBlocks, _Other.UniformBlockBindings, (const BFW_CHAR_TYPE_A*)(_GS->GetData())))
 			{
 				throw nullptr;
 			}
@@ -315,7 +311,7 @@ void BFW::Assets::ShaderProgram::Destroy()
 	ManagerPtr = nullptr;
 }
 
-const bool BFW::Assets::ShaderProgram::CreateProgram(const Manager& _Manager, Vector<BFW_STRING_TYPE_A>& _Errors)
+const bool BFW::Assets::ShaderProgram::CreateProgram(const Manager& _Manager)
 {
 	SharedPointer<FileContent> _VS = _Manager.GetGLSL(VertexGLSL.c_str());
 
@@ -382,14 +378,14 @@ const bool BFW::Assets::ShaderProgram::CreateProgram(const Manager& _Manager, Ve
 
 	if (!(FileContent*)(_GS) || !_GS->GetData())
 	{
-		if (!_Program.Create((const BFW_CHAR_TYPE_A*)(_VS->GetData()), (const BFW_CHAR_TYPE_A*)(_FS->GetData()), UniformBlocks, UniformBlockBindings, _Errors))
+		if (!_Program.Create((const BFW_CHAR_TYPE_A*)(_VS->GetData()), (const BFW_CHAR_TYPE_A*)(_FS->GetData()), UniformBlocks, UniformBlockBindings))
 		{
 			return false;
 		}
 	}
 	else
 	{
-		if (!_Program.Create((const BFW_CHAR_TYPE_A*)(_VS->GetData()), (const BFW_CHAR_TYPE_A*)(_FS->GetData()), UniformBlocks, UniformBlockBindings, _Errors, (const BFW_CHAR_TYPE_A*)(_GS->GetData())))
+		if (!_Program.Create((const BFW_CHAR_TYPE_A*)(_VS->GetData()), (const BFW_CHAR_TYPE_A*)(_FS->GetData()), UniformBlocks, UniformBlockBindings, (const BFW_CHAR_TYPE_A*)(_GS->GetData())))
 		{
 			return false;
 		}
@@ -558,18 +554,14 @@ BFW::Assets::ShaderProgram& BFW::Assets::ShaderProgram::operator= (const ShaderP
 
 		if (!(FileContent*)(_GS) || !_GS->GetData())
 		{
-			Vector<BFW_STRING_TYPE_A> _Errors;
-
-			if (!Program.Create((const BFW_CHAR_TYPE_A*)(_VS->GetData()), (const BFW_CHAR_TYPE_A*)(_FS->GetData()), _Other.UniformBlocks, _Other.UniformBlockBindings, _Errors))
+			if (!Program.Create((const BFW_CHAR_TYPE_A*)(_VS->GetData()), (const BFW_CHAR_TYPE_A*)(_FS->GetData()), _Other.UniformBlocks, _Other.UniformBlockBindings))
 			{
 				throw nullptr;
 			}
 		}
 		else
 		{
-			Vector<BFW_STRING_TYPE_A> _Errors;
-
-			if (!Program.Create((const BFW_CHAR_TYPE_A*)(_VS->GetData()), (const BFW_CHAR_TYPE_A*)(_FS->GetData()), _Other.UniformBlocks, _Other.UniformBlockBindings, _Errors, (const BFW_CHAR_TYPE_A*)(_GS->GetData())))
+			if (!Program.Create((const BFW_CHAR_TYPE_A*)(_VS->GetData()), (const BFW_CHAR_TYPE_A*)(_FS->GetData()), _Other.UniformBlocks, _Other.UniformBlockBindings, (const BFW_CHAR_TYPE_A*)(_GS->GetData())))
 			{
 				throw nullptr;
 			}
@@ -622,9 +614,7 @@ BFW::Assets::ShaderProgram::ShaderProgram() : Lib(BFW_STRING_PREFIX("")), NameSp
 
 BFW::Assets::ShaderProgram::ShaderProgram(const ShaderProgram& _Other) : Lib(BFW_STRING_PREFIX("")), NameSpace(BFW_STRING_PREFIX("")), Program()
 {
-	Vector<BFW_STRING_TYPE_A> _Errors;
-
-	if (_Other.Program.CheckCreated() && !Program.Create(_Other.Lib.c_str(), _Other.NameSpace.c_str(), _Errors))
+	if (_Other.Program.CheckCreated() && !Program.Create(_Other.Lib.c_str(), _Other.NameSpace.c_str()))
 	{
 		throw nullptr;
 	}
@@ -707,7 +697,7 @@ void BFW::Assets::ShaderProgram::Destroy()
 	Program.Destroy();
 }
 
-const bool BFW::Assets::ShaderProgram::CreateProgram(const Manager& _Manager, Vector<BFW_STRING_TYPE_A>& _Errors)
+const bool BFW::Assets::ShaderProgram::CreateProgram(const Manager& _Manager)
 {
 	if (!Lib.size() || !NameSpace.size())
 	{
@@ -716,7 +706,7 @@ const bool BFW::Assets::ShaderProgram::CreateProgram(const Manager& _Manager, Ve
 
 	Graphics::Program _Program;
 
-	bool _Result = _Program.Create(Lib.c_str(), NameSpace.c_str(), _Errors);
+	bool _Result = _Program.Create(Lib.c_str(), NameSpace.c_str());
 
 	if (!_Result)
 	{
@@ -774,9 +764,7 @@ BFW::Assets::ShaderProgram& BFW::Assets::ShaderProgram::operator= (const ShaderP
 
 	Destroy();
 
-	Vector<BFW_STRING_TYPE_A> _Errors;
-
-	if (_Other.Program.CheckCreated() && !Program.Create(_Other.Lib.c_str(), _Other.NameSpace.c_str(), _Errors))
+	if (_Other.Program.CheckCreated() && !Program.Create(_Other.Lib.c_str(), _Other.NameSpace.c_str()))
 	{
 		throw nullptr;
 	}

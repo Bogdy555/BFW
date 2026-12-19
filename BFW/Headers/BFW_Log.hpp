@@ -99,9 +99,13 @@ namespace BFW
 		void BFW_API Warning(const BFW_STRING_VIEW_TYPE& _Text);
 		void BFW_API Error(const BFW_STRING_VIEW_TYPE& _Text);
 
-		const Vector<BFW_STRING_TYPE> BFW_API GetInfo();
-		const Vector<BFW_STRING_TYPE> BFW_API GetWarning();
-		const Vector<BFW_STRING_TYPE> BFW_API GetError();
+		const Vector<BFW_STRING_TYPE> BFW_API GetInfos();
+		const Vector<BFW_STRING_TYPE> BFW_API GetWarnings();
+		const Vector<BFW_STRING_TYPE> BFW_API GetErrors();
+
+		void BFW_API ClearInfos();
+		void BFW_API ClearWarnings();
+		void BFW_API ClearErrors();
 
 	}
 

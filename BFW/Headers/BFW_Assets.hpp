@@ -640,7 +640,7 @@ namespace BFW
 
 			const bool Load(const FileContent& _FileContent, const BFW_CHAR_TYPE* _Path = nullptr, const BFW_CHAR_TYPE* _CurrentPath = nullptr);
 			void Destroy();
-			const bool CreateProgram(const Manager& _Manager, Vector<BFW_STRING_TYPE_A>& _Errors);
+			const bool CreateProgram(const Manager& _Manager);
 
 			const FileContent Save() const;
 

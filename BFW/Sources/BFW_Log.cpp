@@ -473,7 +473,7 @@ void BFW_API BFW::Log::Error(const BFW_STRING_VIEW_TYPE& _Text)
 	ErrorMutex.unlock();
 }
 
-const BFW::Vector<BFW_STRING_TYPE> BFW_API BFW::Log::GetInfo()
+const BFW::Vector<BFW_STRING_TYPE> BFW_API BFW::Log::GetInfos()
 {
 	BFW::Vector<BFW_STRING_TYPE> _Result;
 
@@ -484,7 +484,7 @@ const BFW::Vector<BFW_STRING_TYPE> BFW_API BFW::Log::GetInfo()
 	return _Result;
 }
 
-const BFW::Vector<BFW_STRING_TYPE> BFW_API BFW::Log::GetWarning()
+const BFW::Vector<BFW_STRING_TYPE> BFW_API BFW::Log::GetWarnings()
 {
 	BFW::Vector<BFW_STRING_TYPE> _Result;
 
@@ -495,7 +495,7 @@ const BFW::Vector<BFW_STRING_TYPE> BFW_API BFW::Log::GetWarning()
 	return _Result;
 }
 
-const BFW::Vector<BFW_STRING_TYPE> BFW_API BFW::Log::GetError()
+const BFW::Vector<BFW_STRING_TYPE> BFW_API BFW::Log::GetErrors()
 {
 	BFW::Vector<BFW_STRING_TYPE> _Result;
 
@@ -504,4 +504,25 @@ const BFW::Vector<BFW_STRING_TYPE> BFW_API BFW::Log::GetError()
 	ErrorMutex.unlock();
 
 	return _Result;
+}
+
+void BFW_API BFW::Log::Info(const BFW_STRING_VIEW_TYPE& _Text)
+{
+	InfoMutex.lock();
+	Infos.Clear();
+	InfoMutex.unlock();
+}
+
+void BFW_API BFW::Log::Warning(const BFW_STRING_VIEW_TYPE& _Text)
+{
+	WarningMutex.lock();
+	Warnings.Clear();
+	WarningMutex.unlock();
+}
+
+void BFW_API BFW::Log::Error(const BFW_STRING_VIEW_TYPE& _Text)
+{
+	ErrorMutex.lock();
+	Errors.Clear();
+	ErrorMutex.unlock();
 }

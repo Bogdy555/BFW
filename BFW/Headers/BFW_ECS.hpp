@@ -266,12 +266,12 @@ namespace BFW
 
 			const bool Deserialize(const Assets::Json& _Json);
 
-			const bool Setup(RunTime::Application& _Application, RunTime::Menu& _Menu, Assets::Manager& _Manager, Vector<BFW_STRING_TYPE>& _Errors);
-			void Update(RunTime::Application& _Application, RunTime::Menu& _Menu, Assets::Manager& _Manager, Vector<BFW_STRING_TYPE>& _Errors);
-			void LateUpdate(RunTime::Application& _Application, RunTime::Menu& _Menu, Assets::Manager& _Manager, Vector<BFW_STRING_TYPE>& _Errors);
-			void FixedUpdate(RunTime::Application& _Application, RunTime::Menu& _Menu, Assets::Manager& _Manager, Vector<BFW_STRING_TYPE>& _Errors);
-			void Render(RunTime::Application& _Application, RunTime::Menu& _Menu, Assets::Manager& _Manager, Vector<BFW_STRING_TYPE>& _Errors);
-			void Stop(RunTime::Application& _Application, RunTime::Menu& _Menu, Assets::Manager& _Manager, Vector<BFW_STRING_TYPE>& _Errors);
+			const bool Setup(RunTime::Application& _Application, RunTime::Menu& _Menu, Assets::Manager& _Manager);
+			void Update(RunTime::Application& _Application, RunTime::Menu& _Menu, Assets::Manager& _Manager);
+			void LateUpdate(RunTime::Application& _Application, RunTime::Menu& _Menu, Assets::Manager& _Manager);
+			void FixedUpdate(RunTime::Application& _Application, RunTime::Menu& _Menu, Assets::Manager& _Manager);
+			void Render(RunTime::Application& _Application, RunTime::Menu& _Menu, Assets::Manager& _Manager);
+			void Stop(RunTime::Application& _Application, RunTime::Menu& _Menu, Assets::Manager& _Manager);
 
 			void UpdatePrefabs(const Assets::Manager& _Manager);
 

@@ -150,14 +150,14 @@ namespace BFW
 
 #if defined BFW_WINDOWS_PLATFORM || defined BFW_LINUX_PLATFORM
 
-			const bool Create(const BFW_CHAR_TYPE_A* _VertexShader, const BFW_CHAR_TYPE_A* _FragmentShader, const Vector<BFW_STRING_TYPE_A>& _UniformBlocks, const Vector<size_t>& _UniformBlockBindings, Vector<BFW_STRING_TYPE_A>& _Errors, const BFW_CHAR_TYPE_A* _GeometryShader = nullptr);
+			const bool Create(const BFW_CHAR_TYPE_A* _VertexShader, const BFW_CHAR_TYPE_A* _FragmentShader, const Vector<BFW_STRING_TYPE_A>& _UniformBlocks, const Vector<size_t>& _UniformBlockBindings, const BFW_CHAR_TYPE_A* _GeometryShader = nullptr);
 
 #endif
 
 #ifdef BFW_ESP32_PLATFORM
 
-			const bool Create(const Rasterizer::Program& _ProgramData, Vector<BFW_STRING_TYPE_A>& _Errors);
-			const bool Create(const BFW_CHAR_TYPE* _Lib, const BFW_CHAR_TYPE* _NameSpace, Vector<BFW_STRING_TYPE_A>& _Errors);
+			const bool Create(const Rasterizer::Program& _ProgramData);
+			const bool Create(const BFW_CHAR_TYPE* _Lib, const BFW_CHAR_TYPE* _NameSpace);
 
 #endif
 

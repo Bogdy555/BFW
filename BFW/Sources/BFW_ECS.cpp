@@ -2758,7 +2758,7 @@ const bool BFW::ECS::Scene::Deserialize(const Assets::Json& _Json)
 	return true;
 }
 
-const bool BFW::ECS::Scene::Setup(RunTime::Application& _Application, RunTime::Menu& _Menu, Assets::Manager& _Manager, Vector<BFW_STRING_TYPE>& _Errors)
+const bool BFW::ECS::Scene::Setup(RunTime::Application& _Application, RunTime::Menu& _Menu, Assets::Manager& _Manager)
 {
 	Vector<Entity*> _Queue;
 
@@ -2870,7 +2870,7 @@ const bool BFW::ECS::Scene::Setup(RunTime::Application& _Application, RunTime::M
 				}
 				catch (...)
 				{
-					_Errors.PushBack(_Current->GetName() + BFW_STRING_PREFIX(" (") + _Current->GetGUID() + BFW_STRING_PREFIX(") crashed on setup!"));
+					Log::Error(_Current->GetName() + BFW_STRING_PREFIX(" (") + _Current->GetGUID() + BFW_STRING_PREFIX(") crashed on setup!"));
 				}
 			}
 
@@ -2884,7 +2884,7 @@ const bool BFW::ECS::Scene::Setup(RunTime::Application& _Application, RunTime::M
 	return true;
 }
 
-void BFW::ECS::Scene::Update(RunTime::Application& _Application, RunTime::Menu& _Menu, Assets::Manager& _Manager, Vector<BFW_STRING_TYPE>& _Errors)
+void BFW::ECS::Scene::Update(RunTime::Application& _Application, RunTime::Menu& _Menu, Assets::Manager& _Manager)
 {
 	Vector<Entity*> _Queue;
 
@@ -2905,7 +2905,7 @@ void BFW::ECS::Scene::Update(RunTime::Application& _Application, RunTime::Menu& 
 				}
 				catch (...)
 				{
-					_Errors.PushBack(_Current->GetName() + BFW_STRING_PREFIX(" (") + _Current->GetGUID() + BFW_STRING_PREFIX(") crashed on update!"));
+					Log::Error(_Current->GetName() + BFW_STRING_PREFIX(" (") + _Current->GetGUID() + BFW_STRING_PREFIX(") crashed on update!"));
 				}
 			}
 
@@ -2917,7 +2917,7 @@ void BFW::ECS::Scene::Update(RunTime::Application& _Application, RunTime::Menu& 
 	}
 }
 
-void BFW::ECS::Scene::LateUpdate(RunTime::Application& _Application, RunTime::Menu& _Menu, Assets::Manager& _Manager, Vector<BFW_STRING_TYPE>& _Errors)
+void BFW::ECS::Scene::LateUpdate(RunTime::Application& _Application, RunTime::Menu& _Menu, Assets::Manager& _Manager)
 {
 	Vector<Entity*> _Queue;
 
@@ -2938,7 +2938,7 @@ void BFW::ECS::Scene::LateUpdate(RunTime::Application& _Application, RunTime::Me
 				}
 				catch (...)
 				{
-					_Errors.PushBack(_Current->GetName() + BFW_STRING_PREFIX(" (") + _Current->GetGUID() + BFW_STRING_PREFIX(") crashed on late update!"));
+					Log::Error(_Current->GetName() + BFW_STRING_PREFIX(" (") + _Current->GetGUID() + BFW_STRING_PREFIX(") crashed on late update!"));
 				}
 			}
 
@@ -2983,7 +2983,7 @@ void BFW::ECS::Scene::LateUpdate(RunTime::Application& _Application, RunTime::Me
 						}
 						catch (...)
 						{
-							_Errors.PushBack(_Current->GetName() + BFW_STRING_PREFIX(" (") + _Current->GetGUID() + BFW_STRING_PREFIX(") crashed on stop!"));
+							Log::Error(_Current->GetName() + BFW_STRING_PREFIX(" (") + _Current->GetGUID() + BFW_STRING_PREFIX(") crashed on stop!"));
 						}
 					}
 
@@ -3025,7 +3025,7 @@ void BFW::ECS::Scene::LateUpdate(RunTime::Application& _Application, RunTime::Me
 					}
 					catch (...)
 					{
-						_Errors.PushBack(_Current->GetName() + BFW_STRING_PREFIX(" (") + _Current->GetGUID() + BFW_STRING_PREFIX(") crashed on stop!"));
+						Log::Error(_Current->GetName() + BFW_STRING_PREFIX(" (") + _Current->GetGUID() + BFW_STRING_PREFIX(") crashed on stop!"));
 					}
 				}
 
@@ -3085,7 +3085,7 @@ void BFW::ECS::Scene::LateUpdate(RunTime::Application& _Application, RunTime::Me
 				}
 				catch (...)
 				{
-					_Errors.PushBack(_Order[_Order.GetSize() - 1 - _CurrentIndex]->GetName() + BFW_STRING_PREFIX(" (") + _Order[_Order.GetSize() - 1 - _CurrentIndex]->GetGUID() + BFW_STRING_PREFIX(") crashed on setup!"));
+					Log::Error(_Order[_Order.GetSize() - 1 - _CurrentIndex]->GetName() + BFW_STRING_PREFIX(" (") + _Order[_Order.GetSize() - 1 - _CurrentIndex]->GetGUID() + BFW_STRING_PREFIX(") crashed on setup!"));
 				}
 			}
 		}
@@ -3094,7 +3094,7 @@ void BFW::ECS::Scene::LateUpdate(RunTime::Application& _Application, RunTime::Me
 	}
 }
 
-void BFW::ECS::Scene::FixedUpdate(RunTime::Application& _Application, RunTime::Menu& _Menu, Assets::Manager& _Manager, Vector<BFW_STRING_TYPE>& _Errors)
+void BFW::ECS::Scene::FixedUpdate(RunTime::Application& _Application, RunTime::Menu& _Menu, Assets::Manager& _Manager)
 {
 	Vector<Entity*> _Queue;
 
@@ -3115,7 +3115,7 @@ void BFW::ECS::Scene::FixedUpdate(RunTime::Application& _Application, RunTime::M
 				}
 				catch (...)
 				{
-					_Errors.PushBack(_Current->GetName() + BFW_STRING_PREFIX(" (") + _Current->GetGUID() + BFW_STRING_PREFIX(") crashed on fixed update!"));
+					Log::Error(_Current->GetName() + BFW_STRING_PREFIX(" (") + _Current->GetGUID() + BFW_STRING_PREFIX(") crashed on fixed update!"));
 				}
 			}
 
@@ -3127,7 +3127,7 @@ void BFW::ECS::Scene::FixedUpdate(RunTime::Application& _Application, RunTime::M
 	}
 }
 
-void BFW::ECS::Scene::Render(RunTime::Application& _Application, RunTime::Menu& _Menu, Assets::Manager& _Manager, Vector<BFW_STRING_TYPE>& _Errors)
+void BFW::ECS::Scene::Render(RunTime::Application& _Application, RunTime::Menu& _Menu, Assets::Manager& _Manager)
 {
 	Vector<Entity*> _Queue;
 
@@ -3148,7 +3148,7 @@ void BFW::ECS::Scene::Render(RunTime::Application& _Application, RunTime::Menu& 
 				}
 				catch (...)
 				{
-					_Errors.PushBack(_Current->GetName() + BFW_STRING_PREFIX(" (") + _Current->GetGUID() + BFW_STRING_PREFIX(") crashed on render!"));
+					Log::Error(_Current->GetName() + BFW_STRING_PREFIX(" (") + _Current->GetGUID() + BFW_STRING_PREFIX(") crashed on render!"));
 				}
 			}
 
@@ -3160,7 +3160,7 @@ void BFW::ECS::Scene::Render(RunTime::Application& _Application, RunTime::Menu& 
 	}
 }
 
-void BFW::ECS::Scene::Stop(RunTime::Application& _Application, RunTime::Menu& _Menu, Assets::Manager& _Manager, Vector<BFW_STRING_TYPE>& _Errors)
+void BFW::ECS::Scene::Stop(RunTime::Application& _Application, RunTime::Menu& _Menu, Assets::Manager& _Manager)
 {
 	Vector<Entity*> _Queue;
 
@@ -3181,7 +3181,7 @@ void BFW::ECS::Scene::Stop(RunTime::Application& _Application, RunTime::Menu& _M
 				}
 				catch (...)
 				{
-					_Errors.PushBack(_Current->GetName() + BFW_STRING_PREFIX(" (") + _Current->GetGUID() + BFW_STRING_PREFIX(") crashed on stop!"));
+					Log::Error(_Current->GetName() + BFW_STRING_PREFIX(" (") + _Current->GetGUID() + BFW_STRING_PREFIX(") crashed on stop!"));
 				}
 
 				_Current->GetScript()->SetScript(_Current->GetScript()->GetScriptLibName(), SharedPointer<Assets::ScriptLib>(), _Current->GetScript()->GetNameSpace());

@@ -253,7 +253,7 @@ static const bool DriverHasErrors()
 	return _Result;
 }
 
-static const uint32_t CompileShader(const uint32_t _Type, const BFW_CHAR_TYPE_A* _Source, BFW::Vector<BFW_STRING_TYPE_A>& _Errors)
+static const uint32_t CompileShader(const uint32_t _Type, const BFW_CHAR_TYPE_A* _Source)
 {
 	if (!_Source)
 	{
@@ -312,19 +312,34 @@ static const uint32_t CompileShader(const uint32_t _Type, const BFW_CHAR_TYPE_A*
 		glGetShaderiv(_Shader, GL_INFO_LOG_LENGTH, &_Length);
 		if (!DriverHasErrors() && _Length > 0)
 		{
-			BFW_STRING_TYPE_A& _String = _Errors.EmplaceBack(BFW_STRING_TYPE_A());
+			BFW_STRING_TYPE_A _String;
 			_String.resize(_Length + 1);
 
 			DriverClearErrors();
 			glGetShaderInfoLog(_Shader, _Length, nullptr, _String.data());
-			if (DriverHasErrors() || _String[0] == '\0')
+			if (DriverHasErrors() || _String.c_str()[0] == '\0')
 			{
-				_String = "Shader compilation failed!";
+				BFW::Log::Error(BFW_STRING_PREFIX("Shader compilation failed!"));
+			}
+			else
+			{
+				bool _Error = false;
+
+				BFW_STRING_TYPE _MachineString = BFW_UTF8_TO_MACHINE(_String.c_str(), &_Error);
+
+				if (_Error || _MachineString.c_str()[0] == BFW_STRING_PREFIX('\0'))
+				{
+					BFW::Log::Error(BFW_STRING_PREFIX("Shader compilation failed!"));
+				}
+				else
+				{
+					BFW::Log::Error(_MachineString.c_str());
+				}
 			}
 		}
 		else
 		{
-			_Errors.EmplaceBack("Shader compilation failed!");
+			BFW::Log::Error(BFW_STRING_PREFIX("Shader compilation failed!"));
 		}
 
 		DriverClearErrors();
@@ -1550,7 +1565,7 @@ BFW::Graphics::Program::~Program()
 	}
 }
 
-const bool BFW::Graphics::Program::Create(const BFW_CHAR_TYPE_A* _VertexShader, const BFW_CHAR_TYPE_A* _FragmentShader, const Vector<BFW_STRING_TYPE_A>& _UniformBlocks, const Vector<size_t>& _UniformBlockBindings, Vector<BFW_STRING_TYPE_A>& _Errors, const BFW_CHAR_TYPE_A* _GeometryShader)
+const bool BFW::Graphics::Program::Create(const BFW_CHAR_TYPE_A* _VertexShader, const BFW_CHAR_TYPE_A* _FragmentShader, const Vector<BFW_STRING_TYPE_A>& _UniformBlocks, const Vector<size_t>& _UniformBlockBindings, const BFW_CHAR_TYPE_A* _GeometryShader)
 {
 	Destroy();
 
@@ -1577,7 +1592,7 @@ const bool BFW::Graphics::Program::Create(const BFW_CHAR_TYPE_A* _VertexShader, 
 		return false;
 	}
 
-	uint32_t _VS = CompileShader(GL_VERTEX_SHADER, _VertexShader, _Errors);
+	uint32_t _VS = CompileShader(GL_VERTEX_SHADER, _VertexShader);
 
 	if (!_VS)
 	{
@@ -1585,7 +1600,7 @@ const bool BFW::Graphics::Program::Create(const BFW_CHAR_TYPE_A* _VertexShader, 
 		return false;
 	}
 
-	uint32_t _FS = CompileShader(GL_FRAGMENT_SHADER, _FragmentShader, _Errors);
+	uint32_t _FS = CompileShader(GL_FRAGMENT_SHADER, _FragmentShader);
 
 	if (!_FS)
 	{
@@ -1596,7 +1611,7 @@ const bool BFW::Graphics::Program::Create(const BFW_CHAR_TYPE_A* _VertexShader, 
 		return false;
 	}
 
-	uint32_t _GS = CompileShader(GL_GEOMETRY_SHADER, _GeometryShader, _Errors);
+	uint32_t _GS = CompileShader(GL_GEOMETRY_SHADER, _GeometryShader);
 
 	if (!_GS && _GeometryShader)
 	{
@@ -1658,6 +1673,8 @@ const bool BFW::Graphics::Program::Create(const BFW_CHAR_TYPE_A* _VertexShader, 
 
 		Destroy();
 
+		Log::Error(BFW_STRING_PREFIX("Shader linking failed!"));
+
 		return false;
 	}
 
@@ -1694,19 +1711,34 @@ const bool BFW::Graphics::Program::Create(const BFW_CHAR_TYPE_A* _VertexShader, 
 		glGetProgramiv(Id, GL_INFO_LOG_LENGTH, &_Length);
 		if (!DriverHasErrors() && _Length > 0)
 		{
-			BFW_STRING_TYPE_A& _String = _Errors.EmplaceBack(BFW_STRING_TYPE_A());
+			BFW_STRING_TYPE_A _String;
 			_String.resize(_Length + 1);
 
 			DriverClearErrors();
 			glGetProgramInfoLog(Id, _Length, nullptr, _String.data());
-			if (DriverHasErrors() || _String[0] == '\0')
+			if (DriverHasErrors() || _String.c_str()[0] == '\0')
 			{
 				_String = "Shader linking failed!";
+			}
+			else
+			{
+				bool _Error = false;
+
+				BFW_STRING_TYPE _MachineString = BFW_UTF8_TO_MACHINE(_String.c_str(), &_Error);
+
+				if (_Error || _MachineString.c_str()[0] == BFW_STRING_PREFIX('\0'))
+				{
+					Log::Error(BFW_STRING_PREFIX("Shader linking failed!"));
+				}
+				else
+				{
+					Log::Error(_MachineString.c_str());
+				}
 			}
 		}
 		else
 		{
-			_Errors.EmplaceBack("Shader linking failed!");
+			Log::Error(BFW_STRING_PREFIX("Shader linking failed!"));
 		}
 
 		Destroy();
@@ -2208,13 +2240,13 @@ BFW::Graphics::Program::~Program()
 	}
 }
 
-const bool BFW::Graphics::Program::Create(const Rasterizer::Program& _ProgramData, Vector<BFW_STRING_TYPE_A>& _Errors)
+const bool BFW::Graphics::Program::Create(const Rasterizer::Program& _ProgramData)
 {
 	Destroy();
 
 	if (!_ProgramData.IsValid())
 	{
-		_Errors.PushBack("Shader linking failed!");
+		Log::Error(BFW_STRING_PREFIX("Shader linking failed!"));
 		return false;
 	}
 
@@ -2240,7 +2272,7 @@ const bool BFW::Graphics::Program::Create(const Rasterizer::Program& _ProgramDat
 	Driver->LinkProgram(_ProgramData, Id);
 	if (DriverHasErrors())
 	{
-		_Errors.PushBack("Shader linking failed!");
+		Log::Error(BFW_STRING_PREFIX"Shader linking failed!"));
 		Destroy();
 		return false;
 	}
@@ -2249,7 +2281,7 @@ const bool BFW::Graphics::Program::Create(const Rasterizer::Program& _ProgramDat
 	if (!Driver->ValidateProgram(Id))
 	{
 		DriverClearErrors();
-		_Errors.PushBack("Shader linking failed!");
+		Log::Error(BFW_STRING_PREFIX"Shader linking failed!"));
 		Destroy();
 		return false;
 	}
@@ -2258,7 +2290,7 @@ const bool BFW::Graphics::Program::Create(const Rasterizer::Program& _ProgramDat
 	return true;
 }
 
-const bool BFW::Graphics::Program::Create(const BFW_CHAR_TYPE* _Lib, const BFW_CHAR_TYPE* _NameSpace, Vector<BFW_STRING_TYPE_A>& _Errors)
+const bool BFW::Graphics::Program::Create(const BFW_CHAR_TYPE* _Lib, const BFW_CHAR_TYPE* _NameSpace)
 {
 	Destroy();
 
@@ -2284,7 +2316,7 @@ const bool BFW::Graphics::Program::Create(const BFW_CHAR_TYPE* _Lib, const BFW_C
 	Driver->LinkProgram(_Lib, _NameSpace, Id);
 	if (DriverHasErrors())
 	{
-		_Errors.PushBack("Shader linking failed!");
+		Log::Error(BFW_STRING_PREFIX("Shader linking failed!"));
 		Destroy();
 		return false;
 	}
@@ -2293,7 +2325,7 @@ const bool BFW::Graphics::Program::Create(const BFW_CHAR_TYPE* _Lib, const BFW_C
 	if (!Driver->ValidateProgram(Id))
 	{
 		DriverClearErrors();
-		_Errors.PushBack("Shader linking failed!");
+		Log::Error(BFW_STRING_PREFIX("Shader linking failed!"));
 		Destroy();
 		return false;
 	}

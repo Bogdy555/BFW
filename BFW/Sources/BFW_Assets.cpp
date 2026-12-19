@@ -1441,9 +1441,7 @@ template <typename T> static BFW::SharedPointer<T> ManagerGetProgram(const BFW_C
 		return BFW::SharedPointer<T>();
 	}
 
-	BFW::Vector<BFW_STRING_TYPE_A> _Errors;
-
-	if (!_Shared->CreateProgram(_Manager, _Errors))
+	if (!_Shared->CreateProgram(_Manager))
 	{
 		return BFW::SharedPointer<T>();
 	}
@@ -1542,9 +1540,7 @@ template <typename T> static BFW::SharedPointer<T> ManagerGetResourceProgram(con
 		return BFW::SharedPointer<T>();
 	}
 
-	BFW::Vector<BFW_STRING_TYPE_A> _Errors;
-
-	if (!_Shared->CreateProgram(_Manager, _Errors))
+	if (!_Shared->CreateProgram(_Manager))
 	{
 		return BFW::SharedPointer<T>();
 	}
@@ -3329,9 +3325,7 @@ const bool BFW::Assets::Manager::Flush()
 
 	for (size_t _Index = 0; _Index < _OldQueuedShaderPrograms.GetSize(); _Index++)
 	{
-		Vector<BFW_STRING_TYPE_A> _Errors;
-
-		if (!LoadedShaderPrograms[_OldQueuedShaderPrograms[_Index].c_str()]->CreateProgram(*this, _Errors))
+		if (!LoadedShaderPrograms[_OldQueuedShaderPrograms[_Index].c_str()]->CreateProgram(*this))
 		{
 			return false;
 		}
@@ -3381,9 +3375,7 @@ const bool BFW::Assets::Manager::Flush()
 
 	for (size_t _Index = 0; _Index < _OldQueuedResourceShaderPrograms.GetSize(); _Index++)
 	{
-		Vector<BFW_STRING_TYPE_A> _Errors;
-
-		if (!LoadedResourceShaderPrograms[BFW_TO_STRING(_OldQueuedResourceShaderPrograms[_Index]).c_str()]->CreateProgram(*this, _Errors))
+		if (!LoadedResourceShaderPrograms[BFW_TO_STRING(_OldQueuedResourceShaderPrograms[_Index]).c_str()]->CreateProgram(*this))
 		{
 			return false;
 		}
@@ -3594,6 +3586,7 @@ const bool BFW::Assets::Manager::Update()
 		if (WasBitMapUpdated(CachedBitMapNames[_Index].c_str()) && !CachedBitMaps[CachedBitMapNames[_Index].c_str()].Lock()->CreateTexture())
 		{
 			_Result = false;
+			Log::Warning(BFW_STRING_PREFIX("Failed to update GPU texture \"") + CachedBitMapNames[_Index] + BFW_STRING_PREFIX("\"!"));
 		}
 	}
 
@@ -3602,6 +3595,7 @@ const bool BFW::Assets::Manager::Update()
 		if (WasHdrUpdated(CachedHdrNames[_Index].c_str()) && !CachedHdrs[CachedHdrNames[_Index].c_str()].Lock()->CreateTexture())
 		{
 			_Result = false;
+			Log::Warning(BFW_STRING_PREFIX("Failed to update GPU texture \"") + CachedHdrNames[_Index] + BFW_STRING_PREFIX("\"!"));
 		}
 	}
 
@@ -3610,6 +3604,7 @@ const bool BFW::Assets::Manager::Update()
 		if (WasCubeBitMapUpdated(CachedCubeBitMapNames[_Index].c_str()) && !CachedCubeBitMaps[CachedCubeBitMapNames[_Index].c_str()].Lock()->CreateTexture())
 		{
 			_Result = false;
+			Log::Warning(BFW_STRING_PREFIX("Failed to update GPU cube texture \"") + CachedCubeBitMapNames[_Index] + BFW_STRING_PREFIX("\"!"));
 		}
 	}
 
@@ -3618,6 +3613,7 @@ const bool BFW::Assets::Manager::Update()
 		if (WasCubeHdrUpdated(CachedCubeHdrNames[_Index].c_str()) && !CachedCubeHdrs[CachedCubeHdrNames[_Index].c_str()].Lock()->CreateTexture())
 		{
 			_Result = false;
+			Log::Warning(BFW_STRING_PREFIX("Failed to update GPU cube texture \"") + CachedCubeHdrNames[_Index] + BFW_STRING_PREFIX("\"!"));
 		}
 	}
 
@@ -3626,16 +3622,16 @@ const bool BFW::Assets::Manager::Update()
 		if (WasWaveFrontObjUpdated(CachedWaveFrontObjNames[_Index].c_str()) && !CachedWaveFrontObjs[CachedWaveFrontObjNames[_Index].c_str()].Lock()->CreateMeshes())
 		{
 			_Result = false;
+			Log::Warning(BFW_STRING_PREFIX("Failed to update GPU meshes from \"") + CachedWaveFrontObjNames[_Index] + BFW_STRING_PREFIX("\"!"));
 		}
 	}
 
 	for (size_t _Index = 0; _Index < CachedShaderProgramNames.GetSize(); _Index++)
 	{
-		Vector<BFW_STRING_TYPE_A> _Errors;
-
-		if (WasShaderProgramUpdated(CachedShaderProgramNames[_Index].c_str()) && !CachedShaderPrograms[CachedShaderProgramNames[_Index].c_str()].Lock()->CreateProgram(*this, _Errors))
+		if (WasShaderProgramUpdated(CachedShaderProgramNames[_Index].c_str()) && !CachedShaderPrograms[CachedShaderProgramNames[_Index].c_str()].Lock()->CreateProgram(*this))
 		{
 			_Result = false;
+			Log::Warning(BFW_STRING_PREFIX("Failed to update GPU shader from \"") + CachedShaderProgramNames[_Index] + BFW_STRING_PREFIX("\"!"));
 		}
 	}
 
