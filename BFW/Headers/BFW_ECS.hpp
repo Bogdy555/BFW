@@ -235,6 +235,8 @@ namespace BFW
 			friend SafePointer<Entity>;
 			friend Scene;
 
+			const bool ApplyDiff(const Assets::Json& _OldJson, const Assets::Json& _NewJson);
+
 			mutable Vector<SafePointer<Entity>*> SafePointers;
 
 			Scene* CurrentScene;
@@ -270,6 +272,8 @@ namespace BFW
 			void FixedUpdate(RunTime::Application& _Application, RunTime::Menu& _Menu, Assets::Manager& _Manager, Vector<BFW_STRING_TYPE>& _Errors);
 			void Render(RunTime::Application& _Application, RunTime::Menu& _Menu, Assets::Manager& _Manager, Vector<BFW_STRING_TYPE>& _Errors);
 			void Stop(RunTime::Application& _Application, RunTime::Menu& _Menu, Assets::Manager& _Manager, Vector<BFW_STRING_TYPE>& _Errors);
+
+			void UpdatePrefabs(const Assets::Manager& _Manager);
 
 			Entity& Add(Entity* _Parent = nullptr);
 			Entity& Add(const Entity& _Entity, Entity* _Parent = nullptr);

@@ -31,6 +31,109 @@ template <typename T> static const bool EntityRemoveComponent(BFW::Vector<T>& _C
 	return false;
 }
 
+static const bool JsonTheSame(const BFW::Assets::Json& _Json1, const BFW::Assets::Json& _Json2, const bool _IgnoreGUID = false)
+{
+	if (_Json1.GetType() != _Json2.GetType())
+	{
+		return false;
+	}
+
+	switch (_Json1.GetType())
+	{
+	case BFW::Assets::_BoolJsonType:
+	{
+		if (_Json1.GetBool() != _Json2.GetBool())
+		{
+			return false;
+		}
+
+		break;
+	}
+	case BFW::Assets::_NumberJsonType:
+	{
+		if (_Json1.GetNumber() != _Json2.GetNumber())
+		{
+			return false;
+		}
+
+		break;
+	}
+	case BFW::Assets::_StringJsonType:
+	{
+		if (_Json1.GetString() != _Json2.GetString())
+		{
+			return false;
+		}
+
+		break;
+	}
+	case BFW::Assets::_ArrayJsonType:
+	{
+		const BFW::Vector<BFW::Assets::Json>& _Array1 = _Json1.GetArray();
+		const BFW::Vector<BFW::Assets::Json>& _Array2 = _Json2.GetArray();
+
+		if (_Array1.GetSize() != _Array2.GetSize())
+		{
+			return false;
+		}
+
+		for (size_t _Index = 0; _Index < _Array1.GetSize(); _Index++)
+		{
+			if (!JsonTheSame(_Array1[_Index], _Array2[_Index], _IgnoreGUID))
+			{
+				return false;
+			}
+		}
+
+		break;
+	}
+	case BFW::Assets::_ObjectJsonType:
+	{
+		const BFW::Assets::JsonObjectData& _ObjectData1 = _Json1.GetObjectData();
+		const BFW::Assets::JsonObjectData& _ObjectData2 = _Json2.GetObjectData();
+
+		if (_ObjectData1.Tags.GetSize() != _ObjectData2.Tags.GetSize())
+		{
+			return false;
+		}
+
+		for (size_t _Index = 0; _Index < _ObjectData1.Tags.GetSize(); _Index++)
+		{
+			if (_ObjectData1.Tags[_Index] != _ObjectData2.Tags[_Index])
+			{
+				return false;
+			}
+		}
+
+		if (_ObjectData1.Object.GetSize() != _ObjectData2.Object.GetSize())
+		{
+			return false;
+		}
+
+		for (size_t _Index = 0; _Index < _ObjectData1.Object.GetSize(); _Index++)
+		{
+			if (_IgnoreGUID && _Index < _ObjectData1.Tags.GetSize() && _ObjectData1.Tags[_Index] == "GUID")
+			{
+				continue;
+			}
+
+			if (!JsonTheSame(_ObjectData1.Object[_Index], _ObjectData2.Object[_Index], _IgnoreGUID))
+			{
+				return false;
+			}
+		}
+
+		break;
+	}
+	default:
+	{
+		break;
+	}
+	}
+
+	return true;
+}
+
 
 
 BFW::ECS::TransformComponent::TransformComponent() : Position(), Rotation(), ScaleByX(Math::Vec3(1.0f, 0.0f, 0.0f)), ScaleByY(Math::Vec3(0.0f, 1.0f, 0.0f)), ScaleByZ(Math::Vec3(0.0f, 0.0f, 1.0f)), FlipAxis()
@@ -1488,7 +1591,20 @@ const bool BFW::ECS::Entity::Deserialize(const Assets::Json& _Json)
 
 		if (_ObjectData.Tags[_Index] == "PrefabJson")
 		{
-			if ((_ObjectData.Object[_Index].GetType() == Assets::_ObjectJsonType && !_ObjectData.Object[_Index].Save().GetLength()) || _ObjectData.Object[_Index].GetType() != Assets::_NullJsonType)
+			if ((_ObjectData.Object[_Index].GetType() != Assets::_NullJsonType && _ObjectData.Object[_Index].GetType() != Assets::_ObjectJsonType) || (_ObjectData.Object[_Index].GetType() == Assets::_ObjectJsonType && !_ObjectData.Object[_Index].Save().GetLength()))
+			{
+				SafePointer<Entity> _Parent = Parent;
+				Scene* _CurrentScene = CurrentScene;
+				*this = Entity();
+				CurrentScene = _CurrentScene;
+				Parent = _Parent;
+				return false;
+			}
+
+			Entity _TempEntity;
+			_TempEntity.SetCurrentScene(CurrentScene);
+
+			if (!_TempEntity.Deserialize(_ObjectData.Object[_Index]))
 			{
 				SafePointer<Entity> _Parent = Parent;
 				Scene* _CurrentScene = CurrentScene;
@@ -2146,6 +2262,311 @@ BFW::ECS::Entity& BFW::ECS::Entity::operator= (Entity&& _Other) noexcept
 	return *this;
 }
 
+const bool BFW::ECS::Entity::ApplyDiff(const Assets::Json& _OldJson, const Assets::Json& _NewJson)
+{
+	Entity _Old;
+
+	_Old.SetCurrentScene(CurrentScene);
+
+	if (!_Old.Deserialize(_OldJson))
+	{
+		return false;
+	}
+
+	Entity _New;
+
+	_New.SetCurrentScene(CurrentScene);
+
+	if (!_New.Deserialize(_NewJson))
+	{
+		return false;
+	}
+
+	if (Name == _Old.Name)
+	{
+		Name = _New.Name;
+	}
+
+	for (size_t _Index = 0; _Index < TagsList.GetSize(); _Index++)
+	{
+		if (_Old.HasTag(TagsList[_Index]) && !_New.HasTag(TagsList[_Index]))
+		{
+			RemoveTag(TagsList[_Index]);
+			_Index--;
+		}
+	}
+
+	for (size_t _Index = 0; _Index < _New.TagsList.GetSize(); _Index++)
+	{
+		if (!HasTag(_New.TagsList[_Index]) && !_Old.HasTag(_New.TagsList[_Index]))
+		{
+			AddTag(_New.TagsList[_Index]);
+		}
+	}
+
+	if (Transform.Position == _Old.Transform.Position)
+	{
+		Transform.Position = _New.Transform.Position;
+	}
+
+	if (Transform.Rotation == _Old.Transform.Rotation)
+	{
+		Transform.Rotation = _New.Transform.Rotation;
+	}
+
+	if (Transform.ScaleByX == _Old.Transform.ScaleByX)
+	{
+		Transform.ScaleByX = _New.Transform.ScaleByX;
+	}
+
+	if (Transform.ScaleByY == _Old.Transform.ScaleByY)
+	{
+		Transform.ScaleByY = _New.Transform.ScaleByY;
+	}
+
+	if (Transform.ScaleByZ == _Old.Transform.ScaleByZ)
+	{
+		Transform.ScaleByZ = _New.Transform.ScaleByZ;
+	}
+
+	if (Transform.FlipAxis == _Old.Transform.FlipAxis)
+	{
+		Transform.FlipAxis = _New.Transform.FlipAxis;
+	}
+
+	if (!(CameraComponent*)(Camera) && !(CameraComponent*)(_Old.Camera) && (CameraComponent*)(_New.Camera))
+	{
+		AddCameraComponent(*_New.Camera);
+	}
+
+	if ((CameraComponent*)(Camera) && (CameraComponent*)(_Old.Camera) && !(CameraComponent*)(_New.Camera))
+	{
+		if (Camera->Position == _Old.Camera->Position && Camera->Rotation == _Old.Camera->Rotation && Camera->FieldOfView == _Old.Camera->FieldOfView && Camera->NearPlane == _Old.Camera->NearPlane && Camera->FarPlane == _Old.Camera->FarPlane && Camera->Perspective == _Old.Camera->Perspective && Camera->XRatioFOV == _Old.Camera->XRatioFOV)
+		{
+			RemoveCameraComponent();
+		}
+	}
+
+	if ((CameraComponent*)(Camera) && (CameraComponent*)(_Old.Camera) && (CameraComponent*)(_New.Camera))
+	{
+		if (Camera->Position == _Old.Camera->Position)
+		{
+			Camera->Position = _New.Camera->Position;
+		}
+
+		if (Camera->Rotation == _Old.Camera->Rotation)
+		{
+			Camera->Rotation = _New.Camera->Rotation;
+		}
+
+		if (Camera->FieldOfView == _Old.Camera->FieldOfView)
+		{
+			Camera->FieldOfView = _New.Camera->FieldOfView;
+		}
+
+		if (Camera->NearPlane == _Old.Camera->NearPlane)
+		{
+			Camera->NearPlane = _New.Camera->NearPlane;
+		}
+
+		if (Camera->FarPlane == _Old.Camera->FarPlane)
+		{
+			Camera->FarPlane = _New.Camera->FarPlane;
+		}
+
+		if (Camera->Perspective == _Old.Camera->Perspective)
+		{
+			Camera->Perspective = _New.Camera->Perspective;
+		}
+
+		if (Camera->XRatioFOV == _Old.Camera->XRatioFOV)
+		{
+			Camera->XRatioFOV = _New.Camera->XRatioFOV;
+		}
+	}
+
+	if (!(LightComponent*)(Light) && !(LightComponent*)(_Old.Light) && (LightComponent*)(_New.Light))
+	{
+		AddLightComponent(*_New.Light);
+	}
+
+	if ((LightComponent*)(Light) && (LightComponent*)(_Old.Light) && !(LightComponent*)(_New.Light))
+	{
+		if (Light->Color == _Old.Light->Color && Light->Intensity == _Old.Light->Intensity && Light->Direction == _Old.Light->Direction && Light->ThetaCone == _Old.Light->ThetaCone && Light->ThetaFade == _Old.Light->ThetaFade && Light->GetType() == _Old.Light->GetType())
+		{
+			RemoveLightComponent();
+		}
+	}
+
+	if ((LightComponent*)(Light) && (LightComponent*)(_Old.Light) && (LightComponent*)(_New.Light))
+	{
+		if (Light->Color == _Old.Light->Color)
+		{
+			Light->Color = _New.Light->Color;
+		}
+
+		if (Light->Intensity == _Old.Light->Intensity)
+		{
+			Light->Intensity = _New.Light->Intensity;
+		}
+
+		if (Light->Direction == _Old.Light->Direction)
+		{
+			Light->Direction = _New.Light->Direction;
+		}
+
+		if (Light->ThetaCone == _Old.Light->ThetaCone)
+		{
+			Light->ThetaCone = _New.Light->ThetaCone;
+		}
+
+		if (Light->ThetaFade == _Old.Light->ThetaFade)
+		{
+			Light->ThetaFade = _New.Light->ThetaFade;
+		}
+
+		if (Light->GetType() == _Old.Light->GetType())
+		{
+			Light->SetType(_New.Light->GetType());
+		}
+	}
+
+	if (!(ScriptComponent*)(Script) && !(ScriptComponent*)(_Old.Script) && (ScriptComponent*)(_New.Script))
+	{
+		AddScriptComponent(*_New.Script);
+	}
+
+	if ((ScriptComponent*)(Script) && (ScriptComponent*)(_Old.Script) && !(ScriptComponent*)(_New.Script))
+	{
+		if (Script->GetScriptLibName() == _Old.Script->GetScriptLibName() && Script->GetNameSpace() == _Old.Script->GetNameSpace() && JsonTheSame(Script->GetSerializedData(), _Old.Script->GetSerializedData()))
+		{
+			RemoveScriptComponent();
+		}
+	}
+
+	if ((ScriptComponent*)(Script) && (ScriptComponent*)(_Old.Script) && (ScriptComponent*)(_New.Script))
+	{
+		if (Script->GetScriptLibName() == _Old.Script->GetScriptLibName() && Script->GetNameSpace() == _Old.Script->GetNameSpace() && JsonTheSame(Script->GetSerializedData(), _Old.Script->GetSerializedData()))
+		{
+			Script->SetScript(_New.Script->GetScriptLibName(), SharedPointer<Assets::ScriptLib>(), _New.Script->GetNameSpace());
+			Script->GetSerializedData() = _New.Script->GetSerializedData();
+		}
+	}
+
+	Vector<BFW_STRING_TYPE> _UniqueNamesList;
+	Trie<bool> _UniqueNames;
+
+	for (size_t _Index = 0; _Index < Children.GetSize(); _Index++)
+	{
+		if (!_UniqueNames.GetData(Children[_Index].Name.c_str()))
+		{
+			_UniqueNamesList.PushBack(Children[_Index].Name);
+			_UniqueNames.Push(Children[_Index].Name.c_str(), true);
+		}
+	}
+
+	for (size_t _Index = 0; _Index < _Old.Children.GetSize(); _Index++)
+	{
+		if (!_UniqueNames.GetData(_Old.Children[_Index].Name.c_str()))
+		{
+			_UniqueNamesList.PushBack(_Old.Children[_Index].Name);
+			_UniqueNames.Push(_Old.Children[_Index].Name.c_str(), true);
+		}
+	}
+
+	for (size_t _Index = 0; _Index < _New.Children.GetSize(); _Index++)
+	{
+		if (!_UniqueNames.GetData(_New.Children[_Index].Name.c_str()))
+		{
+			_UniqueNamesList.PushBack(_New.Children[_Index].Name);
+			_UniqueNames.Push(_New.Children[_Index].Name.c_str(), true);
+		}
+	}
+
+	const bool (*_Find)(const Vector<Entity>& _Vector, const BFW_STRING_VIEW_TYPE& _Name, size_t& _CurrentIndex) =
+		[](const Vector<Entity>& _Vector, const BFW_STRING_VIEW_TYPE& _Name, size_t& _CurrentIndex) -> const bool
+		{
+			for (size_t _Index = _CurrentIndex; _Index < _Vector.GetSize(); _Index++)
+			{
+				if (_Vector[_Index].GetName() == _Name)
+				{
+					_CurrentIndex = _Index;
+					return true;
+				}
+			}
+
+			return false;
+		};
+
+	Heap<size_t, size_t> _Pushes;
+	Heap<size_t, size_t, [](const size_t _Parent, const size_t _Child) -> const bool { return _Parent >= _Child; }> _Erases;
+
+	for (size_t _IndexUniqueName = 0; _IndexUniqueName < _UniqueNamesList.GetSize(); _IndexUniqueName++)
+	{
+		size_t _IndexEnt = 0;
+		size_t _IndexOld = 0;
+		size_t _IndexNew = 0;
+
+		bool _FoundEnt = _Find(Children, _UniqueNamesList[_IndexUniqueName], _IndexEnt);
+		bool _FoundOld = _Find(_Old.Children, _UniqueNamesList[_IndexUniqueName], _IndexOld);
+		bool _FoundNew = _Find(_New.Children, _UniqueNamesList[_IndexUniqueName], _IndexNew);
+
+		while (_FoundEnt || _FoundOld || _FoundNew)
+		{
+			if (_FoundEnt && _FoundOld && _FoundNew)
+			{
+				if (!Children[_IndexEnt].ApplyDiff(_Old.Children[_IndexOld].Serialize(), _New.Children[_IndexNew].Serialize()))
+				{
+					return false;
+				}
+
+				Children[_IndexEnt].PrefabJson = _New.Children[_IndexNew].Serialize();
+			}
+
+			if (!_FoundEnt && !_FoundOld && _FoundNew)
+			{
+				_Pushes.Push(_IndexNew, _IndexNew);
+			}
+
+			if (_FoundEnt && _FoundOld && !_FoundNew && JsonTheSame(Children[_IndexEnt].Serialize(), _Old.Children[_IndexOld].Serialize(), true))
+			{
+				_Erases.Push(_IndexEnt, _IndexEnt);
+			}
+
+			if (_FoundEnt)
+			{
+				_IndexEnt++;
+			}
+
+			if (_FoundOld)
+			{
+				_IndexOld++;
+			}
+
+			if (_FoundNew)
+			{
+				_IndexNew++;
+			}
+
+			_FoundEnt = _Find(Children, _UniqueNamesList[_IndexUniqueName], _IndexEnt);
+			_FoundOld = _Find(_Old.Children, _UniqueNamesList[_IndexUniqueName], _IndexOld);
+			_FoundNew = _Find(_New.Children, _UniqueNamesList[_IndexUniqueName], _IndexNew);
+		}
+	}
+
+	while (_Erases.GetSize())
+	{
+		Children.Erase(_Erases.Pop());
+	}
+
+	while (_Pushes.GetSize())
+	{
+		PushChild(_New.Children[_Pushes.Pop()]);
+	}
+
+	return true;
+}
+
 
 
 BFW::ECS::Scene::Scene() : GUID(GUID::GetString()), Name(BFW_STRING_PREFIX("Name")), Entities(), CameraComponents(), LightComponents(), ScriptComponents(), SpawnQueue(), DespawnQueue(), ActiveCamera(nullptr), SimulationSpeed(1.0f), QueuedScene(BFW_STRING_PREFIX(""))
@@ -2769,6 +3190,43 @@ void BFW::ECS::Scene::Stop(RunTime::Application& _Application, RunTime::Menu& _M
 			for (size_t _Child = 0; _Child < _Current->GetChildrenSize(); _Child++)
 			{
 				_Queue.PushBack(&_Current->GetChild(_Current->GetChildrenSize() - 1 - _Child));
+			}
+		}
+	}
+}
+
+void BFW::ECS::Scene::UpdatePrefabs(const Assets::Manager& _Manager)
+{
+	Vector<Entity*> _Queue;
+
+	for (size_t _Index = 0; _Index < Entities.GetSize(); _Index++)
+	{
+		_Queue.PushBack(&Entities[_Index]);
+
+		while (_Queue.GetSize())
+		{
+			Entity* _Current = _Queue[_Queue.GetSize() - 1];
+			_Queue.Erase(_Queue.GetSize() - 1);
+
+			if (_Current->GetPrefab() != BFW_STRING_PREFIX("") && _Manager.WasJsonUpdated(_Current->GetPrefab().c_str()))
+			{
+				SharedPointer<Assets::Json> _NewJson = _Manager.GetJson(_Current->GetPrefab().c_str());
+
+				Entity _TempEntity;
+				_TempEntity = *_Current;
+
+				if ((Assets::Json*)(_NewJson) && _TempEntity.ApplyDiff(_TempEntity.PrefabJson, *_NewJson))
+				{
+					Entity* _Parent = _Current->GetParent();
+					*_Current = (Entity&&)(_TempEntity);
+					_Current->SetParent(_Parent);
+					_Current->PrefabJson = *_NewJson;
+				}
+			}
+
+			for (size_t _Child = 0; _Child < _Current->GetChildrenSize(); _Child++)
+			{
+				_Queue.PushBack(&_Current->GetChild(_Child));
 			}
 		}
 	}
