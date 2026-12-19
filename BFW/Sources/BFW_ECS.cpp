@@ -2806,6 +2806,48 @@ const bool BFW::ECS::Scene::Setup(RunTime::Application& _Application, RunTime::M
 
 	if (!_Manager.Flush())
 	{
+		for (size_t _Index = 0; _Index < Entities.GetSize(); _Index++)
+		{
+			_Queue.PushBack(&Entities[_Index]);
+
+			while (_Queue.GetSize())
+			{
+				Entity* _Current = _Queue[_Queue.GetSize() - 1];
+				_Queue.Erase(_Queue.GetSize() - 1);
+
+				if ((ScriptComponent*)(_Current->GetScript()) != nullptr && _Current->GetScript()->GetScriptLibName().size() != 0)
+				{
+#ifdef BFW_WINDOWS_PLATFORM
+
+					size_t _Id = 0;
+					BFW_STRING_STREAM_TYPE _Stream(_Current->GetScript()->GetScriptLibName());
+					_Stream.imbue(std::locale::classic());
+
+					if ((_Stream >> _Id) && _Stream.eof())
+					{
+						_Manager.ReleaseResourceScriptLib(_Id);
+					}
+					else
+					{
+						_Manager.ReleaseScriptLib(_Current->GetScript()->GetScriptLibName().c_str());
+					}
+
+#endif
+
+#if defined BFW_LINUX_PLATFORM || defined BFW_ESP32_PLATFORM
+
+					_Manager.ReleaseScriptLib(_Current->GetScript()->GetScriptLibName().c_str());
+
+#endif
+				}
+
+				for (size_t _Child = 0; _Child < _Current->GetChildrenSize(); _Child++)
+				{
+					_Queue.PushBack(&_Current->GetChild(_Current->GetChildrenSize() - 1 - _Child));
+				}
+			}
+		}
+
 		return false;
 	}
 

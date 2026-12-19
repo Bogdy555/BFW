@@ -75,6 +75,8 @@ template <typename T> static void ManagerFlushAllocate(BFW::Vector<BFW_STRING_TY
 	{
 		if (_Loaded.GetData(_Queued[_Index].c_str()))
 		{
+			_Queued.Erase(_Index);
+			_Index--;
 			continue;
 		}
 
@@ -87,6 +89,8 @@ template <typename T> static void ManagerFlushAllocate(BFW::Vector<BFW_STRING_TY
 			if ((T*)(_CachedShared))
 			{
 				_Loaded.Emplace(_Queued[_Index].c_str(), (BFW::SharedPointer<T>&&)(_CachedShared));
+				_Queued.Erase(_Index);
+				_Index--;
 				continue;
 			}
 		}
@@ -251,6 +255,8 @@ template <typename T> static void ManagerFlushAllocateResource(BFW::Vector<size_
 	{
 		if (_Loaded.GetData(BFW_TO_STRING_PTR(_Queued[_Index])))
 		{
+			_Queued.Erase(_Index);
+			_Index--;
 			continue;
 		}
 
@@ -263,6 +269,8 @@ template <typename T> static void ManagerFlushAllocateResource(BFW::Vector<size_
 			if ((T*)(_CachedShared))
 			{
 				_Loaded.Emplace(BFW_TO_STRING_PTR(_Queued[_Index]), (BFW::SharedPointer<T>&&)(_CachedShared));
+				_Queued.Erase(_Index);
+				_Index--;
 				continue;
 			}
 		}
