@@ -42,6 +42,53 @@ namespace BFW
 
 		};
 
+		class BFW_API MeshComponent
+		{
+
+		public:
+
+			MeshComponent();
+			MeshComponent(const MeshComponent& _Other);
+			MeshComponent(MeshComponent&& _Other) noexcept;
+			~MeshComponent();
+
+			const bool Deserialize(const Assets::Json& _Json);
+
+			void SetMesh(const BFW_STRING_VIEW_TYPE& _WaveFrontObjName, const SharedPointer<Assets::WaveFrontObj> _WaveFrontObj, const BFW_STRING_VIEW_TYPE& _MeshName);
+			void SetMaterial(const BFW_STRING_VIEW_TYPE& _MaterialLibName, const SharedPointer<Assets::MaterialLib> _MaterialLib, const BFW_STRING_VIEW_TYPE& _MaterialName, const Assets::MaterialStorage& _MaterialStorage);
+			void SetShaderProgram(const BFW_STRING_VIEW_TYPE& _ShaderProgramName, const SharedPointer<Assets::ShaderProgram> _ShaderProgram);
+
+			const Assets::Json Serialize() const;
+
+			const BFW_STRING_TYPE& GetWaveFrontObjName() const;
+			const BFW_STRING_TYPE& GetMeshName() const;
+			const BFW_STRING_TYPE& GetMaterialLibName() const;
+			const BFW_STRING_TYPE& GetMaterialName() const;
+			const BFW_STRING_TYPE& GetShaderProgramName() const;
+
+			MeshComponent& operator= (const MeshComponent& _Other);
+			MeshComponent& operator= (MeshComponent&& _Other) noexcept;
+
+		private:
+
+			friend SafePointer<MeshComponent>;
+
+			mutable Vector<SafePointer<MeshComponent>*> SafePointers;
+
+			BFW_STRING_TYPE WaveFrontObjName;
+			SharedPointer<Assets::WaveFrontObj> WaveFrontObj;
+			BFW_STRING_TYPE MeshName;
+
+			BFW_STRING_TYPE MaterialLibName;
+			SharedPointer<Assets::MaterialLib> MaterialLib;
+			BFW_STRING_TYPE MaterialName;
+			Assets::MaterialStorage MaterialStorage;
+
+			BFW_STRING_TYPE ShaderProgramName;
+			SharedPointer<Assets::ShaderProgram> ShaderProgram;
+
+		};
+
 		class BFW_API CameraComponent
 		{
 
@@ -197,10 +244,12 @@ namespace BFW
 			void EraseChild(const size_t _Index);
 			void ClearChildren();
 
+			MeshComponent& AddMeshComponent(const MeshComponent& _Component = MeshComponent());
 			CameraComponent& AddCameraComponent(const CameraComponent& _Component = CameraComponent());
 			LightComponent& AddLightComponent(const LightComponent& _Component = LightComponent());
 			ScriptComponent& AddScriptComponent(const ScriptComponent& _Component = ScriptComponent());
 
+			void RemoveMeshComponent();
 			void RemoveCameraComponent();
 			void RemoveLightComponent();
 			void RemoveScriptComponent();
@@ -220,6 +269,8 @@ namespace BFW
 			const size_t GetChildrenSize() const;
 			Entity& GetChild(const size_t _Index);
 			const Entity& GetChild(const size_t _Index) const;
+			SafePointer<MeshComponent> GetMesh();
+			const SafePointer<MeshComponent> GetMesh() const;
 			SafePointer<CameraComponent> GetCamera();
 			const SafePointer<CameraComponent> GetCamera() const;
 			SafePointer<LightComponent> GetLight();
@@ -248,6 +299,7 @@ namespace BFW
 			Trie<bool> Tags;
 			SafePointer<Entity> Parent;
 			Vector<Entity> Children;
+			SafePointer<MeshComponent> Mesh;
 			SafePointer<CameraComponent> Camera;
 			SafePointer<LightComponent> Light;
 			SafePointer<ScriptComponent> Script;
@@ -326,6 +378,7 @@ namespace BFW
 			BFW_STRING_TYPE Name;
 
 			Vector<Entity> Entities;
+			Vector<MeshComponent> MeshComponents;
 			Vector<CameraComponent> CameraComponents;
 			Vector<LightComponent> LightComponents;
 			Vector<ScriptComponent> ScriptComponents;

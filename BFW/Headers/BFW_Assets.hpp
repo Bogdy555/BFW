@@ -568,6 +568,42 @@ namespace BFW
 
 		};
 
+		struct BFW_API MaterialStorage
+		{
+
+			SharedPointer<BitMap> AlbedoTexture;
+			SharedPointer<BitMap> SpecularColorTexture;
+			SharedPointer<Hdr> SpecularExponentTexture;
+			SharedPointer<Hdr> EmissionColorTexture;
+			SharedPointer<BitMap> RoughnessTexture;
+			SharedPointer<BitMap> MetalnessTexture;
+			SharedPointer<BitMap> AmbientOcclusionTexture;
+			SharedPointer<BitMap> AmbientColorTexture;
+			SharedPointer<Hdr> ThinFilmTexture;
+			SharedPointer<BitMap> SheenTexture;
+			SharedPointer<BitMap> SheenColorTexture;
+			SharedPointer<BitMap> ClearCoatTexture;
+			SharedPointer<BitMap> ClearCoatColorTexture;
+			SharedPointer<BitMap> ClearCoatRoughnessTexture;
+			SharedPointer<BitMap> AnisotropyTexture;
+			SharedPointer<BitMap> AnisotropyRotationTexture;
+			SharedPointer<BitMap> AlphaTexture;
+			SharedPointer<Hdr> TransmissionFilterTexture;
+			SharedPointer<Hdr> DisplacementTexture;
+			SharedPointer<BitMap> NormalTexture;
+			SharedPointer<BitMap> TangentTexture;
+			SharedPointer<BitMap> ClearCoatNormalTexture;
+			SharedPointer<BitMap> DecalTexture;
+			SharedPointer<BitMap> BumpTexture;
+
+			MaterialStorage();
+			MaterialStorage(const MaterialStorage& _Other) = default;
+			MaterialStorage(MaterialStorage&& _Other) noexcept;
+			MaterialStorage& operator= (const MaterialStorage& _Other) = default;
+			MaterialStorage& operator= (MaterialStorage&& _Other) noexcept;
+
+		};
+
 		class BFW_API MaterialLib
 		{
 

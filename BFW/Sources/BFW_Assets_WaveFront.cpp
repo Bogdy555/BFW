@@ -3510,6 +3510,101 @@ BFW::Assets::Material& BFW::Assets::Material::operator= (Material&& _Other) noex
 
 
 
+BFW::Assets::MaterialStorage::MaterialStorage() :
+	AlbedoTexture(),
+	SpecularColorTexture(),
+	SpecularExponentTexture(),
+	EmissionColorTexture(),
+	RoughnessTexture(),
+	MetalnessTexture(),
+	AmbientOcclusionTexture(),
+	AmbientColorTexture(),
+	ThinFilmTexture(),
+	SheenTexture(),
+	SheenColorTexture(),
+	ClearCoatTexture(),
+	ClearCoatColorTexture(),
+	ClearCoatRoughnessTexture(),
+	AnisotropyTexture(),
+	AnisotropyRotationTexture(),
+	AlphaTexture(),
+	TransmissionFilterTexture(),
+	DisplacementTexture(),
+	NormalTexture(),
+	TangentTexture(),
+	ClearCoatNormalTexture(),
+	DecalTexture(),
+	BumpTexture()
+{
+
+}
+
+BFW::Assets::MaterialStorage::MaterialStorage(MaterialStorage&& _Other) noexcept :
+	AlbedoTexture((SharedPointer<BitMap>&&)(_Other.AlbedoTexture)),
+	SpecularColorTexture((SharedPointer<BitMap>&&)(_Other.SpecularColorTexture)),
+	SpecularExponentTexture((SharedPointer<Hdr>&&)(_Other.SpecularExponentTexture)),
+	EmissionColorTexture((SharedPointer<Hdr>&&)(_Other.EmissionColorTexture)),
+	RoughnessTexture((SharedPointer<BitMap>&&)(_Other.RoughnessTexture)),
+	MetalnessTexture((SharedPointer<BitMap>&&)(_Other.MetalnessTexture)),
+	AmbientOcclusionTexture((SharedPointer<BitMap>&&)(_Other.AmbientOcclusionTexture)),
+	AmbientColorTexture((SharedPointer<BitMap>&&)(_Other.AmbientColorTexture)),
+	ThinFilmTexture((SharedPointer<Hdr>&&)(_Other.ThinFilmTexture)),
+	SheenTexture((SharedPointer<BitMap>&&)(_Other.SheenTexture)),
+	SheenColorTexture((SharedPointer<BitMap>&&)(_Other.SheenColorTexture)),
+	ClearCoatTexture((SharedPointer<BitMap>&&)(_Other.ClearCoatTexture)),
+	ClearCoatColorTexture((SharedPointer<BitMap>&&)(_Other.ClearCoatColorTexture)),
+	ClearCoatRoughnessTexture((SharedPointer<BitMap>&&)(_Other.ClearCoatRoughnessTexture)),
+	AnisotropyTexture((SharedPointer<BitMap>&&)(_Other.AnisotropyTexture)),
+	AnisotropyRotationTexture((SharedPointer<BitMap>&&)(_Other.AnisotropyRotationTexture)),
+	AlphaTexture((SharedPointer<BitMap>&&)(_Other.AlphaTexture)),
+	TransmissionFilterTexture((SharedPointer<Hdr>&&)(_Other.TransmissionFilterTexture)),
+	DisplacementTexture((SharedPointer<Hdr>&&)(_Other.DisplacementTexture)),
+	NormalTexture((SharedPointer<BitMap>&&)(_Other.NormalTexture)),
+	TangentTexture((SharedPointer<BitMap>&&)(_Other.TangentTexture)),
+	ClearCoatNormalTexture((SharedPointer<BitMap>&&)(_Other.ClearCoatNormalTexture)),
+	DecalTexture((SharedPointer<BitMap>&&)(_Other.DecalTexture)),
+	BumpTexture((SharedPointer<BitMap>&&)(_Other.BumpTexture))
+{
+
+}
+
+BFW::Assets::MaterialStorage& BFW::Assets::MaterialStorage::operator= (MaterialStorage&& _Other) noexcept
+{
+	if (this == &_Other)
+	{
+		return *this;
+	}
+
+	AlbedoTexture = (SharedPointer<BitMap>&&)(_Other.AlbedoTexture);
+	SpecularColorTexture = (SharedPointer<BitMap>&&)(_Other.SpecularColorTexture);
+	SpecularExponentTexture = (SharedPointer<Hdr>&&)(_Other.SpecularExponentTexture);
+	EmissionColorTexture = (SharedPointer<Hdr>&&)(_Other.EmissionColorTexture);
+	RoughnessTexture = (SharedPointer<BitMap>&&)(_Other.RoughnessTexture);
+	MetalnessTexture = (SharedPointer<BitMap>&&)(_Other.MetalnessTexture);
+	AmbientOcclusionTexture = (SharedPointer<BitMap>&&)(_Other.AmbientOcclusionTexture);
+	AmbientColorTexture = (SharedPointer<BitMap>&&)(_Other.AmbientColorTexture);
+	ThinFilmTexture = (SharedPointer<Hdr>&&)(_Other.ThinFilmTexture);
+	SheenTexture = (SharedPointer<BitMap>&&)(_Other.SheenTexture);
+	SheenColorTexture = (SharedPointer<BitMap>&&)(_Other.SheenColorTexture);
+	ClearCoatTexture = (SharedPointer<BitMap>&&)(_Other.ClearCoatTexture);
+	ClearCoatColorTexture = (SharedPointer<BitMap>&&)(_Other.ClearCoatColorTexture);
+	ClearCoatRoughnessTexture = (SharedPointer<BitMap>&&)(_Other.ClearCoatRoughnessTexture);
+	AnisotropyTexture = (SharedPointer<BitMap>&&)(_Other.AnisotropyTexture);
+	AnisotropyRotationTexture = (SharedPointer<BitMap>&&)(_Other.AnisotropyRotationTexture);
+	AlphaTexture = (SharedPointer<BitMap>&&)(_Other.AlphaTexture);
+	TransmissionFilterTexture = (SharedPointer<Hdr>&&)(_Other.TransmissionFilterTexture);
+	DisplacementTexture = (SharedPointer<Hdr>&&)(_Other.DisplacementTexture);
+	NormalTexture = (SharedPointer<BitMap>&&)(_Other.NormalTexture);
+	TangentTexture = (SharedPointer<BitMap>&&)(_Other.TangentTexture);
+	ClearCoatNormalTexture = (SharedPointer<BitMap>&&)(_Other.ClearCoatNormalTexture);
+	DecalTexture = (SharedPointer<BitMap>&&)(_Other.DecalTexture);
+	BumpTexture = (SharedPointer<BitMap>&&)(_Other.BumpTexture);
+
+	return *this;
+}
+
+
+
 BFW::Assets::MaterialLib::MaterialLib() : MaterialNames(), Materials()
 {
 

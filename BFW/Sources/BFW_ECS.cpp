@@ -521,6 +521,253 @@ BFW::ECS::TransformComponent& BFW::ECS::TransformComponent::operator= (Transform
 
 
 
+BFW::ECS::MeshComponent::MeshComponent() : SafePointers(), WaveFrontObjName(BFW_STRING_PREFIX("")), WaveFrontObj(), MeshName(BFW_STRING_PREFIX("")), MaterialLibName(BFW_STRING_PREFIX("")), MaterialLib(), MaterialName(BFW_STRING_PREFIX("")), MaterialStorage(), ShaderProgramName(BFW_STRING_PREFIX("")), ShaderProgram()
+{
+
+}
+
+BFW::ECS::MeshComponent::MeshComponent(const MeshComponent& _Other) : SafePointers(), WaveFrontObjName(_Other.WaveFrontObjName), WaveFrontObj(_Other.WaveFrontObj), MeshName(_Other.MeshName), MaterialLibName(_Other.MaterialLibName), MaterialLib(_Other.MaterialLib), MaterialName(_Other.MaterialName), MaterialStorage(_Other.MaterialStorage), ShaderProgramName(_Other.ShaderProgramName), ShaderProgram(_Other.ShaderProgram)
+{
+
+}
+
+BFW::ECS::MeshComponent::MeshComponent(MeshComponent&& _Other) noexcept : SafePointers(), WaveFrontObjName(_Other.WaveFrontObjName), WaveFrontObj((SharedPointer<Assets::WaveFrontObj>&&)(_Other.WaveFrontObj)), MeshName(_Other.MeshName), MaterialLibName(_Other.MaterialLibName), MaterialLib((SharedPointer<Assets::MaterialLib>&&)(_Other.MaterialLib)), MaterialName(_Other.MaterialName), MaterialStorage((Assets::MaterialStorage&&)(_Other.MaterialStorage)), ShaderProgramName(_Other.ShaderProgramName), ShaderProgram((SharedPointer<Assets::ShaderProgram>&&)(_Other.ShaderProgram))
+{
+	SafePointer<MeshComponent>::MoveAll(this, &_Other);
+
+	_Other.WaveFrontObjName = BFW_STRING_PREFIX("");
+	_Other.MeshName = BFW_STRING_PREFIX("");
+	_Other.MaterialLibName = BFW_STRING_PREFIX("");
+	_Other.MaterialName = BFW_STRING_PREFIX("");
+	_Other.ShaderProgramName = BFW_STRING_PREFIX("");
+}
+
+BFW::ECS::MeshComponent::~MeshComponent()
+{
+	SafePointer<MeshComponent>::ReleaseAll(this);
+}
+
+const bool BFW::ECS::MeshComponent::Deserialize(const Assets::Json& _Json)
+{
+	*this = MeshComponent();
+
+	if (_Json.GetType() != Assets::_ObjectJsonType)
+	{
+		return false;
+	}
+
+	const Assets::JsonObjectData& _ObjectData = _Json.GetObjectData();
+
+	if (_ObjectData.Tags.GetSize() != 5 ||
+		_ObjectData.Tags[0] != "WaveFrontObjName" ||
+		_ObjectData.Tags[1] != "MeshName" ||
+		_ObjectData.Tags[2] != "MaterialLibName" ||
+		_ObjectData.Tags[3] != "MaterialName" ||
+		_ObjectData.Tags[4] != "ShaderProgramName" ||
+		_ObjectData.Object.GetSize() != 5 ||
+		_ObjectData.Object[0].GetType() != Assets::_StringJsonType ||
+		_ObjectData.Object[1].GetType() != Assets::_StringJsonType ||
+		_ObjectData.Object[2].GetType() != Assets::_StringJsonType ||
+		_ObjectData.Object[3].GetType() != Assets::_StringJsonType ||
+		_ObjectData.Object[4].GetType() != Assets::_StringJsonType)
+	{
+		return false;
+	}
+
+	bool _Error = false;
+
+	WaveFrontObjName = BFW_UTF8_TO_MACHINE(_ObjectData.Object[0].GetString(), &_Error);
+
+	if (_Error)
+	{
+		*this = MeshComponent();
+		return false;
+	}
+
+	MeshName = BFW_UTF8_TO_MACHINE(_ObjectData.Object[1].GetString(), &_Error);
+
+	if (_Error)
+	{
+		*this = MeshComponent();
+		return false;
+	}
+
+	MaterialLibName = BFW_UTF8_TO_MACHINE(_ObjectData.Object[2].GetString(), &_Error);
+
+	if (_Error)
+	{
+		*this = MeshComponent();
+		return false;
+	}
+
+	MaterialName = BFW_UTF8_TO_MACHINE(_ObjectData.Object[3].GetString(), &_Error);
+
+	if (_Error)
+	{
+		*this = MeshComponent();
+		return false;
+	}
+
+	ShaderProgramName = BFW_UTF8_TO_MACHINE(_ObjectData.Object[4].GetString(), &_Error);
+
+	if (_Error)
+	{
+		*this = MeshComponent();
+		return false;
+	}
+
+	return true;
+}
+
+void BFW::ECS::MeshComponent::SetMesh(const BFW_STRING_VIEW_TYPE& _WaveFrontObjName, const SharedPointer<Assets::WaveFrontObj> _WaveFrontObj, const BFW_STRING_VIEW_TYPE& _MeshName)
+{
+	WaveFrontObjName = _WaveFrontObjName;
+	WaveFrontObj = _WaveFrontObj;
+	MeshName = _MeshName;
+}
+
+void BFW::ECS::MeshComponent::SetMaterial(const BFW_STRING_VIEW_TYPE& _MaterialLibName, const SharedPointer<Assets::MaterialLib> _MaterialLib, const BFW_STRING_VIEW_TYPE& _MaterialName, const Assets::MaterialStorage& _MaterialStorage)
+{
+	MaterialLibName = _MaterialLibName;
+	MaterialLib = _MaterialLib;
+	MaterialName = _MaterialName;
+	MaterialStorage = _MaterialStorage;
+}
+
+void BFW::ECS::MeshComponent::SetShaderProgram(const BFW_STRING_VIEW_TYPE& _ShaderProgramName, const SharedPointer<Assets::ShaderProgram> _ShaderProgram)
+{
+	ShaderProgramName = _ShaderProgramName;
+	ShaderProgram = _ShaderProgram;
+}
+
+const BFW::Assets::Json BFW::ECS::MeshComponent::Serialize() const
+{
+	Assets::Json _Result;
+
+	_Result.SetObject();
+
+	Assets::JsonObjectData& _ObjectData = _Result.GetObjectData();
+
+	bool _Error = false;
+
+	_ObjectData.Tags.PushBack("WaveFrontObjName");
+	_ObjectData.Object.PushBack(Assets::Json()).SetString(BFW_MACHINE_TO_UTF8(WaveFrontObjName, &_Error).c_str());
+
+	if (_Error)
+	{
+		return Assets::Json();
+	}
+
+	_ObjectData.Tags.PushBack("MeshName");
+	_ObjectData.Object.PushBack(Assets::Json()).SetString(BFW_MACHINE_TO_UTF8(MeshName, &_Error).c_str());
+
+	if (_Error)
+	{
+		return Assets::Json();
+	}
+
+	_ObjectData.Tags.PushBack("MaterialLibName");
+	_ObjectData.Object.PushBack(Assets::Json()).SetString(BFW_MACHINE_TO_UTF8(MaterialLibName, &_Error).c_str());
+
+	if (_Error)
+	{
+		return Assets::Json();
+	}
+
+	_ObjectData.Tags.PushBack("MaterialName");
+	_ObjectData.Object.PushBack(Assets::Json()).SetString(BFW_MACHINE_TO_UTF8(MaterialName, &_Error).c_str());
+
+	if (_Error)
+	{
+		return Assets::Json();
+	}
+
+	_ObjectData.Tags.PushBack("ShaderProgramName");
+	_ObjectData.Object.PushBack(Assets::Json()).SetString(BFW_MACHINE_TO_UTF8(ShaderProgramName, &_Error).c_str());
+
+	if (_Error)
+	{
+		return Assets::Json();
+	}
+
+	return _Result;
+}
+
+const BFW_STRING_TYPE& BFW::ECS::MeshComponent::GetWaveFrontObjName() const
+{
+	return WaveFrontObjName;
+}
+
+const BFW_STRING_TYPE& BFW::ECS::MeshComponent::GetMeshName() const
+{
+	return MeshName;
+}
+
+const BFW_STRING_TYPE& BFW::ECS::MeshComponent::GetMaterialLibName() const
+{
+	return MaterialLibName;
+}
+
+const BFW_STRING_TYPE& BFW::ECS::MeshComponent::GetMaterialName() const
+{
+	return MaterialName;
+}
+
+const BFW_STRING_TYPE& BFW::ECS::MeshComponent::GetShaderProgramName() const
+{
+	return ShaderProgramName;
+}
+
+BFW::ECS::MeshComponent& BFW::ECS::MeshComponent::operator= (const MeshComponent& _Other)
+{
+	if (this == &_Other)
+	{
+		return *this;
+	}
+
+	WaveFrontObjName = _Other.WaveFrontObjName;
+	WaveFrontObj = _Other.WaveFrontObj;
+	MeshName = _Other.MeshName;
+	MaterialLibName = _Other.MaterialLibName;
+	MaterialLib = _Other.MaterialLib;
+	MaterialName = _Other.MaterialName;
+	MaterialStorage = _Other.MaterialStorage;
+	ShaderProgramName = _Other.ShaderProgramName;
+	ShaderProgram = _Other.ShaderProgram;
+
+	return *this;
+}
+
+BFW::ECS::MeshComponent& BFW::ECS::MeshComponent::operator= (MeshComponent&& _Other) noexcept
+{
+	if (this == &_Other)
+	{
+		return *this;
+	}
+
+	SafePointer<MeshComponent>::MoveAll(this, &_Other);
+
+	WaveFrontObjName = _Other.WaveFrontObjName;
+	WaveFrontObj = (SharedPointer<Assets::WaveFrontObj>&&)(_Other.WaveFrontObj);
+	MeshName = _Other.MeshName;
+	MaterialLibName = _Other.MaterialLibName;
+	MaterialLib = (SharedPointer<Assets::MaterialLib>&&)(_Other.MaterialLib);
+	MaterialName = _Other.MaterialName;
+	MaterialStorage = (Assets::MaterialStorage&&)(_Other.MaterialStorage);
+	ShaderProgramName = _Other.ShaderProgramName;
+	ShaderProgram = (SharedPointer<Assets::ShaderProgram>&&)(_Other.ShaderProgram);
+
+	_Other.WaveFrontObjName = BFW_STRING_PREFIX("");
+	_Other.MeshName = BFW_STRING_PREFIX("");
+	_Other.MaterialLibName = BFW_STRING_PREFIX("");
+	_Other.MaterialName = BFW_STRING_PREFIX("");
+	_Other.ShaderProgramName = BFW_STRING_PREFIX("");
+
+	return *this;
+}
+
+
+
 BFW::ECS::CameraComponent::CameraComponent() : Position(), Rotation(), FieldOfView(90.0f), NearPlane(0.001f), FarPlane(1000.0f), Perspective(true), XRatioFOV(false), SafePointers()
 {
 
@@ -1166,7 +1413,7 @@ const bool BFW::ECS::ScriptComponent::Deserialize(const Assets::Json& _Json)
 		return false;
 	}
 
-	if (_ObjectData.Object[2].GetType() == Assets::_ObjectJsonType && !_ObjectData.Object[2].Save().GetLength())
+	if ((_ObjectData.Object[2].GetType() == Assets::_ArrayJsonType || _ObjectData.Object[2].GetType() == Assets::_ObjectJsonType) && !_ObjectData.Object[2].Save().GetLength())
 	{
 		*this = ScriptComponent();
 		return false;
@@ -1333,7 +1580,7 @@ const BFW::Assets::Json BFW::ECS::ScriptComponent::Serialize() const
 		return Assets::Json();
 	}
 
-	if (SerializedData.GetType() == Assets::_ObjectJsonType && !SerializedData.Save().GetLength())
+	if ((SerializedData.GetType() == Assets::_ArrayJsonType || SerializedData.GetType() == Assets::_ObjectJsonType) && !SerializedData.Save().GetLength())
 	{
 		return Assets::Json();
 	}
@@ -1403,12 +1650,12 @@ BFW::ECS::ScriptComponent& BFW::ECS::ScriptComponent::operator= (ScriptComponent
 
 
 
-BFW::ECS::Entity::Entity() : Transform(), SafePointers(), CurrentScene(nullptr), GUID(GUID::GetString()), Name(BFW_STRING_PREFIX("Name")), Prefab(BFW_STRING_PREFIX("")), PrefabJson(), TagsList(), Tags(), Parent(nullptr), Children(), Camera(), Light(), Script()
+BFW::ECS::Entity::Entity() : Transform(), SafePointers(), CurrentScene(nullptr), GUID(GUID::GetString()), Name(BFW_STRING_PREFIX("Name")), Prefab(BFW_STRING_PREFIX("")), PrefabJson(), TagsList(), Tags(), Parent(nullptr), Children(), Mesh(), Camera(), Light(), Script()
 {
 
 }
 
-BFW::ECS::Entity::Entity(const Entity& _Other) : Transform(_Other.Transform), SafePointers(), CurrentScene(_Other.CurrentScene), GUID(GUID::GetString()), Name(_Other.Name), Prefab(_Other.Prefab), PrefabJson(_Other.PrefabJson), TagsList(_Other.TagsList), Tags(_Other.Tags), Parent(nullptr), Children(_Other.Children), Camera(), Light(), Script()
+BFW::ECS::Entity::Entity(const Entity& _Other) : Transform(_Other.Transform), SafePointers(), CurrentScene(_Other.CurrentScene), GUID(GUID::GetString()), Name(_Other.Name), Prefab(_Other.Prefab), PrefabJson(_Other.PrefabJson), TagsList(_Other.TagsList), Tags(_Other.Tags), Parent(nullptr), Children(_Other.Children), Mesh(), Camera(), Light(), Script()
 {
 	for (size_t _Index = 0; _Index < Children.GetSize(); _Index++)
 	{
@@ -1418,6 +1665,11 @@ BFW::ECS::Entity::Entity(const Entity& _Other) : Transform(_Other.Transform), Sa
 	if (!CurrentScene)
 	{
 		return;
+	}
+
+	if ((const MeshComponent*)(_Other.Mesh))
+	{
+		AddMeshComponent(*_Other.Mesh);
 	}
 
 	if ((const CameraComponent*)(_Other.Camera))
@@ -1436,7 +1688,7 @@ BFW::ECS::Entity::Entity(const Entity& _Other) : Transform(_Other.Transform), Sa
 	}
 }
 
-BFW::ECS::Entity::Entity(Entity&& _Other) noexcept : Transform((TransformComponent&&)(_Other.Transform)), SafePointers(), CurrentScene(_Other.CurrentScene), GUID(_Other.GUID), Name(_Other.Name), Prefab(_Other.Prefab), PrefabJson((Assets::Json&&)(_Other.PrefabJson)), TagsList((Vector<BFW_STRING_TYPE>&&)(_Other.TagsList)), Tags((Trie<bool>&&)(_Other.Tags)), Parent((SafePointer<Entity>&&)(_Other.Parent)), Children((Vector<Entity>&&)(_Other.Children)), Camera((SafePointer<CameraComponent>&&)(_Other.Camera)), Light((SafePointer<LightComponent>&&)(_Other.Light)), Script((SafePointer<ScriptComponent>&&)(_Other.Script))
+BFW::ECS::Entity::Entity(Entity&& _Other) noexcept : Transform((TransformComponent&&)(_Other.Transform)), SafePointers(), CurrentScene(_Other.CurrentScene), GUID(_Other.GUID), Name(_Other.Name), Prefab(_Other.Prefab), PrefabJson((Assets::Json&&)(_Other.PrefabJson)), TagsList((Vector<BFW_STRING_TYPE>&&)(_Other.TagsList)), Tags((Trie<bool>&&)(_Other.Tags)), Parent((SafePointer<Entity>&&)(_Other.Parent)), Children((Vector<Entity>&&)(_Other.Children)), Mesh((SafePointer<MeshComponent>&&)(_Other.Mesh)), Camera((SafePointer<CameraComponent>&&)(_Other.Camera)), Light((SafePointer<LightComponent>&&)(_Other.Light)), Script((SafePointer<ScriptComponent>&&)(_Other.Script))
 {
 	SafePointer<Entity>::MoveAll(this, &_Other);
 
@@ -1450,6 +1702,7 @@ BFW::ECS::Entity::~Entity()
 {
 	SafePointer<Entity>::ReleaseAll(this);
 
+	RemoveMeshComponent();
 	RemoveCameraComponent();
 	RemoveLightComponent();
 	RemoveScriptComponent();
@@ -1678,6 +1931,21 @@ const bool BFW::ECS::Entity::Deserialize(const Assets::Json& _Json)
 			continue;
 		}
 
+		if (_ObjectData.Tags[_Index] == "Mesh")
+		{
+			if (!CurrentScene || !AddMeshComponent().Deserialize(_ObjectData.Object[_Index]))
+			{
+				SafePointer<Entity> _Parent = Parent;
+				Scene* _CurrentScene = CurrentScene;
+				*this = Entity();
+				CurrentScene = _CurrentScene;
+				Parent = _Parent;
+				return false;
+			}
+
+			continue;
+		}
+
 		if (_ObjectData.Tags[_Index] == "Camera")
 		{
 			if (!CurrentScene || !AddCameraComponent().Deserialize(_ObjectData.Object[_Index]))
@@ -1787,12 +2055,19 @@ void BFW::ECS::Entity::SetCurrentScene(Scene* _CurrentScene)
 		return;
 	}
 
+	bool _HasMeshComponent = (MeshComponent*)(Mesh) != nullptr;
+	MeshComponent _Mesh;
 	bool _HasCameraComponent = (CameraComponent*)(Camera) != nullptr;
 	CameraComponent _Camera;
 	bool _HasLightComponent = (LightComponent*)(Light) != nullptr;
 	LightComponent _Light;
 	bool _HasScriptComponent = (ScriptComponent*)(Script) != nullptr;
 	ScriptComponent _Script;
+
+	if (_HasMeshComponent)
+	{
+		_Mesh = *Mesh;
+	}
 
 	if (_HasCameraComponent)
 	{
@@ -1809,11 +2084,17 @@ void BFW::ECS::Entity::SetCurrentScene(Scene* _CurrentScene)
 		_Script = *Script;
 	}
 
+	RemoveMeshComponent();
 	RemoveCameraComponent();
 	RemoveLightComponent();
 	RemoveScriptComponent();
 
 	CurrentScene = _CurrentScene;
+
+	if (_HasMeshComponent)
+	{
+		AddMeshComponent(_Mesh);
+	}
 
 	if (_HasCameraComponent)
 	{
@@ -1941,6 +2222,16 @@ void BFW::ECS::Entity::ClearChildren()
 	Children.Clear();
 }
 
+BFW::ECS::MeshComponent& BFW::ECS::Entity::AddMeshComponent(const MeshComponent& _Component)
+{
+	if (!CurrentScene || !EntityAddComponent<MeshComponent>(CurrentScene->MeshComponents, Mesh, _Component))
+	{
+		throw nullptr;
+	}
+
+	return *Mesh;
+}
+
 BFW::ECS::CameraComponent& BFW::ECS::Entity::AddCameraComponent(const CameraComponent& _Component)
 {
 	if (!CurrentScene || !EntityAddComponent<CameraComponent>(CurrentScene->CameraComponents, Camera, _Component))
@@ -1969,6 +2260,11 @@ BFW::ECS::ScriptComponent& BFW::ECS::Entity::AddScriptComponent(const ScriptComp
 	}
 
 	return *Script;
+}
+
+void BFW::ECS::Entity::RemoveMeshComponent()
+{
+	bool _Removed = !CurrentScene || !(MeshComponent*)(Mesh) || EntityRemoveComponent<MeshComponent>(CurrentScene->MeshComponents, Mesh);
 }
 
 void BFW::ECS::Entity::RemoveCameraComponent()
@@ -2041,6 +2337,15 @@ const BFW::Assets::Json BFW::ECS::Entity::Serialize() const
 	if (_ObjectData.Object.PushBack(Transform.Serialize()).GetType() == Assets::_NullJsonType)
 	{
 		return Assets::Json();
+	}
+
+	if ((const MeshComponent*)(Mesh))
+	{
+		_ObjectData.Tags.PushBack("Mesh");
+		if (_ObjectData.Object.PushBack(Mesh->Serialize()).GetType() == Assets::_NullJsonType)
+		{
+			return Assets::Json();
+		}
 	}
 
 	if ((const CameraComponent*)(Camera))
@@ -2145,6 +2450,16 @@ const BFW::ECS::Entity& BFW::ECS::Entity::GetChild(const size_t _Index) const
 	return Children[_Index];
 }
 
+BFW::SafePointer<BFW::ECS::MeshComponent> BFW::ECS::Entity::GetMesh()
+{
+	return Mesh;
+}
+
+const BFW::SafePointer<BFW::ECS::MeshComponent> BFW::ECS::Entity::GetMesh() const
+{
+	return Mesh;
+}
+
 BFW::SafePointer<BFW::ECS::CameraComponent> BFW::ECS::Entity::GetCamera()
 {
 	return Camera;
@@ -2182,6 +2497,7 @@ BFW::ECS::Entity& BFW::ECS::Entity::operator= (const Entity& _Other)
 		return *this;
 	}
 
+	RemoveMeshComponent();
 	RemoveCameraComponent();
 	RemoveLightComponent();
 	RemoveScriptComponent();
@@ -2206,6 +2522,11 @@ BFW::ECS::Entity& BFW::ECS::Entity::operator= (const Entity& _Other)
 	if (!CurrentScene)
 	{
 		return *this;
+	}
+
+	if ((const MeshComponent*)(_Other.Mesh))
+	{
+		AddMeshComponent(*_Other.Mesh);
 	}
 
 	if ((const CameraComponent*)(_Other.Camera))
@@ -2233,6 +2554,7 @@ BFW::ECS::Entity& BFW::ECS::Entity::operator= (Entity&& _Other) noexcept
 		return *this;
 	}
 
+	RemoveMeshComponent();
 	RemoveCameraComponent();
 	RemoveLightComponent();
 	RemoveScriptComponent();
@@ -2250,6 +2572,7 @@ BFW::ECS::Entity& BFW::ECS::Entity::operator= (Entity&& _Other) noexcept
 	Tags = (Trie<bool>&&)(_Other.Tags);
 	Parent = (SafePointer<Entity>&&)(_Other.Parent);
 	Children = (Vector<Entity>&&)(_Other.Children);
+	Mesh = (SafePointer<MeshComponent>&&)(_Other.Mesh);
 	Camera = (SafePointer<CameraComponent>&&)(_Other.Camera);
 	Light = (SafePointer<LightComponent>&&)(_Other.Light);
 	Script = (SafePointer<ScriptComponent>&&)(_Other.Script);
@@ -2332,6 +2655,37 @@ const bool BFW::ECS::Entity::ApplyDiff(const Assets::Json& _OldJson, const Asset
 	if (Transform.FlipAxis == _Old.Transform.FlipAxis)
 	{
 		Transform.FlipAxis = _New.Transform.FlipAxis;
+	}
+
+	if (!(MeshComponent*)(Mesh) && !(MeshComponent*)(_Old.Mesh) && (MeshComponent*)(_New.Mesh))
+	{
+		AddMeshComponent(*_New.Mesh);
+	}
+
+	if ((MeshComponent*)(Mesh) && (MeshComponent*)(_Old.Mesh) && !(MeshComponent*)(_New.Mesh))
+	{
+		if (Mesh->GetWaveFrontObjName() == _Old.Mesh->GetWaveFrontObjName() && Mesh->GetMeshName() == _Old.Mesh->GetMeshName() && Mesh->GetMaterialLibName() == _Old.Mesh->GetMaterialLibName() && Mesh->GetMaterialName() == _Old.Mesh->GetMaterialName() && Mesh->GetShaderProgramName() == _Old.Mesh->GetShaderProgramName())
+		{
+			RemoveMeshComponent();
+		}
+	}
+
+	if ((MeshComponent*)(Mesh) && (MeshComponent*)(_Old.Mesh) && (MeshComponent*)(_New.Mesh))
+	{
+		if (Mesh->GetWaveFrontObjName() == _Old.Mesh->GetWaveFrontObjName() && Mesh->GetMeshName() == _Old.Mesh->GetMeshName())
+		{
+			Mesh->SetMesh(_New.Mesh->GetWaveFrontObjName(), SharedPointer<Assets::WaveFrontObj>(), _New.Mesh->GetMeshName());
+		}
+
+		if (Mesh->GetMaterialLibName() == _Old.Mesh->GetMaterialLibName() && Mesh->GetMaterialName() == _Old.Mesh->GetMaterialName())
+		{
+			Mesh->SetMaterial(_New.Mesh->GetMaterialLibName(), SharedPointer<Assets::MaterialLib>(), _New.Mesh->GetMaterialName(), Assets::MaterialStorage());
+		}
+
+		if (Mesh->GetShaderProgramName() == _Old.Mesh->GetShaderProgramName())
+		{
+			Mesh->SetShaderProgram(_New.Mesh->GetShaderProgramName(), SharedPointer<Assets::ShaderProgram>());
+		}
 	}
 
 	if (!(CameraComponent*)(Camera) && !(CameraComponent*)(_Old.Camera) && (CameraComponent*)(_New.Camera))
@@ -2569,12 +2923,12 @@ const bool BFW::ECS::Entity::ApplyDiff(const Assets::Json& _OldJson, const Asset
 
 
 
-BFW::ECS::Scene::Scene() : GUID(GUID::GetString()), Name(BFW_STRING_PREFIX("Name")), Entities(), CameraComponents(), LightComponents(), ScriptComponents(), SpawnQueue(), DespawnQueue(), ActiveCamera(nullptr), SimulationSpeed(1.0f), QueuedScene(BFW_STRING_PREFIX(""))
+BFW::ECS::Scene::Scene() : GUID(GUID::GetString()), Name(BFW_STRING_PREFIX("Name")), Entities(), MeshComponents(), CameraComponents(), LightComponents(), ScriptComponents(), SpawnQueue(), DespawnQueue(), ActiveCamera(nullptr), SimulationSpeed(1.0f), QueuedScene(BFW_STRING_PREFIX(""))
 {
 
 }
 
-BFW::ECS::Scene::Scene(const Scene& _Other) : GUID(GUID::GetString()), Name(_Other.Name), Entities(_Other.Entities), CameraComponents(), LightComponents(), ScriptComponents(), SpawnQueue(_Other.SpawnQueue), DespawnQueue(), ActiveCamera(nullptr), SimulationSpeed(_Other.SimulationSpeed), QueuedScene(_Other.QueuedScene)
+BFW::ECS::Scene::Scene(const Scene& _Other) : GUID(GUID::GetString()), Name(_Other.Name), Entities(_Other.Entities), MeshComponents(), CameraComponents(), LightComponents(), ScriptComponents(), SpawnQueue(_Other.SpawnQueue), DespawnQueue(), ActiveCamera(nullptr), SimulationSpeed(_Other.SimulationSpeed), QueuedScene(_Other.QueuedScene)
 {
 	for (size_t _Index = 0; _Index < Entities.GetSize(); _Index++)
 	{
@@ -2633,7 +2987,7 @@ BFW::ECS::Scene::Scene(const Scene& _Other) : GUID(GUID::GetString()), Name(_Oth
 	}
 }
 
-BFW::ECS::Scene::Scene(Scene&& _Other) noexcept : GUID(_Other.GUID), Name(_Other.Name), Entities((Vector<Entity>&&)(_Other.Entities)), CameraComponents(), LightComponents(), ScriptComponents(), SpawnQueue((Vector<Entity>&&)(_Other.SpawnQueue)), DespawnQueue((Vector<SafePointer<Entity>>&&)(_Other.DespawnQueue)), ActiveCamera((SafePointer<CameraComponent>)(_Other.ActiveCamera)), SimulationSpeed(_Other.SimulationSpeed), QueuedScene(_Other.QueuedScene)
+BFW::ECS::Scene::Scene(Scene&& _Other) noexcept : GUID(_Other.GUID), Name(_Other.Name), Entities((Vector<Entity>&&)(_Other.Entities)), MeshComponents(), CameraComponents(), LightComponents(), ScriptComponents(), SpawnQueue((Vector<Entity>&&)(_Other.SpawnQueue)), DespawnQueue((Vector<SafePointer<Entity>>&&)(_Other.DespawnQueue)), ActiveCamera((SafePointer<CameraComponent>)(_Other.ActiveCamera)), SimulationSpeed(_Other.SimulationSpeed), QueuedScene(_Other.QueuedScene)
 {
 	for (size_t _Index = 0; _Index < Entities.GetSize(); _Index++)
 	{
@@ -2771,6 +3125,84 @@ const bool BFW::ECS::Scene::Setup(RunTime::Application& _Application, RunTime::M
 			Entity* _Current = _Queue[_Queue.GetSize() - 1];
 			_Queue.Erase(_Queue.GetSize() - 1);
 
+			if ((MeshComponent*)(_Current->GetMesh()) != nullptr && _Current->GetMesh()->GetWaveFrontObjName().size() != 0)
+			{
+#ifdef BFW_WINDOWS_PLATFORM
+
+				size_t _Id = 0;
+				BFW_STRING_STREAM_TYPE _Stream(_Current->GetMesh()->GetWaveFrontObjName());
+				_Stream.imbue(std::locale::classic());
+
+				if ((_Stream >> _Id) && _Stream.eof())
+				{
+					_Manager.QueueResourceWaveFrontObj(_Id);
+				}
+				else
+				{
+					_Manager.QueueWaveFrontObj(_Current->GetMesh()->GetWaveFrontObjName().c_str());
+				}
+
+#endif
+
+#if defined BFW_LINUX_PLATFORM || defined BFW_ESP32_PLATFORM
+
+				_Manager.QueueWaveFrontObj(_Current->GetMesh()->GetWaveFrontObjName().c_str());
+
+#endif
+			}
+
+			if ((MeshComponent*)(_Current->GetMesh()) != nullptr && _Current->GetMesh()->GetMaterialLibName().size() != 0)
+			{
+#ifdef BFW_WINDOWS_PLATFORM
+
+				size_t _Id = 0;
+				BFW_STRING_STREAM_TYPE _Stream(_Current->GetMesh()->GetMaterialLibName());
+				_Stream.imbue(std::locale::classic());
+
+				if ((_Stream >> _Id) && _Stream.eof())
+				{
+					_Manager.QueueResourceMaterialLib(_Id);
+				}
+				else
+				{
+					_Manager.QueueMaterialLib(_Current->GetMesh()->GetMaterialLibName().c_str());
+				}
+
+#endif
+
+#if defined BFW_LINUX_PLATFORM || defined BFW_ESP32_PLATFORM
+
+				_Manager.QueueMaterialLib(_Current->GetMesh()->GetMaterialLibName().c_str());
+
+#endif
+			}
+
+			if ((MeshComponent*)(_Current->GetMesh()) != nullptr && _Current->GetMesh()->GetShaderProgramName().size() != 0)
+			{
+#ifdef BFW_WINDOWS_PLATFORM
+
+				size_t _Id = 0;
+				BFW_STRING_STREAM_TYPE _Stream(_Current->GetMesh()->GetShaderProgramName());
+				_Stream.imbue(std::locale::classic());
+
+				if ((_Stream >> _Id) && _Stream.eof())
+				{
+					_Manager.QueueResourceShaderProgram(_Id);
+				}
+				else
+				{
+					_Manager.QueueShaderProgram(_Current->GetMesh()->GetShaderProgramName().c_str());
+				}
+
+#endif
+
+#if defined BFW_LINUX_PLATFORM || defined BFW_ESP32_PLATFORM
+
+				_Manager.QueueShaderProgram(_Current->GetMesh()->GetShaderProgramName().c_str());
+
+#endif
+			}
+
 			if ((ScriptComponent*)(_Current->GetScript()) != nullptr && _Current->GetScript()->GetScriptLibName().size() != 0)
 			{
 #ifdef BFW_WINDOWS_PLATFORM
@@ -2815,6 +3247,84 @@ const bool BFW::ECS::Scene::Setup(RunTime::Application& _Application, RunTime::M
 				Entity* _Current = _Queue[_Queue.GetSize() - 1];
 				_Queue.Erase(_Queue.GetSize() - 1);
 
+				if ((MeshComponent*)(_Current->GetMesh()) != nullptr && _Current->GetMesh()->GetWaveFrontObjName().size() != 0)
+				{
+#ifdef BFW_WINDOWS_PLATFORM
+
+					size_t _Id = 0;
+					BFW_STRING_STREAM_TYPE _Stream(_Current->GetMesh()->GetWaveFrontObjName());
+					_Stream.imbue(std::locale::classic());
+
+					if ((_Stream >> _Id) && _Stream.eof())
+					{
+						_Manager.ReleaseResourceWaveFrontObj(_Id);
+					}
+					else
+					{
+						_Manager.ReleaseWaveFrontObj(_Current->GetMesh()->GetWaveFrontObjName().c_str());
+					}
+
+#endif
+
+#if defined BFW_LINUX_PLATFORM || defined BFW_ESP32_PLATFORM
+
+					_Manager.ReleaseWaveFrontObj(_Current->GetMesh()->GetWaveFrontObjName().c_str());
+
+#endif
+				}
+
+				if ((MeshComponent*)(_Current->GetMesh()) != nullptr && _Current->GetMesh()->GetMaterialLibName().size() != 0)
+				{
+#ifdef BFW_WINDOWS_PLATFORM
+
+					size_t _Id = 0;
+					BFW_STRING_STREAM_TYPE _Stream(_Current->GetMesh()->GetMaterialLibName());
+					_Stream.imbue(std::locale::classic());
+
+					if ((_Stream >> _Id) && _Stream.eof())
+					{
+						_Manager.ReleaseResourceMaterialLib(_Id);
+					}
+					else
+					{
+						_Manager.ReleaseMaterialLib(_Current->GetMesh()->GetMaterialLibName().c_str());
+					}
+
+#endif
+
+#if defined BFW_LINUX_PLATFORM || defined BFW_ESP32_PLATFORM
+
+					_Manager.ReleaseMaterialLib(_Current->GetMesh()->GetMaterialLibName().c_str());
+
+#endif
+				}
+
+				if ((MeshComponent*)(_Current->GetMesh()) != nullptr && _Current->GetMesh()->GetShaderProgramName().size() != 0)
+				{
+#ifdef BFW_WINDOWS_PLATFORM
+
+					size_t _Id = 0;
+					BFW_STRING_STREAM_TYPE _Stream(_Current->GetMesh()->GetShaderProgramName());
+					_Stream.imbue(std::locale::classic());
+
+					if ((_Stream >> _Id) && _Stream.eof())
+					{
+						_Manager.ReleaseResourceShaderProgram(_Id);
+					}
+					else
+					{
+						_Manager.ReleaseShaderProgram(_Current->GetMesh()->GetShaderProgramName().c_str());
+					}
+
+#endif
+
+#if defined BFW_LINUX_PLATFORM || defined BFW_ESP32_PLATFORM
+
+					_Manager.ReleaseShaderProgram(_Current->GetMesh()->GetShaderProgramName().c_str());
+
+#endif
+				}
+
 				if ((ScriptComponent*)(_Current->GetScript()) != nullptr && _Current->GetScript()->GetScriptLibName().size() != 0)
 				{
 #ifdef BFW_WINDOWS_PLATFORM
@@ -2851,6 +3361,8 @@ const bool BFW::ECS::Scene::Setup(RunTime::Application& _Application, RunTime::M
 		return false;
 	}
 
+	Vector<SafePointer<Entity>> _Order;
+
 	for (size_t _Index = 0; _Index < Entities.GetSize(); _Index++)
 	{
 		_Queue.PushBack(&Entities[_Index]);
@@ -2860,23 +3372,36 @@ const bool BFW::ECS::Scene::Setup(RunTime::Application& _Application, RunTime::M
 			Entity* _Current = _Queue[_Queue.GetSize() - 1];
 			_Queue.Erase(_Queue.GetSize() - 1);
 
+			_Order.PushBack(_Current);
+
 			if ((ScriptComponent*)(_Current->GetScript()) != nullptr && _Current->GetScript()->GetScriptLibName().size() != 0)
 			{
 				_Current->GetScript()->SetScript(_Current->GetScript()->GetScriptLibName(), _Manager.GetScriptLib(_Current->GetScript()->GetScriptLibName().c_str()), _Current->GetScript()->GetNameSpace());
-
-				try
-				{
-					_Current->GetScript()->OnSetup(*_Current, _Application, _Menu, _Manager, *this);
-				}
-				catch (...)
-				{
-					Log::Error(_Current->GetName() + BFW_STRING_PREFIX(" (") + _Current->GetGUID() + BFW_STRING_PREFIX(") crashed on setup!"));
-				}
 			}
 
 			for (size_t _Child = 0; _Child < _Current->GetChildrenSize(); _Child++)
 			{
 				_Queue.PushBack(&_Current->GetChild(_Current->GetChildrenSize() - 1 - _Child));
+			}
+		}
+	}
+
+	for (size_t _CurrentIndex = 0; _CurrentIndex < _Order.GetSize(); _CurrentIndex++)
+	{
+		if (!(Entity*)(_Order[_Order.GetSize() - 1 - _CurrentIndex]))
+		{
+			continue;
+		}
+
+		if ((ScriptComponent*)(_Order[_Order.GetSize() - 1 - _CurrentIndex]->GetScript()) != nullptr)
+		{
+			try
+			{
+				_Order[_Order.GetSize() - 1 - _CurrentIndex]->GetScript()->OnSetup(*_Order[_Order.GetSize() - 1 - _CurrentIndex], _Application, _Menu, _Manager, *this);
+			}
+			catch (...)
+			{
+				Log::Error(_Order[_Order.GetSize() - 1 - _CurrentIndex]->GetName() + BFW_STRING_PREFIX(" (") + _Order[_Order.GetSize() - 1 - _CurrentIndex]->GetGUID() + BFW_STRING_PREFIX(") crashed on setup!"));
 			}
 		}
 	}
@@ -3058,7 +3583,7 @@ void BFW::ECS::Scene::LateUpdate(RunTime::Application& _Application, RunTime::Me
 			_Entity = &_Parent->EmplaceChild((Entity&&)(SpawnQueue[_SpawnIndex]));
 		}
 
-		Vector<Entity*> _Order;
+		Vector<SafePointer<Entity>> _Order;
 
 		_Queue.PushBack(_Entity);
 
@@ -3077,6 +3602,11 @@ void BFW::ECS::Scene::LateUpdate(RunTime::Application& _Application, RunTime::Me
 
 		for (size_t _CurrentIndex = 0; _CurrentIndex < _Order.GetSize(); _CurrentIndex++)
 		{
+			if (!(Entity*)(_Order[_Order.GetSize() - 1 - _CurrentIndex]))
+			{
+				continue;
+			}
+
 			if ((ScriptComponent*)(_Order[_Order.GetSize() - 1 - _CurrentIndex]->GetScript()) != nullptr)
 			{
 				try
@@ -3162,6 +3692,9 @@ void BFW::ECS::Scene::Render(RunTime::Application& _Application, RunTime::Menu& 
 
 void BFW::ECS::Scene::Stop(RunTime::Application& _Application, RunTime::Menu& _Menu, Assets::Manager& _Manager)
 {
+	SpawnQueue.Clear();
+	DespawnQueue.Clear();
+
 	Vector<Entity*> _Queue;
 
 	for (size_t _Index = 0; _Index < Entities.GetSize(); _Index++)
@@ -3187,6 +3720,13 @@ void BFW::ECS::Scene::Stop(RunTime::Application& _Application, RunTime::Menu& _M
 				_Current->GetScript()->SetScript(_Current->GetScript()->GetScriptLibName(), SharedPointer<Assets::ScriptLib>(), _Current->GetScript()->GetNameSpace());
 			}
 
+			if ((MeshComponent*)(_Current->GetMesh()) != nullptr)
+			{
+				_Current->GetMesh()->SetMesh(_Current->GetMesh()->GetWaveFrontObjName(), SharedPointer<Assets::WaveFrontObj>(), _Current->GetMesh()->GetMeshName());
+				_Current->GetMesh()->SetMaterial(_Current->GetMesh()->GetMaterialLibName(), SharedPointer<Assets::MaterialLib>(), _Current->GetMesh()->GetMaterialName(), Assets::MaterialStorage());
+				_Current->GetMesh()->SetShaderProgram(_Current->GetMesh()->GetShaderProgramName(), SharedPointer<Assets::ShaderProgram>());
+			}
+
 			for (size_t _Child = 0; _Child < _Current->GetChildrenSize(); _Child++)
 			{
 				_Queue.PushBack(&_Current->GetChild(_Current->GetChildrenSize() - 1 - _Child));
@@ -3202,6 +3742,84 @@ void BFW::ECS::Scene::Stop(RunTime::Application& _Application, RunTime::Menu& _M
 		{
 			Entity* _Current = _Queue[_Queue.GetSize() - 1];
 			_Queue.Erase(_Queue.GetSize() - 1);
+
+			if ((MeshComponent*)(_Current->GetMesh()) != nullptr && _Current->GetMesh()->GetWaveFrontObjName().size() != 0)
+			{
+#ifdef BFW_WINDOWS_PLATFORM
+
+				size_t _Id = 0;
+				BFW_STRING_STREAM_TYPE _Stream(_Current->GetMesh()->GetWaveFrontObjName());
+				_Stream.imbue(std::locale::classic());
+
+				if ((_Stream >> _Id) && _Stream.eof())
+				{
+					_Manager.ReleaseResourceWaveFrontObj(_Id);
+				}
+				else
+				{
+					_Manager.ReleaseWaveFrontObj(_Current->GetMesh()->GetWaveFrontObjName().c_str());
+				}
+
+#endif
+
+#if defined BFW_LINUX_PLATFORM || defined BFW_ESP32_PLATFORM
+
+				_Manager.ReleaseWaveFrontObj(_Current->GetMesh()->GetWaveFrontObjName().c_str());
+
+#endif
+			}
+
+			if ((MeshComponent*)(_Current->GetMesh()) != nullptr && _Current->GetMesh()->GetMaterialLibName().size() != 0)
+			{
+#ifdef BFW_WINDOWS_PLATFORM
+
+				size_t _Id = 0;
+				BFW_STRING_STREAM_TYPE _Stream(_Current->GetMesh()->GetMaterialLibName());
+				_Stream.imbue(std::locale::classic());
+
+				if ((_Stream >> _Id) && _Stream.eof())
+				{
+					_Manager.ReleaseResourceMaterialLib(_Id);
+				}
+				else
+				{
+					_Manager.ReleaseMaterialLib(_Current->GetMesh()->GetMaterialLibName().c_str());
+				}
+
+#endif
+
+#if defined BFW_LINUX_PLATFORM || defined BFW_ESP32_PLATFORM
+
+				_Manager.ReleaseMaterialLib(_Current->GetMesh()->GetMaterialLibName().c_str());
+
+#endif
+			}
+
+			if ((MeshComponent*)(_Current->GetMesh()) != nullptr && _Current->GetMesh()->GetShaderProgramName().size() != 0)
+			{
+#ifdef BFW_WINDOWS_PLATFORM
+
+				size_t _Id = 0;
+				BFW_STRING_STREAM_TYPE _Stream(_Current->GetMesh()->GetShaderProgramName());
+				_Stream.imbue(std::locale::classic());
+
+				if ((_Stream >> _Id) && _Stream.eof())
+				{
+					_Manager.ReleaseResourceShaderProgram(_Id);
+				}
+				else
+				{
+					_Manager.ReleaseShaderProgram(_Current->GetMesh()->GetShaderProgramName().c_str());
+				}
+
+#endif
+
+#if defined BFW_LINUX_PLATFORM || defined BFW_ESP32_PLATFORM
+
+				_Manager.ReleaseShaderProgram(_Current->GetMesh()->GetShaderProgramName().c_str());
+
+#endif
+			}
 
 			if ((ScriptComponent*)(_Current->GetScript()) != nullptr && _Current->GetScript()->GetScriptLibName().size() != 0)
 			{
@@ -3390,6 +4008,7 @@ void BFW::ECS::Scene::Remove(const Entity* _Entity)
 void BFW::ECS::Scene::Clear()
 {
 	Entities.Clear();
+	MeshComponents.Clear();
 	CameraComponents.Clear();
 	LightComponents.Clear();
 	ScriptComponents.Clear();

@@ -491,6 +491,8 @@ namespace BFW
 
 		class BFW_API Material;
 
+		struct BFW_API MaterialStorage;
+
 		class BFW_API MaterialLib;
 
 		class BFW_API ShaderProgram;
