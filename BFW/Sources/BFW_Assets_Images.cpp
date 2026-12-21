@@ -2003,7 +2003,7 @@ const bool BFW::Assets::CubeBitMap::CompileHDRi(const size_t _Size, const BitMap
 		{
 			for (size_t _PositionX = 0; _PositionX < Size; _PositionX++)
 			{
-				Math::Vec2 _UV(((float)(_PositionX) + 0.5f) / (float)(Size) * 2.0f - 1.0f, 1.0f - ((float)(_PositionY) + 0.5f) / (float)(Size) * 2.0f + 1.0f);
+				Math::Vec2 _UV(((float)(_PositionX) + 0.5f) / (float)(Size) * 2.0f - 1.0f, 1.0f - ((float)(_PositionY) + 0.5f) / (float)(Size) * 2.0f);
 
 				Math::Vec3 _Direction;
 
@@ -2416,7 +2416,7 @@ const bool BFW::Assets::CubeHdr::CompileHDRi(const size_t _Size, const Hdr& _HDR
 		{
 			for (size_t _PositionX = 0; _PositionX < Size; _PositionX++)
 			{
-				Math::Vec2 _UV(((float)(_PositionX) + 0.5f) / (float)(Size) * 2.0f - 1.0f, 1.0f - ((float)(_PositionY) + 0.5f) / (float)(Size) * 2.0f + 1.0f);
+				Math::Vec2 _UV(((float)(_PositionX) + 0.5f) / (float)(Size) * 2.0f - 1.0f, 1.0f - ((float)(_PositionY) + 0.5f) / (float)(Size) * 2.0f);
 
 				Math::Vec3 _Direction;
 
