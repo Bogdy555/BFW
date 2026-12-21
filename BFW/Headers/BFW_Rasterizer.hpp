@@ -27,6 +27,26 @@ namespace BFW
 			_64BitUnsignedIntDataType = 8
 		};
 
+		enum BFW_API UniformTypes : const uint8_t
+		{
+			_1fUniformType = 0,
+			_2fUniformType = 1,
+			_3fUniformType = 2,
+			_4fUniformType = 3,
+			_1iUniformType = 4,
+			_2iUniformType = 5,
+			_3iUniformType = 6,
+			_4iUniformType = 7,
+			_1uiUniformType = 8,
+			_2uiUniformType = 9,
+			_3uiUniformType = 10,
+			_4uiUniformType = 11,
+			_2mUniformType = 12,
+			_3mUniformType = 13,
+			_4mUniformType = 14,
+			_ui64UniformType = 15
+		};
+
 		enum BFW_API FilteringTypes : const uint8_t
 		{
 			_NearestFilteringType = 0,

@@ -57,6 +57,7 @@ namespace BFW
 			void SetMesh(const BFW_STRING_VIEW_TYPE& _WaveFrontObjName, const SharedPointer<Assets::WaveFrontObj> _WaveFrontObj, const BFW_STRING_VIEW_TYPE& _MeshName);
 			void SetMaterial(const BFW_STRING_VIEW_TYPE& _MaterialLibName, const SharedPointer<Assets::MaterialLib> _MaterialLib, const BFW_STRING_VIEW_TYPE& _MaterialName, const Assets::MaterialStorage& _MaterialStorage);
 			void SetShaderProgram(const BFW_STRING_VIEW_TYPE& _ShaderProgramName, const SharedPointer<Assets::ShaderProgram> _ShaderProgram);
+			void SetCustomUniforms(const Vector<BFW_STRING_TYPE_A>& _CustomUniformNames, const Vector<uint8_t>& _CustomUniformTypes, const Vector<Rasterizer::Uniform>& _CustomUniforms);
 
 			const Assets::Json Serialize() const;
 
@@ -65,6 +66,9 @@ namespace BFW
 			const BFW_STRING_TYPE& GetMaterialLibName() const;
 			const BFW_STRING_TYPE& GetMaterialName() const;
 			const BFW_STRING_TYPE& GetShaderProgramName() const;
+			const Vector<BFW_STRING_TYPE_A>& GetCustomUniformNames() const;
+			const Vector<uint8_t>& GetCustomUniformTypes() const;
+			const Vector<Rasterizer::Uniform>& GetCustomUniforms() const;
 
 			MeshComponent& operator= (const MeshComponent& _Other);
 			MeshComponent& operator= (MeshComponent&& _Other) noexcept;
@@ -86,6 +90,10 @@ namespace BFW
 
 			BFW_STRING_TYPE ShaderProgramName;
 			SharedPointer<Assets::ShaderProgram> ShaderProgram;
+
+			Vector<BFW_STRING_TYPE_A> CustomUniformNames;
+			Vector<uint8_t> CustomUniformTypes;
+			Vector<Rasterizer::Uniform> CustomUniforms;
 
 		};
 

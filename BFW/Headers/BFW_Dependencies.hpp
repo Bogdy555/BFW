@@ -243,6 +243,8 @@ namespace BFW
 
 		enum BFW_API DataTypes : const uint8_t;
 
+		enum BFW_API UniformTypes : const uint8_t;
+
 		enum BFW_API FilteringTypes : const uint8_t;
 
 		enum BFW_API WrappingTypes : const uint8_t;

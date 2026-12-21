@@ -521,17 +521,17 @@ BFW::ECS::TransformComponent& BFW::ECS::TransformComponent::operator= (Transform
 
 
 
-BFW::ECS::MeshComponent::MeshComponent() : SafePointers(), WaveFrontObjName(BFW_STRING_PREFIX("")), WaveFrontObj(), MeshName(BFW_STRING_PREFIX("")), MaterialLibName(BFW_STRING_PREFIX("")), MaterialLib(), MaterialName(BFW_STRING_PREFIX("")), MaterialStorage(), ShaderProgramName(BFW_STRING_PREFIX("")), ShaderProgram()
+BFW::ECS::MeshComponent::MeshComponent() : SafePointers(), WaveFrontObjName(BFW_STRING_PREFIX("")), WaveFrontObj(), MeshName(BFW_STRING_PREFIX("")), MaterialLibName(BFW_STRING_PREFIX("")), MaterialLib(), MaterialName(BFW_STRING_PREFIX("")), MaterialStorage(), ShaderProgramName(BFW_STRING_PREFIX("")), ShaderProgram(), CustomUniformNames(), CustomUniformTypes(), CustomUniforms()
 {
 
 }
 
-BFW::ECS::MeshComponent::MeshComponent(const MeshComponent& _Other) : SafePointers(), WaveFrontObjName(_Other.WaveFrontObjName), WaveFrontObj(_Other.WaveFrontObj), MeshName(_Other.MeshName), MaterialLibName(_Other.MaterialLibName), MaterialLib(_Other.MaterialLib), MaterialName(_Other.MaterialName), MaterialStorage(_Other.MaterialStorage), ShaderProgramName(_Other.ShaderProgramName), ShaderProgram(_Other.ShaderProgram)
+BFW::ECS::MeshComponent::MeshComponent(const MeshComponent& _Other) : SafePointers(), WaveFrontObjName(_Other.WaveFrontObjName), WaveFrontObj(_Other.WaveFrontObj), MeshName(_Other.MeshName), MaterialLibName(_Other.MaterialLibName), MaterialLib(_Other.MaterialLib), MaterialName(_Other.MaterialName), MaterialStorage(_Other.MaterialStorage), ShaderProgramName(_Other.ShaderProgramName), ShaderProgram(_Other.ShaderProgram), CustomUniformNames(_Other.CustomUniformNames), CustomUniformTypes(_Other.CustomUniformTypes), CustomUniforms(_Other.CustomUniforms)
 {
 
 }
 
-BFW::ECS::MeshComponent::MeshComponent(MeshComponent&& _Other) noexcept : SafePointers(), WaveFrontObjName(_Other.WaveFrontObjName), WaveFrontObj((SharedPointer<Assets::WaveFrontObj>&&)(_Other.WaveFrontObj)), MeshName(_Other.MeshName), MaterialLibName(_Other.MaterialLibName), MaterialLib((SharedPointer<Assets::MaterialLib>&&)(_Other.MaterialLib)), MaterialName(_Other.MaterialName), MaterialStorage((Assets::MaterialStorage&&)(_Other.MaterialStorage)), ShaderProgramName(_Other.ShaderProgramName), ShaderProgram((SharedPointer<Assets::ShaderProgram>&&)(_Other.ShaderProgram))
+BFW::ECS::MeshComponent::MeshComponent(MeshComponent&& _Other) noexcept : SafePointers(), WaveFrontObjName(_Other.WaveFrontObjName), WaveFrontObj((SharedPointer<Assets::WaveFrontObj>&&)(_Other.WaveFrontObj)), MeshName(_Other.MeshName), MaterialLibName(_Other.MaterialLibName), MaterialLib((SharedPointer<Assets::MaterialLib>&&)(_Other.MaterialLib)), MaterialName(_Other.MaterialName), MaterialStorage((Assets::MaterialStorage&&)(_Other.MaterialStorage)), ShaderProgramName(_Other.ShaderProgramName), ShaderProgram((SharedPointer<Assets::ShaderProgram>&&)(_Other.ShaderProgram)), CustomUniformNames((Vector<BFW_STRING_TYPE_A>&&)(_Other.CustomUniformNames)), CustomUniformTypes((Vector<uint8_t>&&)(_Other.CustomUniformTypes)), CustomUniforms((Vector<Rasterizer::Uniform>&&)(_Other.CustomUniforms))
 {
 	SafePointer<MeshComponent>::MoveAll(this, &_Other);
 
@@ -638,6 +638,31 @@ void BFW::ECS::MeshComponent::SetShaderProgram(const BFW_STRING_VIEW_TYPE& _Shad
 {
 	ShaderProgramName = _ShaderProgramName;
 	ShaderProgram = _ShaderProgram;
+	CustomUniformNames = Vector<BFW_STRING_TYPE_A>();
+	CustomUniformTypes = Vector<uint8_t>();
+	CustomUniforms = Vector<Rasterizer::Uniform>();
+}
+
+void BFW::ECS::MeshComponent::SetCustomUniforms(const Vector<BFW_STRING_TYPE_A>& _CustomUniformNames, const Vector<uint8_t>& _CustomUniformTypes, const Vector<Rasterizer::Uniform>& _CustomUniforms)
+{
+	if (_CustomUniformNames.GetSize() != _CustomUniformTypes.GetSize() || _CustomUniformNames.GetSize() != _CustomUniforms.GetSize())
+	{
+		Log::Warning(BFW_STRING_PREFIX("Custom uniforms are invalid, they will be ignored!"));
+		return;
+	}
+
+	for (size_t _Index = 0; _Index < _CustomUniformNames.GetSize(); _Index++)
+	{
+		if (!_CustomUniformNames[_Index].size() || _CustomUniformTypes[_Index] > Rasterizer::_ui64UniformType)
+		{
+			Log::Warning(BFW_STRING_PREFIX("Custom uniforms are invalid, they will be ignored!"));
+			return;
+		}
+	}
+
+	CustomUniformNames = _CustomUniformNames;
+	CustomUniformTypes = _CustomUniformTypes;
+	CustomUniforms = _CustomUniforms;
 }
 
 const BFW::Assets::Json BFW::ECS::MeshComponent::Serialize() const
@@ -718,6 +743,21 @@ const BFW_STRING_TYPE& BFW::ECS::MeshComponent::GetShaderProgramName() const
 	return ShaderProgramName;
 }
 
+const BFW::Vector<BFW_STRING_TYPE_A>& BFW::ECS::MeshComponent::GetCustomUniformNames() const
+{
+	return CustomUniformNames;
+}
+
+const BFW::Vector<uint8_t>& BFW::ECS::MeshComponent::GetCustomUniformTypes() const
+{
+	return CustomUniformTypes;
+}
+
+const BFW::Vector<BFW::Rasterizer::Uniform>& BFW::ECS::MeshComponent::GetCustomUniforms() const
+{
+	return CustomUniforms;
+}
+
 BFW::ECS::MeshComponent& BFW::ECS::MeshComponent::operator= (const MeshComponent& _Other)
 {
 	if (this == &_Other)
@@ -734,6 +774,9 @@ BFW::ECS::MeshComponent& BFW::ECS::MeshComponent::operator= (const MeshComponent
 	MaterialStorage = _Other.MaterialStorage;
 	ShaderProgramName = _Other.ShaderProgramName;
 	ShaderProgram = _Other.ShaderProgram;
+	CustomUniformNames = _Other.CustomUniformNames;
+	CustomUniformTypes = _Other.CustomUniformTypes;
+	CustomUniforms = _Other.CustomUniforms;
 
 	return *this;
 }
@@ -756,6 +799,9 @@ BFW::ECS::MeshComponent& BFW::ECS::MeshComponent::operator= (MeshComponent&& _Ot
 	MaterialStorage = (Assets::MaterialStorage&&)(_Other.MaterialStorage);
 	ShaderProgramName = _Other.ShaderProgramName;
 	ShaderProgram = (SharedPointer<Assets::ShaderProgram>&&)(_Other.ShaderProgram);
+	CustomUniformNames = (Vector<BFW_STRING_TYPE_A>&&)(_Other.CustomUniformNames);
+	CustomUniformTypes = (Vector<uint8_t>&&)(_Other.CustomUniformTypes);
+	CustomUniforms = (Vector<Rasterizer::Uniform>&&)(_Other.CustomUniforms);
 
 	_Other.WaveFrontObjName = BFW_STRING_PREFIX("");
 	_Other.MeshName = BFW_STRING_PREFIX("");
@@ -3824,6 +3870,7 @@ void BFW::ECS::Scene::Stop(RunTime::Application& _Application, RunTime::Menu& _M
 				_Current->GetMesh()->SetMesh(_Current->GetMesh()->GetWaveFrontObjName(), SharedPointer<Assets::WaveFrontObj>(), _Current->GetMesh()->GetMeshName());
 				_Current->GetMesh()->SetMaterial(_Current->GetMesh()->GetMaterialLibName(), SharedPointer<Assets::MaterialLib>(), _Current->GetMesh()->GetMaterialName(), Assets::MaterialStorage());
 				_Current->GetMesh()->SetShaderProgram(_Current->GetMesh()->GetShaderProgramName(), SharedPointer<Assets::ShaderProgram>());
+				_Current->GetMesh()->SetCustomUniforms(Vector<BFW_STRING_TYPE_A>(), Vector<uint8_t>(), Vector<Rasterizer::Uniform>());
 			}
 
 			for (size_t _Child = 0; _Child < _Current->GetChildrenSize(); _Child++)
