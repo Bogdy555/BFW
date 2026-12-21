@@ -1936,8 +1936,8 @@ const bool BFW::Assets::CubeBitMap::Load(const FileContent& _FileContent)
 					Images[Rasterizer::_LeftCubeMapFace][_PositionY][_PositionX * ChannelsCount + _Channel] = _FullImage[_PositionY][(_PositionX + Size * 1) * ChannelsCount + _Channel];
 					Images[Rasterizer::_TopCubeMapFace][_PositionY][_PositionX * ChannelsCount + _Channel] = _FullImage[_PositionY][(_PositionX + Size * 2) * ChannelsCount + _Channel];
 					Images[Rasterizer::_BottomCubeMapFace][_PositionY][_PositionX * ChannelsCount + _Channel] = _FullImage[_PositionY][(_PositionX + Size * 3) * ChannelsCount + _Channel];
-					Images[Rasterizer::_FrontCubeMapFace][_PositionY][_PositionX * ChannelsCount + _Channel] = _FullImage[_PositionY][(_PositionX + Size * 4) * ChannelsCount + _Channel];
-					Images[Rasterizer::_BackCubeMapFace][_PositionY][_PositionX * ChannelsCount + _Channel] = _FullImage[_PositionY][(_PositionX + Size * 5) * ChannelsCount + _Channel];
+					Images[Rasterizer::_BackCubeMapFace][_PositionY][_PositionX * ChannelsCount + _Channel] = _FullImage[_PositionY][(_PositionX + Size * 4) * ChannelsCount + _Channel];
+					Images[Rasterizer::_FrontCubeMapFace][_PositionY][_PositionX * ChannelsCount + _Channel] = _FullImage[_PositionY][(_PositionX + Size * 5) * ChannelsCount + _Channel];
 				}
 			}
 		}
@@ -1954,8 +1954,102 @@ const bool BFW::Assets::CubeBitMap::Load(const FileContent& _FileContent)
 					Images[Rasterizer::_LeftCubeMapFace][_PositionY][_PositionX * ChannelsCount + _Channel] = _FullImage[_PositionY + Size * 1][(_PositionX + Size * 0) * ChannelsCount + _Channel];
 					Images[Rasterizer::_TopCubeMapFace][_PositionY][_PositionX * ChannelsCount + _Channel] = _FullImage[_PositionY + Size * 2][(_PositionX + Size * 1) * ChannelsCount + _Channel];
 					Images[Rasterizer::_BottomCubeMapFace][_PositionY][_PositionX * ChannelsCount + _Channel] = _FullImage[_PositionY + Size * 0][(_PositionX + Size * 1) * ChannelsCount + _Channel];
-					Images[Rasterizer::_FrontCubeMapFace][_PositionY][_PositionX * ChannelsCount + _Channel] = _FullImage[_PositionY + Size * 1][(_PositionX + Size * 1) * ChannelsCount + _Channel];
-					Images[Rasterizer::_BackCubeMapFace][_PositionY][_PositionX * ChannelsCount + _Channel] = _FullImage[_PositionY + Size * 1][(_PositionX + Size * 3) * ChannelsCount + _Channel];
+					Images[Rasterizer::_BackCubeMapFace][_PositionY][_PositionX * ChannelsCount + _Channel] = _FullImage[_PositionY + Size * 1][(_PositionX + Size * 1) * ChannelsCount + _Channel];
+					Images[Rasterizer::_FrontCubeMapFace][_PositionY][_PositionX * ChannelsCount + _Channel] = _FullImage[_PositionY + Size * 1][(_PositionX + Size * 3) * ChannelsCount + _Channel];
+				}
+			}
+		}
+	}
+
+	return true;
+}
+
+const bool BFW::Assets::CubeBitMap::CompileHDRi(const size_t _Size, const BitMap& _HDRi)
+{
+	Destroy();
+
+	if (!_Size || !_HDRi.GetData())
+	{
+		return false;
+	}
+
+	for (size_t _Face = 0; _Face < 6; _Face++)
+	{
+		if (!Images[_Face].Create(_Size, _Size, _HDRi.GetChannelsCount()))
+		{
+			Destroy();
+			return false;
+		}
+	}
+
+	ChannelsCount = _HDRi.GetChannelsCount();
+	Size = _Size;
+
+	Rasterizer::TextureSDR _Texture;
+
+	_Texture.Data(0, _HDRi.GetWidth(), _HDRi.GetHeight(), _HDRi.GetChannelsCount(), _HDRi.GetData());
+	_Texture.FilteringTypes(Rasterizer::_LinearFilteringType, Rasterizer::_LinearFilteringType, Rasterizer::_LinearFilteringType);
+	_Texture.WrappingTypes(Rasterizer::_RepeatWrappingType, Rasterizer::_ClampWrappingType);
+
+	if (!_Texture.TextureChain.GetSize())
+	{
+		Destroy();
+		return false;
+	}
+
+	for (size_t _Face = 0; _Face < 6; _Face++)
+	{
+		for (size_t _PositionY = 0; _PositionY < Size; _PositionY++)
+		{
+			for (size_t _PositionX = 0; _PositionX < Size; _PositionX++)
+			{
+				Math::Vec2 _UV(((float)(_PositionX) + 0.5f) / (float)(Size) * 2.0f - 1.0f, ((float)(_PositionY) + 0.5f) / (float)(Size) * 2.0f - 1.0f);
+
+				Math::Vec3 _Direction;
+
+				switch (_Face)
+				{
+				case Rasterizer::_RightCubeMapFace:
+				{
+					_Direction = Math::Vec3(1.0f, -_UV.y, -_UV.x).Normalize();
+					break;
+				}
+				case Rasterizer::_LeftCubeMapFace:
+				{
+					_Direction = Math::Vec3(-1.0f, -_UV.y, _UV.x).Normalize();
+					break;
+				}
+				case Rasterizer::_TopCubeMapFace:
+				{
+					_Direction = Math::Vec3(_UV.x, 1.0f, _UV.y).Normalize();
+					break;
+				}
+				case Rasterizer::_BottomCubeMapFace:
+				{
+					_Direction = Math::Vec3(_UV.x, -1.0f, -_UV.y).Normalize();
+					break;
+				}
+				case Rasterizer::_BackCubeMapFace:
+				{
+					_Direction = Math::Vec3(_UV.x, -_UV.y, 1.0f).Normalize();
+					break;
+				}
+				case Rasterizer::_FrontCubeMapFace:
+				{
+					_Direction = Math::Vec3(-_UV.x, -_UV.y, -1.0f).Normalize();
+					break;
+				}
+				default:
+				{
+					break;
+				}
+				}
+
+				Math::Vec4 _Color = _Texture.Sample(Math::Vec2(atan2f(_Direction.z, _Direction.x) / 2.0f / Math::Pi + 0.5f, 0.5f - asinf(_Direction.y) / Math::Pi));
+
+				for (size_t _Channel = 0; _Channel < ChannelsCount; _Channel++)
+				{
+					Images[_Face][_PositionY][_PositionX * ChannelsCount + _Channel] = (uint32_t)(_Color[_Channel] * 255.0f);
 				}
 			}
 		}
@@ -2035,8 +2129,8 @@ const BFW::Assets::FileContent BFW::Assets::CubeBitMap::Save() const
 				_FullImage[_PositionY + Size * 1][(_PositionX + Size * 0) * ChannelsCount + _Channel] = Images[Rasterizer::_LeftCubeMapFace][_PositionY][_PositionX * ChannelsCount + _Channel];
 				_FullImage[_PositionY + Size * 2][(_PositionX + Size * 1) * ChannelsCount + _Channel] = Images[Rasterizer::_TopCubeMapFace][_PositionY][_PositionX * ChannelsCount + _Channel];
 				_FullImage[_PositionY + Size * 0][(_PositionX + Size * 1) * ChannelsCount + _Channel] = Images[Rasterizer::_BottomCubeMapFace][_PositionY][_PositionX * ChannelsCount + _Channel];
-				_FullImage[_PositionY + Size * 1][(_PositionX + Size * 1) * ChannelsCount + _Channel] = Images[Rasterizer::_FrontCubeMapFace][_PositionY][_PositionX * ChannelsCount + _Channel];
-				_FullImage[_PositionY + Size * 1][(_PositionX + Size * 3) * ChannelsCount + _Channel] = Images[Rasterizer::_BackCubeMapFace][_PositionY][_PositionX * ChannelsCount + _Channel];
+				_FullImage[_PositionY + Size * 1][(_PositionX + Size * 1) * ChannelsCount + _Channel] = Images[Rasterizer::_BackCubeMapFace][_PositionY][_PositionX * ChannelsCount + _Channel];
+				_FullImage[_PositionY + Size * 1][(_PositionX + Size * 3) * ChannelsCount + _Channel] = Images[Rasterizer::_FrontCubeMapFace][_PositionY][_PositionX * ChannelsCount + _Channel];
 			}
 		}
 	}
@@ -2255,8 +2349,8 @@ const bool BFW::Assets::CubeHdr::Load(const FileContent& _FileContent)
 					Images[Rasterizer::_LeftCubeMapFace][_PositionY][_PositionX * ChannelsCount + _Channel] = _FullImage[_PositionY][(_PositionX + Size * 1) * ChannelsCount + _Channel];
 					Images[Rasterizer::_TopCubeMapFace][_PositionY][_PositionX * ChannelsCount + _Channel] = _FullImage[_PositionY][(_PositionX + Size * 2) * ChannelsCount + _Channel];
 					Images[Rasterizer::_BottomCubeMapFace][_PositionY][_PositionX * ChannelsCount + _Channel] = _FullImage[_PositionY][(_PositionX + Size * 3) * ChannelsCount + _Channel];
-					Images[Rasterizer::_FrontCubeMapFace][_PositionY][_PositionX * ChannelsCount + _Channel] = _FullImage[_PositionY][(_PositionX + Size * 4) * ChannelsCount + _Channel];
-					Images[Rasterizer::_BackCubeMapFace][_PositionY][_PositionX * ChannelsCount + _Channel] = _FullImage[_PositionY][(_PositionX + Size * 5) * ChannelsCount + _Channel];
+					Images[Rasterizer::_BackCubeMapFace][_PositionY][_PositionX * ChannelsCount + _Channel] = _FullImage[_PositionY][(_PositionX + Size * 4) * ChannelsCount + _Channel];
+					Images[Rasterizer::_FrontCubeMapFace][_PositionY][_PositionX * ChannelsCount + _Channel] = _FullImage[_PositionY][(_PositionX + Size * 5) * ChannelsCount + _Channel];
 				}
 			}
 		}
@@ -2273,8 +2367,102 @@ const bool BFW::Assets::CubeHdr::Load(const FileContent& _FileContent)
 					Images[Rasterizer::_LeftCubeMapFace][_PositionY][_PositionX * ChannelsCount + _Channel] = _FullImage[_PositionY + Size * 1][(_PositionX + Size * 0) * ChannelsCount + _Channel];
 					Images[Rasterizer::_TopCubeMapFace][_PositionY][_PositionX * ChannelsCount + _Channel] = _FullImage[_PositionY + Size * 2][(_PositionX + Size * 1) * ChannelsCount + _Channel];
 					Images[Rasterizer::_BottomCubeMapFace][_PositionY][_PositionX * ChannelsCount + _Channel] = _FullImage[_PositionY + Size * 0][(_PositionX + Size * 1) * ChannelsCount + _Channel];
-					Images[Rasterizer::_FrontCubeMapFace][_PositionY][_PositionX * ChannelsCount + _Channel] = _FullImage[_PositionY + Size * 1][(_PositionX + Size * 1) * ChannelsCount + _Channel];
-					Images[Rasterizer::_BackCubeMapFace][_PositionY][_PositionX * ChannelsCount + _Channel] = _FullImage[_PositionY + Size * 1][(_PositionX + Size * 3) * ChannelsCount + _Channel];
+					Images[Rasterizer::_BackCubeMapFace][_PositionY][_PositionX * ChannelsCount + _Channel] = _FullImage[_PositionY + Size * 1][(_PositionX + Size * 1) * ChannelsCount + _Channel];
+					Images[Rasterizer::_FrontCubeMapFace][_PositionY][_PositionX * ChannelsCount + _Channel] = _FullImage[_PositionY + Size * 1][(_PositionX + Size * 3) * ChannelsCount + _Channel];
+				}
+			}
+		}
+	}
+
+	return true;
+}
+
+const bool BFW::Assets::CubeHdr::CompileHDRi(const size_t _Size, const Hdr& _HDRi)
+{
+	Destroy();
+
+	if (!_Size || !_HDRi.GetData())
+	{
+		return false;
+	}
+
+	for (size_t _Face = 0; _Face < 6; _Face++)
+	{
+		if (!Images[_Face].Create(_Size, _Size, _HDRi.GetChannelsCount()))
+		{
+			Destroy();
+			return false;
+		}
+	}
+
+	ChannelsCount = _HDRi.GetChannelsCount();
+	Size = _Size;
+
+	Rasterizer::TextureHDR _Texture;
+
+	_Texture.Data(0, _HDRi.GetWidth(), _HDRi.GetHeight(), _HDRi.GetChannelsCount(), _HDRi.GetData());
+	_Texture.FilteringTypes(Rasterizer::_LinearFilteringType, Rasterizer::_LinearFilteringType, Rasterizer::_LinearFilteringType);
+	_Texture.WrappingTypes(Rasterizer::_RepeatWrappingType, Rasterizer::_ClampWrappingType);
+
+	if (!_Texture.TextureChain.GetSize())
+	{
+		Destroy();
+		return false;
+	}
+
+	for (size_t _Face = 0; _Face < 6; _Face++)
+	{
+		for (size_t _PositionY = 0; _PositionY < Size; _PositionY++)
+		{
+			for (size_t _PositionX = 0; _PositionX < Size; _PositionX++)
+			{
+				Math::Vec2 _UV(((float)(_PositionX)+0.5f) / (float)(Size) * 2.0f - 1.0f, ((float)(_PositionY)+0.5f) / (float)(Size) * 2.0f - 1.0f);
+
+				Math::Vec3 _Direction;
+
+				switch (_Face)
+				{
+				case Rasterizer::_RightCubeMapFace:
+				{
+					_Direction = Math::Vec3(1.0f, -_UV.y, -_UV.x).Normalize();
+					break;
+				}
+				case Rasterizer::_LeftCubeMapFace:
+				{
+					_Direction = Math::Vec3(-1.0f, -_UV.y, _UV.x).Normalize();
+					break;
+				}
+				case Rasterizer::_TopCubeMapFace:
+				{
+					_Direction = Math::Vec3(_UV.x, 1.0f, _UV.y).Normalize();
+					break;
+				}
+				case Rasterizer::_BottomCubeMapFace:
+				{
+					_Direction = Math::Vec3(_UV.x, -1.0f, -_UV.y).Normalize();
+					break;
+				}
+				case Rasterizer::_BackCubeMapFace:
+				{
+					_Direction = Math::Vec3(_UV.x, -_UV.y, 1.0f).Normalize();
+					break;
+				}
+				case Rasterizer::_FrontCubeMapFace:
+				{
+					_Direction = Math::Vec3(-_UV.x, -_UV.y, -1.0f).Normalize();
+					break;
+				}
+				default:
+				{
+					break;
+				}
+				}
+
+				Math::Vec4 _Color = _Texture.Sample(Math::Vec2(atan2f(_Direction.z, _Direction.x) / 2.0f / Math::Pi + 0.5f, 0.5f - asinf(_Direction.y) / Math::Pi));
+
+				for (size_t _Channel = 0; _Channel < ChannelsCount; _Channel++)
+				{
+					Images[_Face][_PositionY][_PositionX * ChannelsCount + _Channel] = _Color[_Channel];
 				}
 			}
 		}
@@ -2354,8 +2542,8 @@ const BFW::Assets::FileContent BFW::Assets::CubeHdr::Save() const
 				_FullImage[_PositionY + Size * 1][(_PositionX + Size * 0) * ChannelsCount + _Channel] = Images[Rasterizer::_LeftCubeMapFace][_PositionY][_PositionX * ChannelsCount + _Channel];
 				_FullImage[_PositionY + Size * 2][(_PositionX + Size * 1) * ChannelsCount + _Channel] = Images[Rasterizer::_TopCubeMapFace][_PositionY][_PositionX * ChannelsCount + _Channel];
 				_FullImage[_PositionY + Size * 0][(_PositionX + Size * 1) * ChannelsCount + _Channel] = Images[Rasterizer::_BottomCubeMapFace][_PositionY][_PositionX * ChannelsCount + _Channel];
-				_FullImage[_PositionY + Size * 1][(_PositionX + Size * 1) * ChannelsCount + _Channel] = Images[Rasterizer::_FrontCubeMapFace][_PositionY][_PositionX * ChannelsCount + _Channel];
-				_FullImage[_PositionY + Size * 1][(_PositionX + Size * 3) * ChannelsCount + _Channel] = Images[Rasterizer::_BackCubeMapFace][_PositionY][_PositionX * ChannelsCount + _Channel];
+				_FullImage[_PositionY + Size * 1][(_PositionX + Size * 1) * ChannelsCount + _Channel] = Images[Rasterizer::_BackCubeMapFace][_PositionY][_PositionX * ChannelsCount + _Channel];
+				_FullImage[_PositionY + Size * 1][(_PositionX + Size * 3) * ChannelsCount + _Channel] = Images[Rasterizer::_FrontCubeMapFace][_PositionY][_PositionX * ChannelsCount + _Channel];
 			}
 		}
 	}

@@ -364,6 +364,7 @@ namespace BFW
 
 			const size_t GetTotalCount() const;
 			const size_t GetRootCount() const;
+			const Vector<Entity>& GetEntities() const;
 			Entity& GetEntity(const size_t _Index);
 			const Entity& GetEntity(const size_t _Index) const;
 

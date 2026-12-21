@@ -409,6 +409,8 @@ BFW_EXTERN template class BFW_API BFW::Trie<BFW::WeakPointer<BFW::Assets::Script
 
 
 
+BFW_EXTERN template class BFW_API BFW::Vector<BFW::SafePointer<BFW::ECS::MeshComponent>*>;
+BFW_EXTERN template class BFW_API BFW::SafePointer<BFW::ECS::MeshComponent>;
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::SafePointer<BFW::ECS::CameraComponent>*>;
 BFW_EXTERN template class BFW_API BFW::SafePointer<BFW::ECS::CameraComponent>;
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::SafePointer<BFW::ECS::LightComponent>*>;
@@ -422,6 +424,7 @@ BFW_EXTERN template class BFW_API BFW::Vector<BFW::ECS::Entity>;
 
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::ECS::Entity*>;
 
+BFW_EXTERN template class BFW_API BFW::Vector<BFW::ECS::MeshComponent>;
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::ECS::CameraComponent>;
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::ECS::LightComponent>;
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::ECS::ScriptComponent>;

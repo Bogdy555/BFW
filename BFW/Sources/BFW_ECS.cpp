@@ -4428,6 +4428,11 @@ const size_t BFW::ECS::Scene::GetRootCount() const
 	return Entities.GetSize();
 }
 
+const BFW::Vector<BFW::ECS::Entity>& BFW::ECS::Scene::GetEntities() const
+{
+	return Entities;
+}
+
 BFW::ECS::Entity& BFW::ECS::Scene::GetEntity(const size_t _Index)
 {
 	return Entities[_Index];

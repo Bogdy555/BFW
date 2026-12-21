@@ -506,21 +506,21 @@ const BFW::Vector<BFW_STRING_TYPE> BFW_API BFW::Log::GetErrors()
 	return _Result;
 }
 
-void BFW_API BFW::Log::Info(const BFW_STRING_VIEW_TYPE& _Text)
+void BFW_API BFW::Log::ClearInfos()
 {
 	InfoMutex.lock();
 	Infos.Clear();
 	InfoMutex.unlock();
 }
 
-void BFW_API BFW::Log::Warning(const BFW_STRING_VIEW_TYPE& _Text)
+void BFW_API BFW::Log::ClearWarnings()
 {
 	WarningMutex.lock();
 	Warnings.Clear();
 	WarningMutex.unlock();
 }
 
-void BFW_API BFW::Log::Error(const BFW_STRING_VIEW_TYPE& _Text)
+void BFW_API BFW::Log::ClearErrors()
 {
 	ErrorMutex.lock();
 	Errors.Clear();

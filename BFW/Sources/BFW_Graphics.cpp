@@ -3991,7 +3991,7 @@ const bool BFW::Graphics::CubeTextureSDR::Data(const size_t _Face, const size_t 
 	static const Vector<uint32_t> _Formats = { GL_RED, GL_RG, GL_RGB, GL_RGBA };
 	static const Vector<uint32_t> _Faces = { GL_TEXTURE_CUBE_MAP_POSITIVE_X, GL_TEXTURE_CUBE_MAP_NEGATIVE_X, GL_TEXTURE_CUBE_MAP_POSITIVE_Y, GL_TEXTURE_CUBE_MAP_NEGATIVE_Y, GL_TEXTURE_CUBE_MAP_POSITIVE_Z, GL_TEXTURE_CUBE_MAP_NEGATIVE_Z };
 
-	if (!Id || _Face > Rasterizer::_BackCubeMapFace || !_Width || !_Height || !_ChannelsCount || _ChannelsCount > 4 || !_Data)
+	if (!Id || _Face > Rasterizer::_FrontCubeMapFace || !_Width || !_Height || !_ChannelsCount || _ChannelsCount > 4 || !_Data)
 	{
 		return false;
 	}
@@ -4550,7 +4550,7 @@ const bool BFW::Graphics::CubeTextureHDR::Data(const size_t _Face, const size_t 
 	static const Vector<uint32_t> _Formats = { GL_RED, GL_RG, GL_RGB, GL_RGBA };
 	static const Vector<uint32_t> _Faces = { GL_TEXTURE_CUBE_MAP_POSITIVE_X, GL_TEXTURE_CUBE_MAP_NEGATIVE_X, GL_TEXTURE_CUBE_MAP_POSITIVE_Y, GL_TEXTURE_CUBE_MAP_NEGATIVE_Y, GL_TEXTURE_CUBE_MAP_POSITIVE_Z, GL_TEXTURE_CUBE_MAP_NEGATIVE_Z };
 
-	if (!Id || _Face > Rasterizer::_BackCubeMapFace || !_Width || !_Height || !_ChannelsCount || _ChannelsCount > 4 || !_Data)
+	if (!Id || _Face > Rasterizer::_FrontCubeMapFace || !_Width || !_Height || !_ChannelsCount || _ChannelsCount > 4 || !_Data)
 	{
 		return false;
 	}
@@ -4569,7 +4569,7 @@ const bool BFW::Graphics::CubeTextureHDR::DataDepth(const size_t _Face, const si
 {
 	static const Vector<uint32_t> _Faces = { GL_TEXTURE_CUBE_MAP_POSITIVE_X, GL_TEXTURE_CUBE_MAP_NEGATIVE_X, GL_TEXTURE_CUBE_MAP_POSITIVE_Y, GL_TEXTURE_CUBE_MAP_NEGATIVE_Y, GL_TEXTURE_CUBE_MAP_POSITIVE_Z, GL_TEXTURE_CUBE_MAP_NEGATIVE_Z };
 
-	if (!Id || _Face > Rasterizer::_BackCubeMapFace || !_Width || !_Height || !_Data)
+	if (!Id || _Face > Rasterizer::_FrontCubeMapFace || !_Width || !_Height || !_Data)
 	{
 		return false;
 	}
@@ -5033,7 +5033,7 @@ const bool BFW::Graphics::FrameBuffer::AttachColorCubeSDR(const CubeTextureSDR& 
 {
 	static const Vector<uint32_t> _Faces = { GL_TEXTURE_CUBE_MAP_POSITIVE_X, GL_TEXTURE_CUBE_MAP_NEGATIVE_X, GL_TEXTURE_CUBE_MAP_POSITIVE_Y, GL_TEXTURE_CUBE_MAP_NEGATIVE_Y, GL_TEXTURE_CUBE_MAP_POSITIVE_Z, GL_TEXTURE_CUBE_MAP_NEGATIVE_Z };
 
-	if (!Id || !_Texture.Id || _Face > Rasterizer::_BackCubeMapFace)
+	if (!Id || !_Texture.Id || _Face > Rasterizer::_FrontCubeMapFace)
 	{
 		return false;
 	}
@@ -5052,7 +5052,7 @@ const bool BFW::Graphics::FrameBuffer::AttachColorCubeHDR(const CubeTextureHDR& 
 {
 	static const Vector<uint32_t> _Faces = { GL_TEXTURE_CUBE_MAP_POSITIVE_X, GL_TEXTURE_CUBE_MAP_NEGATIVE_X, GL_TEXTURE_CUBE_MAP_POSITIVE_Y, GL_TEXTURE_CUBE_MAP_NEGATIVE_Y, GL_TEXTURE_CUBE_MAP_POSITIVE_Z, GL_TEXTURE_CUBE_MAP_NEGATIVE_Z };
 
-	if (!Id || !_Texture.Id || _Face > Rasterizer::_BackCubeMapFace)
+	if (!Id || !_Texture.Id || _Face > Rasterizer::_FrontCubeMapFace)
 	{
 		return false;
 	}

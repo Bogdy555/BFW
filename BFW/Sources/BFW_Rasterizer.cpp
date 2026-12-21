@@ -1997,7 +1997,7 @@ BFW::Rasterizer::CubeTextureSDR::~CubeTextureSDR()
 
 void BFW::Rasterizer::CubeTextureSDR::Data(const size_t _Face, const size_t _Level, const size_t _Width, const size_t _Height, const size_t _ChannelsCount, const uint8_t* _Data)
 {
-	if (_Face > _BackCubeMapFace)
+	if (_Face > _FrontCubeMapFace)
 	{
 		LastError = true;
 		return;
@@ -2065,12 +2065,12 @@ const BFW::Math::Vec4 BFW::Rasterizer::CubeTextureSDR::Sample(const Math::Vec3& 
 	{
 		if (_Direction.z > 0.0f)
 		{
-			_Face = _FrontCubeMapFace;
+			_Face = _BackCubeMapFace;
 			_UV = Math::Vec2(_Direction.x / _AbsVec.z, -_Direction.y / _AbsVec.z);
 		}
 		else
 		{
-			_Face = _BackCubeMapFace;
+			_Face = _FrontCubeMapFace;
 			_UV = Math::Vec2(-_Direction.x / _AbsVec.z, -_Direction.y / _AbsVec.z);
 		}
 	}
@@ -2145,7 +2145,7 @@ BFW::Rasterizer::CubeTextureHDR::~CubeTextureHDR()
 
 void BFW::Rasterizer::CubeTextureHDR::Data(const size_t _Face, const size_t _Level, const size_t _Width, const size_t _Height, const size_t _ChannelsCount, const float* _Data)
 {
-	if (_Face > _BackCubeMapFace)
+	if (_Face > _FrontCubeMapFace)
 	{
 		LastError = true;
 		return;
@@ -2213,12 +2213,12 @@ const BFW::Math::Vec4 BFW::Rasterizer::CubeTextureHDR::Sample(const Math::Vec3& 
 	{
 		if (_Direction.z > 0.0f)
 		{
-			_Face = _FrontCubeMapFace;
+			_Face = _BackCubeMapFace;
 			_UV = Math::Vec2(_Direction.x / _AbsVec.z, -_Direction.y / _AbsVec.z);
 		}
 		else
 		{
-			_Face = _BackCubeMapFace;
+			_Face = _FrontCubeMapFace;
 			_UV = Math::Vec2(-_Direction.x / _AbsVec.z, -_Direction.y / _AbsVec.z);
 		}
 	}
@@ -2317,7 +2317,7 @@ void BFW::Rasterizer::FrameBuffer::AttachColorHDR(TextureHDR& _Texture, const si
 
 void BFW::Rasterizer::FrameBuffer::AttachColorCubeSDR(CubeTextureSDR& _Texture, const size_t _Face, const size_t _Level)
 {
-	if (_Face > _BackCubeMapFace || _Level >= _Texture.Textures[_Face].TextureChain.GetSize())
+	if (_Face > _FrontCubeMapFace || _Level >= _Texture.Textures[_Face].TextureChain.GetSize())
 	{
 		LastError = true;
 		return;
@@ -2330,7 +2330,7 @@ void BFW::Rasterizer::FrameBuffer::AttachColorCubeSDR(CubeTextureSDR& _Texture, 
 
 void BFW::Rasterizer::FrameBuffer::AttachColorCubeHDR(CubeTextureHDR& _Texture, const size_t _Face, const size_t _Level)
 {
-	if (_Face > _BackCubeMapFace || _Level >= _Texture.Textures[_Face].TextureChain.GetSize())
+	if (_Face > _FrontCubeMapFace || _Level >= _Texture.Textures[_Face].TextureChain.GetSize())
 	{
 		LastError = true;
 		return;

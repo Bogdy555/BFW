@@ -171,6 +171,7 @@ namespace BFW
 
 			const bool Create(const size_t _Size, const size_t _ChannelsCount = 4);
 			const bool Load(const FileContent& _FileContent);
+			const bool CompileHDRi(const size_t _Size, const BitMap& _HDRi);
 			void Destroy();
 			const bool CreateTexture();
 
@@ -210,6 +211,7 @@ namespace BFW
 
 			const bool Create(const size_t _Size, const size_t _ChannelsCount = 4);
 			const bool Load(const FileContent& _FileContent);
+			const bool CompileHDRi(const size_t _Size, const Hdr& _HDRi);
 			void Destroy();
 			const bool CreateTexture();
 

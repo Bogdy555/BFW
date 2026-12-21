@@ -4803,8 +4803,8 @@ const BFW::Assets::CubeBitMap BFW::Assets::Manager::CompileCubeBitMap(const Vect
 				_Result[Rasterizer::_LeftCubeMapFace][_PositionY][_PositionX * _Images[0]->GetChannelsCount() + _Channel] = _Images[Rasterizer::_LeftCubeMapFace]->operator[](_PositionY)[_PositionX * _Images[0]->GetChannelsCount() + _Channel];
 				_Result[Rasterizer::_TopCubeMapFace][_PositionY][_PositionX * _Images[0]->GetChannelsCount() + _Channel] = _Images[Rasterizer::_TopCubeMapFace]->operator[](_PositionY)[_PositionX * _Images[0]->GetChannelsCount() + _Channel];
 				_Result[Rasterizer::_BottomCubeMapFace][_PositionY][_PositionX * _Images[0]->GetChannelsCount() + _Channel] = _Images[Rasterizer::_BottomCubeMapFace]->operator[](_PositionY)[_PositionX * _Images[0]->GetChannelsCount() + _Channel];
-				_Result[Rasterizer::_FrontCubeMapFace][_PositionY][_PositionX * _Images[0]->GetChannelsCount() + _Channel] = _Images[Rasterizer::_FrontCubeMapFace]->operator[](_PositionY)[_PositionX * _Images[0]->GetChannelsCount() + _Channel];
 				_Result[Rasterizer::_BackCubeMapFace][_PositionY][_PositionX * _Images[0]->GetChannelsCount() + _Channel] = _Images[Rasterizer::_BackCubeMapFace]->operator[](_PositionY)[_PositionX * _Images[0]->GetChannelsCount() + _Channel];
+				_Result[Rasterizer::_FrontCubeMapFace][_PositionY][_PositionX * _Images[0]->GetChannelsCount() + _Channel] = _Images[Rasterizer::_FrontCubeMapFace]->operator[](_PositionY)[_PositionX * _Images[0]->GetChannelsCount() + _Channel];
 			}
 		}
 	}
@@ -4863,8 +4863,8 @@ const BFW::Assets::CubeHdr BFW::Assets::Manager::CompileCubeHdr(const Vector<BFW
 				_Result[Rasterizer::_LeftCubeMapFace][_PositionY][_PositionX * _Images[0]->GetChannelsCount() + _Channel] = _Images[Rasterizer::_LeftCubeMapFace]->operator[](_PositionY)[_PositionX * _Images[0]->GetChannelsCount() + _Channel];
 				_Result[Rasterizer::_TopCubeMapFace][_PositionY][_PositionX * _Images[0]->GetChannelsCount() + _Channel] = _Images[Rasterizer::_TopCubeMapFace]->operator[](_PositionY)[_PositionX * _Images[0]->GetChannelsCount() + _Channel];
 				_Result[Rasterizer::_BottomCubeMapFace][_PositionY][_PositionX * _Images[0]->GetChannelsCount() + _Channel] = _Images[Rasterizer::_BottomCubeMapFace]->operator[](_PositionY)[_PositionX * _Images[0]->GetChannelsCount() + _Channel];
-				_Result[Rasterizer::_FrontCubeMapFace][_PositionY][_PositionX * _Images[0]->GetChannelsCount() + _Channel] = _Images[Rasterizer::_FrontCubeMapFace]->operator[](_PositionY)[_PositionX * _Images[0]->GetChannelsCount() + _Channel];
 				_Result[Rasterizer::_BackCubeMapFace][_PositionY][_PositionX * _Images[0]->GetChannelsCount() + _Channel] = _Images[Rasterizer::_BackCubeMapFace]->operator[](_PositionY)[_PositionX * _Images[0]->GetChannelsCount() + _Channel];
+				_Result[Rasterizer::_FrontCubeMapFace][_PositionY][_PositionX * _Images[0]->GetChannelsCount() + _Channel] = _Images[Rasterizer::_FrontCubeMapFace]->operator[](_PositionY)[_PositionX * _Images[0]->GetChannelsCount() + _Channel];
 			}
 		}
 	}

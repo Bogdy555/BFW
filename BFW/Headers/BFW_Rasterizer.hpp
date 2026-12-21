@@ -47,8 +47,8 @@ namespace BFW
 			_LeftCubeMapFace = 1,
 			_TopCubeMapFace = 2,
 			_BottomCubeMapFace = 3,
-			_FrontCubeMapFace = 4,
-			_BackCubeMapFace = 5
+			_BackCubeMapFace = 4,
+			_FrontCubeMapFace = 5
 		};
 
 		enum BFW_API ShapeTypes : const uint8_t
@@ -403,6 +403,7 @@ namespace BFW
 			friend CubeTextureSDR;
 			friend FrameBuffer;
 			friend Context;
+			friend Assets::CubeBitMap;
 
 			Vector<Assets::BitMap> TextureChain;
 			uint8_t XFilteringType;
@@ -439,6 +440,7 @@ namespace BFW
 			friend CubeTextureHDR;
 			friend FrameBuffer;
 			friend Context;
+			friend Assets::CubeHdr;
 
 			Vector<Assets::Hdr> TextureChain;
 			uint8_t XFilteringType;

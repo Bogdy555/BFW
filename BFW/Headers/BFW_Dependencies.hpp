@@ -522,6 +522,8 @@ namespace BFW
 
 		class BFW_API TransformComponent;
 
+		class BFW_API MeshComponent;
+
 		class BFW_API CameraComponent;
 
 		enum BFW_API LightTypes : const uint8_t;
