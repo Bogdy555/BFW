@@ -3539,7 +3539,7 @@ BFW::Assets::MaterialStorage::MaterialStorage() :
 
 }
 
-BFW::Assets::MaterialStorage::MaterialStorage(const Material& _Material, const Manager& _Manager) :
+BFW::Assets::MaterialStorage::MaterialStorage(const Material& _Material, const Manager& _Manager, Graphics::Context& _Context, std::mutex* _ContextMutex) :
 	AlbedoTexture(),
 	SpecularColorTexture(),
 	SpecularExponentTexture(),
@@ -3567,7 +3567,7 @@ BFW::Assets::MaterialStorage::MaterialStorage(const Material& _Material, const M
 {
 	if (_Material.AlbedoTexture.size())
 	{
-		AlbedoTexture = _Manager.GetBitMap(_Material.AlbedoTexture.c_str());
+		AlbedoTexture = _Manager.GetBitMap(_Material.AlbedoTexture.c_str(), _Context, _ContextMutex);
 
 #ifdef BFW_WINDOWS_PLATFORM
 
@@ -3578,7 +3578,7 @@ BFW::Assets::MaterialStorage::MaterialStorage(const Material& _Material, const M
 
 			if ((_Stream >> _Id) && _Stream.eof())
 			{
-				AlbedoTexture = _Manager.GetResourceBitMap(_Id);
+				AlbedoTexture = _Manager.GetResourceBitMap(_Id, _Context, _ContextMutex);
 			}
 		}
 
@@ -3587,7 +3587,7 @@ BFW::Assets::MaterialStorage::MaterialStorage(const Material& _Material, const M
 
 	if (_Material.SpecularColorTexture.size())
 	{
-		SpecularColorTexture = _Manager.GetBitMap(_Material.SpecularColorTexture.c_str());
+		SpecularColorTexture = _Manager.GetBitMap(_Material.SpecularColorTexture.c_str(), _Context, _ContextMutex);
 
 #ifdef BFW_WINDOWS_PLATFORM
 
@@ -3598,7 +3598,7 @@ BFW::Assets::MaterialStorage::MaterialStorage(const Material& _Material, const M
 
 			if ((_Stream >> _Id) && _Stream.eof())
 			{
-				SpecularColorTexture = _Manager.GetResourceBitMap(_Id);
+				SpecularColorTexture = _Manager.GetResourceBitMap(_Id, _Context, _ContextMutex);
 			}
 		}
 
@@ -3607,7 +3607,7 @@ BFW::Assets::MaterialStorage::MaterialStorage(const Material& _Material, const M
 
 	if (_Material.SpecularExponentTexture.size())
 	{
-		SpecularExponentTexture = _Manager.GetHdr(_Material.SpecularExponentTexture.c_str());
+		SpecularExponentTexture = _Manager.GetHdr(_Material.SpecularExponentTexture.c_str(), _Context, _ContextMutex);
 
 #ifdef BFW_WINDOWS_PLATFORM
 
@@ -3618,7 +3618,7 @@ BFW::Assets::MaterialStorage::MaterialStorage(const Material& _Material, const M
 
 			if ((_Stream >> _Id) && _Stream.eof())
 			{
-				SpecularExponentTexture = _Manager.GetResourceHdr(_Id);
+				SpecularExponentTexture = _Manager.GetResourceHdr(_Id, _Context, _ContextMutex);
 			}
 		}
 
@@ -3627,7 +3627,7 @@ BFW::Assets::MaterialStorage::MaterialStorage(const Material& _Material, const M
 
 	if (_Material.EmissionColorTexture.size())
 	{
-		EmissionColorTexture = _Manager.GetHdr(_Material.EmissionColorTexture.c_str());
+		EmissionColorTexture = _Manager.GetHdr(_Material.EmissionColorTexture.c_str(), _Context, _ContextMutex);
 
 #ifdef BFW_WINDOWS_PLATFORM
 
@@ -3638,7 +3638,7 @@ BFW::Assets::MaterialStorage::MaterialStorage(const Material& _Material, const M
 
 			if ((_Stream >> _Id) && _Stream.eof())
 			{
-				EmissionColorTexture = _Manager.GetResourceHdr(_Id);
+				EmissionColorTexture = _Manager.GetResourceHdr(_Id, _Context, _ContextMutex);
 			}
 		}
 
@@ -3647,7 +3647,7 @@ BFW::Assets::MaterialStorage::MaterialStorage(const Material& _Material, const M
 
 	if (_Material.RoughnessTexture.size())
 	{
-		RoughnessTexture = _Manager.GetBitMap(_Material.RoughnessTexture.c_str());
+		RoughnessTexture = _Manager.GetBitMap(_Material.RoughnessTexture.c_str(), _Context, _ContextMutex);
 
 #ifdef BFW_WINDOWS_PLATFORM
 
@@ -3658,7 +3658,7 @@ BFW::Assets::MaterialStorage::MaterialStorage(const Material& _Material, const M
 
 			if ((_Stream >> _Id) && _Stream.eof())
 			{
-				RoughnessTexture = _Manager.GetResourceBitMap(_Id);
+				RoughnessTexture = _Manager.GetResourceBitMap(_Id, _Context, _ContextMutex);
 			}
 		}
 
@@ -3667,7 +3667,7 @@ BFW::Assets::MaterialStorage::MaterialStorage(const Material& _Material, const M
 
 	if (_Material.MetalnessTexture.size())
 	{
-		MetalnessTexture = _Manager.GetBitMap(_Material.MetalnessTexture.c_str());
+		MetalnessTexture = _Manager.GetBitMap(_Material.MetalnessTexture.c_str(), _Context, _ContextMutex);
 
 #ifdef BFW_WINDOWS_PLATFORM
 
@@ -3678,7 +3678,7 @@ BFW::Assets::MaterialStorage::MaterialStorage(const Material& _Material, const M
 
 			if ((_Stream >> _Id) && _Stream.eof())
 			{
-				MetalnessTexture = _Manager.GetResourceBitMap(_Id);
+				MetalnessTexture = _Manager.GetResourceBitMap(_Id, _Context, _ContextMutex);
 			}
 		}
 
@@ -3687,7 +3687,7 @@ BFW::Assets::MaterialStorage::MaterialStorage(const Material& _Material, const M
 
 	if (_Material.AmbientOcclusionTexture.size())
 	{
-		AmbientOcclusionTexture = _Manager.GetBitMap(_Material.AmbientOcclusionTexture.c_str());
+		AmbientOcclusionTexture = _Manager.GetBitMap(_Material.AmbientOcclusionTexture.c_str(), _Context, _ContextMutex);
 
 #ifdef BFW_WINDOWS_PLATFORM
 
@@ -3698,7 +3698,7 @@ BFW::Assets::MaterialStorage::MaterialStorage(const Material& _Material, const M
 
 			if ((_Stream >> _Id) && _Stream.eof())
 			{
-				AmbientOcclusionTexture = _Manager.GetResourceBitMap(_Id);
+				AmbientOcclusionTexture = _Manager.GetResourceBitMap(_Id, _Context, _ContextMutex);
 			}
 		}
 
@@ -3707,7 +3707,7 @@ BFW::Assets::MaterialStorage::MaterialStorage(const Material& _Material, const M
 
 	if (_Material.AmbientColorTexture.size())
 	{
-		AmbientColorTexture = _Manager.GetBitMap(_Material.AmbientColorTexture.c_str());
+		AmbientColorTexture = _Manager.GetBitMap(_Material.AmbientColorTexture.c_str(), _Context, _ContextMutex);
 
 #ifdef BFW_WINDOWS_PLATFORM
 
@@ -3718,7 +3718,7 @@ BFW::Assets::MaterialStorage::MaterialStorage(const Material& _Material, const M
 
 			if ((_Stream >> _Id) && _Stream.eof())
 			{
-				AmbientColorTexture = _Manager.GetResourceBitMap(_Id);
+				AmbientColorTexture = _Manager.GetResourceBitMap(_Id, _Context, _ContextMutex);
 			}
 		}
 
@@ -3727,7 +3727,7 @@ BFW::Assets::MaterialStorage::MaterialStorage(const Material& _Material, const M
 
 	if (_Material.ThinFilmTexture.size())
 	{
-		ThinFilmTexture = _Manager.GetHdr(_Material.ThinFilmTexture.c_str());
+		ThinFilmTexture = _Manager.GetHdr(_Material.ThinFilmTexture.c_str(), _Context, _ContextMutex);
 
 #ifdef BFW_WINDOWS_PLATFORM
 
@@ -3738,7 +3738,7 @@ BFW::Assets::MaterialStorage::MaterialStorage(const Material& _Material, const M
 
 			if ((_Stream >> _Id) && _Stream.eof())
 			{
-				ThinFilmTexture = _Manager.GetResourceHdr(_Id);
+				ThinFilmTexture = _Manager.GetResourceHdr(_Id, _Context, _ContextMutex);
 			}
 		}
 
@@ -3747,7 +3747,7 @@ BFW::Assets::MaterialStorage::MaterialStorage(const Material& _Material, const M
 
 	if (_Material.SheenTexture.size())
 	{
-		SheenTexture = _Manager.GetBitMap(_Material.SheenTexture.c_str());
+		SheenTexture = _Manager.GetBitMap(_Material.SheenTexture.c_str(), _Context, _ContextMutex);
 
 #ifdef BFW_WINDOWS_PLATFORM
 
@@ -3758,7 +3758,7 @@ BFW::Assets::MaterialStorage::MaterialStorage(const Material& _Material, const M
 
 			if ((_Stream >> _Id) && _Stream.eof())
 			{
-				SheenTexture = _Manager.GetResourceBitMap(_Id);
+				SheenTexture = _Manager.GetResourceBitMap(_Id, _Context, _ContextMutex);
 			}
 		}
 
@@ -3767,7 +3767,7 @@ BFW::Assets::MaterialStorage::MaterialStorage(const Material& _Material, const M
 
 	if (_Material.SheenColorTexture.size())
 	{
-		SheenColorTexture = _Manager.GetBitMap(_Material.SheenColorTexture.c_str());
+		SheenColorTexture = _Manager.GetBitMap(_Material.SheenColorTexture.c_str(), _Context, _ContextMutex);
 
 #ifdef BFW_WINDOWS_PLATFORM
 
@@ -3778,7 +3778,7 @@ BFW::Assets::MaterialStorage::MaterialStorage(const Material& _Material, const M
 
 			if ((_Stream >> _Id) && _Stream.eof())
 			{
-				SheenColorTexture = _Manager.GetResourceBitMap(_Id);
+				SheenColorTexture = _Manager.GetResourceBitMap(_Id, _Context, _ContextMutex);
 			}
 		}
 
@@ -3787,7 +3787,7 @@ BFW::Assets::MaterialStorage::MaterialStorage(const Material& _Material, const M
 
 	if (_Material.ClearCoatTexture.size())
 	{
-		ClearCoatTexture = _Manager.GetBitMap(_Material.ClearCoatTexture.c_str());
+		ClearCoatTexture = _Manager.GetBitMap(_Material.ClearCoatTexture.c_str(), _Context, _ContextMutex);
 
 #ifdef BFW_WINDOWS_PLATFORM
 
@@ -3798,7 +3798,7 @@ BFW::Assets::MaterialStorage::MaterialStorage(const Material& _Material, const M
 
 			if ((_Stream >> _Id) && _Stream.eof())
 			{
-				ClearCoatTexture = _Manager.GetResourceBitMap(_Id);
+				ClearCoatTexture = _Manager.GetResourceBitMap(_Id, _Context, _ContextMutex);
 			}
 		}
 
@@ -3807,7 +3807,7 @@ BFW::Assets::MaterialStorage::MaterialStorage(const Material& _Material, const M
 
 	if (_Material.ClearCoatColorTexture.size())
 	{
-		ClearCoatColorTexture = _Manager.GetBitMap(_Material.ClearCoatColorTexture.c_str());
+		ClearCoatColorTexture = _Manager.GetBitMap(_Material.ClearCoatColorTexture.c_str(), _Context, _ContextMutex);
 
 #ifdef BFW_WINDOWS_PLATFORM
 
@@ -3818,7 +3818,7 @@ BFW::Assets::MaterialStorage::MaterialStorage(const Material& _Material, const M
 
 			if ((_Stream >> _Id) && _Stream.eof())
 			{
-				ClearCoatColorTexture = _Manager.GetResourceBitMap(_Id);
+				ClearCoatColorTexture = _Manager.GetResourceBitMap(_Id, _Context, _ContextMutex);
 			}
 		}
 
@@ -3827,7 +3827,7 @@ BFW::Assets::MaterialStorage::MaterialStorage(const Material& _Material, const M
 
 	if (_Material.ClearCoatRoughnessTexture.size())
 	{
-		ClearCoatRoughnessTexture = _Manager.GetBitMap(_Material.ClearCoatRoughnessTexture.c_str());
+		ClearCoatRoughnessTexture = _Manager.GetBitMap(_Material.ClearCoatRoughnessTexture.c_str(), _Context, _ContextMutex);
 
 #ifdef BFW_WINDOWS_PLATFORM
 
@@ -3838,7 +3838,7 @@ BFW::Assets::MaterialStorage::MaterialStorage(const Material& _Material, const M
 
 			if ((_Stream >> _Id) && _Stream.eof())
 			{
-				ClearCoatRoughnessTexture = _Manager.GetResourceBitMap(_Id);
+				ClearCoatRoughnessTexture = _Manager.GetResourceBitMap(_Id, _Context, _ContextMutex);
 			}
 		}
 
@@ -3847,7 +3847,7 @@ BFW::Assets::MaterialStorage::MaterialStorage(const Material& _Material, const M
 
 	if (_Material.AnisotropyTexture.size())
 	{
-		AnisotropyTexture = _Manager.GetBitMap(_Material.AnisotropyTexture.c_str());
+		AnisotropyTexture = _Manager.GetBitMap(_Material.AnisotropyTexture.c_str(), _Context, _ContextMutex);
 
 #ifdef BFW_WINDOWS_PLATFORM
 
@@ -3858,7 +3858,7 @@ BFW::Assets::MaterialStorage::MaterialStorage(const Material& _Material, const M
 
 			if ((_Stream >> _Id) && _Stream.eof())
 			{
-				AnisotropyTexture = _Manager.GetResourceBitMap(_Id);
+				AnisotropyTexture = _Manager.GetResourceBitMap(_Id, _Context, _ContextMutex);
 			}
 		}
 
@@ -3867,7 +3867,7 @@ BFW::Assets::MaterialStorage::MaterialStorage(const Material& _Material, const M
 
 	if (_Material.AnisotropyRotationTexture.size())
 	{
-		AnisotropyRotationTexture = _Manager.GetBitMap(_Material.AnisotropyRotationTexture.c_str());
+		AnisotropyRotationTexture = _Manager.GetBitMap(_Material.AnisotropyRotationTexture.c_str(), _Context, _ContextMutex);
 
 #ifdef BFW_WINDOWS_PLATFORM
 
@@ -3878,7 +3878,7 @@ BFW::Assets::MaterialStorage::MaterialStorage(const Material& _Material, const M
 
 			if ((_Stream >> _Id) && _Stream.eof())
 			{
-				AnisotropyRotationTexture = _Manager.GetResourceBitMap(_Id);
+				AnisotropyRotationTexture = _Manager.GetResourceBitMap(_Id, _Context, _ContextMutex);
 			}
 		}
 
@@ -3887,7 +3887,7 @@ BFW::Assets::MaterialStorage::MaterialStorage(const Material& _Material, const M
 
 	if (_Material.AlphaTexture.size())
 	{
-		AlphaTexture = _Manager.GetBitMap(_Material.AlphaTexture.c_str());
+		AlphaTexture = _Manager.GetBitMap(_Material.AlphaTexture.c_str(), _Context, _ContextMutex);
 
 #ifdef BFW_WINDOWS_PLATFORM
 
@@ -3898,7 +3898,7 @@ BFW::Assets::MaterialStorage::MaterialStorage(const Material& _Material, const M
 
 			if ((_Stream >> _Id) && _Stream.eof())
 			{
-				AlphaTexture = _Manager.GetResourceBitMap(_Id);
+				AlphaTexture = _Manager.GetResourceBitMap(_Id, _Context, _ContextMutex);
 			}
 		}
 
@@ -3907,7 +3907,7 @@ BFW::Assets::MaterialStorage::MaterialStorage(const Material& _Material, const M
 
 	if (_Material.TransmissionFilterTexture.size())
 	{
-		TransmissionFilterTexture = _Manager.GetHdr(_Material.TransmissionFilterTexture.c_str());
+		TransmissionFilterTexture = _Manager.GetHdr(_Material.TransmissionFilterTexture.c_str(), _Context, _ContextMutex);
 
 #ifdef BFW_WINDOWS_PLATFORM
 
@@ -3918,7 +3918,7 @@ BFW::Assets::MaterialStorage::MaterialStorage(const Material& _Material, const M
 
 			if ((_Stream >> _Id) && _Stream.eof())
 			{
-				TransmissionFilterTexture = _Manager.GetResourceHdr(_Id);
+				TransmissionFilterTexture = _Manager.GetResourceHdr(_Id, _Context, _ContextMutex);
 			}
 		}
 
@@ -3927,7 +3927,7 @@ BFW::Assets::MaterialStorage::MaterialStorage(const Material& _Material, const M
 
 	if (_Material.DisplacementTexture.size())
 	{
-		DisplacementTexture = _Manager.GetHdr(_Material.DisplacementTexture.c_str());
+		DisplacementTexture = _Manager.GetHdr(_Material.DisplacementTexture.c_str(), _Context, _ContextMutex);
 
 #ifdef BFW_WINDOWS_PLATFORM
 
@@ -3938,7 +3938,7 @@ BFW::Assets::MaterialStorage::MaterialStorage(const Material& _Material, const M
 
 			if ((_Stream >> _Id) && _Stream.eof())
 			{
-				DisplacementTexture = _Manager.GetResourceHdr(_Id);
+				DisplacementTexture = _Manager.GetResourceHdr(_Id, _Context, _ContextMutex);
 			}
 		}
 
@@ -3947,7 +3947,7 @@ BFW::Assets::MaterialStorage::MaterialStorage(const Material& _Material, const M
 
 	if (_Material.NormalTexture.size())
 	{
-		NormalTexture = _Manager.GetBitMap(_Material.NormalTexture.c_str());
+		NormalTexture = _Manager.GetBitMap(_Material.NormalTexture.c_str(), _Context, _ContextMutex);
 
 #ifdef BFW_WINDOWS_PLATFORM
 
@@ -3958,7 +3958,7 @@ BFW::Assets::MaterialStorage::MaterialStorage(const Material& _Material, const M
 
 			if ((_Stream >> _Id) && _Stream.eof())
 			{
-				NormalTexture = _Manager.GetResourceBitMap(_Id);
+				NormalTexture = _Manager.GetResourceBitMap(_Id, _Context, _ContextMutex);
 			}
 		}
 
@@ -3967,7 +3967,7 @@ BFW::Assets::MaterialStorage::MaterialStorage(const Material& _Material, const M
 
 	if (_Material.TangentTexture.size())
 	{
-		TangentTexture = _Manager.GetBitMap(_Material.TangentTexture.c_str());
+		TangentTexture = _Manager.GetBitMap(_Material.TangentTexture.c_str(), _Context, _ContextMutex);
 
 #ifdef BFW_WINDOWS_PLATFORM
 
@@ -3978,7 +3978,7 @@ BFW::Assets::MaterialStorage::MaterialStorage(const Material& _Material, const M
 
 			if ((_Stream >> _Id) && _Stream.eof())
 			{
-				TangentTexture = _Manager.GetResourceBitMap(_Id);
+				TangentTexture = _Manager.GetResourceBitMap(_Id, _Context, _ContextMutex);
 			}
 		}
 
@@ -3987,7 +3987,7 @@ BFW::Assets::MaterialStorage::MaterialStorage(const Material& _Material, const M
 
 	if (_Material.ClearCoatNormalTexture.size())
 	{
-		ClearCoatNormalTexture = _Manager.GetBitMap(_Material.ClearCoatNormalTexture.c_str());
+		ClearCoatNormalTexture = _Manager.GetBitMap(_Material.ClearCoatNormalTexture.c_str(), _Context, _ContextMutex);
 
 #ifdef BFW_WINDOWS_PLATFORM
 
@@ -3998,7 +3998,7 @@ BFW::Assets::MaterialStorage::MaterialStorage(const Material& _Material, const M
 
 			if ((_Stream >> _Id) && _Stream.eof())
 			{
-				ClearCoatNormalTexture = _Manager.GetResourceBitMap(_Id);
+				ClearCoatNormalTexture = _Manager.GetResourceBitMap(_Id, _Context, _ContextMutex);
 			}
 		}
 
@@ -4007,7 +4007,7 @@ BFW::Assets::MaterialStorage::MaterialStorage(const Material& _Material, const M
 
 	if (_Material.DecalTexture.size())
 	{
-		DecalTexture = _Manager.GetBitMap(_Material.DecalTexture.c_str());
+		DecalTexture = _Manager.GetBitMap(_Material.DecalTexture.c_str(), _Context, _ContextMutex);
 
 #ifdef BFW_WINDOWS_PLATFORM
 
@@ -4018,7 +4018,7 @@ BFW::Assets::MaterialStorage::MaterialStorage(const Material& _Material, const M
 
 			if ((_Stream >> _Id) && _Stream.eof())
 			{
-				DecalTexture = _Manager.GetResourceBitMap(_Id);
+				DecalTexture = _Manager.GetResourceBitMap(_Id, _Context, _ContextMutex);
 			}
 		}
 
@@ -4027,7 +4027,7 @@ BFW::Assets::MaterialStorage::MaterialStorage(const Material& _Material, const M
 
 	if (_Material.BumpTexture.size())
 	{
-		BumpTexture = _Manager.GetBitMap(_Material.BumpTexture.c_str());
+		BumpTexture = _Manager.GetBitMap(_Material.BumpTexture.c_str(), _Context, _ContextMutex);
 
 #ifdef BFW_WINDOWS_PLATFORM
 
@@ -4038,7 +4038,7 @@ BFW::Assets::MaterialStorage::MaterialStorage(const Material& _Material, const M
 
 			if ((_Stream >> _Id) && _Stream.eof())
 			{
-				BumpTexture = _Manager.GetResourceBitMap(_Id);
+				BumpTexture = _Manager.GetResourceBitMap(_Id, _Context, _ContextMutex);
 			}
 		}
 

@@ -599,7 +599,7 @@ namespace BFW
 			SharedPointer<BitMap> BumpTexture;
 
 			MaterialStorage();
-			MaterialStorage(const Material& _Material, const Manager& _Manager);
+			MaterialStorage(const Material& _Material, const Manager& _Manager, Graphics::Context& _Context, std::mutex* _ContextMutex);
 			MaterialStorage(const MaterialStorage& _Other) = default;
 			MaterialStorage(MaterialStorage&& _Other) noexcept;
 			MaterialStorage& operator= (const MaterialStorage& _Other) = default;

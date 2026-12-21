@@ -2923,12 +2923,12 @@ const bool BFW::ECS::Entity::ApplyDiff(const Assets::Json& _OldJson, const Asset
 
 
 
-BFW::ECS::Scene::Scene() : GUID(GUID::GetString()), Name(BFW_STRING_PREFIX("Name")), Entities(), MeshComponents(), CameraComponents(), LightComponents(), ScriptComponents(), SpawnQueue(), DespawnQueue(), ActiveCamera(nullptr), SimulationSpeed(1.0f), QueuedScene(BFW_STRING_PREFIX(""))
+BFW::ECS::Scene::Scene() : GUID(GUID::GetString()), Name(BFW_STRING_PREFIX("Name")), LoadingScreen(false), Entities(), MeshComponents(), CameraComponents(), LightComponents(), ScriptComponents(), SpawnQueue(), DespawnQueue(), ActiveCamera(nullptr), SimulationSpeed(1.0f), QueuedScene(BFW_STRING_PREFIX(""))
 {
 
 }
 
-BFW::ECS::Scene::Scene(const Scene& _Other) : GUID(GUID::GetString()), Name(_Other.Name), Entities(_Other.Entities), MeshComponents(), CameraComponents(), LightComponents(), ScriptComponents(), SpawnQueue(_Other.SpawnQueue), DespawnQueue(), ActiveCamera(nullptr), SimulationSpeed(_Other.SimulationSpeed), QueuedScene(_Other.QueuedScene)
+BFW::ECS::Scene::Scene(const Scene& _Other) : GUID(GUID::GetString()), Name(_Other.Name), LoadingScreen(_Other.LoadingScreen), Entities(_Other.Entities), MeshComponents(), CameraComponents(), LightComponents(), ScriptComponents(), SpawnQueue(_Other.SpawnQueue), DespawnQueue(), ActiveCamera(nullptr), SimulationSpeed(_Other.SimulationSpeed), QueuedScene(_Other.QueuedScene)
 {
 	for (size_t _Index = 0; _Index < Entities.GetSize(); _Index++)
 	{
@@ -2987,7 +2987,7 @@ BFW::ECS::Scene::Scene(const Scene& _Other) : GUID(GUID::GetString()), Name(_Oth
 	}
 }
 
-BFW::ECS::Scene::Scene(Scene&& _Other) noexcept : GUID(_Other.GUID), Name(_Other.Name), Entities((Vector<Entity>&&)(_Other.Entities)), MeshComponents(), CameraComponents(), LightComponents(), ScriptComponents(), SpawnQueue((Vector<Entity>&&)(_Other.SpawnQueue)), DespawnQueue((Vector<SafePointer<Entity>>&&)(_Other.DespawnQueue)), ActiveCamera((SafePointer<CameraComponent>)(_Other.ActiveCamera)), SimulationSpeed(_Other.SimulationSpeed), QueuedScene(_Other.QueuedScene)
+BFW::ECS::Scene::Scene(Scene&& _Other) noexcept : GUID(_Other.GUID), Name(_Other.Name), LoadingScreen(_Other.LoadingScreen), Entities((Vector<Entity>&&)(_Other.Entities)), MeshComponents(), CameraComponents(), LightComponents(), ScriptComponents(), SpawnQueue((Vector<Entity>&&)(_Other.SpawnQueue)), DespawnQueue((Vector<SafePointer<Entity>>&&)(_Other.DespawnQueue)), ActiveCamera((SafePointer<CameraComponent>)(_Other.ActiveCamera)), SimulationSpeed(_Other.SimulationSpeed), QueuedScene(_Other.QueuedScene)
 {
 	for (size_t _Index = 0; _Index < Entities.GetSize(); _Index++)
 	{
@@ -3001,6 +3001,7 @@ BFW::ECS::Scene::Scene(Scene&& _Other) noexcept : GUID(_Other.GUID), Name(_Other
 
 	_Other.GUID = GUID::GetString();
 	_Other.Name = BFW_STRING_PREFIX("Name");
+	_Other.LoadingScreen = false;
 	_Other.SimulationSpeed = 1.0f;
 	_Other.QueuedScene = BFW_STRING_PREFIX("");
 }
@@ -3091,6 +3092,19 @@ const bool BFW::ECS::Scene::Deserialize(const Assets::Json& _Json)
 			continue;
 		}
 
+		if (_SceneData.Tags[_Index] == "LoadingScreen")
+		{
+			if (_SceneData.Object[_Index].GetType() != Assets::_BoolJsonType)
+			{
+				*this = Scene();
+				return false;
+			}
+
+			LoadingScreen = _SceneData.Object[_Index].GetBool();
+
+			continue;
+		}
+
 		*this = Scene();
 		return false;
 	}
@@ -3112,7 +3126,7 @@ const bool BFW::ECS::Scene::Deserialize(const Assets::Json& _Json)
 	return true;
 }
 
-const bool BFW::ECS::Scene::Setup(RunTime::Application& _Application, RunTime::Menu& _Menu, Assets::Manager& _Manager)
+const bool BFW::ECS::Scene::Setup(RunTime::Application& _Application, RunTime::Menu& _Menu, Assets::Manager& _Manager, Graphics::Context& _Context, std::mutex* _ContextMutex)
 {
 	Vector<Entity*> _Queue;
 
@@ -3236,7 +3250,7 @@ const bool BFW::ECS::Scene::Setup(RunTime::Application& _Application, RunTime::M
 		}
 	}
 
-	if (!_Manager.Flush())
+	if (!_Manager.Flush(_Context, _ContextMutex))
 	{
 		for (size_t _Index = 0; _Index < Entities.GetSize(); _Index++)
 		{
@@ -3376,7 +3390,7 @@ const bool BFW::ECS::Scene::Setup(RunTime::Application& _Application, RunTime::M
 
 			if ((MeshComponent*)(_Current->GetMesh()) != nullptr && _Current->GetMesh()->GetWaveFrontObjName().size() != 0)
 			{
-				SharedPointer<Assets::WaveFrontObj> _WaveFrontObj = _Manager.GetWaveFrontObj(_Current->GetMesh()->GetWaveFrontObjName().c_str());
+				SharedPointer<Assets::WaveFrontObj> _WaveFrontObj = _Manager.GetWaveFrontObj(_Current->GetMesh()->GetWaveFrontObjName().c_str(), _Context, _ContextMutex);
 
 #ifdef BFW_WINDOWS_PLATFORM
 
@@ -3387,7 +3401,7 @@ const bool BFW::ECS::Scene::Setup(RunTime::Application& _Application, RunTime::M
 
 					if ((_Stream >> _Id) && _Stream.eof())
 					{
-						_WaveFrontObj = _Manager.GetResourceWaveFrontObj(_Id);
+						_WaveFrontObj = _Manager.GetResourceWaveFrontObj(_Id, _Context, _ContextMutex);
 					}
 				}
 
@@ -3417,12 +3431,12 @@ const bool BFW::ECS::Scene::Setup(RunTime::Application& _Application, RunTime::M
 
 				Assets::Material* _Material = _MaterialLib->GetData(_Current->GetMesh()->GetMaterialName().c_str());
 
-				_Current->GetMesh()->SetMaterial(_Current->GetMesh()->GetMaterialLibName(), _MaterialLib, _Current->GetMesh()->GetMaterialName(), Assets::MaterialStorage(_Material != nullptr ? *_Material : Assets::Material(), _Manager));
+				_Current->GetMesh()->SetMaterial(_Current->GetMesh()->GetMaterialLibName(), _MaterialLib, _Current->GetMesh()->GetMaterialName(), Assets::MaterialStorage(_Material != nullptr ? *_Material : Assets::Material(), _Manager, _Context, _ContextMutex));
 			}
 
 			if ((MeshComponent*)(_Current->GetMesh()) != nullptr && _Current->GetMesh()->GetShaderProgramName().size() != 0)
 			{
-				SharedPointer<Assets::ShaderProgram> _ShaderProgram = _Manager.GetShaderProgram(_Current->GetMesh()->GetShaderProgramName().c_str());
+				SharedPointer<Assets::ShaderProgram> _ShaderProgram = _Manager.GetShaderProgram(_Current->GetMesh()->GetShaderProgramName().c_str(), _Context, _ContextMutex);
 
 #ifdef BFW_WINDOWS_PLATFORM
 
@@ -3433,7 +3447,7 @@ const bool BFW::ECS::Scene::Setup(RunTime::Application& _Application, RunTime::M
 
 					if ((_Stream >> _Id) && _Stream.eof())
 					{
-						_ShaderProgram = _Manager.GetResourceShaderProgram(_Id);
+						_ShaderProgram = _Manager.GetResourceShaderProgram(_Id, _Context, _ContextMutex);
 					}
 				}
 
@@ -4113,6 +4127,11 @@ const bool BFW::ECS::Scene::SetName(const BFW_STRING_VIEW_TYPE& _Name)
 	return true;
 }
 
+void BFW::ECS::Scene::SetLoadingScreen(const bool _LoadingScreen)
+{
+	LoadingScreen = _LoadingScreen;
+}
+
 void BFW::ECS::Scene::SetActiveCamera(const CameraComponent* _ActiveCamera)
 {
 	if (!_ActiveCamera)
@@ -4171,6 +4190,9 @@ const BFW::Assets::Json BFW::ECS::Scene::Serialize() const
 	{
 		return Assets::Json();
 	}
+
+	_SceneData.Tags.PushBack("LoadingScreen");
+	_SceneData.Object.PushBack(Assets::Json()).SetBool(LoadingScreen);
 
 	for (size_t _Index = 0; _Index < Entities.GetSize(); _Index++)
 	{
@@ -4461,6 +4483,11 @@ const BFW_STRING_TYPE& BFW::ECS::Scene::GetName() const
 	return Name;
 }
 
+const bool BFW::ECS::Scene::GetLoadingScreen() const
+{
+	return LoadingScreen;
+}
+
 BFW::ECS::CameraComponent* BFW::ECS::Scene::GetActiveCamera()
 {
 	return (CameraComponent*)(ActiveCamera);
@@ -4540,6 +4567,7 @@ BFW::ECS::Scene& BFW::ECS::Scene::operator= (const Scene& _Other)
 
 	GUID = GUID::GetString();
 	Name = _Other.Name;
+	LoadingScreen = _Other.LoadingScreen;
 	Entities = _Other.Entities;
 	SpawnQueue = _Other.SpawnQueue;
 	ActiveCamera = nullptr;
@@ -4617,6 +4645,7 @@ BFW::ECS::Scene& BFW::ECS::Scene::operator= (Scene&& _Other) noexcept
 
 	GUID = _Other.GUID;
 	Name = _Other.Name;
+	LoadingScreen = _Other.LoadingScreen;
 	Entities = (Vector<Entity>&&)(_Other.Entities);
 	SpawnQueue = (Vector<Entity>&&)(_Other.SpawnQueue);
 	DespawnQueue = (Vector<SafePointer<Entity>>&&)(_Other.DespawnQueue);
@@ -4636,6 +4665,7 @@ BFW::ECS::Scene& BFW::ECS::Scene::operator= (Scene&& _Other) noexcept
 
 	_Other.GUID = GUID::GetString();
 	_Other.Name = BFW_STRING_PREFIX("Name");
+	_Other.LoadingScreen = false;
 	_Other.SimulationSpeed = 1.0f;
 	_Other.QueuedScene = BFW_STRING_PREFIX("");
 

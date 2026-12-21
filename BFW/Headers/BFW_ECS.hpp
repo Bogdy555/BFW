@@ -318,7 +318,7 @@ namespace BFW
 
 			const bool Deserialize(const Assets::Json& _Json);
 
-			const bool Setup(RunTime::Application& _Application, RunTime::Menu& _Menu, Assets::Manager& _Manager);
+			const bool Setup(RunTime::Application& _Application, RunTime::Menu& _Menu, Assets::Manager& _Manager, Graphics::Context& _Context, std::mutex* _ContextMutex);
 			void Update(RunTime::Application& _Application, RunTime::Menu& _Menu, Assets::Manager& _Manager);
 			void LateUpdate(RunTime::Application& _Application, RunTime::Menu& _Menu, Assets::Manager& _Manager);
 			void FixedUpdate(RunTime::Application& _Application, RunTime::Menu& _Menu, Assets::Manager& _Manager);
@@ -339,6 +339,7 @@ namespace BFW
 			void Clear();
 
 			const bool SetName(const BFW_STRING_VIEW_TYPE& _Name);
+			void SetLoadingScreen(const bool _LoadingScreen);
 			void SetActiveCamera(const CameraComponent* _ActiveCamera);
 			void SetSimulationSpeed(const float _SimulationSpeed);
 			void SetQueuedScene(const BFW_STRING_VIEW_TYPE& _QueuedScene);
@@ -357,6 +358,7 @@ namespace BFW
 
 			const BFW_STRING_TYPE& GetGUID() const;
 			const BFW_STRING_TYPE& GetName() const;
+			const bool GetLoadingScreen() const;
 			CameraComponent* GetActiveCamera();
 			const CameraComponent* GetActiveCamera() const;
 			const float GetSimulationSpeed() const;
@@ -377,6 +379,7 @@ namespace BFW
 
 			BFW_STRING_TYPE GUID;
 			BFW_STRING_TYPE Name;
+			bool LoadingScreen;
 
 			Vector<Entity> Entities;
 			Vector<MeshComponent> MeshComponents;
