@@ -71,6 +71,12 @@
     <File Path="Solution Items/Cmd Batches/BFW_ESP32_BuildFS.ps1" />
     <File Path="Solution Items/Cmd Batches/BFW_ESP32_BuildSD_MMC.bat" />
     <File Path="Solution Items/Cmd Batches/BFW_ESP32_BuildSD_MMC.ps1" />
+    <File Path="Solution Items/Cmd Batches/BFW_ESP32_BuildSPI.bat" />
+    <File Path="Solution Items/Cmd Batches/BFW_ESP32_BuildSPI.ps1" />
+    <File Path="Solution Items/Cmd Batches/BFW_ESP32_BuildSPIFFS.bat" />
+    <File Path="Solution Items/Cmd Batches/BFW_ESP32_BuildSPIFFS.ps1" />
+    <File Path="Solution Items/Cmd Batches/BFW_ESP32_BuildTFT_eSPI.bat" />
+    <File Path="Solution Items/Cmd Batches/BFW_ESP32_BuildTFT_eSPI.ps1" />
     <File Path="Solution Items/Cmd Batches/BFW_ESP32_CreateFolders.bat" />
     <File Path="Solution Items/Cmd Batches/BFW_ESP32_Path.bat" />
     <File Path="Solution Items/Cmd Batches/BFW_ESP32_Setup.bat" />
@@ -161,6 +167,21 @@
   <Folder Name="/Solution Items/Dependencies/SD_MMC/Lib/">
     <File Path="Solution Items/Dependencies/SD_MMC/Lib/SD_MMC.a" />
     <File Path="Solution Items/Dependencies/SD_MMC/Lib/SD_MMC.o" />
+  </Folder>
+  <Folder Name="/Solution Items/Dependencies/SPI/" />
+  <Folder Name="/Solution Items/Dependencies/SPI/Lib/">
+    <File Path="Solution Items/Dependencies/SPI/Lib/SPI.a" />
+    <File Path="Solution Items/Dependencies/SPI/Lib/SPI.o" />
+  </Folder>
+  <Folder Name="/Solution Items/Dependencies/SPIFFS/" />
+  <Folder Name="/Solution Items/Dependencies/SPIFFS/Lib/">
+    <File Path="Solution Items/Dependencies/SPIFFS/Lib/SPIFFS.a" />
+    <File Path="Solution Items/Dependencies/SPIFFS/Lib/SPIFFS.o" />
+  </Folder>
+  <Folder Name="/Solution Items/Dependencies/TFT_eSPI/" />
+  <Folder Name="/Solution Items/Dependencies/TFT_eSPI/Lib/">
+    <File Path="Solution Items/Dependencies/TFT_eSPI/Lib/TFT_eSPI.a" />
+    <File Path="Solution Items/Dependencies/TFT_eSPI/Lib/TFT_eSPI.o" />
   </Folder>
   <Folder Name="/Solution Items/Digital Certificates/" />
   <Folder Name="/Solution Items/Digital Certificates/BSW/">

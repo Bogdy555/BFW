@@ -48,6 +48,7 @@
 #include <freertos/task.h>
 #include <esp_pthread.h>
 #include <SD_MMC.h>
+#include <TFT_eSPI.h>
 
 #endif
 
