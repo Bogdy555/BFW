@@ -420,6 +420,12 @@ BFW_EXTERN template class BFW_API BFW::SafePointer<BFW::ECS::ScriptComponent>;
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::SafePointer<BFW::ECS::Entity>*>;
 BFW_EXTERN template class BFW_API BFW::SafePointer<BFW::ECS::Entity>;
 
+BFW_EXTERN template class BFW_API BFW::Vector<BFW::Rasterizer::Uniform>;
+
+BFW_EXTERN template class BFW_API BFW::WeakPointer<BFW::Graphics::UniformBuffer, false>;
+BFW_EXTERN template class BFW_API BFW::SharedPointer<BFW::Graphics::UniformBuffer, false>;
+BFW_EXTERN template class BFW_API BFW::Vector<BFW::SharedPointer<BFW::Graphics::UniformBuffer, false>>;
+
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::ECS::Entity>;
 
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::ECS::Entity*>;

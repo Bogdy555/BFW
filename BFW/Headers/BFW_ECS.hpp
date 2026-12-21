@@ -57,7 +57,7 @@ namespace BFW
 			void SetMesh(const BFW_STRING_VIEW_TYPE& _WaveFrontObjName, const SharedPointer<Assets::WaveFrontObj> _WaveFrontObj, const BFW_STRING_VIEW_TYPE& _MeshName);
 			void SetMaterial(const BFW_STRING_VIEW_TYPE& _MaterialLibName, const SharedPointer<Assets::MaterialLib> _MaterialLib, const BFW_STRING_VIEW_TYPE& _MaterialName, const Assets::MaterialStorage& _MaterialStorage);
 			void SetShaderProgram(const BFW_STRING_VIEW_TYPE& _ShaderProgramName, const SharedPointer<Assets::ShaderProgram> _ShaderProgram);
-			void SetCustomUniforms(const Vector<BFW_STRING_TYPE_A>& _CustomUniformNames, const Vector<uint8_t>& _CustomUniformTypes, const Vector<Rasterizer::Uniform>& _CustomUniforms);
+			void SetCustomUniforms(const Vector<BFW_STRING_TYPE_A>& _CustomUniformNames, const Vector<uint8_t>& _CustomUniformTypes, const Vector<Rasterizer::Uniform>& _CustomUniforms, const Vector<size_t>& _CustomUniformBindingSlots, const Vector<SharedPointer<Graphics::UniformBuffer, false>>& _CustomUniformBindings, const Vector<size_t>& _CustomUniformBindingOffsets, const Vector<size_t>& _CustomUniformBindingSizes);
 
 			const Assets::Json Serialize() const;
 
@@ -69,6 +69,10 @@ namespace BFW
 			const Vector<BFW_STRING_TYPE_A>& GetCustomUniformNames() const;
 			const Vector<uint8_t>& GetCustomUniformTypes() const;
 			const Vector<Rasterizer::Uniform>& GetCustomUniforms() const;
+			const Vector<size_t>& GetCustomUniformBindingSlots() const;
+			const Vector<SharedPointer<Graphics::UniformBuffer, false>>& GetCustomUniformBindings() const;
+			const Vector<size_t>& GetCustomUniformBindingOffsets() const;
+			const Vector<size_t>& GetCustomUniformBindingSizes() const;
 
 			MeshComponent& operator= (const MeshComponent& _Other);
 			MeshComponent& operator= (MeshComponent&& _Other) noexcept;
@@ -94,6 +98,10 @@ namespace BFW
 			Vector<BFW_STRING_TYPE_A> CustomUniformNames;
 			Vector<uint8_t> CustomUniformTypes;
 			Vector<Rasterizer::Uniform> CustomUniforms;
+			Vector<size_t> CustomUniformBindingSlots;
+			Vector<SharedPointer<Graphics::UniformBuffer, false>> CustomUniformBindings;
+			Vector<size_t> CustomUniformBindingOffsets;
+			Vector<size_t> CustomUniformBindingSizes;
 
 		};
 
