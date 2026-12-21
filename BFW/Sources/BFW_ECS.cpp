@@ -3374,9 +3374,94 @@ const bool BFW::ECS::Scene::Setup(RunTime::Application& _Application, RunTime::M
 
 			_Order.PushBack(_Current);
 
+			if ((MeshComponent*)(_Current->GetMesh()) != nullptr && _Current->GetMesh()->GetWaveFrontObjName().size() != 0)
+			{
+				SharedPointer<Assets::WaveFrontObj> _WaveFrontObj = _Manager.GetWaveFrontObj(_Current->GetMesh()->GetWaveFrontObjName().c_str());
+
+#ifdef BFW_WINDOWS_PLATFORM
+
+				if ((Assets::WaveFrontObj*)(_WaveFrontObj) == nullptr)
+				{
+					size_t _Id = 0;
+					BFW_STRING_STREAM_TYPE _Stream(_Current->GetMesh()->GetWaveFrontObjName().c_str());
+
+					if ((_Stream >> _Id) && _Stream.eof())
+					{
+						_WaveFrontObj = _Manager.GetResourceWaveFrontObj(_Id);
+					}
+				}
+
+#endif
+
+				_Current->GetMesh()->SetMesh(_Current->GetMesh()->GetWaveFrontObjName(), _WaveFrontObj, _Current->GetMesh()->GetMeshName());
+			}
+
+			if ((MeshComponent*)(_Current->GetMesh()) != nullptr && _Current->GetMesh()->GetMaterialLibName().size() != 0)
+			{
+				SharedPointer<Assets::MaterialLib> _MaterialLib = _Manager.GetMaterialLib(_Current->GetMesh()->GetMaterialLibName().c_str());
+
+#ifdef BFW_WINDOWS_PLATFORM
+
+				if ((Assets::MaterialLib*)(_MaterialLib) == nullptr)
+				{
+					size_t _Id = 0;
+					BFW_STRING_STREAM_TYPE _Stream(_Current->GetMesh()->GetMaterialLibName().c_str());
+
+					if ((_Stream >> _Id) && _Stream.eof())
+					{
+						_MaterialLib = _Manager.GetResourceMaterialLib(_Id);
+					}
+				}
+
+#endif
+
+				Assets::Material* _Material = _MaterialLib->GetData(_Current->GetMesh()->GetMaterialName().c_str());
+
+				_Current->GetMesh()->SetMaterial(_Current->GetMesh()->GetMaterialLibName(), _MaterialLib, _Current->GetMesh()->GetMaterialName(), Assets::MaterialStorage(_Material != nullptr ? *_Material : Assets::Material(), _Manager));
+			}
+
+			if ((MeshComponent*)(_Current->GetMesh()) != nullptr && _Current->GetMesh()->GetShaderProgramName().size() != 0)
+			{
+				SharedPointer<Assets::ShaderProgram> _ShaderProgram = _Manager.GetShaderProgram(_Current->GetMesh()->GetShaderProgramName().c_str());
+
+#ifdef BFW_WINDOWS_PLATFORM
+
+				if ((Assets::ShaderProgram*)(_ShaderProgram) == nullptr)
+				{
+					size_t _Id = 0;
+					BFW_STRING_STREAM_TYPE _Stream(_Current->GetMesh()->GetShaderProgramName().c_str());
+
+					if ((_Stream >> _Id) && _Stream.eof())
+					{
+						_ShaderProgram = _Manager.GetResourceShaderProgram(_Id);
+					}
+				}
+
+#endif
+
+				_Current->GetMesh()->SetShaderProgram(_Current->GetMesh()->GetShaderProgramName(), _ShaderProgram);
+			}
+
 			if ((ScriptComponent*)(_Current->GetScript()) != nullptr && _Current->GetScript()->GetScriptLibName().size() != 0)
 			{
-				_Current->GetScript()->SetScript(_Current->GetScript()->GetScriptLibName(), _Manager.GetScriptLib(_Current->GetScript()->GetScriptLibName().c_str()), _Current->GetScript()->GetNameSpace());
+				SharedPointer<Assets::ScriptLib> _ScriptLib = _Manager.GetScriptLib(_Current->GetScript()->GetScriptLibName().c_str());
+
+#ifdef BFW_WINDOWS_PLATFORM
+
+				if ((Assets::ScriptLib*)(_ScriptLib) == nullptr)
+				{
+					size_t _Id = 0;
+					BFW_STRING_STREAM_TYPE _Stream(_Current->GetScript()->GetScriptLibName().c_str());
+
+					if ((_Stream >> _Id) && _Stream.eof())
+					{
+						_ScriptLib = _Manager.GetResourceScriptLib(_Id);
+					}
+				}
+
+#endif
+
+				_Current->GetScript()->SetScript(_Current->GetScript()->GetScriptLibName(), _ScriptLib, _Current->GetScript()->GetNameSpace());
 			}
 
 			for (size_t _Child = 0; _Child < _Current->GetChildrenSize(); _Child++)

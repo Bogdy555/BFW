@@ -3539,6 +3539,513 @@ BFW::Assets::MaterialStorage::MaterialStorage() :
 
 }
 
+BFW::Assets::MaterialStorage::MaterialStorage(const Material& _Material, const Manager& _Manager) :
+	AlbedoTexture(),
+	SpecularColorTexture(),
+	SpecularExponentTexture(),
+	EmissionColorTexture(),
+	RoughnessTexture(),
+	MetalnessTexture(),
+	AmbientOcclusionTexture(),
+	AmbientColorTexture(),
+	ThinFilmTexture(),
+	SheenTexture(),
+	SheenColorTexture(),
+	ClearCoatTexture(),
+	ClearCoatColorTexture(),
+	ClearCoatRoughnessTexture(),
+	AnisotropyTexture(),
+	AnisotropyRotationTexture(),
+	AlphaTexture(),
+	TransmissionFilterTexture(),
+	DisplacementTexture(),
+	NormalTexture(),
+	TangentTexture(),
+	ClearCoatNormalTexture(),
+	DecalTexture(),
+	BumpTexture()
+{
+	if (_Material.AlbedoTexture.size())
+	{
+		AlbedoTexture = _Manager.GetBitMap(_Material.AlbedoTexture.c_str());
+
+#ifdef BFW_WINDOWS_PLATFORM
+
+		if ((BitMap*)(AlbedoTexture) == nullptr)
+		{
+			size_t _Id = 0;
+			BFW_STRING_STREAM_TYPE _Stream(_Material.AlbedoTexture.c_str());
+
+			if ((_Stream >> _Id) && _Stream.eof())
+			{
+				AlbedoTexture = _Manager.GetResourceBitMap(_Id);
+			}
+		}
+
+#endif
+	}
+
+	if (_Material.SpecularColorTexture.size())
+	{
+		SpecularColorTexture = _Manager.GetBitMap(_Material.SpecularColorTexture.c_str());
+
+#ifdef BFW_WINDOWS_PLATFORM
+
+		if ((BitMap*)(SpecularColorTexture) == nullptr)
+		{
+			size_t _Id = 0;
+			BFW_STRING_STREAM_TYPE _Stream(_Material.SpecularColorTexture.c_str());
+
+			if ((_Stream >> _Id) && _Stream.eof())
+			{
+				SpecularColorTexture = _Manager.GetResourceBitMap(_Id);
+			}
+		}
+
+#endif
+	}
+
+	if (_Material.SpecularExponentTexture.size())
+	{
+		SpecularExponentTexture = _Manager.GetHdr(_Material.SpecularExponentTexture.c_str());
+
+#ifdef BFW_WINDOWS_PLATFORM
+
+		if ((Hdr*)(SpecularExponentTexture) == nullptr)
+		{
+			size_t _Id = 0;
+			BFW_STRING_STREAM_TYPE _Stream(_Material.SpecularExponentTexture.c_str());
+
+			if ((_Stream >> _Id) && _Stream.eof())
+			{
+				SpecularExponentTexture = _Manager.GetResourceHdr(_Id);
+			}
+		}
+
+#endif
+	}
+
+	if (_Material.EmissionColorTexture.size())
+	{
+		EmissionColorTexture = _Manager.GetHdr(_Material.EmissionColorTexture.c_str());
+
+#ifdef BFW_WINDOWS_PLATFORM
+
+		if ((Hdr*)(EmissionColorTexture) == nullptr)
+		{
+			size_t _Id = 0;
+			BFW_STRING_STREAM_TYPE _Stream(_Material.EmissionColorTexture.c_str());
+
+			if ((_Stream >> _Id) && _Stream.eof())
+			{
+				EmissionColorTexture = _Manager.GetResourceHdr(_Id);
+			}
+		}
+
+#endif
+	}
+
+	if (_Material.RoughnessTexture.size())
+	{
+		RoughnessTexture = _Manager.GetBitMap(_Material.RoughnessTexture.c_str());
+
+#ifdef BFW_WINDOWS_PLATFORM
+
+		if ((BitMap*)(RoughnessTexture) == nullptr)
+		{
+			size_t _Id = 0;
+			BFW_STRING_STREAM_TYPE _Stream(_Material.RoughnessTexture.c_str());
+
+			if ((_Stream >> _Id) && _Stream.eof())
+			{
+				RoughnessTexture = _Manager.GetResourceBitMap(_Id);
+			}
+		}
+
+#endif
+	}
+
+	if (_Material.MetalnessTexture.size())
+	{
+		MetalnessTexture = _Manager.GetBitMap(_Material.MetalnessTexture.c_str());
+
+#ifdef BFW_WINDOWS_PLATFORM
+
+		if ((BitMap*)(MetalnessTexture) == nullptr)
+		{
+			size_t _Id = 0;
+			BFW_STRING_STREAM_TYPE _Stream(_Material.MetalnessTexture.c_str());
+
+			if ((_Stream >> _Id) && _Stream.eof())
+			{
+				MetalnessTexture = _Manager.GetResourceBitMap(_Id);
+			}
+		}
+
+#endif
+	}
+
+	if (_Material.AmbientOcclusionTexture.size())
+	{
+		AmbientOcclusionTexture = _Manager.GetBitMap(_Material.AmbientOcclusionTexture.c_str());
+
+#ifdef BFW_WINDOWS_PLATFORM
+
+		if ((BitMap*)(AmbientOcclusionTexture) == nullptr)
+		{
+			size_t _Id = 0;
+			BFW_STRING_STREAM_TYPE _Stream(_Material.AmbientOcclusionTexture.c_str());
+
+			if ((_Stream >> _Id) && _Stream.eof())
+			{
+				AmbientOcclusionTexture = _Manager.GetResourceBitMap(_Id);
+			}
+		}
+
+#endif
+	}
+
+	if (_Material.AmbientColorTexture.size())
+	{
+		AmbientColorTexture = _Manager.GetBitMap(_Material.AmbientColorTexture.c_str());
+
+#ifdef BFW_WINDOWS_PLATFORM
+
+		if ((BitMap*)(AmbientColorTexture) == nullptr)
+		{
+			size_t _Id = 0;
+			BFW_STRING_STREAM_TYPE _Stream(_Material.AmbientColorTexture.c_str());
+
+			if ((_Stream >> _Id) && _Stream.eof())
+			{
+				AmbientColorTexture = _Manager.GetResourceBitMap(_Id);
+			}
+		}
+
+#endif
+	}
+
+	if (_Material.ThinFilmTexture.size())
+	{
+		ThinFilmTexture = _Manager.GetHdr(_Material.ThinFilmTexture.c_str());
+
+#ifdef BFW_WINDOWS_PLATFORM
+
+		if ((Hdr*)(ThinFilmTexture) == nullptr)
+		{
+			size_t _Id = 0;
+			BFW_STRING_STREAM_TYPE _Stream(_Material.ThinFilmTexture.c_str());
+
+			if ((_Stream >> _Id) && _Stream.eof())
+			{
+				ThinFilmTexture = _Manager.GetResourceHdr(_Id);
+			}
+		}
+
+#endif
+	}
+
+	if (_Material.SheenTexture.size())
+	{
+		SheenTexture = _Manager.GetBitMap(_Material.SheenTexture.c_str());
+
+#ifdef BFW_WINDOWS_PLATFORM
+
+		if ((BitMap*)(SheenTexture) == nullptr)
+		{
+			size_t _Id = 0;
+			BFW_STRING_STREAM_TYPE _Stream(_Material.SheenTexture.c_str());
+
+			if ((_Stream >> _Id) && _Stream.eof())
+			{
+				SheenTexture = _Manager.GetResourceBitMap(_Id);
+			}
+		}
+
+#endif
+	}
+
+	if (_Material.SheenColorTexture.size())
+	{
+		SheenColorTexture = _Manager.GetBitMap(_Material.SheenColorTexture.c_str());
+
+#ifdef BFW_WINDOWS_PLATFORM
+
+		if ((BitMap*)(SheenColorTexture) == nullptr)
+		{
+			size_t _Id = 0;
+			BFW_STRING_STREAM_TYPE _Stream(_Material.SheenColorTexture.c_str());
+
+			if ((_Stream >> _Id) && _Stream.eof())
+			{
+				SheenColorTexture = _Manager.GetResourceBitMap(_Id);
+			}
+		}
+
+#endif
+	}
+
+	if (_Material.ClearCoatTexture.size())
+	{
+		ClearCoatTexture = _Manager.GetBitMap(_Material.ClearCoatTexture.c_str());
+
+#ifdef BFW_WINDOWS_PLATFORM
+
+		if ((BitMap*)(ClearCoatTexture) == nullptr)
+		{
+			size_t _Id = 0;
+			BFW_STRING_STREAM_TYPE _Stream(_Material.ClearCoatTexture.c_str());
+
+			if ((_Stream >> _Id) && _Stream.eof())
+			{
+				ClearCoatTexture = _Manager.GetResourceBitMap(_Id);
+			}
+		}
+
+#endif
+	}
+
+	if (_Material.ClearCoatColorTexture.size())
+	{
+		ClearCoatColorTexture = _Manager.GetBitMap(_Material.ClearCoatColorTexture.c_str());
+
+#ifdef BFW_WINDOWS_PLATFORM
+
+		if ((BitMap*)(ClearCoatColorTexture) == nullptr)
+		{
+			size_t _Id = 0;
+			BFW_STRING_STREAM_TYPE _Stream(_Material.ClearCoatColorTexture.c_str());
+
+			if ((_Stream >> _Id) && _Stream.eof())
+			{
+				ClearCoatColorTexture = _Manager.GetResourceBitMap(_Id);
+			}
+		}
+
+#endif
+	}
+
+	if (_Material.ClearCoatRoughnessTexture.size())
+	{
+		ClearCoatRoughnessTexture = _Manager.GetBitMap(_Material.ClearCoatRoughnessTexture.c_str());
+
+#ifdef BFW_WINDOWS_PLATFORM
+
+		if ((BitMap*)(ClearCoatRoughnessTexture) == nullptr)
+		{
+			size_t _Id = 0;
+			BFW_STRING_STREAM_TYPE _Stream(_Material.ClearCoatRoughnessTexture.c_str());
+
+			if ((_Stream >> _Id) && _Stream.eof())
+			{
+				ClearCoatRoughnessTexture = _Manager.GetResourceBitMap(_Id);
+			}
+		}
+
+#endif
+	}
+
+	if (_Material.AnisotropyTexture.size())
+	{
+		AnisotropyTexture = _Manager.GetBitMap(_Material.AnisotropyTexture.c_str());
+
+#ifdef BFW_WINDOWS_PLATFORM
+
+		if ((BitMap*)(AnisotropyTexture) == nullptr)
+		{
+			size_t _Id = 0;
+			BFW_STRING_STREAM_TYPE _Stream(_Material.AnisotropyTexture.c_str());
+
+			if ((_Stream >> _Id) && _Stream.eof())
+			{
+				AnisotropyTexture = _Manager.GetResourceBitMap(_Id);
+			}
+		}
+
+#endif
+	}
+
+	if (_Material.AnisotropyRotationTexture.size())
+	{
+		AnisotropyRotationTexture = _Manager.GetBitMap(_Material.AnisotropyRotationTexture.c_str());
+
+#ifdef BFW_WINDOWS_PLATFORM
+
+		if ((BitMap*)(AnisotropyRotationTexture) == nullptr)
+		{
+			size_t _Id = 0;
+			BFW_STRING_STREAM_TYPE _Stream(_Material.AnisotropyRotationTexture.c_str());
+
+			if ((_Stream >> _Id) && _Stream.eof())
+			{
+				AnisotropyRotationTexture = _Manager.GetResourceBitMap(_Id);
+			}
+		}
+
+#endif
+	}
+
+	if (_Material.AlphaTexture.size())
+	{
+		AlphaTexture = _Manager.GetBitMap(_Material.AlphaTexture.c_str());
+
+#ifdef BFW_WINDOWS_PLATFORM
+
+		if ((BitMap*)(AlphaTexture) == nullptr)
+		{
+			size_t _Id = 0;
+			BFW_STRING_STREAM_TYPE _Stream(_Material.AlphaTexture.c_str());
+
+			if ((_Stream >> _Id) && _Stream.eof())
+			{
+				AlphaTexture = _Manager.GetResourceBitMap(_Id);
+			}
+		}
+
+#endif
+	}
+
+	if (_Material.TransmissionFilterTexture.size())
+	{
+		TransmissionFilterTexture = _Manager.GetHdr(_Material.TransmissionFilterTexture.c_str());
+
+#ifdef BFW_WINDOWS_PLATFORM
+
+		if ((Hdr*)(TransmissionFilterTexture) == nullptr)
+		{
+			size_t _Id = 0;
+			BFW_STRING_STREAM_TYPE _Stream(_Material.TransmissionFilterTexture.c_str());
+
+			if ((_Stream >> _Id) && _Stream.eof())
+			{
+				TransmissionFilterTexture = _Manager.GetResourceHdr(_Id);
+			}
+		}
+
+#endif
+	}
+
+	if (_Material.DisplacementTexture.size())
+	{
+		DisplacementTexture = _Manager.GetHdr(_Material.DisplacementTexture.c_str());
+
+#ifdef BFW_WINDOWS_PLATFORM
+
+		if ((Hdr*)(DisplacementTexture) == nullptr)
+		{
+			size_t _Id = 0;
+			BFW_STRING_STREAM_TYPE _Stream(_Material.DisplacementTexture.c_str());
+
+			if ((_Stream >> _Id) && _Stream.eof())
+			{
+				DisplacementTexture = _Manager.GetResourceHdr(_Id);
+			}
+		}
+
+#endif
+	}
+
+	if (_Material.NormalTexture.size())
+	{
+		NormalTexture = _Manager.GetBitMap(_Material.NormalTexture.c_str());
+
+#ifdef BFW_WINDOWS_PLATFORM
+
+		if ((BitMap*)(NormalTexture) == nullptr)
+		{
+			size_t _Id = 0;
+			BFW_STRING_STREAM_TYPE _Stream(_Material.NormalTexture.c_str());
+
+			if ((_Stream >> _Id) && _Stream.eof())
+			{
+				NormalTexture = _Manager.GetResourceBitMap(_Id);
+			}
+		}
+
+#endif
+	}
+
+	if (_Material.TangentTexture.size())
+	{
+		TangentTexture = _Manager.GetBitMap(_Material.TangentTexture.c_str());
+
+#ifdef BFW_WINDOWS_PLATFORM
+
+		if ((BitMap*)(TangentTexture) == nullptr)
+		{
+			size_t _Id = 0;
+			BFW_STRING_STREAM_TYPE _Stream(_Material.TangentTexture.c_str());
+
+			if ((_Stream >> _Id) && _Stream.eof())
+			{
+				TangentTexture = _Manager.GetResourceBitMap(_Id);
+			}
+		}
+
+#endif
+	}
+
+	if (_Material.ClearCoatNormalTexture.size())
+	{
+		ClearCoatNormalTexture = _Manager.GetBitMap(_Material.ClearCoatNormalTexture.c_str());
+
+#ifdef BFW_WINDOWS_PLATFORM
+
+		if ((BitMap*)(ClearCoatNormalTexture) == nullptr)
+		{
+			size_t _Id = 0;
+			BFW_STRING_STREAM_TYPE _Stream(_Material.ClearCoatNormalTexture.c_str());
+
+			if ((_Stream >> _Id) && _Stream.eof())
+			{
+				ClearCoatNormalTexture = _Manager.GetResourceBitMap(_Id);
+			}
+		}
+
+#endif
+	}
+
+	if (_Material.DecalTexture.size())
+	{
+		DecalTexture = _Manager.GetBitMap(_Material.DecalTexture.c_str());
+
+#ifdef BFW_WINDOWS_PLATFORM
+
+		if ((BitMap*)(DecalTexture) == nullptr)
+		{
+			size_t _Id = 0;
+			BFW_STRING_STREAM_TYPE _Stream(_Material.DecalTexture.c_str());
+
+			if ((_Stream >> _Id) && _Stream.eof())
+			{
+				DecalTexture = _Manager.GetResourceBitMap(_Id);
+			}
+		}
+
+#endif
+	}
+
+	if (_Material.BumpTexture.size())
+	{
+		BumpTexture = _Manager.GetBitMap(_Material.BumpTexture.c_str());
+
+#ifdef BFW_WINDOWS_PLATFORM
+
+		if ((BitMap*)(BumpTexture) == nullptr)
+		{
+			size_t _Id = 0;
+			BFW_STRING_STREAM_TYPE _Stream(_Material.BumpTexture.c_str());
+
+			if ((_Stream >> _Id) && _Stream.eof())
+			{
+				BumpTexture = _Manager.GetResourceBitMap(_Id);
+			}
+		}
+
+#endif
+	}
+}
+
 BFW::Assets::MaterialStorage::MaterialStorage(MaterialStorage&& _Other) noexcept :
 	AlbedoTexture((SharedPointer<BitMap>&&)(_Other.AlbedoTexture)),
 	SpecularColorTexture((SharedPointer<BitMap>&&)(_Other.SpecularColorTexture)),
