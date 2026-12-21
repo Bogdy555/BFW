@@ -2272,7 +2272,7 @@ const bool BFW::Graphics::Program::Create(const Rasterizer::Program& _ProgramDat
 	Driver->LinkProgram(_ProgramData, Id);
 	if (DriverHasErrors())
 	{
-		Log::Error(BFW_STRING_PREFIX"Shader linking failed!"));
+		Log::Error(BFW_STRING_PREFIX("Shader linking failed!"));
 		Destroy();
 		return false;
 	}
@@ -2281,7 +2281,7 @@ const bool BFW::Graphics::Program::Create(const Rasterizer::Program& _ProgramDat
 	if (!Driver->ValidateProgram(Id))
 	{
 		DriverClearErrors();
-		Log::Error(BFW_STRING_PREFIX"Shader linking failed!"));
+		Log::Error(BFW_STRING_PREFIX("Shader linking failed!"));
 		Destroy();
 		return false;
 	}
