@@ -973,7 +973,7 @@ namespace BFW
 
 #endif
 
-			const bool Flush();
+			const bool Flush(Graphics::Context& _Context, std::mutex* _ContextMutex);
 
 			void AddDynamicRawFile(const BFW_CHAR_TYPE* _Name, SharedPointer<FileContent> _Asset);
 			void AddDynamicBitMap(const BFW_CHAR_TYPE* _Name, SharedPointer<BitMap> _Asset);
@@ -1007,7 +1007,7 @@ namespace BFW
 			void AddDynamicJsonRef(const BFW_CHAR_TYPE* _Name, SharedPointer<Json>& _Asset);
 			void AddDynamicScriptLibRef(const BFW_CHAR_TYPE* _Name, SharedPointer<ScriptLib>& _Asset);
 
-			const bool Update();
+			const bool Update(Graphics::Context& _Context, std::mutex* _ContextMutex);
 
 			void ReleaseRawFile(const BFW_CHAR_TYPE* _Name);
 			void ReleaseBitMap(const BFW_CHAR_TYPE* _Name);
@@ -1063,24 +1063,24 @@ namespace BFW
 
 			SharedPointer<FileContent> GetRawFile(const BFW_CHAR_TYPE* _Name);
 			const SharedPointer<FileContent> GetRawFile(const BFW_CHAR_TYPE* _Name) const;
-			SharedPointer<BitMap> GetBitMap(const BFW_CHAR_TYPE* _Name);
-			const SharedPointer<BitMap> GetBitMap(const BFW_CHAR_TYPE* _Name) const;
-			SharedPointer<Hdr> GetHdr(const BFW_CHAR_TYPE* _Name);
-			const SharedPointer<Hdr> GetHdr(const BFW_CHAR_TYPE* _Name) const;
-			SharedPointer<CubeBitMap> GetCubeBitMap(const BFW_CHAR_TYPE* _Name);
-			const SharedPointer<CubeBitMap> GetCubeBitMap(const BFW_CHAR_TYPE* _Name) const;
-			SharedPointer<CubeHdr> GetCubeHdr(const BFW_CHAR_TYPE* _Name);
-			const SharedPointer<CubeHdr> GetCubeHdr(const BFW_CHAR_TYPE* _Name) const;
+			SharedPointer<BitMap> GetBitMap(const BFW_CHAR_TYPE* _Name, Graphics::Context& _Context, std::mutex* _ContextMutex);
+			const SharedPointer<BitMap> GetBitMap(const BFW_CHAR_TYPE* _Name, Graphics::Context& _Context, std::mutex* _ContextMutex) const;
+			SharedPointer<Hdr> GetHdr(const BFW_CHAR_TYPE* _Name, Graphics::Context& _Context, std::mutex* _ContextMutex);
+			const SharedPointer<Hdr> GetHdr(const BFW_CHAR_TYPE* _Name, Graphics::Context& _Context, std::mutex* _ContextMutex) const;
+			SharedPointer<CubeBitMap> GetCubeBitMap(const BFW_CHAR_TYPE* _Name, Graphics::Context& _Context, std::mutex* _ContextMutex);
+			const SharedPointer<CubeBitMap> GetCubeBitMap(const BFW_CHAR_TYPE* _Name, Graphics::Context& _Context, std::mutex* _ContextMutex) const;
+			SharedPointer<CubeHdr> GetCubeHdr(const BFW_CHAR_TYPE* _Name, Graphics::Context& _Context, std::mutex* _ContextMutex);
+			const SharedPointer<CubeHdr> GetCubeHdr(const BFW_CHAR_TYPE* _Name, Graphics::Context& _Context, std::mutex* _ContextMutex) const;
 			SharedPointer<Wave> GetWave(const BFW_CHAR_TYPE* _Name);
 			const SharedPointer<Wave> GetWave(const BFW_CHAR_TYPE* _Name) const;
-			SharedPointer<WaveFrontObj> GetWaveFrontObj(const BFW_CHAR_TYPE* _Name);
-			const SharedPointer<WaveFrontObj> GetWaveFrontObj(const BFW_CHAR_TYPE* _Name) const;
+			SharedPointer<WaveFrontObj> GetWaveFrontObj(const BFW_CHAR_TYPE* _Name, Graphics::Context& _Context, std::mutex* _ContextMutex);
+			const SharedPointer<WaveFrontObj> GetWaveFrontObj(const BFW_CHAR_TYPE* _Name, Graphics::Context& _Context, std::mutex* _ContextMutex) const;
 			SharedPointer<MaterialLib> GetMaterialLib(const BFW_CHAR_TYPE* _Name);
 			const SharedPointer<MaterialLib> GetMaterialLib(const BFW_CHAR_TYPE* _Name) const;
 			SharedPointer<FileContent> GetGLSL(const BFW_CHAR_TYPE* _Name);
 			const SharedPointer<FileContent> GetGLSL(const BFW_CHAR_TYPE* _Name) const;
-			SharedPointer<ShaderProgram> GetShaderProgram(const BFW_CHAR_TYPE* _Name);
-			const SharedPointer<ShaderProgram> GetShaderProgram(const BFW_CHAR_TYPE* _Name) const;
+			SharedPointer<ShaderProgram> GetShaderProgram(const BFW_CHAR_TYPE* _Name, Graphics::Context& _Context, std::mutex* _ContextMutex);
+			const SharedPointer<ShaderProgram> GetShaderProgram(const BFW_CHAR_TYPE* _Name, Graphics::Context& _Context, std::mutex* _ContextMutex) const;
 			SharedPointer<XML> GetXML(const BFW_CHAR_TYPE* _Name);
 			const SharedPointer<XML> GetXML(const BFW_CHAR_TYPE* _Name) const;
 			SharedPointer<FileContent> GetCSS(const BFW_CHAR_TYPE* _Name);
@@ -1096,24 +1096,24 @@ namespace BFW
 
 			SharedPointer<FileContent> GetResourceRawFile(const size_t _Id);
 			const SharedPointer<FileContent> GetResourceRawFile(const size_t _Id) const;
-			SharedPointer<BitMap> GetResourceBitMap(const size_t _Id);
-			const SharedPointer<BitMap> GetResourceBitMap(const size_t _Id) const;
-			SharedPointer<Hdr> GetResourceHdr(const size_t _Id);
-			const SharedPointer<Hdr> GetResourceHdr(const size_t _Id) const;
-			SharedPointer<CubeBitMap> GetResourceCubeBitMap(const size_t _Id);
-			const SharedPointer<CubeBitMap> GetResourceCubeBitMap(const size_t _Id) const;
-			SharedPointer<CubeHdr> GetResourceCubeHdr(const size_t _Id);
-			const SharedPointer<CubeHdr> GetResourceCubeHdr(const size_t _Id) const;
+			SharedPointer<BitMap> GetResourceBitMap(const size_t _Id, Graphics::Context& _Context, std::mutex* _ContextMutex);
+			const SharedPointer<BitMap> GetResourceBitMap(const size_t _Id, Graphics::Context& _Context, std::mutex* _ContextMutex) const;
+			SharedPointer<Hdr> GetResourceHdr(const size_t _Id, Graphics::Context& _Context, std::mutex* _ContextMutex);
+			const SharedPointer<Hdr> GetResourceHdr(const size_t _Id, Graphics::Context& _Context, std::mutex* _ContextMutex) const;
+			SharedPointer<CubeBitMap> GetResourceCubeBitMap(const size_t _Id, Graphics::Context& _Context, std::mutex* _ContextMutex);
+			const SharedPointer<CubeBitMap> GetResourceCubeBitMap(const size_t _Id, Graphics::Context& _Context, std::mutex* _ContextMutex) const;
+			SharedPointer<CubeHdr> GetResourceCubeHdr(const size_t _Id, Graphics::Context& _Context, std::mutex* _ContextMutex);
+			const SharedPointer<CubeHdr> GetResourceCubeHdr(const size_t _Id, Graphics::Context& _Context, std::mutex* _ContextMutex) const;
 			SharedPointer<Wave> GetResourceWave(const size_t _Id);
 			const SharedPointer<Wave> GetResourceWave(const size_t _Id) const;
-			SharedPointer<WaveFrontObj> GetResourceWaveFrontObj(const size_t _Id);
-			const SharedPointer<WaveFrontObj> GetResourceWaveFrontObj(const size_t _Id) const;
+			SharedPointer<WaveFrontObj> GetResourceWaveFrontObj(const size_t _Id, Graphics::Context& _Context, std::mutex* _ContextMutex);
+			const SharedPointer<WaveFrontObj> GetResourceWaveFrontObj(const size_t _Id, Graphics::Context& _Context, std::mutex* _ContextMutex) const;
 			SharedPointer<MaterialLib> GetResourceMaterialLib(const size_t _Id);
 			const SharedPointer<MaterialLib> GetResourceMaterialLib(const size_t _Id) const;
 			SharedPointer<FileContent> GetResourceGLSL(const size_t _Id);
 			const SharedPointer<FileContent> GetResourceGLSL(const size_t _Id) const;
-			SharedPointer<ShaderProgram> GetResourceShaderProgram(const size_t _Id);
-			const SharedPointer<ShaderProgram> GetResourceShaderProgram(const size_t _Id) const;
+			SharedPointer<ShaderProgram> GetResourceShaderProgram(const size_t _Id, Graphics::Context& _Context, std::mutex* _ContextMutex);
+			const SharedPointer<ShaderProgram> GetResourceShaderProgram(const size_t _Id, Graphics::Context& _Context, std::mutex* _ContextMutex) const;
 			SharedPointer<XML> GetResourceXML(const size_t _Id);
 			const SharedPointer<XML> GetResourceXML(const size_t _Id) const;
 			SharedPointer<FileContent> GetResourceCSS(const size_t _Id);
@@ -1135,11 +1135,11 @@ namespace BFW
 			const Material* ResolveMaterial(const BFW_CHAR_TYPE* _MaterialName, const Vector<BFW_STRING_TYPE>& _Files = Vector<BFW_STRING_TYPE>()) const;
 			const BFW_STRING_TYPE ResolveMaterialFile(const BFW_CHAR_TYPE* _MaterialName, const Vector<BFW_STRING_TYPE>& _Files = Vector<BFW_STRING_TYPE>()) const;
 
-			const bool SaveWaveFrontObj(const BFW_CHAR_TYPE* _Name, const BFW_STRING_VIEW_TYPE& _FileName, Vector<BFW_STRING_TYPE>& _Paths, Vector<FileContent>& _FileContents) const;
-			const bool SaveMaterialLib(const BFW_CHAR_TYPE* _Name, const BFW_STRING_VIEW_TYPE& _FileName, Vector<BFW_STRING_TYPE>& _Paths, Vector<FileContent>& _FileContents) const;
+			const bool SaveWaveFrontObj(const BFW_CHAR_TYPE* _Name, const BFW_STRING_VIEW_TYPE& _FileName, Vector<BFW_STRING_TYPE>& _Paths, Vector<FileContent>& _FileContents, Graphics::Context& _Context, std::mutex* _ContextMutex) const;
+			const bool SaveMaterialLib(const BFW_CHAR_TYPE* _Name, const BFW_STRING_VIEW_TYPE& _FileName, Vector<BFW_STRING_TYPE>& _Paths, Vector<FileContent>& _FileContents, Graphics::Context& _Context, std::mutex* _ContextMutex) const;
 
-			const CubeBitMap CompileCubeBitMap(const Vector<BFW_STRING_TYPE>& _Names) const;
-			const CubeHdr CompileCubeHdr(const Vector<BFW_STRING_TYPE>& _Names) const;
+			const CubeBitMap CompileCubeBitMap(const Vector<BFW_STRING_TYPE>& _Names, Graphics::Context& _Context, std::mutex* _ContextMutex) const;
+			const CubeHdr CompileCubeHdr(const Vector<BFW_STRING_TYPE>& _Names, Graphics::Context& _Context, std::mutex* _ContextMutex) const;
 
 			const bool StartAllScripts();
 			void StopAllScripts();

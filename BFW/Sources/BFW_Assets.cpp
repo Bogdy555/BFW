@@ -962,9 +962,9 @@ template <typename T> static BFW::SharedPointer<T> ManagerGetResource(const size
 
 #endif
 
-template <typename T> static BFW::SharedPointer<T> ManagerGetTexture(const BFW_CHAR_TYPE* _Name, BFW::Trie<BFW::WeakPointer<T>>& _Cached, BFW::Trie<uint64_t>& _LastWrite, BFW::Vector<BFW_STRING_TYPE>& _CachedNames, const bool (*_Loader)(BFW::Assets::FileContent& _FileContent, BFW::SharedPointer<T>& _Asset, const BFW_CHAR_TYPE* _Path, const BFW_CHAR_TYPE* _CurrentPath))
+template <typename T> static BFW::SharedPointer<T> ManagerGetTexture(const BFW_CHAR_TYPE* _Name, BFW::Trie<BFW::WeakPointer<T>>& _Cached, BFW::Trie<uint64_t>& _LastWrite, BFW::Vector<BFW_STRING_TYPE>& _CachedNames, const bool (*_Loader)(BFW::Assets::FileContent& _FileContent, BFW::SharedPointer<T>& _Asset, const BFW_CHAR_TYPE* _Path, const BFW_CHAR_TYPE* _CurrentPath), BFW::Graphics::Context& _Context, std::mutex* _ContextMutex)
 {
-	if (!_Name || _Name[0] == BFW_STRING_PREFIX('\0'))
+	if (!_Name || _Name[0] == BFW_STRING_PREFIX('\0') || !_Context.CheckCreated() || !_ContextMutex)
 	{
 		return BFW::SharedPointer<T>();
 	}
@@ -1041,10 +1041,15 @@ template <typename T> static BFW::SharedPointer<T> ManagerGetTexture(const BFW_C
 		return BFW::SharedPointer<T>();
 	}
 
-	if (!_Shared->CreateTexture())
+	_ContextMutex->lock();
+	if (!_Context.Bind() || !_Shared->CreateTexture())
 	{
+		_Context.Unbind();
+		_ContextMutex->unlock();
 		return BFW::SharedPointer<T>();
 	}
+	_Context.Unbind();
+	_ContextMutex->unlock();
 
 	uint64_t _LastWriteValue = 0;
 
@@ -1112,8 +1117,13 @@ template <typename T> static BFW::SharedPointer<T> ManagerGetTexture(const BFW_C
 
 #ifdef BFW_WINDOWS_PLATFORM
 
-template <typename T> static BFW::SharedPointer<T> ManagerGetResourceTexture(const size_t _Id, const size_t _ResourceType, BFW::Trie<BFW::WeakPointer<T>>& _Cached, BFW::Vector<BFW_STRING_TYPE>& _CachedNames, const bool (*_Loader)(BFW::Assets::FileContent& _FileContent, BFW::SharedPointer<T>& _Asset, const BFW_CHAR_TYPE* _Path, const BFW_CHAR_TYPE* _CurrentPath))
+template <typename T> static BFW::SharedPointer<T> ManagerGetResourceTexture(const size_t _Id, const size_t _ResourceType, BFW::Trie<BFW::WeakPointer<T>>& _Cached, BFW::Vector<BFW_STRING_TYPE>& _CachedNames, const bool (*_Loader)(BFW::Assets::FileContent& _FileContent, BFW::SharedPointer<T>& _Asset, const BFW_CHAR_TYPE* _Path, const BFW_CHAR_TYPE* _CurrentPath), BFW::Graphics::Context& _Context, std::mutex* _ContextMutex)
 {
+	if (!_Context.CheckCreated() || !_ContextMutex)
+	{
+		return BFW::SharedPointer<T>();
+	}
+
 	BFW::WeakPointer<T>* _CachedWeak = _Cached.GetData(BFW_TO_STRING_PTR(_Id));
 
 	if (_CachedWeak)
@@ -1140,10 +1150,15 @@ template <typename T> static BFW::SharedPointer<T> ManagerGetResourceTexture(con
 		return BFW::SharedPointer<T>();
 	}
 
-	if (!_Shared->CreateTexture())
+	_ContextMutex->lock();
+	if (!_Context.Bind() || !_Shared->CreateTexture())
 	{
+		_Context.Unbind();
+		_ContextMutex->unlock();
 		return BFW::SharedPointer<T>();
 	}
+	_Context.Unbind();
+	_ContextMutex->unlock();
 
 	_Cached.Emplace(BFW_TO_STRING_PTR(_Id), _Shared);
 
@@ -1162,9 +1177,9 @@ template <typename T> static BFW::SharedPointer<T> ManagerGetResourceTexture(con
 
 #endif
 
-template <typename T> static BFW::SharedPointer<T> ManagerGetMeshes(const BFW_CHAR_TYPE* _Name, BFW::Trie<BFW::WeakPointer<T>>& _Cached, BFW::Trie<uint64_t>& _LastWrite, BFW::Vector<BFW_STRING_TYPE>& _CachedNames, const bool (*_Loader)(BFW::Assets::FileContent& _FileContent, BFW::SharedPointer<T>& _Asset, const BFW_CHAR_TYPE* _Path, const BFW_CHAR_TYPE* _CurrentPath))
+template <typename T> static BFW::SharedPointer<T> ManagerGetMeshes(const BFW_CHAR_TYPE* _Name, BFW::Trie<BFW::WeakPointer<T>>& _Cached, BFW::Trie<uint64_t>& _LastWrite, BFW::Vector<BFW_STRING_TYPE>& _CachedNames, const bool (*_Loader)(BFW::Assets::FileContent& _FileContent, BFW::SharedPointer<T>& _Asset, const BFW_CHAR_TYPE* _Path, const BFW_CHAR_TYPE* _CurrentPath), BFW::Graphics::Context& _Context, std::mutex* _ContextMutex)
 {
-	if (!_Name || _Name[0] == BFW_STRING_PREFIX('\0'))
+	if (!_Name || _Name[0] == BFW_STRING_PREFIX('\0') || !_Context.CheckCreated() || !_ContextMutex)
 	{
 		return BFW::SharedPointer<T>();
 	}
@@ -1241,10 +1256,15 @@ template <typename T> static BFW::SharedPointer<T> ManagerGetMeshes(const BFW_CH
 		return BFW::SharedPointer<T>();
 	}
 
-	if (!_Shared->CreateMeshes())
+	_ContextMutex->lock();
+	if (!_Context.Bind() || !_Shared->CreateMeshes())
 	{
+		_Context.Unbind();
+		_ContextMutex->unlock();
 		return BFW::SharedPointer<T>();
 	}
+	_Context.Unbind();
+	_ContextMutex->unlock();
 
 	uint64_t _LastWriteValue = 0;
 
@@ -1312,8 +1332,13 @@ template <typename T> static BFW::SharedPointer<T> ManagerGetMeshes(const BFW_CH
 
 #ifdef BFW_WINDOWS_PLATFORM
 
-template <typename T> static BFW::SharedPointer<T> ManagerGetResourceMeshes(const size_t _Id, const size_t _ResourceType, BFW::Trie<BFW::WeakPointer<T>>& _Cached, BFW::Vector<BFW_STRING_TYPE>& _CachedNames, const bool (*_Loader)(BFW::Assets::FileContent& _FileContent, BFW::SharedPointer<T>& _Asset, const BFW_CHAR_TYPE* _Path, const BFW_CHAR_TYPE* _CurrentPath))
+template <typename T> static BFW::SharedPointer<T> ManagerGetResourceMeshes(const size_t _Id, const size_t _ResourceType, BFW::Trie<BFW::WeakPointer<T>>& _Cached, BFW::Vector<BFW_STRING_TYPE>& _CachedNames, const bool (*_Loader)(BFW::Assets::FileContent& _FileContent, BFW::SharedPointer<T>& _Asset, const BFW_CHAR_TYPE* _Path, const BFW_CHAR_TYPE* _CurrentPath), BFW::Graphics::Context& _Context, std::mutex* _ContextMutex)
 {
+	if (!_Context.CheckCreated() || !_ContextMutex)
+	{
+		return BFW::SharedPointer<T>();
+	}
+
 	BFW::WeakPointer<T>* _CachedWeak = _Cached.GetData(BFW_TO_STRING_PTR(_Id));
 
 	if (_CachedWeak)
@@ -1340,10 +1365,15 @@ template <typename T> static BFW::SharedPointer<T> ManagerGetResourceMeshes(cons
 		return BFW::SharedPointer<T>();
 	}
 
-	if (!_Shared->CreateMeshes())
+	_ContextMutex->lock();
+	if (!_Context.Bind() || !_Shared->CreateMeshes())
 	{
+		_Context.Unbind();
+		_ContextMutex->unlock();
 		return BFW::SharedPointer<T>();
 	}
+	_Context.Unbind();
+	_ContextMutex->unlock();
 
 	_Cached.Emplace(BFW_TO_STRING_PTR(_Id), _Shared);
 
@@ -1362,9 +1392,9 @@ template <typename T> static BFW::SharedPointer<T> ManagerGetResourceMeshes(cons
 
 #endif
 
-template <typename T> static BFW::SharedPointer<T> ManagerGetProgram(const BFW_CHAR_TYPE* _Name, BFW::Trie<BFW::WeakPointer<T>>& _Cached, BFW::Trie<uint64_t>& _LastWrite, BFW::Vector<BFW_STRING_TYPE>& _CachedNames, const bool (*_Loader)(BFW::Assets::FileContent& _FileContent, BFW::SharedPointer<T>& _Asset, const BFW_CHAR_TYPE* _Path, const BFW_CHAR_TYPE* _CurrentPath), const BFW::Assets::Manager& _Manager)
+template <typename T> static BFW::SharedPointer<T> ManagerGetProgram(const BFW_CHAR_TYPE* _Name, BFW::Trie<BFW::WeakPointer<T>>& _Cached, BFW::Trie<uint64_t>& _LastWrite, BFW::Vector<BFW_STRING_TYPE>& _CachedNames, const bool (*_Loader)(BFW::Assets::FileContent& _FileContent, BFW::SharedPointer<T>& _Asset, const BFW_CHAR_TYPE* _Path, const BFW_CHAR_TYPE* _CurrentPath), const BFW::Assets::Manager& _Manager, BFW::Graphics::Context& _Context, std::mutex* _ContextMutex)
 {
-	if (!_Name || _Name[0] == BFW_STRING_PREFIX('\0'))
+	if (!_Name || _Name[0] == BFW_STRING_PREFIX('\0') || !_Context.CheckCreated() || !_ContextMutex)
 	{
 		return BFW::SharedPointer<T>();
 	}
@@ -1441,10 +1471,15 @@ template <typename T> static BFW::SharedPointer<T> ManagerGetProgram(const BFW_C
 		return BFW::SharedPointer<T>();
 	}
 
-	if (!_Shared->CreateProgram(_Manager))
+	_ContextMutex->lock();
+	if (!_Context.Bind() || !_Shared->CreateProgram(_Manager))
 	{
+		_Context.Unbind();
+		_ContextMutex->unlock();
 		return BFW::SharedPointer<T>();
 	}
+	_Context.Unbind();
+	_ContextMutex->unlock();
 
 	uint64_t _LastWriteValue = 0;
 
@@ -1512,8 +1547,13 @@ template <typename T> static BFW::SharedPointer<T> ManagerGetProgram(const BFW_C
 
 #ifdef BFW_WINDOWS_PLATFORM
 
-template <typename T> static BFW::SharedPointer<T> ManagerGetResourceProgram(const size_t _Id, const size_t _ResourceType, BFW::Trie<BFW::WeakPointer<T>>& _Cached, BFW::Vector<BFW_STRING_TYPE>& _CachedNames, const bool (*_Loader)(BFW::Assets::FileContent& _FileContent, BFW::SharedPointer<T>& _Asset, const BFW_CHAR_TYPE* _Path, const BFW_CHAR_TYPE* _CurrentPath), const BFW::Assets::Manager& _Manager)
+template <typename T> static BFW::SharedPointer<T> ManagerGetResourceProgram(const size_t _Id, const size_t _ResourceType, BFW::Trie<BFW::WeakPointer<T>>& _Cached, BFW::Vector<BFW_STRING_TYPE>& _CachedNames, const bool (*_Loader)(BFW::Assets::FileContent& _FileContent, BFW::SharedPointer<T>& _Asset, const BFW_CHAR_TYPE* _Path, const BFW_CHAR_TYPE* _CurrentPath), const BFW::Assets::Manager& _Manager, BFW::Graphics::Context& _Context, std::mutex* _ContextMutex)
 {
+	if (!_Context.CheckCreated() || !_ContextMutex)
+	{
+		return BFW::SharedPointer<T>();
+	}
+
 	BFW::WeakPointer<T>* _CachedWeak = _Cached.GetData(BFW_TO_STRING_PTR(_Id));
 
 	if (_CachedWeak)
@@ -1540,10 +1580,15 @@ template <typename T> static BFW::SharedPointer<T> ManagerGetResourceProgram(con
 		return BFW::SharedPointer<T>();
 	}
 
-	if (!_Shared->CreateProgram(_Manager))
+	_ContextMutex->lock();
+	if (!_Context.Bind() || !_Shared->CreateProgram(_Manager))
 	{
+		_Context.Unbind();
+		_ContextMutex->unlock();
 		return BFW::SharedPointer<T>();
 	}
+	_Context.Unbind();
+	_ContextMutex->unlock();
 
 	_Cached.Emplace(BFW_TO_STRING_PTR(_Id), _Shared);
 
@@ -2948,9 +2993,14 @@ void BFW::Assets::Manager::QueueResourceScriptLib(const size_t _Id)
 
 #endif
 
-const bool BFW::Assets::Manager::Flush()
+const bool BFW::Assets::Manager::Flush(Graphics::Context& _Context, std::mutex* _ContextMutex)
 {
 	RefreshCache();
+
+	if (!_Context.CheckCreated() || !_ContextMutex)
+	{
+		return false;
+	}
 
 	bool _Fail = false;
 	Vector<std::thread> _Threads;
@@ -3249,7 +3299,7 @@ const bool BFW::Assets::Manager::Flush()
 		QueuedScriptLibs.GetSize()
 	)
 	{
-		_RecursionFail = !Flush();
+		_RecursionFail = !Flush(_Context, _ContextMutex);
 	}
 
 #ifdef BFW_WINDOWS_PLATFORM
@@ -3273,7 +3323,7 @@ const bool BFW::Assets::Manager::Flush()
 		QueuedResourceScriptLibs.GetSize()
 	)
 	{
-		_RecursionFail = !Flush();
+		_RecursionFail = !Flush(_Context, _ContextMutex);
 	}
 
 #endif
@@ -3285,100 +3335,160 @@ const bool BFW::Assets::Manager::Flush()
 
 	for (size_t _Index = 0; _Index < _OldQueuedBitMaps.GetSize(); _Index++)
 	{
-		if (!LoadedBitMaps[_OldQueuedBitMaps[_Index].c_str()]->CreateTexture())
+		_ContextMutex->lock();
+		if (!_Context.Bind() || !LoadedBitMaps[_OldQueuedBitMaps[_Index].c_str()]->CreateTexture())
 		{
+			_Context.Unbind();
+			_ContextMutex->unlock();
 			return false;
 		}
+		_Context.Unbind();
+		_ContextMutex->unlock();
 	}
 
 	for (size_t _Index = 0; _Index < _OldQueuedHdrs.GetSize(); _Index++)
 	{
-		if (!LoadedHdrs[_OldQueuedHdrs[_Index].c_str()]->CreateTexture())
+		_ContextMutex->lock();
+		if (!_Context.Bind() || !LoadedHdrs[_OldQueuedHdrs[_Index].c_str()]->CreateTexture())
 		{
+			_Context.Unbind();
+			_ContextMutex->unlock();
 			return false;
 		}
+		_Context.Unbind();
+		_ContextMutex->unlock();
 	}
 
 	for (size_t _Index = 0; _Index < _OldQueuedCubeBitMaps.GetSize(); _Index++)
 	{
-		if (!LoadedCubeBitMaps[_OldQueuedCubeBitMaps[_Index].c_str()]->CreateTexture())
+		_ContextMutex->lock();
+		if (!_Context.Bind() || !LoadedCubeBitMaps[_OldQueuedCubeBitMaps[_Index].c_str()]->CreateTexture())
 		{
+			_Context.Unbind();
+			_ContextMutex->unlock();
 			return false;
 		}
+		_Context.Unbind();
+		_ContextMutex->unlock();
 	}
 
 	for (size_t _Index = 0; _Index < _OldQueuedCubeHdrs.GetSize(); _Index++)
 	{
-		if (!LoadedCubeHdrs[_OldQueuedCubeHdrs[_Index].c_str()]->CreateTexture())
+		_ContextMutex->lock();
+		if (!_Context.Bind() || !LoadedCubeHdrs[_OldQueuedCubeHdrs[_Index].c_str()]->CreateTexture())
 		{
+			_Context.Unbind();
+			_ContextMutex->unlock();
 			return false;
 		}
+		_Context.Unbind();
+		_ContextMutex->unlock();
 	}
 
 	for (size_t _Index = 0; _Index < _OldQueuedWaveFrontObjs.GetSize(); _Index++)
 	{
-		if (!LoadedWaveFrontObjs[_OldQueuedWaveFrontObjs[_Index].c_str()]->CreateMeshes())
+		_ContextMutex->lock();
+		if (!_Context.Bind() || !LoadedWaveFrontObjs[_OldQueuedWaveFrontObjs[_Index].c_str()]->CreateMeshes())
 		{
+			_Context.Unbind();
+			_ContextMutex->unlock();
 			return false;
 		}
+		_Context.Unbind();
+		_ContextMutex->unlock();
 	}
 
 	for (size_t _Index = 0; _Index < _OldQueuedShaderPrograms.GetSize(); _Index++)
 	{
-		if (!LoadedShaderPrograms[_OldQueuedShaderPrograms[_Index].c_str()]->CreateProgram(*this))
+		_ContextMutex->lock();
+		if (!_Context.Bind() || !LoadedShaderPrograms[_OldQueuedShaderPrograms[_Index].c_str()]->CreateProgram(*this))
 		{
+			_Context.Unbind();
+			_ContextMutex->unlock();
 			return false;
 		}
+		_Context.Unbind();
+		_ContextMutex->unlock();
 	}
 
 #ifdef BFW_WINDOWS_PLATFORM
 
 	for (size_t _Index = 0; _Index < _OldQueuedResourceBitMaps.GetSize(); _Index++)
 	{
-		if (!LoadedResourceBitMaps[BFW_TO_STRING(_OldQueuedResourceBitMaps[_Index]).c_str()]->CreateTexture())
+		_ContextMutex->lock();
+		if (!_Context.Bind() || !LoadedResourceBitMaps[BFW_TO_STRING(_OldQueuedResourceBitMaps[_Index]).c_str()]->CreateTexture())
 		{
+			_Context.Unbind();
+			_ContextMutex->unlock();
 			return false;
 		}
+		_Context.Unbind();
+		_ContextMutex->unlock();
 	}
 
 	for (size_t _Index = 0; _Index < _OldQueuedResourceHdrs.GetSize(); _Index++)
 	{
-		if (!LoadedResourceHdrs[BFW_TO_STRING(_OldQueuedResourceHdrs[_Index]).c_str()]->CreateTexture())
+		_ContextMutex->lock();
+		if (!_Context.Bind() || !LoadedResourceHdrs[BFW_TO_STRING(_OldQueuedResourceHdrs[_Index]).c_str()]->CreateTexture())
 		{
+			_Context.Unbind();
+			_ContextMutex->unlock();
 			return false;
 		}
+		_Context.Unbind();
+		_ContextMutex->unlock();
 	}
 
 	for (size_t _Index = 0; _Index < _OldQueuedResourceCubeBitMaps.GetSize(); _Index++)
 	{
-		if (!LoadedResourceCubeBitMaps[BFW_TO_STRING(_OldQueuedResourceCubeBitMaps[_Index]).c_str()]->CreateTexture())
+		_ContextMutex->lock();
+		if (!_Context.Bind() || !LoadedResourceCubeBitMaps[BFW_TO_STRING(_OldQueuedResourceCubeBitMaps[_Index]).c_str()]->CreateTexture())
 		{
+			_Context.Unbind();
+			_ContextMutex->unlock();
 			return false;
 		}
+		_Context.Unbind();
+		_ContextMutex->unlock();
 	}
 
 	for (size_t _Index = 0; _Index < _OldQueuedResourceCubeHdrs.GetSize(); _Index++)
 	{
-		if (!LoadedResourceCubeHdrs[BFW_TO_STRING(_OldQueuedResourceCubeHdrs[_Index]).c_str()]->CreateTexture())
+		_ContextMutex->lock();
+		if (!_Context.Bind() || !LoadedResourceCubeHdrs[BFW_TO_STRING(_OldQueuedResourceCubeHdrs[_Index]).c_str()]->CreateTexture())
 		{
+			_Context.Unbind();
+			_ContextMutex->unlock();
 			return false;
 		}
+		_Context.Unbind();
+		_ContextMutex->unlock();
 	}
 
 	for (size_t _Index = 0; _Index < _OldQueuedResourceWaveFrontObjs.GetSize(); _Index++)
 	{
-		if (!LoadedResourceWaveFrontObjs[BFW_TO_STRING(_OldQueuedResourceWaveFrontObjs[_Index]).c_str()]->CreateMeshes())
+		_ContextMutex->lock();
+		if (!_Context.Bind() || !LoadedResourceWaveFrontObjs[BFW_TO_STRING(_OldQueuedResourceWaveFrontObjs[_Index]).c_str()]->CreateMeshes())
 		{
+			_Context.Unbind();
+			_ContextMutex->unlock();
 			return false;
 		}
+		_Context.Unbind();
+		_ContextMutex->unlock();
 	}
 
 	for (size_t _Index = 0; _Index < _OldQueuedResourceShaderPrograms.GetSize(); _Index++)
 	{
-		if (!LoadedResourceShaderPrograms[BFW_TO_STRING(_OldQueuedResourceShaderPrograms[_Index]).c_str()]->CreateProgram(*this))
+		_ContextMutex->lock();
+		if (!_Context.Bind() || !LoadedResourceShaderPrograms[BFW_TO_STRING(_OldQueuedResourceShaderPrograms[_Index]).c_str()]->CreateProgram(*this))
 		{
+			_Context.Unbind();
+			_ContextMutex->unlock();
 			return false;
 		}
+		_Context.Unbind();
+		_ContextMutex->unlock();
 	}
 
 #endif
@@ -3536,9 +3646,14 @@ void BFW::Assets::Manager::AddDynamicScriptLibRef(const BFW_CHAR_TYPE* _Name, Sh
 	ManagerAddDynamicRef<ScriptLib>(_Name, _Asset, CachedScriptLibs, CachedScriptLibNames);
 }
 
-const bool BFW::Assets::Manager::Update()
+const bool BFW::Assets::Manager::Update(Graphics::Context& _Context, std::mutex* _ContextMutex)
 {
 	RefreshCache();
+
+	if (!_Context.CheckCreated() || !_ContextMutex)
+	{
+		return false;
+	}
 
 	OldLastWriteRawFiles = LastWriteRawFiles;
 	OldLastWriteBitMaps = LastWriteBitMaps;
@@ -3583,56 +3698,74 @@ const bool BFW::Assets::Manager::Update()
 
 	for (size_t _Index = 0; _Index < CachedBitMapNames.GetSize(); _Index++)
 	{
-		if (WasBitMapUpdated(CachedBitMapNames[_Index].c_str()) && !CachedBitMaps[CachedBitMapNames[_Index].c_str()].Lock()->CreateTexture())
+		_ContextMutex->lock();
+		if (WasBitMapUpdated(CachedBitMapNames[_Index].c_str()) && (!_Context.Bind() || !CachedBitMaps[CachedBitMapNames[_Index].c_str()].Lock()->CreateTexture()))
 		{
 			_Result = false;
 			Log::Warning(BFW_STRING_PREFIX("Failed to update GPU texture \"") + CachedBitMapNames[_Index] + BFW_STRING_PREFIX("\"!"));
 		}
+		_Context.Unbind();
+		_ContextMutex->unlock();
 	}
 
 	for (size_t _Index = 0; _Index < CachedHdrNames.GetSize(); _Index++)
 	{
-		if (WasHdrUpdated(CachedHdrNames[_Index].c_str()) && !CachedHdrs[CachedHdrNames[_Index].c_str()].Lock()->CreateTexture())
+		_ContextMutex->lock();
+		if (WasHdrUpdated(CachedHdrNames[_Index].c_str()) && (!_Context.Bind() || !CachedHdrs[CachedHdrNames[_Index].c_str()].Lock()->CreateTexture()))
 		{
 			_Result = false;
 			Log::Warning(BFW_STRING_PREFIX("Failed to update GPU texture \"") + CachedHdrNames[_Index] + BFW_STRING_PREFIX("\"!"));
 		}
+		_Context.Unbind();
+		_ContextMutex->unlock();
 	}
 
 	for (size_t _Index = 0; _Index < CachedCubeBitMapNames.GetSize(); _Index++)
 	{
-		if (WasCubeBitMapUpdated(CachedCubeBitMapNames[_Index].c_str()) && !CachedCubeBitMaps[CachedCubeBitMapNames[_Index].c_str()].Lock()->CreateTexture())
+		_ContextMutex->lock();
+		if (WasCubeBitMapUpdated(CachedCubeBitMapNames[_Index].c_str()) && (!_Context.Bind() || !CachedCubeBitMaps[CachedCubeBitMapNames[_Index].c_str()].Lock()->CreateTexture()))
 		{
 			_Result = false;
 			Log::Warning(BFW_STRING_PREFIX("Failed to update GPU cube texture \"") + CachedCubeBitMapNames[_Index] + BFW_STRING_PREFIX("\"!"));
 		}
+		_Context.Unbind();
+		_ContextMutex->unlock();
 	}
 
 	for (size_t _Index = 0; _Index < CachedCubeHdrNames.GetSize(); _Index++)
 	{
-		if (WasCubeHdrUpdated(CachedCubeHdrNames[_Index].c_str()) && !CachedCubeHdrs[CachedCubeHdrNames[_Index].c_str()].Lock()->CreateTexture())
+		_ContextMutex->lock();
+		if (WasCubeHdrUpdated(CachedCubeHdrNames[_Index].c_str()) && (!_Context.Bind() || !CachedCubeHdrs[CachedCubeHdrNames[_Index].c_str()].Lock()->CreateTexture()))
 		{
 			_Result = false;
 			Log::Warning(BFW_STRING_PREFIX("Failed to update GPU cube texture \"") + CachedCubeHdrNames[_Index] + BFW_STRING_PREFIX("\"!"));
 		}
+		_Context.Unbind();
+		_ContextMutex->unlock();
 	}
 
 	for (size_t _Index = 0; _Index < CachedWaveFrontObjNames.GetSize(); _Index++)
 	{
-		if (WasWaveFrontObjUpdated(CachedWaveFrontObjNames[_Index].c_str()) && !CachedWaveFrontObjs[CachedWaveFrontObjNames[_Index].c_str()].Lock()->CreateMeshes())
+		_ContextMutex->lock();
+		if (WasWaveFrontObjUpdated(CachedWaveFrontObjNames[_Index].c_str()) && (!_Context.Bind() || !CachedWaveFrontObjs[CachedWaveFrontObjNames[_Index].c_str()].Lock()->CreateMeshes()))
 		{
 			_Result = false;
 			Log::Warning(BFW_STRING_PREFIX("Failed to update GPU meshes from \"") + CachedWaveFrontObjNames[_Index] + BFW_STRING_PREFIX("\"!"));
 		}
+		_Context.Unbind();
+		_ContextMutex->unlock();
 	}
 
 	for (size_t _Index = 0; _Index < CachedShaderProgramNames.GetSize(); _Index++)
 	{
-		if (WasShaderProgramUpdated(CachedShaderProgramNames[_Index].c_str()) && !CachedShaderPrograms[CachedShaderProgramNames[_Index].c_str()].Lock()->CreateProgram(*this))
+		_ContextMutex->lock();
+		if (WasShaderProgramUpdated(CachedShaderProgramNames[_Index].c_str()) && (!_Context.Bind() || !CachedShaderPrograms[CachedShaderProgramNames[_Index].c_str()].Lock()->CreateProgram(*this)))
 		{
 			_Result = false;
 			Log::Warning(BFW_STRING_PREFIX("Failed to update GPU shader from \"") + CachedShaderProgramNames[_Index] + BFW_STRING_PREFIX("\"!"));
 		}
+		_Context.Unbind();
+		_ContextMutex->unlock();
 	}
 
 	return _Result;
@@ -3924,44 +4057,44 @@ const BFW::SharedPointer<BFW::Assets::FileContent> BFW::Assets::Manager::GetRawF
 	return ManagerGet<FileContent>(_Name, CachedRawFiles, LastWriteRawFiles, CachedRawFileNames, ManagerRawFileLoader);
 }
 
-BFW::SharedPointer<BFW::Assets::BitMap> BFW::Assets::Manager::GetBitMap(const BFW_CHAR_TYPE* _Name)
+BFW::SharedPointer<BFW::Assets::BitMap> BFW::Assets::Manager::GetBitMap(const BFW_CHAR_TYPE* _Name, Graphics::Context& _Context, std::mutex* _ContextMutex)
 {
-	return ManagerGetTexture<BitMap>(_Name, CachedBitMaps, LastWriteBitMaps, CachedBitMapNames, ManagerBitMapLoader);
+	return ManagerGetTexture<BitMap>(_Name, CachedBitMaps, LastWriteBitMaps, CachedBitMapNames, ManagerBitMapLoader, _Context, _ContextMutex);
 }
 
-const BFW::SharedPointer<BFW::Assets::BitMap> BFW::Assets::Manager::GetBitMap(const BFW_CHAR_TYPE* _Name) const
+const BFW::SharedPointer<BFW::Assets::BitMap> BFW::Assets::Manager::GetBitMap(const BFW_CHAR_TYPE* _Name, Graphics::Context& _Context, std::mutex* _ContextMutex) const
 {
-	return ManagerGetTexture<BitMap>(_Name, CachedBitMaps, LastWriteBitMaps, CachedBitMapNames, ManagerBitMapLoader);
+	return ManagerGetTexture<BitMap>(_Name, CachedBitMaps, LastWriteBitMaps, CachedBitMapNames, ManagerBitMapLoader, _Context, _ContextMutex);
 }
 
-BFW::SharedPointer<BFW::Assets::Hdr> BFW::Assets::Manager::GetHdr(const BFW_CHAR_TYPE* _Name)
+BFW::SharedPointer<BFW::Assets::Hdr> BFW::Assets::Manager::GetHdr(const BFW_CHAR_TYPE* _Name, Graphics::Context& _Context, std::mutex* _ContextMutex)
 {
-	return ManagerGetTexture<Hdr>(_Name, CachedHdrs, LastWriteHdrs, CachedHdrNames, ManagerHdrLoader);
+	return ManagerGetTexture<Hdr>(_Name, CachedHdrs, LastWriteHdrs, CachedHdrNames, ManagerHdrLoader, _Context, _ContextMutex);
 }
 
-const BFW::SharedPointer<BFW::Assets::Hdr> BFW::Assets::Manager::GetHdr(const BFW_CHAR_TYPE* _Name) const
+const BFW::SharedPointer<BFW::Assets::Hdr> BFW::Assets::Manager::GetHdr(const BFW_CHAR_TYPE* _Name, Graphics::Context& _Context, std::mutex* _ContextMutex) const
 {
-	return ManagerGetTexture<Hdr>(_Name, CachedHdrs, LastWriteHdrs, CachedHdrNames, ManagerHdrLoader);
+	return ManagerGetTexture<Hdr>(_Name, CachedHdrs, LastWriteHdrs, CachedHdrNames, ManagerHdrLoader, _Context, _ContextMutex);
 }
 
-BFW::SharedPointer<BFW::Assets::CubeBitMap> BFW::Assets::Manager::GetCubeBitMap(const BFW_CHAR_TYPE* _Name)
+BFW::SharedPointer<BFW::Assets::CubeBitMap> BFW::Assets::Manager::GetCubeBitMap(const BFW_CHAR_TYPE* _Name, Graphics::Context& _Context, std::mutex* _ContextMutex)
 {
-	return ManagerGetTexture<CubeBitMap>(_Name, CachedCubeBitMaps, LastWriteCubeBitMaps, CachedCubeBitMapNames, ManagerCubeBitMapLoader);
+	return ManagerGetTexture<CubeBitMap>(_Name, CachedCubeBitMaps, LastWriteCubeBitMaps, CachedCubeBitMapNames, ManagerCubeBitMapLoader, _Context, _ContextMutex);
 }
 
-const BFW::SharedPointer<BFW::Assets::CubeBitMap> BFW::Assets::Manager::GetCubeBitMap(const BFW_CHAR_TYPE* _Name) const
+const BFW::SharedPointer<BFW::Assets::CubeBitMap> BFW::Assets::Manager::GetCubeBitMap(const BFW_CHAR_TYPE* _Name, Graphics::Context& _Context, std::mutex* _ContextMutex) const
 {
-	return ManagerGetTexture<CubeBitMap>(_Name, CachedCubeBitMaps, LastWriteCubeBitMaps, CachedCubeBitMapNames, ManagerCubeBitMapLoader);
+	return ManagerGetTexture<CubeBitMap>(_Name, CachedCubeBitMaps, LastWriteCubeBitMaps, CachedCubeBitMapNames, ManagerCubeBitMapLoader, _Context, _ContextMutex);
 }
 
-BFW::SharedPointer<BFW::Assets::CubeHdr> BFW::Assets::Manager::GetCubeHdr(const BFW_CHAR_TYPE* _Name)
+BFW::SharedPointer<BFW::Assets::CubeHdr> BFW::Assets::Manager::GetCubeHdr(const BFW_CHAR_TYPE* _Name, Graphics::Context& _Context, std::mutex* _ContextMutex)
 {
-	return ManagerGetTexture<CubeHdr>(_Name, CachedCubeHdrs, LastWriteCubeHdrs, CachedCubeHdrNames, ManagerCubeHdrLoader);
+	return ManagerGetTexture<CubeHdr>(_Name, CachedCubeHdrs, LastWriteCubeHdrs, CachedCubeHdrNames, ManagerCubeHdrLoader, _Context, _ContextMutex);
 }
 
-const BFW::SharedPointer<BFW::Assets::CubeHdr> BFW::Assets::Manager::GetCubeHdr(const BFW_CHAR_TYPE* _Name) const
+const BFW::SharedPointer<BFW::Assets::CubeHdr> BFW::Assets::Manager::GetCubeHdr(const BFW_CHAR_TYPE* _Name, Graphics::Context& _Context, std::mutex* _ContextMutex) const
 {
-	return ManagerGetTexture<CubeHdr>(_Name, CachedCubeHdrs, LastWriteCubeHdrs, CachedCubeHdrNames, ManagerCubeHdrLoader);
+	return ManagerGetTexture<CubeHdr>(_Name, CachedCubeHdrs, LastWriteCubeHdrs, CachedCubeHdrNames, ManagerCubeHdrLoader, _Context, _ContextMutex);
 }
 
 BFW::SharedPointer<BFW::Assets::Wave> BFW::Assets::Manager::GetWave(const BFW_CHAR_TYPE* _Name)
@@ -3974,14 +4107,14 @@ const BFW::SharedPointer<BFW::Assets::Wave> BFW::Assets::Manager::GetWave(const 
 	return ManagerGet<Wave>(_Name, CachedWaves, LastWriteWaves, CachedWaveNames, ManagerWaveLoader);
 }
 
-BFW::SharedPointer<BFW::Assets::WaveFrontObj> BFW::Assets::Manager::GetWaveFrontObj(const BFW_CHAR_TYPE* _Name)
+BFW::SharedPointer<BFW::Assets::WaveFrontObj> BFW::Assets::Manager::GetWaveFrontObj(const BFW_CHAR_TYPE* _Name, Graphics::Context& _Context, std::mutex* _ContextMutex)
 {
-	return ManagerGetMeshes<WaveFrontObj>(_Name, CachedWaveFrontObjs, LastWriteWaveFrontObjs, CachedWaveFrontObjNames, ManagerWaveFrontObjLoader);
+	return ManagerGetMeshes<WaveFrontObj>(_Name, CachedWaveFrontObjs, LastWriteWaveFrontObjs, CachedWaveFrontObjNames, ManagerWaveFrontObjLoader, _Context, _ContextMutex);
 }
 
-const BFW::SharedPointer<BFW::Assets::WaveFrontObj> BFW::Assets::Manager::GetWaveFrontObj(const BFW_CHAR_TYPE* _Name) const
+const BFW::SharedPointer<BFW::Assets::WaveFrontObj> BFW::Assets::Manager::GetWaveFrontObj(const BFW_CHAR_TYPE* _Name, Graphics::Context& _Context, std::mutex* _ContextMutex) const
 {
-	return ManagerGetMeshes<WaveFrontObj>(_Name, CachedWaveFrontObjs, LastWriteWaveFrontObjs, CachedWaveFrontObjNames, ManagerWaveFrontObjLoader);
+	return ManagerGetMeshes<WaveFrontObj>(_Name, CachedWaveFrontObjs, LastWriteWaveFrontObjs, CachedWaveFrontObjNames, ManagerWaveFrontObjLoader, _Context, _ContextMutex);
 }
 
 BFW::SharedPointer<BFW::Assets::MaterialLib> BFW::Assets::Manager::GetMaterialLib(const BFW_CHAR_TYPE* _Name)
@@ -4004,14 +4137,14 @@ const BFW::SharedPointer<BFW::Assets::FileContent> BFW::Assets::Manager::GetGLSL
 	return ManagerGet<FileContent>(_Name, CachedGLSLs, LastWriteGLSLs, CachedGLSLNames, ManagerGLSLLoader);
 }
 
-BFW::SharedPointer<BFW::Assets::ShaderProgram> BFW::Assets::Manager::GetShaderProgram(const BFW_CHAR_TYPE* _Name)
+BFW::SharedPointer<BFW::Assets::ShaderProgram> BFW::Assets::Manager::GetShaderProgram(const BFW_CHAR_TYPE* _Name, Graphics::Context& _Context, std::mutex* _ContextMutex)
 {
-	return ManagerGetProgram<ShaderProgram>(_Name, CachedShaderPrograms, LastWriteShaderPrograms, CachedShaderProgramNames, ManagerShaderProgramLoader, *this);
+	return ManagerGetProgram<ShaderProgram>(_Name, CachedShaderPrograms, LastWriteShaderPrograms, CachedShaderProgramNames, ManagerShaderProgramLoader, *this, _Context, _ContextMutex);
 }
 
-const BFW::SharedPointer<BFW::Assets::ShaderProgram> BFW::Assets::Manager::GetShaderProgram(const BFW_CHAR_TYPE* _Name) const
+const BFW::SharedPointer<BFW::Assets::ShaderProgram> BFW::Assets::Manager::GetShaderProgram(const BFW_CHAR_TYPE* _Name, Graphics::Context& _Context, std::mutex* _ContextMutex) const
 {
-	return ManagerGetProgram<ShaderProgram>(_Name, CachedShaderPrograms, LastWriteShaderPrograms, CachedShaderProgramNames, ManagerShaderProgramLoader, *this);
+	return ManagerGetProgram<ShaderProgram>(_Name, CachedShaderPrograms, LastWriteShaderPrograms, CachedShaderProgramNames, ManagerShaderProgramLoader, *this, _Context, _ContextMutex);
 }
 
 BFW::SharedPointer<BFW::Assets::XML> BFW::Assets::Manager::GetXML(const BFW_CHAR_TYPE* _Name)
@@ -4076,44 +4209,44 @@ const BFW::SharedPointer<BFW::Assets::FileContent> BFW::Assets::Manager::GetReso
 	return ManagerGetResource<FileContent>(_Id, BFW_RAW_RESOURCE, CachedResourceRawFiles, CachedResourceRawFileNames, ManagerRawFileLoader);
 }
 
-BFW::SharedPointer<BFW::Assets::BitMap> BFW::Assets::Manager::GetResourceBitMap(const size_t _Id)
+BFW::SharedPointer<BFW::Assets::BitMap> BFW::Assets::Manager::GetResourceBitMap(const size_t _Id, Graphics::Context& _Context, std::mutex* _ContextMutex)
 {
-	return ManagerGetResourceTexture<BitMap>(_Id, BFW_BMP_RESOURCE, CachedResourceBitMaps, CachedResourceBitMapNames, ManagerBitMapLoader);
+	return ManagerGetResourceTexture<BitMap>(_Id, BFW_BMP_RESOURCE, CachedResourceBitMaps, CachedResourceBitMapNames, ManagerBitMapLoader, _Context, _ContextMutex);
 }
 
-const BFW::SharedPointer<BFW::Assets::BitMap> BFW::Assets::Manager::GetResourceBitMap(const size_t _Id) const
+const BFW::SharedPointer<BFW::Assets::BitMap> BFW::Assets::Manager::GetResourceBitMap(const size_t _Id, Graphics::Context& _Context, std::mutex* _ContextMutex) const
 {
-	return ManagerGetResourceTexture<BitMap>(_Id, BFW_BMP_RESOURCE, CachedResourceBitMaps, CachedResourceBitMapNames, ManagerBitMapLoader);
+	return ManagerGetResourceTexture<BitMap>(_Id, BFW_BMP_RESOURCE, CachedResourceBitMaps, CachedResourceBitMapNames, ManagerBitMapLoader, _Context, _ContextMutex);
 }
 
-BFW::SharedPointer<BFW::Assets::Hdr> BFW::Assets::Manager::GetResourceHdr(const size_t _Id)
+BFW::SharedPointer<BFW::Assets::Hdr> BFW::Assets::Manager::GetResourceHdr(const size_t _Id, Graphics::Context& _Context, std::mutex* _ContextMutex)
 {
-	return ManagerGetResourceTexture<Hdr>(_Id, BFW_HDR_RESOURCE, CachedResourceHdrs, CachedResourceHdrNames, ManagerHdrLoader);
+	return ManagerGetResourceTexture<Hdr>(_Id, BFW_HDR_RESOURCE, CachedResourceHdrs, CachedResourceHdrNames, ManagerHdrLoader, _Context, _ContextMutex);
 }
 
-const BFW::SharedPointer<BFW::Assets::Hdr> BFW::Assets::Manager::GetResourceHdr(const size_t _Id) const
+const BFW::SharedPointer<BFW::Assets::Hdr> BFW::Assets::Manager::GetResourceHdr(const size_t _Id, Graphics::Context& _Context, std::mutex* _ContextMutex) const
 {
-	return ManagerGetResourceTexture<Hdr>(_Id, BFW_HDR_RESOURCE, CachedResourceHdrs, CachedResourceHdrNames, ManagerHdrLoader);
+	return ManagerGetResourceTexture<Hdr>(_Id, BFW_HDR_RESOURCE, CachedResourceHdrs, CachedResourceHdrNames, ManagerHdrLoader, _Context, _ContextMutex);
 }
 
-BFW::SharedPointer<BFW::Assets::CubeBitMap> BFW::Assets::Manager::GetResourceCubeBitMap(const size_t _Id)
+BFW::SharedPointer<BFW::Assets::CubeBitMap> BFW::Assets::Manager::GetResourceCubeBitMap(const size_t _Id, Graphics::Context& _Context, std::mutex* _ContextMutex)
 {
-	return ManagerGetResourceTexture<CubeBitMap>(_Id, BFW_BMP_RESOURCE, CachedResourceCubeBitMaps, CachedResourceCubeBitMapNames, ManagerCubeBitMapLoader);
+	return ManagerGetResourceTexture<CubeBitMap>(_Id, BFW_BMP_RESOURCE, CachedResourceCubeBitMaps, CachedResourceCubeBitMapNames, ManagerCubeBitMapLoader, _Context, _ContextMutex);
 }
 
-const BFW::SharedPointer<BFW::Assets::CubeBitMap> BFW::Assets::Manager::GetResourceCubeBitMap(const size_t _Id) const
+const BFW::SharedPointer<BFW::Assets::CubeBitMap> BFW::Assets::Manager::GetResourceCubeBitMap(const size_t _Id, Graphics::Context& _Context, std::mutex* _ContextMutex) const
 {
-	return ManagerGetResourceTexture<CubeBitMap>(_Id, BFW_BMP_RESOURCE, CachedResourceCubeBitMaps, CachedResourceCubeBitMapNames, ManagerCubeBitMapLoader);
+	return ManagerGetResourceTexture<CubeBitMap>(_Id, BFW_BMP_RESOURCE, CachedResourceCubeBitMaps, CachedResourceCubeBitMapNames, ManagerCubeBitMapLoader, _Context, _ContextMutex);
 }
 
-BFW::SharedPointer<BFW::Assets::CubeHdr> BFW::Assets::Manager::GetResourceCubeHdr(const size_t _Id)
+BFW::SharedPointer<BFW::Assets::CubeHdr> BFW::Assets::Manager::GetResourceCubeHdr(const size_t _Id, Graphics::Context& _Context, std::mutex* _ContextMutex)
 {
-	return ManagerGetResourceTexture<CubeHdr>(_Id, BFW_HDR_RESOURCE, CachedResourceCubeHdrs, CachedResourceCubeHdrNames, ManagerCubeHdrLoader);
+	return ManagerGetResourceTexture<CubeHdr>(_Id, BFW_HDR_RESOURCE, CachedResourceCubeHdrs, CachedResourceCubeHdrNames, ManagerCubeHdrLoader, _Context, _ContextMutex);
 }
 
-const BFW::SharedPointer<BFW::Assets::CubeHdr> BFW::Assets::Manager::GetResourceCubeHdr(const size_t _Id) const
+const BFW::SharedPointer<BFW::Assets::CubeHdr> BFW::Assets::Manager::GetResourceCubeHdr(const size_t _Id, Graphics::Context& _Context, std::mutex* _ContextMutex) const
 {
-	return ManagerGetResourceTexture<CubeHdr>(_Id, BFW_HDR_RESOURCE, CachedResourceCubeHdrs, CachedResourceCubeHdrNames, ManagerCubeHdrLoader);
+	return ManagerGetResourceTexture<CubeHdr>(_Id, BFW_HDR_RESOURCE, CachedResourceCubeHdrs, CachedResourceCubeHdrNames, ManagerCubeHdrLoader, _Context, _ContextMutex);
 }
 
 BFW::SharedPointer<BFW::Assets::Wave> BFW::Assets::Manager::GetResourceWave(const size_t _Id)
@@ -4126,14 +4259,14 @@ const BFW::SharedPointer<BFW::Assets::Wave> BFW::Assets::Manager::GetResourceWav
 	return ManagerGetResource<Wave>(_Id, BFW_WAV_RESOURCE, CachedResourceWaves, CachedResourceWaveNames, ManagerWaveLoader);
 }
 
-BFW::SharedPointer<BFW::Assets::WaveFrontObj> BFW::Assets::Manager::GetResourceWaveFrontObj(const size_t _Id)
+BFW::SharedPointer<BFW::Assets::WaveFrontObj> BFW::Assets::Manager::GetResourceWaveFrontObj(const size_t _Id, Graphics::Context& _Context, std::mutex* _ContextMutex)
 {
-	return ManagerGetResourceMeshes<WaveFrontObj>(_Id, BFW_WFOBJ_RESOURCE, CachedResourceWaveFrontObjs, CachedResourceWaveFrontObjNames, ManagerWaveFrontObjLoader);
+	return ManagerGetResourceMeshes<WaveFrontObj>(_Id, BFW_WFOBJ_RESOURCE, CachedResourceWaveFrontObjs, CachedResourceWaveFrontObjNames, ManagerWaveFrontObjLoader, _Context, _ContextMutex);
 }
 
-const BFW::SharedPointer<BFW::Assets::WaveFrontObj> BFW::Assets::Manager::GetResourceWaveFrontObj(const size_t _Id) const
+const BFW::SharedPointer<BFW::Assets::WaveFrontObj> BFW::Assets::Manager::GetResourceWaveFrontObj(const size_t _Id, Graphics::Context& _Context, std::mutex* _ContextMutex) const
 {
-	return ManagerGetResourceMeshes<WaveFrontObj>(_Id, BFW_WFOBJ_RESOURCE, CachedResourceWaveFrontObjs, CachedResourceWaveFrontObjNames, ManagerWaveFrontObjLoader);
+	return ManagerGetResourceMeshes<WaveFrontObj>(_Id, BFW_WFOBJ_RESOURCE, CachedResourceWaveFrontObjs, CachedResourceWaveFrontObjNames, ManagerWaveFrontObjLoader, _Context, _ContextMutex);
 }
 
 BFW::SharedPointer<BFW::Assets::MaterialLib> BFW::Assets::Manager::GetResourceMaterialLib(const size_t _Id)
@@ -4156,14 +4289,14 @@ const BFW::SharedPointer<BFW::Assets::FileContent> BFW::Assets::Manager::GetReso
 	return ManagerGetResource<FileContent>(_Id, BFW_GLSL_RESOURCE, CachedResourceGLSLs, CachedResourceGLSLNames, ManagerGLSLLoader);
 }
 
-BFW::SharedPointer<BFW::Assets::ShaderProgram> BFW::Assets::Manager::GetResourceShaderProgram(const size_t _Id)
+BFW::SharedPointer<BFW::Assets::ShaderProgram> BFW::Assets::Manager::GetResourceShaderProgram(const size_t _Id, Graphics::Context& _Context, std::mutex* _ContextMutex)
 {
-	return ManagerGetResourceProgram<ShaderProgram>(_Id, BFW_JSON_RESOURCE, CachedResourceShaderPrograms, CachedResourceShaderProgramNames, ManagerShaderProgramLoader, *this);
+	return ManagerGetResourceProgram<ShaderProgram>(_Id, BFW_JSON_RESOURCE, CachedResourceShaderPrograms, CachedResourceShaderProgramNames, ManagerShaderProgramLoader, *this, _Context, _ContextMutex);
 }
 
-const BFW::SharedPointer<BFW::Assets::ShaderProgram> BFW::Assets::Manager::GetResourceShaderProgram(const size_t _Id) const
+const BFW::SharedPointer<BFW::Assets::ShaderProgram> BFW::Assets::Manager::GetResourceShaderProgram(const size_t _Id, Graphics::Context& _Context, std::mutex* _ContextMutex) const
 {
-	return ManagerGetResourceProgram<ShaderProgram>(_Id, BFW_JSON_RESOURCE, CachedResourceShaderPrograms, CachedResourceShaderProgramNames, ManagerShaderProgramLoader, *this);
+	return ManagerGetResourceProgram<ShaderProgram>(_Id, BFW_JSON_RESOURCE, CachedResourceShaderPrograms, CachedResourceShaderProgramNames, ManagerShaderProgramLoader, *this, _Context, _ContextMutex);
 }
 
 BFW::SharedPointer<BFW::Assets::XML> BFW::Assets::Manager::GetResourceXML(const size_t _Id)
@@ -4308,9 +4441,9 @@ const BFW_STRING_TYPE BFW::Assets::Manager::ResolveMaterialFile(const BFW_CHAR_T
 #endif
 }
 
-const bool BFW::Assets::Manager::SaveWaveFrontObj(const BFW_CHAR_TYPE* _Name, const BFW_STRING_VIEW_TYPE& _FileName, Vector<BFW_STRING_TYPE>& _Paths, Vector<FileContent>& _FileContents) const
+const bool BFW::Assets::Manager::SaveWaveFrontObj(const BFW_CHAR_TYPE* _Name, const BFW_STRING_VIEW_TYPE& _FileName, Vector<BFW_STRING_TYPE>& _Paths, Vector<FileContent>& _FileContents, Graphics::Context& _Context, std::mutex* _ContextMutex) const
 {
-	if (!_Name || _Name[0] == BFW_STRING_PREFIX('\0') || !_FileName.data())
+	if (!_Name || _Name[0] == BFW_STRING_PREFIX('\0') || !_FileName.data() || !_Context.CheckCreated() || !_ContextMutex)
 	{
 		return false;
 	}
@@ -4332,7 +4465,7 @@ const bool BFW::Assets::Manager::SaveWaveFrontObj(const BFW_CHAR_TYPE* _Name, co
 	_HdrTextureNames.Push(BFW_STRING_PREFIX(""), BFW_STRING_PREFIX(""));
 	size_t _HdrTextureIndex = 0;
 
-	SharedPointer<WaveFrontObj> _WaveFrontObj = GetWaveFrontObj(_Name);
+	SharedPointer<WaveFrontObj> _WaveFrontObj = GetWaveFrontObj(_Name, _Context, _ContextMutex);
 
 #ifdef BFW_WINDOWS_PLATFORM
 
@@ -4343,7 +4476,7 @@ const bool BFW::Assets::Manager::SaveWaveFrontObj(const BFW_CHAR_TYPE* _Name, co
 
 		if ((_Stream >> _Id) && _Stream.eof())
 		{
-			_WaveFrontObj = GetResourceWaveFrontObj(_Id);
+			_WaveFrontObj = GetResourceWaveFrontObj(_Id, _Context, _ContextMutex);
 		}
 	}
 
@@ -4420,7 +4553,7 @@ const bool BFW::Assets::Manager::SaveWaveFrontObj(const BFW_CHAR_TYPE* _Name, co
 			_BitMapTextureNames.Push(_BitMapName.c_str(), _BitMapTextureName.c_str());
 			_BitMapTextureIndex++;
 
-			SharedPointer<BitMap> _BitMap = GetBitMap(_BitMapName.c_str());
+			SharedPointer<BitMap> _BitMap = GetBitMap(_BitMapName.c_str(), _Context, _ContextMutex);
 
 #ifdef BFW_WINDOWS_PLATFORM
 
@@ -4431,7 +4564,7 @@ const bool BFW::Assets::Manager::SaveWaveFrontObj(const BFW_CHAR_TYPE* _Name, co
 
 				if ((_Stream >> _Id) && _Stream.eof())
 				{
-					_BitMap = GetResourceBitMap(_Id);
+					_BitMap = GetResourceBitMap(_Id, _Context, _ContextMutex);
 				}
 			}
 
@@ -4465,7 +4598,7 @@ const bool BFW::Assets::Manager::SaveWaveFrontObj(const BFW_CHAR_TYPE* _Name, co
 			_HdrTextureNames.Push(_HdrName.c_str(), _HdrTextureName.c_str());
 			_HdrTextureIndex++;
 
-			SharedPointer<Hdr> _Hdr = GetHdr(_HdrName.c_str());
+			SharedPointer<Hdr> _Hdr = GetHdr(_HdrName.c_str(), _Context, _ContextMutex);
 
 #ifdef BFW_WINDOWS_PLATFORM
 
@@ -4476,7 +4609,7 @@ const bool BFW::Assets::Manager::SaveWaveFrontObj(const BFW_CHAR_TYPE* _Name, co
 
 				if ((_Stream >> _Id) && _Stream.eof())
 				{
-					_Hdr = GetResourceHdr(_Id);
+					_Hdr = GetResourceHdr(_Id, _Context, _ContextMutex);
 				}
 			}
 
@@ -4560,9 +4693,9 @@ const bool BFW::Assets::Manager::SaveWaveFrontObj(const BFW_CHAR_TYPE* _Name, co
 	return true;
 }
 
-const bool BFW::Assets::Manager::SaveMaterialLib(const BFW_CHAR_TYPE* _Name, const BFW_STRING_VIEW_TYPE& _FileName, Vector<BFW_STRING_TYPE>& _Paths, Vector<FileContent>& _FileContents) const
+const bool BFW::Assets::Manager::SaveMaterialLib(const BFW_CHAR_TYPE* _Name, const BFW_STRING_VIEW_TYPE& _FileName, Vector<BFW_STRING_TYPE>& _Paths, Vector<FileContent>& _FileContents, Graphics::Context& _Context, std::mutex* _ContextMutex) const
 {
-	if (!_Name || _Name[0] == BFW_STRING_PREFIX('\0') || !_FileName.data())
+	if (!_Name || _Name[0] == BFW_STRING_PREFIX('\0') || !_FileName.data() || !_Context.CheckCreated() || !_ContextMutex)
 	{
 		return false;
 	}
@@ -4620,7 +4753,7 @@ const bool BFW::Assets::Manager::SaveMaterialLib(const BFW_CHAR_TYPE* _Name, con
 		_BitMapTextureNames.Push(_BitMapName.c_str(), _BitMapTextureName.c_str());
 		_BitMapTextureIndex++;
 
-		SharedPointer<BitMap> _BitMap = GetBitMap(_BitMapName.c_str());
+		SharedPointer<BitMap> _BitMap = GetBitMap(_BitMapName.c_str(), _Context, _ContextMutex);
 
 #ifdef BFW_WINDOWS_PLATFORM
 
@@ -4631,7 +4764,7 @@ const bool BFW::Assets::Manager::SaveMaterialLib(const BFW_CHAR_TYPE* _Name, con
 
 			if ((_Stream >> _Id) && _Stream.eof())
 			{
-				_BitMap = GetResourceBitMap(_Id);
+				_BitMap = GetResourceBitMap(_Id, _Context, _ContextMutex);
 			}
 		}
 
@@ -4665,7 +4798,7 @@ const bool BFW::Assets::Manager::SaveMaterialLib(const BFW_CHAR_TYPE* _Name, con
 		_HdrTextureNames.Push(_HdrName.c_str(), _HdrTextureName.c_str());
 		_HdrTextureIndex++;
 
-		SharedPointer<Hdr> _Hdr = GetHdr(_HdrName.c_str());
+		SharedPointer<Hdr> _Hdr = GetHdr(_HdrName.c_str(), _Context, _ContextMutex);
 
 #ifdef BFW_WINDOWS_PLATFORM
 
@@ -4676,7 +4809,7 @@ const bool BFW::Assets::Manager::SaveMaterialLib(const BFW_CHAR_TYPE* _Name, con
 
 			if ((_Stream >> _Id) && _Stream.eof())
 			{
-				_Hdr = GetResourceHdr(_Id);
+				_Hdr = GetResourceHdr(_Id, _Context, _ContextMutex);
 			}
 		}
 
@@ -4752,9 +4885,9 @@ const bool BFW::Assets::Manager::SaveMaterialLib(const BFW_CHAR_TYPE* _Name, con
 	return true;
 }
 
-const BFW::Assets::CubeBitMap BFW::Assets::Manager::CompileCubeBitMap(const Vector<BFW_STRING_TYPE>& _Names) const
+const BFW::Assets::CubeBitMap BFW::Assets::Manager::CompileCubeBitMap(const Vector<BFW_STRING_TYPE>& _Names, Graphics::Context& _Context, std::mutex* _ContextMutex) const
 {
-	if (_Names.GetSize() != 6)
+	if (_Names.GetSize() != 6 || !_Context.CheckCreated() || !_ContextMutex)
 	{
 		return CubeBitMap();
 	}
@@ -4763,7 +4896,7 @@ const BFW::Assets::CubeBitMap BFW::Assets::Manager::CompileCubeBitMap(const Vect
 
 	for (size_t _Face = 0; _Face < 6; _Face++)
 	{
-		_Images[_Face] = GetBitMap(_Names[_Face].c_str());
+		_Images[_Face] = GetBitMap(_Names[_Face].c_str(), _Context, _ContextMutex);
 
 #ifdef BFW_WINDOWS_PLATFORM
 
@@ -4774,7 +4907,7 @@ const BFW::Assets::CubeBitMap BFW::Assets::Manager::CompileCubeBitMap(const Vect
 
 			if ((_Stream >> _Id) && _Stream.eof())
 			{
-				_Images[_Face] = GetResourceBitMap(_Id);
+				_Images[_Face] = GetResourceBitMap(_Id, _Context, _ContextMutex);
 			}
 		}
 
@@ -4812,9 +4945,9 @@ const BFW::Assets::CubeBitMap BFW::Assets::Manager::CompileCubeBitMap(const Vect
 	return _Result;
 }
 
-const BFW::Assets::CubeHdr BFW::Assets::Manager::CompileCubeHdr(const Vector<BFW_STRING_TYPE>& _Names) const
+const BFW::Assets::CubeHdr BFW::Assets::Manager::CompileCubeHdr(const Vector<BFW_STRING_TYPE>& _Names, Graphics::Context& _Context, std::mutex* _ContextMutex) const
 {
-	if (_Names.GetSize() != 6)
+	if (_Names.GetSize() != 6 || !_Context.CheckCreated() || !_ContextMutex)
 	{
 		return CubeHdr();
 	}
@@ -4823,7 +4956,7 @@ const BFW::Assets::CubeHdr BFW::Assets::Manager::CompileCubeHdr(const Vector<BFW
 
 	for (size_t _Face = 0; _Face < 6; _Face++)
 	{
-		_Images[_Face] = GetHdr(_Names[_Face].c_str());
+		_Images[_Face] = GetHdr(_Names[_Face].c_str(), _Context, _ContextMutex);
 
 #ifdef BFW_WINDOWS_PLATFORM
 
@@ -4834,7 +4967,7 @@ const BFW::Assets::CubeHdr BFW::Assets::Manager::CompileCubeHdr(const Vector<BFW
 
 			if ((_Stream >> _Id) && _Stream.eof())
 			{
-				_Images[_Face] = GetResourceHdr(_Id);
+				_Images[_Face] = GetResourceHdr(_Id, _Context, _ContextMutex);
 			}
 		}
 
