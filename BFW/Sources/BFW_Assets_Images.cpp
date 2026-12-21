@@ -381,19 +381,19 @@ static void HdrPlaceScanLine(float* _Data, const uint8_t* _ScanLine, const size_
 
 static void HdrEncodeRGBE(const float _RValue, const float _GValue, const float _BValue, uint8_t& _ResultR, uint8_t& _ResultG, uint8_t& _ResultB, uint8_t& _ResultE)
 {
-	float _Min = _RValue;
+	float _Max = _RValue;
 
-	if (_GValue < _Min)
+	if (_GValue > _Max)
 	{
-		_Min = _GValue;
+		_Max = _GValue;
 	}
 
-	if (_BValue < _Min)
+	if (_BValue > _Max)
 	{
-		_Min = _BValue;
+		_Max = _BValue;
 	}
 
-	if (_Min < 1e-32f)
+	if (_Max < 1e-32f)
 	{
 		_ResultR = 0;
 		_ResultG = 0;
@@ -404,9 +404,9 @@ static void HdrEncodeRGBE(const float _RValue, const float _GValue, const float 
 	}
 
 	int32_t _Exponent = 0;
-	float _Mantissa = std::frexp(_Min, (int*)(&_Exponent));
+	float _Mantissa = std::frexp(_Max, (int*)(&_Exponent));
 
-	float _Scale = _Mantissa * 256.0f / _Min;
+	float _Scale = _Mantissa * 256.0f / _Max;
 
 	_ResultR = (uint8_t)(_RValue * _Scale);
 	_ResultG = (uint8_t)(_GValue * _Scale);
@@ -2003,7 +2003,7 @@ const bool BFW::Assets::CubeBitMap::CompileHDRi(const size_t _Size, const BitMap
 		{
 			for (size_t _PositionX = 0; _PositionX < Size; _PositionX++)
 			{
-				Math::Vec2 _UV(((float)(_PositionX) + 0.5f) / (float)(Size) * 2.0f - 1.0f, ((float)(_PositionY) + 0.5f) / (float)(Size) * 2.0f - 1.0f);
+				Math::Vec2 _UV(((float)(_PositionX) + 0.5f) / (float)(Size) * 2.0f - 1.0f, 1.0f - ((float)(_PositionY) + 0.5f) / (float)(Size) * 2.0f + 1.0f);
 
 				Math::Vec3 _Direction;
 
@@ -2416,7 +2416,7 @@ const bool BFW::Assets::CubeHdr::CompileHDRi(const size_t _Size, const Hdr& _HDR
 		{
 			for (size_t _PositionX = 0; _PositionX < Size; _PositionX++)
 			{
-				Math::Vec2 _UV(((float)(_PositionX)+0.5f) / (float)(Size) * 2.0f - 1.0f, ((float)(_PositionY)+0.5f) / (float)(Size) * 2.0f - 1.0f);
+				Math::Vec2 _UV(((float)(_PositionX) + 0.5f) / (float)(Size) * 2.0f - 1.0f, 1.0f - ((float)(_PositionY) + 0.5f) / (float)(Size) * 2.0f + 1.0f);
 
 				Math::Vec3 _Direction;
 
