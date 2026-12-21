@@ -8,7 +8,7 @@ if "%SolutionDir%" == "" call "..\..\Solution Items\Cmd Batches\BFW_ESP32_Path.b
 
 pushd "%SolutionDir%"
 
-if not exist ".\Solution Items\Dependencies\ArduinoCore\Lib\ArduinoCore.a" call ".\Solution Items\Cmd Batches\BFW_ESP32_ArduinoBuildCore.bat"
+if not exist ".\Solution Items\Dependencies\ArduinoCore\Lib\ArduinoCore.a" call ".\Solution Items\Cmd Batches\BFW_ESP32_BuildArduinoCore.bat"
 if not exist ".\Solution Items\Dependencies\FS\Lib\FS.a" call ".\Solution Items\Cmd Batches\BFW_ESP32_BuildFS.bat"
 if not exist ".\Solution Items\Dependencies\SPI\Lib\SPI.a" call ".\Solution Items\Cmd Batches\BFW_ESP32_BuildSPI.bat"
 if not exist ".\Solution Items\Dependencies\SPIFFS\Lib\SPIFFS.a" call ".\Solution Items\Cmd Batches\BFW_ESP32_BuildSPIFFS.bat"
