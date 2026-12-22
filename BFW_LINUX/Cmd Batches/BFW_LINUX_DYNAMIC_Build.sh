@@ -85,7 +85,31 @@ for File in $Files; do
 	AllObj+=" ./Objects/BFW_LINUX_DYNAMIC/$Configuration/$Platform/$File.o"
 done
 
-$Linker $AllObj $LinkFlags -o "./Binaries/BFW_LINUX_DYNAMIC/$Configuration/$Platform/BFW_LINUX_DYNAMIC"
+Link=""
+
+if [ -f "./Binaries/BFW_LINUX_DYNAMIC/$Configuration/$Platform/BFW_LINUX_DYNAMIC" ]; then
+	for Obj in $AllObj; do
+		if [ -f "$Obj" ]; then
+			if [ "./Binaries/BFW_LINUX_DYNAMIC/$Configuration/$Platform/BFW_LINUX_DYNAMIC" -ot "$Obj" ]; then
+				Link="true"
+			fi
+		fi
+	done
+
+	if [ -f "./Binaries/BFW_DYNAMIC/Linux/$Configuration/$Platform/libBFW_DYNAMIC.so" ]; then
+		if [ "./Binaries/BFW_LINUX_DYNAMIC/$Configuration/$Platform/BFW_LINUX_DYNAMIC" -ot "./Binaries/BFW_DYNAMIC/Linux/$Configuration/$Platform/libBFW_DYNAMIC.so" ]; then
+			Link="true"
+		fi
+	fi
+else
+	Link="true"
+fi
+
+if [ "$Link" == "true" ]; then
+	$Linker $AllObj $LinkFlags -o "./Binaries/BFW_LINUX_DYNAMIC/$Configuration/$Platform/BFW_LINUX_DYNAMIC"
+fi
+
+unset Link
 
 if [ -d "./BFW_LINUX/Files" ]; then
 	cp -r "./BFW_LINUX/Files/." "./Binaries/BFW_LINUX_DYNAMIC/$Configuration/$Platform/"

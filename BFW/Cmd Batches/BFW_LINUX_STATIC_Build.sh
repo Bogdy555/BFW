@@ -75,10 +75,33 @@ for Pid in "${Jobs[@]}"; do
 done
 
 for File in $Files; do
-	$Linker rcs "./Binaries/BFW_STATIC/Linux/$Configuration/$Platform/libBFW_STATIC.a" "./Objects/BFW_STATIC/Linux/$Configuration/$Platform/$File.o"
+	AllObj+=" ./Objects/BFW_STATIC/Linux/$Configuration/$Platform/$File.o"
 done
 
+Link=""
+
+if [ -f "./Binaries/BFW_STATIC/Linux/$Configuration/$Platform/libBFW_STATIC.a" ]; then
+	for Obj in $AllObj; do
+		if [ -f "$Obj" ]; then
+			if [ "./Binaries/BFW_STATIC/Linux/$Configuration/$Platform/libBFW_STATIC.a" -ot "$Obj" ]; then
+				Link="true"
+			fi
+		fi
+	done
+else
+	Link="true"
+fi
+
+if [ "$Link" == "true" ]; then
+	for File in $Files; do
+		$Linker rcs "./Binaries/BFW_STATIC/Linux/$Configuration/$Platform/libBFW_STATIC.a" "./Objects/BFW_STATIC/Linux/$Configuration/$Platform/$File.o"
+	done
+fi
+
+unset Link
+
 unset Jobs
+unset AllObj
 unset Compiler
 unset Linker
 unset Files
