@@ -16,38 +16,36 @@ $Jobs= @()
 
 foreach ($File in $Files)
 {
-	$Jobs += Start-Job -ScriptBlock {
-		param
-		(
-			$Compiler, $CompileFlags, $Configuration, $File, $Headers, $CurrentDir
-		)
+	$Compile = $false
 
-		Set-Location $CurrentDir
-
-		$Compile = $false
-
-		if (!(Test-Path ('.\Objects\BFW_ESP32\' + $Configuration + '\' + $File + '.o')))
+	if (!(Test-Path ('.\Objects\BFW_ESP32\' + $Configuration + '\' + $File + '.o')))
+	{
+		$Compile = $true
+	}
+	else
+	{
+		if ((Get-Item ('.\BFW_ESP32\Sources\' + $File + '.cpp')).LastWriteTimeUtc -gt (Get-Item ('.\Objects\BFW_ESP32\' + $Configuration + '\' + $File + '.o')).LastWriteTimeUtc)
 		{
 			$Compile = $true
 		}
-		else
+
+		foreach ($Header in $Headers)
 		{
-			if ((Get-Item ('.\BFW_ESP32\Sources\' + $File + '.cpp')).LastWriteTimeUtc -gt (Get-Item ('.\Objects\BFW_ESP32\' + $Configuration + '\' + $File + '.o')).LastWriteTimeUtc)
+			if ((Get-Item ('.\BFW_ESP32\Headers\' + $Header + '.hpp')).LastWriteTimeUtc -gt (Get-Item ('.\Objects\BFW_ESP32\' + $Configuration + '\' + $File + '.o')).LastWriteTimeUtc)
 			{
 				$Compile = $true
 			}
-
-			foreach ($Header in $Headers)
-			{
-				if ((Get-Item ('.\BFW_ESP32\Headers\' + $Header + '.hpp')).LastWriteTimeUtc -gt (Get-Item ('.\Objects\BFW_ESP32\' + $Configuration + '\' + $File + '.o')).LastWriteTimeUtc)
-				{
-					$Compile = $true
-				}
-			}
 		}
+	}
 
-		if ($Compile)
-		{
+	if ($Compile)
+	{
+		$Jobs += Start-Job -ScriptBlock {
+			param
+			(
+				$Compiler, $CompileFlags, $Configuration, $File, $Headers, $CurrentDir
+			)
+			Set-Location $CurrentDir
 			$Command = $Compiler
 			$Command += ' '
 			$Command += $CompileFlags
@@ -59,12 +57,12 @@ foreach ($File in $Files)
 			$Command += $File
 			$Command += '.o"'
 			& cmd /c $Command
-		}
-		else
-		{
-			Write-Host ('Compilation skipped for "' + $File + '.cpp"!')
-		}
-	} -ArgumentList $Compiler, $CompileFlags, $Configuration, $File, $Headers, $CurrentDir
+		} -ArgumentList $Compiler, $CompileFlags, $Configuration, $File, $Headers, $CurrentDir
+	}
+	else
+	{
+		Write-Host ('Compilation skipped for "' + $File + '.cpp"!')
+	}
 }
 
 $Jobs | Receive-Job -Wait

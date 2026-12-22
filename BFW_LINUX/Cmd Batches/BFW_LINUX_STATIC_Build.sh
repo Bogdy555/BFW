@@ -11,6 +11,7 @@ source "./BFW/Cmd Batches/BFW_LINUX_STATIC_Build.sh"
 Compiler=g++
 Linker=g++
 Files="BFW_LINUX_EntryPoint BFW_LINUX_RunTime_Application BFW_LINUX_RunTime_MainMenu"
+Headers="BFW_LINUX BFW_LINUX_Dependencies BFW_LINUX_Macros BFW_LINUX_Resources BFW_LINUX_RunTime"
 CompileFlags="-Wall -Wno-unused-variable -std=c++20 -static-libstdc++ -static-libgcc -I./BFW/Headers/ -DBFW_LINUX_PLATFORM -DBFW_LITTLE_ENDIAN -DBFW_LINK_STATIC"
 LinkFlags="-static-libstdc++ -static-libgcc -rdynamic -L./Binaries/BFW_STATIC/Linux/$Configuration/$Platform/ -lBFW_STATIC -lX11 -lGL"
 
@@ -36,11 +37,46 @@ fi
 
 mkdir -p "./Binaries/BFW_LINUX_STATIC/$Configuration/$Platform/"
 mkdir -p "./Objects/BFW_LINUX_STATIC/$Configuration/$Platform/"
+mkdir -p "./BFW_LINUX/Headers/BFW_LINUX.hpp.gch/"
 
-$Compiler $CompileFlags -c -x c++-header "./BFW_LINUX/Headers/BFW_LINUX.hpp" -o "./BFW_LINUX/Headers/BFW_LINUX.hpp.gch"
+Compile=""
+
+for Header in $Headers; do
+	if [ "./BFW_LINUX/Headers/BFW_LINUX.hpp.gch/BFW_LINUX_STATIC_$Configuration$Platform.hpp.gch" -ot "./BFW_LINUX/Headers/$Header.hpp" ]; then
+		Compile="true"
+	fi
+done
+
+if [ "$Compile" == "true" ]; then
+	$Compiler $CompileFlags -c -x c++-header "./BFW_LINUX/Headers/BFW_LINUX.hpp" -o "./BFW_LINUX/Headers/BFW_LINUX.hpp.gch/BFW_LINUX_STATIC_$Configuration$Platform.hpp.gch"
+fi
+
+Compile=""
 
 for File in $Files; do
-	$Compiler $CompileFlags -c "./BFW_LINUX/Sources/$File.cpp" -o "./Objects/BFW_LINUX_STATIC/$Configuration/$Platform/$File.o" & Jobs+=($!)
+	Compile=""
+
+	if [ -f "./Objects/BFW_LINUX_STATIC/$Configuration/$Platform/$File.o" ]; then
+		if [ "./Objects/BFW_LINUX_STATIC/$Configuration/$Platform/$File.o" -ot "./BFW_LINUX/Sources/$File.cpp" ]; then
+			Compile="true"
+		fi
+
+		for Header in $Headers; do
+			if [ "./Objects/BFW_LINUX_STATIC/$Configuration/$Platform/$File.o" -ot "./BFW_LINUX/Headers/$Header.hpp" ]; then
+				Compile="true"
+			fi
+		done
+	else
+		Compile="true"
+	fi
+
+	if [ "$Compile" == "true" ]; then
+		$Compiler $CompileFlags -c "./BFW_LINUX/Sources/$File.cpp" -o "./Objects/BFW_LINUX_STATIC/$Configuration/$Platform/$File.o" & Jobs+=($!)
+	else
+		echo "Compilation skipped for \"$File.cpp\"!"
+	fi
+
+	Compile=""
 done
 
 for Pid in "${Jobs[@]}"; do
