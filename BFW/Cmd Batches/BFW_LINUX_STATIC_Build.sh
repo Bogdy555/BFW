@@ -68,6 +68,14 @@ for File in $Files; do
 	fi
 
 	unset Compile
+
+	if [ "${#Jobs[@]}" -ge 8 ]; then
+		for Pid in "${Jobs[@]}"; do
+			wait "$Pid"
+		done
+
+		Jobs=()
+	fi
 done
 
 for Pid in "${Jobs[@]}"; do
