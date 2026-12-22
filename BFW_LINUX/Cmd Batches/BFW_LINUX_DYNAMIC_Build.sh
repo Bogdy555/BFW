@@ -72,8 +72,6 @@ for File in $Files; do
 
 	if [ "$Compile" == "true" ]; then
 		$Compiler $CompileFlags -c "./BFW_LINUX/Sources/$File.cpp" -o "./Objects/BFW_LINUX_DYNAMIC/$Configuration/$Platform/$File.o" & Jobs+=($!)
-	else
-		echo "Compilation skipped for \"$File.cpp\"!"
 	fi
 
 	Compile=""

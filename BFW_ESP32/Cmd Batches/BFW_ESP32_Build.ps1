@@ -59,10 +59,6 @@ foreach ($File in $Files)
 			& cmd /c $Command
 		} -ArgumentList $Compiler, $CompileFlags, $Configuration, $File, $Headers, $CurrentDir
 	}
-	else
-	{
-		Write-Host ('Compilation skipped for "' + $File + '.cpp"!')
-	}
 }
 
 $Jobs | Receive-Job -Wait

@@ -34,14 +34,29 @@ for %%i in (%Files%) do (
 	set AllObj=!AllObj! ".\Objects\BFW_ESP32\%Configuration%\%%i.o"
 )
 
+set Link=
+
+if not exist ".\Binaries\BFW_ESP32\%Configuration%\BFW_ESP32.elf" (
+	set Link=true
+) else (
+	for %%i in (".\Binaries\BFW_ESP32\%Configuration%\BFW_ESP32.elf") do (
+		set ElfTime=%%~ti
+	)
+	for %%i in (%AllObj% ".\Binaries\BFW_STATIC\ESP32\%Configuration%\BFW_STATIC.a") do (
+		if exist %%i if "!ElfTime!" LSS "%%~ti" set Link=true
+	)
+	set ElfTime=
+)
+
 setlocal disabledelayedexpansion
 
 echo on
 
-%Linker% "-Wl,--Map=.\Binaries\BFW_ESP32\%Configuration%\BFW_ESP32.map" "-L%ESPPack%tools\esp32s3-libs\%ArduLibVer%\lib\\" "-L%ESPPack%tools\esp32s3-libs\%ArduLibVer%\ld" "-L%ESPPack%tools\esp32s3-libs\%ArduLibVer%\qio_opi" -Wl,--wrap=esp_panic_handler -Wl,--wrap=esp_bt_mem_release -Wl,--wrap=esp_bt_controller_mem_release "@%ESPPack%tools\esp32s3-libs\%ArduLibVer%\flags\ld_flags" "@%ESPPack%tools\esp32s3-libs\%ArduLibVer%\flags\ld_scripts" -Wl,--start-group %AllObj% ".\Solution Items\Dependencies\ArduinoCore\Lib\ArduinoCore.a" ".\Solution Items\Dependencies\FS\Lib\FS.a" ".\Solution Items\Dependencies\SPI\Lib\SPI.a" ".\Solution Items\Dependencies\SPIFFS\Lib\SPIFFS.a" ".\Solution Items\Dependencies\SD_MMC\Lib\SD_MMC.a" ".\Solution Items\Dependencies\TFT_eSPI\Lib\TFT_eSPI.a" ".\Binaries\BFW_STATIC\ESP32\%Configuration%\BFW_STATIC.a" "@%ESPPack%tools\esp32s3-libs\%ArduLibVer%\flags\ld_libs" -Wl,--end-group -Wl,-EL -o ".\Binaries\BFW_ESP32\%Configuration%\BFW_ESP32.elf"
+if "%Link%" == "true" %Linker% "-Wl,--Map=.\Binaries\BFW_ESP32\%Configuration%\BFW_ESP32.map" "-L%ESPPack%tools\esp32s3-libs\%ArduLibVer%\lib\\" "-L%ESPPack%tools\esp32s3-libs\%ArduLibVer%\ld" "-L%ESPPack%tools\esp32s3-libs\%ArduLibVer%\qio_opi" -Wl,--wrap=esp_panic_handler -Wl,--wrap=esp_bt_mem_release -Wl,--wrap=esp_bt_controller_mem_release "@%ESPPack%tools\esp32s3-libs\%ArduLibVer%\flags\ld_flags" "@%ESPPack%tools\esp32s3-libs\%ArduLibVer%\flags\ld_scripts" -Wl,--start-group %AllObj% ".\Solution Items\Dependencies\ArduinoCore\Lib\ArduinoCore.a" ".\Solution Items\Dependencies\FS\Lib\FS.a" ".\Solution Items\Dependencies\SPI\Lib\SPI.a" ".\Solution Items\Dependencies\SPIFFS\Lib\SPIFFS.a" ".\Solution Items\Dependencies\SD_MMC\Lib\SD_MMC.a" ".\Solution Items\Dependencies\TFT_eSPI\Lib\TFT_eSPI.a" ".\Binaries\BFW_STATIC\ESP32\%Configuration%\BFW_STATIC.a" "@%ESPPack%tools\esp32s3-libs\%ArduLibVer%\flags\ld_libs" -Wl,--end-group -Wl,-EL -o ".\Binaries\BFW_ESP32\%Configuration%\BFW_ESP32.elf"
 
 @echo off
 
+set Link=
 set AllObj=
 set Compiler=
 set Linker=

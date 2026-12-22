@@ -31,12 +31,39 @@ echo on
 
 "C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe" -NoLogo -NoProfile -ExecutionPolicy Bypass -File ".\BFW\Cmd Batches\BFW_ESP32_Build.ps1" -Compiler "%Compiler%" -CompileFlags "%CompileFlags%" -Files "%Files%" -Headers "%Headers%" -Configuration "%Configuration%"
 
+@echo off
+
+setlocal enabledelayedexpansion
+
 for %%i in (%Files%) do (
+	set AllObj=!AllObj! ".\Objects\BFW_STATIC\ESP32\%Configuration%\%%i.o"
+)
+
+set Link=
+
+if not exist ".\Binaries\BFW_STATIC\ESP32\%Configuration%\BFW_STATIC.a" (
+	set Link=true
+) else (
+	for %%i in (".\Binaries\BFW_STATIC\ESP32\%Configuration%\BFW_STATIC.a") do (
+		set LibTime=%%~ti
+	)
+	for %%i in (%AllObj%) do (
+		if exist %%i if "!LibTime!" LSS "%%~ti" set Link=true
+	)
+	set LibTime=
+)
+
+setlocal disabledelayedexpansion
+
+echo on
+
+if "%Link%" == "true" for %%i in (%Files%) do (
 	%Linker% rcs ".\Binaries\BFW_STATIC\ESP32\%Configuration%\BFW_STATIC.a" ".\Objects\BFW_STATIC\ESP32\%Configuration%\%%i.o"
 )
 
 @echo off
 
+set Link=
 set Compiler=
 set Linker=
 set Files=
