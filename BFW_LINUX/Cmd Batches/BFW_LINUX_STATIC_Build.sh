@@ -51,7 +51,7 @@ if [ "$Compile" == "true" ]; then
 	$Compiler $CompileFlags -c -x c++-header "./BFW_LINUX/Headers/BFW_LINUX.hpp" -o "./BFW_LINUX/Headers/BFW_LINUX.hpp.gch/BFW_LINUX_STATIC_$Configuration$Platform.hpp.gch"
 fi
 
-Compile=""
+unset Compile
 
 for File in $Files; do
 	Compile=""
@@ -74,7 +74,7 @@ for File in $Files; do
 		$Compiler $CompileFlags -c "./BFW_LINUX/Sources/$File.cpp" -o "./Objects/BFW_LINUX_STATIC/$Configuration/$Platform/$File.o" & Jobs+=($!)
 	fi
 
-	Compile=""
+	unset Compile
 done
 
 for Pid in "${Jobs[@]}"; do
