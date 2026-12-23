@@ -1014,6 +1014,7 @@ namespace BFW
 			void QueueCubeBitMap(const BFW_CHAR_TYPE* _Name);
 			void QueueCubeHdr(const BFW_CHAR_TYPE* _Name);
 			void QueueWave(const BFW_CHAR_TYPE* _Name);
+			void QueueTextureAtlas(const BFW_CHAR_TYPE* _Name);
 			void QueueWaveFrontObj(const BFW_CHAR_TYPE* _Name);
 			void QueueMaterialLib(const BFW_CHAR_TYPE* _Name);
 			void QueueGLSL(const BFW_CHAR_TYPE* _Name);
@@ -1032,6 +1033,7 @@ namespace BFW
 			void QueueResourceCubeBitMap(const size_t _Id);
 			void QueueResourceCubeHdr(const size_t _Id);
 			void QueueResourceWave(const size_t _Id);
+			void QueueResourceTextureAtlas(const size_t _Id);
 			void QueueResourceWaveFrontObj(const size_t _Id);
 			void QueueResourceMaterialLib(const size_t _Id);
 			void QueueResourceGLSL(const size_t _Id);
@@ -1052,6 +1054,7 @@ namespace BFW
 			void AddDynamicCubeBitMap(const BFW_CHAR_TYPE* _Name, SharedPointer<CubeBitMap> _Asset);
 			void AddDynamicCubeHdr(const BFW_CHAR_TYPE* _Name, SharedPointer<CubeHdr> _Asset);
 			void AddDynamicWave(const BFW_CHAR_TYPE* _Name, SharedPointer<Wave> _Asset);
+			void AddDynamicTextureAtlas(const BFW_CHAR_TYPE* _Name, SharedPointer<TextureAtlas> _Asset);
 			void AddDynamicWaveFrontObj(const BFW_CHAR_TYPE* _Name, SharedPointer<WaveFrontObj> _Asset);
 			void AddDynamicMaterialLib(const BFW_CHAR_TYPE* _Name, SharedPointer<MaterialLib> _Asset);
 			void AddDynamicGLSL(const BFW_CHAR_TYPE* _Name, SharedPointer<FileContent> _Asset);
@@ -1068,6 +1071,7 @@ namespace BFW
 			void AddDynamicCubeBitMapRef(const BFW_CHAR_TYPE* _Name, SharedPointer<CubeBitMap>& _Asset);
 			void AddDynamicCubeHdrRef(const BFW_CHAR_TYPE* _Name, SharedPointer<CubeHdr>& _Asset);
 			void AddDynamicWaveRef(const BFW_CHAR_TYPE* _Name, SharedPointer<Wave>& _Asset);
+			void AddDynamicTextureAtlasRef(const BFW_CHAR_TYPE* _Name, SharedPointer<TextureAtlas>& _Asset);
 			void AddDynamicWaveFrontObjRef(const BFW_CHAR_TYPE* _Name, SharedPointer<WaveFrontObj>& _Asset);
 			void AddDynamicMaterialLibRef(const BFW_CHAR_TYPE* _Name, SharedPointer<MaterialLib>& _Asset);
 			void AddDynamicGLSLRef(const BFW_CHAR_TYPE* _Name, SharedPointer<FileContent>& _Asset);
@@ -1086,6 +1090,7 @@ namespace BFW
 			void ReleaseCubeBitMap(const BFW_CHAR_TYPE* _Name);
 			void ReleaseCubeHdr(const BFW_CHAR_TYPE* _Name);
 			void ReleaseWave(const BFW_CHAR_TYPE* _Name);
+			void ReleaseTextureAtlas(const BFW_CHAR_TYPE* _Name);
 			void ReleaseWaveFrontObj(const BFW_CHAR_TYPE* _Name);
 			void ReleaseMaterialLib(const BFW_CHAR_TYPE* _Name);
 			void ReleaseGLSL(const BFW_CHAR_TYPE* _Name);
@@ -1104,6 +1109,7 @@ namespace BFW
 			void ReleaseResourceCubeBitMap(const size_t _Id);
 			void ReleaseResourceCubeHdr(const size_t _Id);
 			void ReleaseResourceWave(const size_t _Id);
+			void ReleaseResourceTextureAtlas(const size_t _Id);
 			void ReleaseResourceWaveFrontObj(const size_t _Id);
 			void ReleaseResourceMaterialLib(const size_t _Id);
 			void ReleaseResourceGLSL(const size_t _Id);
@@ -1122,6 +1128,7 @@ namespace BFW
 			const bool WasCubeBitMapUpdated(const BFW_CHAR_TYPE* _Name) const;
 			const bool WasCubeHdrUpdated(const BFW_CHAR_TYPE* _Name) const;
 			const bool WasWaveUpdated(const BFW_CHAR_TYPE* _Name) const;
+			const bool WasTextureAtlasUpdated(const BFW_CHAR_TYPE* _Name) const;
 			const bool WasWaveFrontObjUpdated(const BFW_CHAR_TYPE* _Name) const;
 			const bool WasMaterialLibUpdated(const BFW_CHAR_TYPE* _Name) const;
 			const bool WasGLSLUpdated(const BFW_CHAR_TYPE* _Name) const;
@@ -1144,6 +1151,8 @@ namespace BFW
 			const SharedPointer<CubeHdr> GetCubeHdr(const BFW_CHAR_TYPE* _Name, Graphics::Context& _Context, std::mutex* _ContextMutex) const;
 			SharedPointer<Wave> GetWave(const BFW_CHAR_TYPE* _Name);
 			const SharedPointer<Wave> GetWave(const BFW_CHAR_TYPE* _Name) const;
+			SharedPointer<TextureAtlas> GetTextureAtlas(const BFW_CHAR_TYPE* _Name, Graphics::Context& _Context, std::mutex* _ContextMutex);
+			const SharedPointer<TextureAtlas> GetTextureAtlas(const BFW_CHAR_TYPE* _Name, Graphics::Context& _Context, std::mutex* _ContextMutex) const;
 			SharedPointer<WaveFrontObj> GetWaveFrontObj(const BFW_CHAR_TYPE* _Name, Graphics::Context& _Context, std::mutex* _ContextMutex);
 			const SharedPointer<WaveFrontObj> GetWaveFrontObj(const BFW_CHAR_TYPE* _Name, Graphics::Context& _Context, std::mutex* _ContextMutex) const;
 			SharedPointer<MaterialLib> GetMaterialLib(const BFW_CHAR_TYPE* _Name);
@@ -1177,6 +1186,8 @@ namespace BFW
 			const SharedPointer<CubeHdr> GetResourceCubeHdr(const size_t _Id, Graphics::Context& _Context, std::mutex* _ContextMutex) const;
 			SharedPointer<Wave> GetResourceWave(const size_t _Id);
 			const SharedPointer<Wave> GetResourceWave(const size_t _Id) const;
+			SharedPointer<TextureAtlas> GetResourceTextureAtlas(const size_t _Id, Graphics::Context& _Context, std::mutex* _ContextMutex);
+			const SharedPointer<TextureAtlas> GetResourceTextureAtlas(const size_t _Id, Graphics::Context& _Context, std::mutex* _ContextMutex) const;
 			SharedPointer<WaveFrontObj> GetResourceWaveFrontObj(const size_t _Id, Graphics::Context& _Context, std::mutex* _ContextMutex);
 			const SharedPointer<WaveFrontObj> GetResourceWaveFrontObj(const size_t _Id, Graphics::Context& _Context, std::mutex* _ContextMutex) const;
 			SharedPointer<MaterialLib> GetResourceMaterialLib(const size_t _Id);
@@ -1228,6 +1239,7 @@ namespace BFW
 			Vector<BFW_STRING_TYPE> QueuedCubeBitMaps;
 			Vector<BFW_STRING_TYPE> QueuedCubeHdrs;
 			Vector<BFW_STRING_TYPE> QueuedWaves;
+			Vector<BFW_STRING_TYPE> QueuedTextureAtlass;
 			Vector<BFW_STRING_TYPE> QueuedWaveFrontObjs;
 			Vector<BFW_STRING_TYPE> QueuedMaterialLibs;
 			Vector<BFW_STRING_TYPE> QueuedGLSLs;
@@ -1246,6 +1258,7 @@ namespace BFW
 			Vector<size_t> QueuedResourceCubeBitMaps;
 			Vector<size_t> QueuedResourceCubeHdrs;
 			Vector<size_t> QueuedResourceWaves;
+			Vector<size_t> QueuedResourceTextureAtlass;
 			Vector<size_t> QueuedResourceWaveFrontObjs;
 			Vector<size_t> QueuedResourceMaterialLibs;
 			Vector<size_t> QueuedResourceGLSLs;
@@ -1264,6 +1277,7 @@ namespace BFW
 			Trie<SharedPointer<CubeBitMap>> LoadedCubeBitMaps;
 			Trie<SharedPointer<CubeHdr>> LoadedCubeHdrs;
 			Trie<SharedPointer<Wave>> LoadedWaves;
+			Trie<SharedPointer<TextureAtlas>> LoadedTextureAtlass;
 			Trie<SharedPointer<WaveFrontObj>> LoadedWaveFrontObjs;
 			Trie<SharedPointer<MaterialLib>> LoadedMaterialLibs;
 			Trie<SharedPointer<FileContent>> LoadedGLSLs;
@@ -1282,6 +1296,7 @@ namespace BFW
 			Trie<SharedPointer<CubeBitMap>> LoadedResourceCubeBitMaps;
 			Trie<SharedPointer<CubeHdr>> LoadedResourceCubeHdrs;
 			Trie<SharedPointer<Wave>> LoadedResourceWaves;
+			Trie<SharedPointer<TextureAtlas>> LoadedResourceTextureAtlass;
 			Trie<SharedPointer<WaveFrontObj>> LoadedResourceWaveFrontObjs;
 			Trie<SharedPointer<MaterialLib>> LoadedResourceMaterialLibs;
 			Trie<SharedPointer<FileContent>> LoadedResourceGLSLs;
@@ -1300,6 +1315,7 @@ namespace BFW
 			mutable Vector<BFW_STRING_TYPE> CachedCubeBitMapNames;
 			mutable Vector<BFW_STRING_TYPE> CachedCubeHdrNames;
 			mutable Vector<BFW_STRING_TYPE> CachedWaveNames;
+			mutable Vector<BFW_STRING_TYPE> CachedTextureAtlasNames;
 			mutable Vector<BFW_STRING_TYPE> CachedWaveFrontObjNames;
 			mutable Vector<BFW_STRING_TYPE> CachedMaterialLibNames;
 			mutable Vector<BFW_STRING_TYPE> CachedGLSLNames;
@@ -1316,6 +1332,7 @@ namespace BFW
 			mutable Trie<WeakPointer<CubeBitMap>> CachedCubeBitMaps;
 			mutable Trie<WeakPointer<CubeHdr>> CachedCubeHdrs;
 			mutable Trie<WeakPointer<Wave>> CachedWaves;
+			mutable Trie<WeakPointer<TextureAtlas>> CachedTextureAtlass;
 			mutable Trie<WeakPointer<WaveFrontObj>> CachedWaveFrontObjs;
 			mutable Trie<WeakPointer<MaterialLib>> CachedMaterialLibs;
 			mutable Trie<WeakPointer<FileContent>> CachedGLSLs;
@@ -1332,6 +1349,7 @@ namespace BFW
 			mutable Trie<uint64_t> LastWriteCubeBitMaps;
 			mutable Trie<uint64_t> LastWriteCubeHdrs;
 			mutable Trie<uint64_t> LastWriteWaves;
+			mutable Trie<uint64_t> LastWriteTextureAtlass;
 			mutable Trie<uint64_t> LastWriteWaveFrontObjs;
 			mutable Trie<uint64_t> LastWriteMaterialLibs;
 			mutable Trie<uint64_t> LastWriteGLSLs;
@@ -1348,6 +1366,7 @@ namespace BFW
 			mutable Trie<uint64_t> OldLastWriteCubeBitMaps;
 			mutable Trie<uint64_t> OldLastWriteCubeHdrs;
 			mutable Trie<uint64_t> OldLastWriteWaves;
+			mutable Trie<uint64_t> OldLastWriteTextureAtlass;
 			mutable Trie<uint64_t> OldLastWriteWaveFrontObjs;
 			mutable Trie<uint64_t> OldLastWriteMaterialLibs;
 			mutable Trie<uint64_t> OldLastWriteGLSLs;
@@ -1366,6 +1385,7 @@ namespace BFW
 			mutable Vector<BFW_STRING_TYPE> CachedResourceCubeBitMapNames;
 			mutable Vector<BFW_STRING_TYPE> CachedResourceCubeHdrNames;
 			mutable Vector<BFW_STRING_TYPE> CachedResourceWaveNames;
+			mutable Vector<BFW_STRING_TYPE> CachedResourceTextureAtlasNames;
 			mutable Vector<BFW_STRING_TYPE> CachedResourceWaveFrontObjNames;
 			mutable Vector<BFW_STRING_TYPE> CachedResourceMaterialLibNames;
 			mutable Vector<BFW_STRING_TYPE> CachedResourceGLSLNames;
@@ -1382,6 +1402,7 @@ namespace BFW
 			mutable Trie<WeakPointer<CubeBitMap>> CachedResourceCubeBitMaps;
 			mutable Trie<WeakPointer<CubeHdr>> CachedResourceCubeHdrs;
 			mutable Trie<WeakPointer<Wave>> CachedResourceWaves;
+			mutable Trie<WeakPointer<TextureAtlas>> CachedResourceTextureAtlass;
 			mutable Trie<WeakPointer<WaveFrontObj>> CachedResourceWaveFrontObjs;
 			mutable Trie<WeakPointer<MaterialLib>> CachedResourceMaterialLibs;
 			mutable Trie<WeakPointer<FileContent>> CachedResourceGLSLs;

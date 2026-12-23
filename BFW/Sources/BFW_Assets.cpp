@@ -24,6 +24,7 @@ static const bool (*ManagerHdrLoader)(BFW::Assets::FileContent& _FileContent, BF
 static const bool (*ManagerCubeBitMapLoader)(BFW::Assets::FileContent& _FileContent, BFW::SharedPointer<BFW::Assets::CubeBitMap>& _Asset, const BFW_CHAR_TYPE* _Path, const BFW_CHAR_TYPE* _CurrentPath) = ManagerDefaultLoader<BFW::Assets::CubeBitMap>;
 static const bool (*ManagerCubeHdrLoader)(BFW::Assets::FileContent& _FileContent, BFW::SharedPointer<BFW::Assets::CubeHdr>& _Asset, const BFW_CHAR_TYPE* _Path, const BFW_CHAR_TYPE* _CurrentPath) = ManagerDefaultLoader<BFW::Assets::CubeHdr>;
 static const bool (*ManagerWaveLoader)(BFW::Assets::FileContent& _FileContent, BFW::SharedPointer<BFW::Assets::Wave>& _Asset, const BFW_CHAR_TYPE* _Path, const BFW_CHAR_TYPE* _CurrentPath) = ManagerDefaultLoader<BFW::Assets::Wave>;
+static const bool (*ManagerTextureAtlasLoader)(BFW::Assets::FileContent& _FileContent, BFW::SharedPointer<BFW::Assets::TextureAtlas>& _Asset, const BFW_CHAR_TYPE* _Path, const BFW_CHAR_TYPE* _CurrentPath) = ManagerLoaderWithPath<BFW::Assets::TextureAtlas>;
 static const bool (*ManagerWaveFrontObjLoader)(BFW::Assets::FileContent& _FileContent, BFW::SharedPointer<BFW::Assets::WaveFrontObj>& _Asset, const BFW_CHAR_TYPE* _Path, const BFW_CHAR_TYPE* _CurrentPath) = ManagerLoaderWithPath<BFW::Assets::WaveFrontObj>;
 static const bool (*ManagerMaterialLibLoader)(BFW::Assets::FileContent& _FileContent, BFW::SharedPointer<BFW::Assets::MaterialLib>& _Asset, const BFW_CHAR_TYPE* _Path, const BFW_CHAR_TYPE* _CurrentPath) = ManagerLoaderWithPath<BFW::Assets::MaterialLib>;
 static const bool (*ManagerGLSLLoader)(BFW::Assets::FileContent& _FileContent, BFW::SharedPointer<BFW::Assets::FileContent>& _Asset, const BFW_CHAR_TYPE* _Path, const BFW_CHAR_TYPE* _CurrentPath) = ManagerMoveLoader;
@@ -2307,6 +2308,7 @@ BFW::Assets::Manager::Manager() :
 	QueuedCubeBitMaps(),
 	QueuedCubeHdrs(),
 	QueuedWaves(),
+	QueuedTextureAtlass(),
 	QueuedWaveFrontObjs(),
 	QueuedMaterialLibs(),
 	QueuedGLSLs(),
@@ -2323,6 +2325,7 @@ BFW::Assets::Manager::Manager() :
 	QueuedResourceCubeBitMaps(),
 	QueuedResourceCubeHdrs(),
 	QueuedResourceWaves(),
+	QueuedResourceTextureAtlass(),
 	QueuedResourceWaveFrontObjs(),
 	QueuedResourceMaterialLibs(),
 	QueuedResourceGLSLs(),
@@ -2339,6 +2342,7 @@ BFW::Assets::Manager::Manager() :
 	LoadedCubeBitMaps(),
 	LoadedCubeHdrs(),
 	LoadedWaves(),
+	LoadedTextureAtlass(),
 	LoadedWaveFrontObjs(),
 	LoadedMaterialLibs(),
 	LoadedGLSLs(),
@@ -2355,6 +2359,7 @@ BFW::Assets::Manager::Manager() :
 	LoadedResourceCubeBitMaps(),
 	LoadedResourceCubeHdrs(),
 	LoadedResourceWaves(),
+	LoadedResourceTextureAtlass(),
 	LoadedResourceWaveFrontObjs(),
 	LoadedResourceMaterialLibs(),
 	LoadedResourceGLSLs(),
@@ -2371,6 +2376,7 @@ BFW::Assets::Manager::Manager() :
 	CachedCubeBitMapNames(),
 	CachedCubeHdrNames(),
 	CachedWaveNames(),
+	CachedTextureAtlasNames(),
 	CachedWaveFrontObjNames(),
 	CachedMaterialLibNames(),
 	CachedGLSLNames(),
@@ -2387,6 +2393,7 @@ BFW::Assets::Manager::Manager() :
 	CachedCubeBitMaps(),
 	CachedCubeHdrs(),
 	CachedWaves(),
+	CachedTextureAtlass(),
 	CachedWaveFrontObjs(),
 	CachedMaterialLibs(),
 	CachedGLSLs(),
@@ -2403,6 +2410,7 @@ BFW::Assets::Manager::Manager() :
 	LastWriteCubeBitMaps(),
 	LastWriteCubeHdrs(),
 	LastWriteWaves(),
+	LastWriteTextureAtlass(),
 	LastWriteWaveFrontObjs(),
 	LastWriteMaterialLibs(),
 	LastWriteGLSLs(),
@@ -2419,6 +2427,7 @@ BFW::Assets::Manager::Manager() :
 	OldLastWriteCubeBitMaps(),
 	OldLastWriteCubeHdrs(),
 	OldLastWriteWaves(),
+	OldLastWriteTextureAtlass(),
 	OldLastWriteWaveFrontObjs(),
 	OldLastWriteMaterialLibs(),
 	OldLastWriteGLSLs(),
@@ -2435,6 +2444,7 @@ BFW::Assets::Manager::Manager() :
 	CachedResourceCubeBitMapNames(),
 	CachedResourceCubeHdrNames(),
 	CachedResourceWaveNames(),
+	CachedResourceTextureAtlasNames(),
 	CachedResourceWaveFrontObjNames(),
 	CachedResourceMaterialLibNames(),
 	CachedResourceGLSLNames(),
@@ -2451,6 +2461,7 @@ BFW::Assets::Manager::Manager() :
 	CachedResourceCubeBitMaps(),
 	CachedResourceCubeHdrs(),
 	CachedResourceWaves(),
+	CachedResourceTextureAtlass(),
 	CachedResourceWaveFrontObjs(),
 	CachedResourceMaterialLibs(),
 	CachedResourceGLSLs(),
@@ -2471,6 +2482,7 @@ BFW::Assets::Manager::Manager(Manager&& _Other) noexcept :
 	QueuedCubeBitMaps((Vector<BFW_STRING_TYPE>&&)(_Other.QueuedCubeBitMaps)),
 	QueuedCubeHdrs((Vector<BFW_STRING_TYPE>&&)(_Other.QueuedCubeHdrs)),
 	QueuedWaves((Vector<BFW_STRING_TYPE>&&)(_Other.QueuedWaves)),
+	QueuedTextureAtlass((Vector<BFW_STRING_TYPE>&&)(_Other.QueuedTextureAtlass)),
 	QueuedWaveFrontObjs((Vector<BFW_STRING_TYPE>&&)(_Other.QueuedWaveFrontObjs)),
 	QueuedMaterialLibs((Vector<BFW_STRING_TYPE>&&)(_Other.QueuedMaterialLibs)),
 	QueuedGLSLs((Vector<BFW_STRING_TYPE>&&)(_Other.QueuedGLSLs)),
@@ -2487,6 +2499,7 @@ BFW::Assets::Manager::Manager(Manager&& _Other) noexcept :
 	QueuedResourceCubeBitMaps((Vector<size_t>&&)(_Other.QueuedResourceCubeBitMaps)),
 	QueuedResourceCubeHdrs((Vector<size_t>&&)(_Other.QueuedResourceCubeHdrs)),
 	QueuedResourceWaves((Vector<size_t>&&)(_Other.QueuedResourceWaves)),
+	QueuedResourceTextureAtlass((Vector<size_t>&&)(_Other.QueuedResourceTextureAtlass)),
 	QueuedResourceWaveFrontObjs((Vector<size_t>&&)(_Other.QueuedResourceWaveFrontObjs)),
 	QueuedResourceMaterialLibs((Vector<size_t>&&)(_Other.QueuedResourceMaterialLibs)),
 	QueuedResourceGLSLs((Vector<size_t>&&)(_Other.QueuedResourceGLSLs)),
@@ -2503,6 +2516,7 @@ BFW::Assets::Manager::Manager(Manager&& _Other) noexcept :
 	LoadedCubeBitMaps((Trie<SharedPointer<CubeBitMap>>&&)(_Other.LoadedCubeBitMaps)),
 	LoadedCubeHdrs((Trie<SharedPointer<CubeHdr>>&&)(_Other.LoadedCubeHdrs)),
 	LoadedWaves((Trie<SharedPointer<Wave>>&&)(_Other.LoadedWaves)),
+	LoadedTextureAtlass((Trie<SharedPointer<TextureAtlas>>&&)(_Other.LoadedTextureAtlass)),
 	LoadedWaveFrontObjs((Trie<SharedPointer<WaveFrontObj>>&&)(_Other.LoadedWaveFrontObjs)),
 	LoadedMaterialLibs((Trie<SharedPointer<MaterialLib>>&&)(_Other.LoadedMaterialLibs)),
 	LoadedGLSLs((Trie<SharedPointer<FileContent>>&&)(_Other.LoadedGLSLs)),
@@ -2519,6 +2533,7 @@ BFW::Assets::Manager::Manager(Manager&& _Other) noexcept :
 	LoadedResourceCubeBitMaps((Trie<SharedPointer<CubeBitMap>>&&)(_Other.LoadedResourceCubeBitMaps)),
 	LoadedResourceCubeHdrs((Trie<SharedPointer<CubeHdr>>&&)(_Other.LoadedResourceCubeHdrs)),
 	LoadedResourceWaves((Trie<SharedPointer<Wave>>&&)(_Other.LoadedResourceWaves)),
+	LoadedResourceTextureAtlass((Trie<SharedPointer<TextureAtlas>>&&)(_Other.LoadedResourceTextureAtlass)),
 	LoadedResourceWaveFrontObjs((Trie<SharedPointer<WaveFrontObj>>&&)(_Other.LoadedResourceWaveFrontObjs)),
 	LoadedResourceMaterialLibs((Trie<SharedPointer<MaterialLib>>&&)(_Other.LoadedResourceMaterialLibs)),
 	LoadedResourceGLSLs((Trie<SharedPointer<FileContent>>&&)(_Other.LoadedResourceGLSLs)),
@@ -2535,6 +2550,7 @@ BFW::Assets::Manager::Manager(Manager&& _Other) noexcept :
 	CachedCubeBitMapNames((Vector<BFW_STRING_TYPE>&&)(_Other.CachedCubeBitMapNames)),
 	CachedCubeHdrNames((Vector<BFW_STRING_TYPE>&&)(_Other.CachedCubeHdrNames)),
 	CachedWaveNames((Vector<BFW_STRING_TYPE>&&)(_Other.CachedWaveNames)),
+	CachedTextureAtlasNames((Vector<BFW_STRING_TYPE>&&)(_Other.CachedTextureAtlasNames)),
 	CachedWaveFrontObjNames((Vector<BFW_STRING_TYPE>&&)(_Other.CachedWaveFrontObjNames)),
 	CachedMaterialLibNames((Vector<BFW_STRING_TYPE>&&)(_Other.CachedMaterialLibNames)),
 	CachedGLSLNames((Vector<BFW_STRING_TYPE>&&)(_Other.CachedGLSLNames)),
@@ -2551,6 +2567,7 @@ BFW::Assets::Manager::Manager(Manager&& _Other) noexcept :
 	CachedCubeBitMaps((Trie<WeakPointer<CubeBitMap>>&&)(_Other.CachedCubeBitMaps)),
 	CachedCubeHdrs((Trie<WeakPointer<CubeHdr>>&&)(_Other.CachedCubeHdrs)),
 	CachedWaves((Trie<WeakPointer<Wave>>&&)(_Other.CachedWaves)),
+	CachedTextureAtlass((Trie<WeakPointer<TextureAtlas>>&&)(_Other.CachedTextureAtlass)),
 	CachedWaveFrontObjs((Trie<WeakPointer<WaveFrontObj>>&&)(_Other.CachedWaveFrontObjs)),
 	CachedMaterialLibs((Trie<WeakPointer<MaterialLib>>&&)(_Other.CachedMaterialLibs)),
 	CachedGLSLs((Trie<WeakPointer<FileContent>>&&)(_Other.CachedGLSLs)),
@@ -2567,6 +2584,7 @@ BFW::Assets::Manager::Manager(Manager&& _Other) noexcept :
 	LastWriteCubeBitMaps((Trie<uint64_t>&&)(_Other.LastWriteCubeBitMaps)),
 	LastWriteCubeHdrs((Trie<uint64_t>&&)(_Other.LastWriteCubeHdrs)),
 	LastWriteWaves((Trie<uint64_t>&&)(_Other.LastWriteWaves)),
+	LastWriteTextureAtlass((Trie<uint64_t>&&)(_Other.LastWriteTextureAtlass)),
 	LastWriteWaveFrontObjs((Trie<uint64_t>&&)(_Other.LastWriteWaveFrontObjs)),
 	LastWriteMaterialLibs((Trie<uint64_t>&&)(_Other.LastWriteMaterialLibs)),
 	LastWriteGLSLs((Trie<uint64_t>&&)(_Other.LastWriteGLSLs)),
@@ -2583,6 +2601,7 @@ BFW::Assets::Manager::Manager(Manager&& _Other) noexcept :
 	OldLastWriteCubeBitMaps((Trie<uint64_t>&&)(_Other.OldLastWriteCubeBitMaps)),
 	OldLastWriteCubeHdrs((Trie<uint64_t>&&)(_Other.OldLastWriteCubeHdrs)),
 	OldLastWriteWaves((Trie<uint64_t>&&)(_Other.OldLastWriteWaves)),
+	OldLastWriteTextureAtlass((Trie<uint64_t>&&)(_Other.OldLastWriteTextureAtlass)),
 	OldLastWriteWaveFrontObjs((Trie<uint64_t>&&)(_Other.OldLastWriteWaveFrontObjs)),
 	OldLastWriteMaterialLibs((Trie<uint64_t>&&)(_Other.OldLastWriteMaterialLibs)),
 	OldLastWriteGLSLs((Trie<uint64_t>&&)(_Other.OldLastWriteGLSLs)),
@@ -2599,6 +2618,7 @@ BFW::Assets::Manager::Manager(Manager&& _Other) noexcept :
 	CachedResourceCubeBitMapNames((Vector<BFW_STRING_TYPE>&&)(_Other.CachedResourceCubeBitMapNames)),
 	CachedResourceCubeHdrNames((Vector<BFW_STRING_TYPE>&&)(_Other.CachedResourceCubeHdrNames)),
 	CachedResourceWaveNames((Vector<BFW_STRING_TYPE>&&)(_Other.CachedResourceWaveNames)),
+	CachedResourceTextureAtlasNames((Vector<BFW_STRING_TYPE>&&)(_Other.CachedResourceTextureAtlasNames)),
 	CachedResourceWaveFrontObjNames((Vector<BFW_STRING_TYPE>&&)(_Other.CachedResourceWaveFrontObjNames)),
 	CachedResourceMaterialLibNames((Vector<BFW_STRING_TYPE>&&)(_Other.CachedResourceMaterialLibNames)),
 	CachedResourceGLSLNames((Vector<BFW_STRING_TYPE>&&)(_Other.CachedResourceGLSLNames)),
@@ -2615,6 +2635,7 @@ BFW::Assets::Manager::Manager(Manager&& _Other) noexcept :
 	CachedResourceCubeBitMaps((Trie<WeakPointer<CubeBitMap>>&&)(_Other.CachedResourceCubeBitMaps)),
 	CachedResourceCubeHdrs((Trie<WeakPointer<CubeHdr>>&&)(_Other.CachedResourceCubeHdrs)),
 	CachedResourceWaves((Trie<WeakPointer<Wave>>&&)(_Other.CachedResourceWaves)),
+	CachedResourceTextureAtlass((Trie<WeakPointer<TextureAtlas>>&&)(_Other.CachedResourceTextureAtlass)),
 	CachedResourceWaveFrontObjs((Trie<WeakPointer<WaveFrontObj>>&&)(_Other.CachedResourceWaveFrontObjs)),
 	CachedResourceMaterialLibs((Trie<WeakPointer<MaterialLib>>&&)(_Other.CachedResourceMaterialLibs)),
 	CachedResourceGLSLs((Trie<WeakPointer<FileContent>>&&)(_Other.CachedResourceGLSLs)),
@@ -2639,6 +2660,7 @@ BFW::Assets::Manager::Manager() :
 	QueuedCubeBitMaps(),
 	QueuedCubeHdrs(),
 	QueuedWaves(),
+	QueuedTextureAtlass(),
 	QueuedWaveFrontObjs(),
 	QueuedMaterialLibs(),
 	QueuedGLSLs(),
@@ -2655,6 +2677,7 @@ BFW::Assets::Manager::Manager() :
 	LoadedCubeBitMaps(),
 	LoadedCubeHdrs(),
 	LoadedWaves(),
+	LoadedTextureAtlass(),
 	LoadedWaveFrontObjs(),
 	LoadedMaterialLibs(),
 	LoadedGLSLs(),
@@ -2671,6 +2694,7 @@ BFW::Assets::Manager::Manager() :
 	CachedCubeBitMapNames(),
 	CachedCubeHdrNames(),
 	CachedWaveNames(),
+	CachedTextureAtlasNames(),
 	CachedWaveFrontObjNames(),
 	CachedMaterialLibNames(),
 	CachedGLSLNames(),
@@ -2687,6 +2711,7 @@ BFW::Assets::Manager::Manager() :
 	CachedCubeBitMaps(),
 	CachedCubeHdrs(),
 	CachedWaves(),
+	CachedTextureAtlass(),
 	CachedWaveFrontObjs(),
 	CachedMaterialLibs(),
 	CachedGLSLs(),
@@ -2703,6 +2728,7 @@ BFW::Assets::Manager::Manager() :
 	LastWriteCubeBitMaps(),
 	LastWriteCubeHdrs(),
 	LastWriteWaves(),
+	LastWriteTextureAtlass(),
 	LastWriteWaveFrontObjs(),
 	LastWriteMaterialLibs(),
 	LastWriteGLSLs(),
@@ -2719,6 +2745,7 @@ BFW::Assets::Manager::Manager() :
 	OldLastWriteCubeBitMaps(),
 	OldLastWriteCubeHdrs(),
 	OldLastWriteWaves(),
+	OldLastWriteTextureAtlass(),
 	OldLastWriteWaveFrontObjs(),
 	OldLastWriteMaterialLibs(),
 	OldLastWriteGLSLs(),
@@ -2739,6 +2766,7 @@ BFW::Assets::Manager::Manager(Manager&& _Other) noexcept :
 	QueuedCubeBitMaps((Vector<BFW_STRING_TYPE>&&)(_Other.QueuedCubeBitMaps)),
 	QueuedCubeHdrs((Vector<BFW_STRING_TYPE>&&)(_Other.QueuedCubeHdrs)),
 	QueuedWaves((Vector<BFW_STRING_TYPE>&&)(_Other.QueuedWaves)),
+	QueuedTextureAtlass((Vector<BFW_STRING_TYPE>&&)(_Other.QueuedTextureAtlass)),
 	QueuedWaveFrontObjs((Vector<BFW_STRING_TYPE>&&)(_Other.QueuedWaveFrontObjs)),
 	QueuedMaterialLibs((Vector<BFW_STRING_TYPE>&&)(_Other.QueuedMaterialLibs)),
 	QueuedGLSLs((Vector<BFW_STRING_TYPE>&&)(_Other.QueuedGLSLs)),
@@ -2755,6 +2783,7 @@ BFW::Assets::Manager::Manager(Manager&& _Other) noexcept :
 	LoadedCubeBitMaps((Trie<SharedPointer<CubeBitMap>>&&)(_Other.LoadedCubeBitMaps)),
 	LoadedCubeHdrs((Trie<SharedPointer<CubeHdr>>&&)(_Other.LoadedCubeHdrs)),
 	LoadedWaves((Trie<SharedPointer<Wave>>&&)(_Other.LoadedWaves)),
+	LoadedTextureAtlass((Trie<SharedPointer<TextureAtlas>>&&)(_Other.LoadedTextureAtlass)),
 	LoadedWaveFrontObjs((Trie<SharedPointer<WaveFrontObj>>&&)(_Other.LoadedWaveFrontObjs)),
 	LoadedMaterialLibs((Trie<SharedPointer<MaterialLib>>&&)(_Other.LoadedMaterialLibs)),
 	LoadedGLSLs((Trie<SharedPointer<FileContent>>&&)(_Other.LoadedGLSLs)),
@@ -2771,6 +2800,7 @@ BFW::Assets::Manager::Manager(Manager&& _Other) noexcept :
 	CachedCubeBitMapNames((Vector<BFW_STRING_TYPE>&&)(_Other.CachedCubeBitMapNames)),
 	CachedCubeHdrNames((Vector<BFW_STRING_TYPE>&&)(_Other.CachedCubeHdrNames)),
 	CachedWaveNames((Vector<BFW_STRING_TYPE>&&)(_Other.CachedWaveNames)),
+	CachedTextureAtlasNames((Vector<BFW_STRING_TYPE>&&)(_Other.CachedTextureAtlasNames)),
 	CachedWaveFrontObjNames((Vector<BFW_STRING_TYPE>&&)(_Other.CachedWaveFrontObjNames)),
 	CachedMaterialLibNames((Vector<BFW_STRING_TYPE>&&)(_Other.CachedMaterialLibNames)),
 	CachedGLSLNames((Vector<BFW_STRING_TYPE>&&)(_Other.CachedGLSLNames)),
@@ -2787,6 +2817,7 @@ BFW::Assets::Manager::Manager(Manager&& _Other) noexcept :
 	CachedCubeBitMaps((Trie<WeakPointer<CubeBitMap>>&&)(_Other.CachedCubeBitMaps)),
 	CachedCubeHdrs((Trie<WeakPointer<CubeHdr>>&&)(_Other.CachedCubeHdrs)),
 	CachedWaves((Trie<WeakPointer<Wave>>&&)(_Other.CachedWaves)),
+	CachedTextureAtlass((Trie<WeakPointer<TextureAtlas>>&&)(_Other.CachedTextureAtlass)),
 	CachedWaveFrontObjs((Trie<WeakPointer<WaveFrontObj>>&&)(_Other.CachedWaveFrontObjs)),
 	CachedMaterialLibs((Trie<WeakPointer<MaterialLib>>&&)(_Other.CachedMaterialLibs)),
 	CachedGLSLs((Trie<WeakPointer<FileContent>>&&)(_Other.CachedGLSLs)),
@@ -2803,6 +2834,7 @@ BFW::Assets::Manager::Manager(Manager&& _Other) noexcept :
 	LastWriteCubeBitMaps((Trie<uint64_t>&&)(_Other.LastWriteCubeBitMaps)),
 	LastWriteCubeHdrs((Trie<uint64_t>&&)(_Other.LastWriteCubeHdrs)),
 	LastWriteWaves((Trie<uint64_t>&&)(_Other.LastWriteWaves)),
+	LastWriteTextureAtlass((Trie<uint64_t>&&)(_Other.LastWriteTextureAtlass)),
 	LastWriteWaveFrontObjs((Trie<uint64_t>&&)(_Other.LastWriteWaveFrontObjs)),
 	LastWriteMaterialLibs((Trie<uint64_t>&&)(_Other.LastWriteMaterialLibs)),
 	LastWriteGLSLs((Trie<uint64_t>&&)(_Other.LastWriteGLSLs)),
@@ -2819,6 +2851,7 @@ BFW::Assets::Manager::Manager(Manager&& _Other) noexcept :
 	OldLastWriteCubeBitMaps((Trie<uint64_t>&&)(_Other.OldLastWriteCubeBitMaps)),
 	OldLastWriteCubeHdrs((Trie<uint64_t>&&)(_Other.OldLastWriteCubeHdrs)),
 	OldLastWriteWaves((Trie<uint64_t>&&)(_Other.OldLastWriteWaves)),
+	OldLastWriteTextureAtlass((Trie<uint64_t>&&)(_Other.OldLastWriteTextureAtlass)),
 	OldLastWriteWaveFrontObjs((Trie<uint64_t>&&)(_Other.OldLastWriteWaveFrontObjs)),
 	OldLastWriteMaterialLibs((Trie<uint64_t>&&)(_Other.OldLastWriteMaterialLibs)),
 	OldLastWriteGLSLs((Trie<uint64_t>&&)(_Other.OldLastWriteGLSLs)),
@@ -2867,6 +2900,11 @@ void BFW::Assets::Manager::QueueCubeHdr(const BFW_CHAR_TYPE* _Name)
 void BFW::Assets::Manager::QueueWave(const BFW_CHAR_TYPE* _Name)
 {
 	ManagerQueue(_Name, QueuedWaves);
+}
+
+void BFW::Assets::Manager::QueueTextureAtlas(const BFW_CHAR_TYPE* _Name)
+{
+	ManagerQueue(_Name, QueuedTextureAtlass);
 }
 
 void BFW::Assets::Manager::QueueWaveFrontObj(const BFW_CHAR_TYPE* _Name)
@@ -2946,6 +2984,11 @@ void BFW::Assets::Manager::QueueResourceWave(const size_t _Id)
 	ManagerQueueResource(_Id, QueuedResourceWaves);
 }
 
+void BFW::Assets::Manager::QueueResourceTextureAtlas(const size_t _Id)
+{
+	ManagerQueueResource(_Id, QueuedResourceTextureAtlass);
+}
+
 void BFW::Assets::Manager::QueueResourceWaveFrontObj(const size_t _Id)
 {
 	ManagerQueueResource(_Id, QueuedResourceWaveFrontObjs);
@@ -3011,6 +3054,7 @@ const bool BFW::Assets::Manager::Flush(Graphics::Context& _Context, std::mutex* 
 	ManagerFlushAllocate<CubeBitMap>(QueuedCubeBitMaps, LoadedCubeBitMaps, CachedCubeBitMaps, LastWriteCubeBitMaps, CachedCubeBitMapNames);
 	ManagerFlushAllocate<CubeHdr>(QueuedCubeHdrs, LoadedCubeHdrs, CachedCubeHdrs, LastWriteCubeHdrs, CachedCubeHdrNames);
 	ManagerFlushAllocate<Wave>(QueuedWaves, LoadedWaves, CachedWaves, LastWriteWaves, CachedWaveNames);
+	ManagerFlushAllocate<TextureAtlas>(QueuedTextureAtlass, LoadedTextureAtlass, CachedTextureAtlass, LastWriteTextureAtlass, CachedTextureAtlasNames);
 	ManagerFlushAllocate<WaveFrontObj>(QueuedWaveFrontObjs, LoadedWaveFrontObjs, CachedWaveFrontObjs, LastWriteWaveFrontObjs, CachedWaveFrontObjNames);
 	ManagerFlushAllocate<MaterialLib>(QueuedMaterialLibs, LoadedMaterialLibs, CachedMaterialLibs, LastWriteMaterialLibs, CachedMaterialLibNames);
 	ManagerFlushAllocate<FileContent>(QueuedGLSLs, LoadedGLSLs, CachedGLSLs, LastWriteGLSLs, CachedGLSLNames);
@@ -3027,6 +3071,7 @@ const bool BFW::Assets::Manager::Flush(Graphics::Context& _Context, std::mutex* 
 	ManagerFlushSpawn<CubeBitMap>(_Threads, _Fail, QueuedCubeBitMaps, LoadedCubeBitMaps, LastWriteCubeBitMaps, ManagerCubeBitMapLoader);
 	ManagerFlushSpawn<CubeHdr>(_Threads, _Fail, QueuedCubeHdrs, LoadedCubeHdrs, LastWriteCubeHdrs, ManagerCubeHdrLoader);
 	ManagerFlushSpawn<Wave>(_Threads, _Fail, QueuedWaves, LoadedWaves, LastWriteWaves, ManagerWaveLoader);
+	ManagerFlushSpawn<TextureAtlas>(_Threads, _Fail, QueuedTextureAtlass, LoadedTextureAtlass, LastWriteTextureAtlass, ManagerTextureAtlasLoader);
 	ManagerFlushSpawn<WaveFrontObj>(_Threads, _Fail, QueuedWaveFrontObjs, LoadedWaveFrontObjs, LastWriteWaveFrontObjs, ManagerWaveFrontObjLoader);
 	ManagerFlushSpawn<MaterialLib>(_Threads, _Fail, QueuedMaterialLibs, LoadedMaterialLibs, LastWriteMaterialLibs, ManagerMaterialLibLoader);
 	ManagerFlushSpawn<FileContent>(_Threads, _Fail, QueuedGLSLs, LoadedGLSLs, LastWriteGLSLs, ManagerGLSLLoader);
@@ -3045,6 +3090,7 @@ const bool BFW::Assets::Manager::Flush(Graphics::Context& _Context, std::mutex* 
 	ManagerFlushAllocateResource<CubeBitMap>(QueuedResourceCubeBitMaps, LoadedResourceCubeBitMaps, CachedResourceCubeBitMaps, CachedResourceCubeBitMapNames);
 	ManagerFlushAllocateResource<CubeHdr>(QueuedResourceCubeHdrs, LoadedResourceCubeHdrs, CachedResourceCubeHdrs, CachedResourceCubeHdrNames);
 	ManagerFlushAllocateResource<Wave>(QueuedResourceWaves, LoadedResourceWaves, CachedResourceWaves, CachedResourceWaveNames);
+	ManagerFlushAllocateResource<TextureAtlas>(QueuedResourceTextureAtlass, LoadedResourceTextureAtlass, CachedResourceTextureAtlass, CachedResourceTextureAtlasNames);
 	ManagerFlushAllocateResource<WaveFrontObj>(QueuedResourceWaveFrontObjs, LoadedResourceWaveFrontObjs, CachedResourceWaveFrontObjs, CachedResourceWaveFrontObjNames);
 	ManagerFlushAllocateResource<MaterialLib>(QueuedResourceMaterialLibs, LoadedResourceMaterialLibs, CachedResourceMaterialLibs, CachedResourceMaterialLibNames);
 	ManagerFlushAllocateResource<FileContent>(QueuedResourceGLSLs, LoadedResourceGLSLs, CachedResourceGLSLs, CachedResourceGLSLNames);
@@ -3061,6 +3107,7 @@ const bool BFW::Assets::Manager::Flush(Graphics::Context& _Context, std::mutex* 
 	ManagerFlushSpawnResource<CubeBitMap>(_Threads, _Fail, QueuedResourceCubeBitMaps, BFW_BMP_RESOURCE, LoadedResourceCubeBitMaps, ManagerCubeBitMapLoader);
 	ManagerFlushSpawnResource<CubeHdr>(_Threads, _Fail, QueuedResourceCubeHdrs, BFW_HDR_RESOURCE, LoadedResourceCubeHdrs, ManagerCubeHdrLoader);
 	ManagerFlushSpawnResource<Wave>(_Threads, _Fail, QueuedResourceWaves, BFW_WAV_RESOURCE, LoadedResourceWaves, ManagerWaveLoader);
+	ManagerFlushSpawnResource<TextureAtlas>(_Threads, _Fail, QueuedResourceTextureAtlass, BFW_JSON_RESOURCE, LoadedResourceTextureAtlass, ManagerTextureAtlasLoader);
 	ManagerFlushSpawnResource<WaveFrontObj>(_Threads, _Fail, QueuedResourceWaveFrontObjs, BFW_WFOBJ_RESOURCE, LoadedResourceWaveFrontObjs, ManagerWaveFrontObjLoader);
 	ManagerFlushSpawnResource<MaterialLib>(_Threads, _Fail, QueuedResourceMaterialLibs, BFW_MTL_RESOURCE, LoadedResourceMaterialLibs, ManagerMaterialLibLoader);
 	ManagerFlushSpawnResource<FileContent>(_Threads, _Fail, QueuedResourceGLSLs, BFW_GLSL_RESOURCE, LoadedResourceGLSLs, ManagerGLSLLoader);
@@ -3086,6 +3133,7 @@ const bool BFW::Assets::Manager::Flush(Graphics::Context& _Context, std::mutex* 
 		QueuedCubeBitMaps.Clear();
 		QueuedCubeHdrs.Clear();
 		QueuedWaves.Clear();
+		QueuedTextureAtlass.Clear();
 		QueuedWaveFrontObjs.Clear();
 		QueuedMaterialLibs.Clear();
 		QueuedGLSLs.Clear();
@@ -3104,6 +3152,7 @@ const bool BFW::Assets::Manager::Flush(Graphics::Context& _Context, std::mutex* 
 		QueuedResourceCubeBitMaps.Clear();
 		QueuedResourceCubeHdrs.Clear();
 		QueuedResourceWaves.Clear();
+		QueuedResourceTextureAtlass.Clear();
 		QueuedResourceWaveFrontObjs.Clear();
 		QueuedResourceMaterialLibs.Clear();
 		QueuedResourceGLSLs.Clear();
@@ -3125,6 +3174,7 @@ const bool BFW::Assets::Manager::Flush(Graphics::Context& _Context, std::mutex* 
 	Vector<BFW_STRING_TYPE> _OldQueuedCubeBitMaps = QueuedCubeBitMaps;
 	Vector<BFW_STRING_TYPE> _OldQueuedCubeHdrs = QueuedCubeHdrs;
 	Vector<BFW_STRING_TYPE> _OldQueuedWaves = QueuedWaves;
+	Vector<BFW_STRING_TYPE> _OldQueuedTextureAtlass = QueuedTextureAtlass;
 	Vector<BFW_STRING_TYPE> _OldQueuedWaveFrontObjs = QueuedWaveFrontObjs;
 	Vector<BFW_STRING_TYPE> _OldQueuedMaterialLibs = QueuedMaterialLibs;
 	Vector<BFW_STRING_TYPE> _OldQueuedGLSLs = QueuedGLSLs;
@@ -3141,6 +3191,7 @@ const bool BFW::Assets::Manager::Flush(Graphics::Context& _Context, std::mutex* 
 	Vector<BFW_STRING_TYPE> _NewQueuedCubeBitMaps;
 	Vector<BFW_STRING_TYPE> _NewQueuedCubeHdrs;
 	Vector<BFW_STRING_TYPE> _NewQueuedWaves;
+	Vector<BFW_STRING_TYPE> _NewQueuedTextureAtlass;
 	Vector<BFW_STRING_TYPE> _NewQueuedWaveFrontObjs;
 	Vector<BFW_STRING_TYPE> _NewQueuedMaterialLibs;
 	Vector<BFW_STRING_TYPE> _NewQueuedGLSLs;
@@ -3157,6 +3208,7 @@ const bool BFW::Assets::Manager::Flush(Graphics::Context& _Context, std::mutex* 
 	Trie<bool> _TrieNewQueuedCubeBitMaps;
 	Trie<bool> _TrieNewQueuedCubeHdrs;
 	Trie<bool> _TrieNewQueuedWaves;
+	Trie<bool> _TrieNewQueuedTextureAtlass;
 	Trie<bool> _TrieNewQueuedWaveFrontObjs;
 	Trie<bool> _TrieNewQueuedMaterialLibs;
 	Trie<bool> _TrieNewQueuedGLSLs;
@@ -3175,6 +3227,7 @@ const bool BFW::Assets::Manager::Flush(Graphics::Context& _Context, std::mutex* 
 	Vector<size_t> _OldQueuedResourceCubeBitMaps = QueuedResourceCubeBitMaps;
 	Vector<size_t> _OldQueuedResourceCubeHdrs = QueuedResourceCubeHdrs;
 	Vector<size_t> _OldQueuedResourceWaves = QueuedResourceWaves;
+	Vector<size_t> _OldQueuedResourceTextureAtlass = QueuedResourceTextureAtlass;
 	Vector<size_t> _OldQueuedResourceWaveFrontObjs = QueuedResourceWaveFrontObjs;
 	Vector<size_t> _OldQueuedResourceMaterialLibs = QueuedResourceMaterialLibs;
 	Vector<size_t> _OldQueuedResourceGLSLs = QueuedResourceGLSLs;
@@ -3191,6 +3244,7 @@ const bool BFW::Assets::Manager::Flush(Graphics::Context& _Context, std::mutex* 
 	Vector<size_t> _NewQueuedResourceCubeBitMaps;
 	Vector<size_t> _NewQueuedResourceCubeHdrs;
 	Vector<size_t> _NewQueuedResourceWaves;
+	Vector<size_t> _NewQueuedResourceTextureAtlass;
 	Vector<size_t> _NewQueuedResourceWaveFrontObjs;
 	Vector<size_t> _NewQueuedResourceMaterialLibs;
 	Vector<size_t> _NewQueuedResourceGLSLs;
@@ -3207,6 +3261,7 @@ const bool BFW::Assets::Manager::Flush(Graphics::Context& _Context, std::mutex* 
 	Trie<bool> _TrieNewQueuedResourceCubeBitMaps;
 	Trie<bool> _TrieNewQueuedResourceCubeHdrs;
 	Trie<bool> _TrieNewQueuedResourceWaves;
+	Trie<bool> _TrieNewQueuedResourceTextureAtlass;
 	Trie<bool> _TrieNewQueuedResourceWaveFrontObjs;
 	Trie<bool> _TrieNewQueuedResourceMaterialLibs;
 	Trie<bool> _TrieNewQueuedResourceGLSLs;
@@ -3221,11 +3276,15 @@ const bool BFW::Assets::Manager::Flush(Graphics::Context& _Context, std::mutex* 
 
 #ifdef BFW_WINDOWS_PLATFORM
 
+	ManagerFlushQueueNext<TextureAtlas, BitMap>(QueuedTextureAtlass, LoadedTextureAtlass, LoadedBitMaps, LoadedResourceBitMaps, CachedBitMaps, CachedResourceBitMaps, _NewQueuedBitMaps, _TrieNewQueuedBitMaps, _NewQueuedResourceBitMaps, _TrieNewQueuedResourceBitMaps, &TextureAtlas::GetBitMaps);
+	ManagerFlushQueueNext<TextureAtlas, Hdr>(QueuedTextureAtlass, LoadedTextureAtlass, LoadedHdrs, LoadedResourceHdrs, CachedHdrs, CachedResourceHdrs, _NewQueuedHdrs, _TrieNewQueuedHdrs, _NewQueuedResourceHdrs, _TrieNewQueuedResourceHdrs, &TextureAtlas::GetHdrs);
 	ManagerFlushQueueNext<WaveFrontObj, MaterialLib>(QueuedWaveFrontObjs, LoadedWaveFrontObjs, LoadedMaterialLibs, LoadedResourceMaterialLibs, CachedMaterialLibs, CachedResourceMaterialLibs, _NewQueuedMaterialLibs, _TrieNewQueuedMaterialLibs, _NewQueuedResourceMaterialLibs, _TrieNewQueuedResourceMaterialLibs, &WaveFrontObj::GetMaterialLibs);
 	ManagerFlushQueueNext<MaterialLib, BitMap>(QueuedMaterialLibs, LoadedMaterialLibs, LoadedBitMaps, LoadedResourceBitMaps, CachedBitMaps, CachedResourceBitMaps, _NewQueuedBitMaps, _TrieNewQueuedBitMaps, _NewQueuedResourceBitMaps, _TrieNewQueuedResourceBitMaps, &MaterialLib::GetBitMaps);
 	ManagerFlushQueueNext<MaterialLib, Hdr>(QueuedMaterialLibs, LoadedMaterialLibs, LoadedHdrs, LoadedResourceHdrs, CachedHdrs, CachedResourceHdrs, _NewQueuedHdrs, _TrieNewQueuedHdrs, _NewQueuedResourceHdrs, _TrieNewQueuedResourceHdrs, &MaterialLib::GetHdrs);
 	ManagerFlushQueueNext<ShaderProgram, FileContent>(QueuedShaderPrograms, LoadedShaderPrograms, LoadedGLSLs, LoadedResourceGLSLs, CachedGLSLs, CachedResourceGLSLs, _NewQueuedGLSLs, _TrieNewQueuedGLSLs, _NewQueuedResourceGLSLs, _TrieNewQueuedResourceGLSLs, &ShaderProgram::GetGLSLs);
 
+	ManagerFlushResourceQueueNext<TextureAtlas, BitMap>(QueuedResourceTextureAtlass, LoadedResourceTextureAtlass, LoadedBitMaps, LoadedResourceBitMaps, CachedBitMaps, CachedResourceBitMaps, _NewQueuedBitMaps, _TrieNewQueuedBitMaps, _NewQueuedResourceBitMaps, _TrieNewQueuedResourceBitMaps, &TextureAtlas::GetBitMaps);
+	ManagerFlushResourceQueueNext<TextureAtlas, Hdr>(QueuedResourceTextureAtlass, LoadedResourceTextureAtlass, LoadedHdrs, LoadedResourceHdrs, CachedHdrs, CachedResourceHdrs, _NewQueuedHdrs, _TrieNewQueuedHdrs, _NewQueuedResourceHdrs, _TrieNewQueuedResourceHdrs, &TextureAtlas::GetHdrs);
 	ManagerFlushResourceQueueNext<WaveFrontObj, MaterialLib>(QueuedResourceWaveFrontObjs, LoadedResourceWaveFrontObjs, LoadedMaterialLibs, LoadedResourceMaterialLibs, CachedMaterialLibs, CachedResourceMaterialLibs, _NewQueuedMaterialLibs, _TrieNewQueuedMaterialLibs, _NewQueuedResourceMaterialLibs, _TrieNewQueuedResourceMaterialLibs, &WaveFrontObj::GetMaterialLibs);
 	ManagerFlushResourceQueueNext<MaterialLib, BitMap>(QueuedResourceMaterialLibs, LoadedResourceMaterialLibs, LoadedBitMaps, LoadedResourceBitMaps, CachedBitMaps, CachedResourceBitMaps, _NewQueuedBitMaps, _TrieNewQueuedBitMaps, _NewQueuedResourceBitMaps, _TrieNewQueuedResourceBitMaps, &MaterialLib::GetBitMaps);
 	ManagerFlushResourceQueueNext<MaterialLib, Hdr>(QueuedResourceMaterialLibs, LoadedResourceMaterialLibs, LoadedHdrs, LoadedResourceHdrs, CachedHdrs, CachedResourceHdrs, _NewQueuedHdrs, _TrieNewQueuedHdrs, _NewQueuedResourceHdrs, _TrieNewQueuedResourceHdrs, &MaterialLib::GetHdrs);
@@ -3235,6 +3294,8 @@ const bool BFW::Assets::Manager::Flush(Graphics::Context& _Context, std::mutex* 
 
 #if defined BFW_LINUX_PLATFORM || defined BFW_ESP32_PLATFORM
 
+	ManagerFlushQueueNext<TextureAtlas, BitMap>(QueuedTextureAtlass, LoadedTextureAtlass, LoadedBitMaps, CachedBitMaps, _NewQueuedBitMaps, _TrieNewQueuedBitMaps, &TextureAtlas::GetBitMaps);
+	ManagerFlushQueueNext<TextureAtlas, Hdr>(QueuedTextureAtlass, LoadedTextureAtlass, LoadedHdrs, CachedHdrs, _NewQueuedHdrs, _TrieNewQueuedHdrs, &TextureAtlas::GetHdrs);
 	ManagerFlushQueueNext<WaveFrontObj, MaterialLib>(QueuedWaveFrontObjs, LoadedWaveFrontObjs, LoadedMaterialLibs, CachedMaterialLibs, _NewQueuedMaterialLibs, _TrieNewQueuedMaterialLibs, &WaveFrontObj::GetMaterialLibs);
 	ManagerFlushQueueNext<MaterialLib, BitMap>(QueuedMaterialLibs, LoadedMaterialLibs, LoadedBitMaps, CachedBitMaps, _NewQueuedBitMaps, _TrieNewQueuedBitMaps, &MaterialLib::GetBitMaps);
 	ManagerFlushQueueNext<MaterialLib, Hdr>(QueuedMaterialLibs, LoadedMaterialLibs, LoadedHdrs, CachedHdrs, _NewQueuedHdrs, _TrieNewQueuedHdrs, &MaterialLib::GetHdrs);
@@ -3248,6 +3309,7 @@ const bool BFW::Assets::Manager::Flush(Graphics::Context& _Context, std::mutex* 
 	QueuedCubeBitMaps = (Vector<BFW_STRING_TYPE>&&)(_NewQueuedCubeBitMaps);
 	QueuedCubeHdrs = (Vector<BFW_STRING_TYPE>&&)(_NewQueuedCubeHdrs);
 	QueuedWaves = (Vector<BFW_STRING_TYPE>&&)(_NewQueuedWaves);
+	QueuedTextureAtlass = (Vector<BFW_STRING_TYPE>&&)(_NewQueuedTextureAtlass);
 	QueuedWaveFrontObjs = (Vector<BFW_STRING_TYPE>&&)(_NewQueuedWaveFrontObjs);
 	QueuedMaterialLibs = (Vector<BFW_STRING_TYPE>&&)(_NewQueuedMaterialLibs);
 	QueuedGLSLs = (Vector<BFW_STRING_TYPE>&&)(_NewQueuedGLSLs);
@@ -3266,6 +3328,7 @@ const bool BFW::Assets::Manager::Flush(Graphics::Context& _Context, std::mutex* 
 	QueuedResourceCubeBitMaps = (Vector<size_t>&&)(_NewQueuedResourceCubeBitMaps);
 	QueuedResourceCubeHdrs = (Vector<size_t>&&)(_NewQueuedResourceCubeHdrs);
 	QueuedResourceWaves = (Vector<size_t>&&)(_NewQueuedResourceWaves);
+	QueuedResourceTextureAtlass = (Vector<size_t>&&)(_NewQueuedResourceTextureAtlass);
 	QueuedResourceWaveFrontObjs = (Vector<size_t>&&)(_NewQueuedResourceWaveFrontObjs);
 	QueuedResourceMaterialLibs = (Vector<size_t>&&)(_NewQueuedResourceMaterialLibs);
 	QueuedResourceGLSLs = (Vector<size_t>&&)(_NewQueuedResourceGLSLs);
@@ -3288,6 +3351,7 @@ const bool BFW::Assets::Manager::Flush(Graphics::Context& _Context, std::mutex* 
 		QueuedCubeBitMaps.GetSize() ||
 		QueuedCubeHdrs.GetSize() ||
 		QueuedWaves.GetSize() ||
+		QueuedTextureAtlass.GetSize() ||
 		QueuedWaveFrontObjs.GetSize() ||
 		QueuedMaterialLibs.GetSize() ||
 		QueuedGLSLs.GetSize() ||
@@ -3312,6 +3376,7 @@ const bool BFW::Assets::Manager::Flush(Graphics::Context& _Context, std::mutex* 
 		QueuedResourceCubeBitMaps.GetSize() ||
 		QueuedResourceCubeHdrs.GetSize() ||
 		QueuedResourceWaves.GetSize() ||
+		QueuedResourceTextureAtlass.GetSize() ||
 		QueuedResourceWaveFrontObjs.GetSize() ||
 		QueuedResourceMaterialLibs.GetSize() ||
 		QueuedResourceGLSLs.GetSize() ||
@@ -3526,6 +3591,11 @@ void BFW::Assets::Manager::AddDynamicWave(const BFW_CHAR_TYPE* _Name, SharedPoin
 	ManagerAddDynamic<Wave>(_Name, _Asset, LoadedWaves, CachedWaves, CachedWaveNames);
 }
 
+void BFW::Assets::Manager::AddDynamicTextureAtlas(const BFW_CHAR_TYPE* _Name, SharedPointer<TextureAtlas> _Asset)
+{
+	ManagerAddDynamic<TextureAtlas>(_Name, _Asset, LoadedTextureAtlass, CachedTextureAtlass, CachedTextureAtlasNames);
+}
+
 void BFW::Assets::Manager::AddDynamicWaveFrontObj(const BFW_CHAR_TYPE* _Name, SharedPointer<WaveFrontObj> _Asset)
 {
 	ManagerAddDynamic<WaveFrontObj>(_Name, _Asset, LoadedWaveFrontObjs, CachedWaveFrontObjs, CachedWaveFrontObjNames);
@@ -3601,6 +3671,11 @@ void BFW::Assets::Manager::AddDynamicWaveRef(const BFW_CHAR_TYPE* _Name, SharedP
 	ManagerAddDynamicRef<Wave>(_Name, _Asset, CachedWaves, CachedWaveNames);
 }
 
+void BFW::Assets::Manager::AddDynamicTextureAtlasRef(const BFW_CHAR_TYPE* _Name, SharedPointer<TextureAtlas>& _Asset)
+{
+	ManagerAddDynamicRef<TextureAtlas>(_Name, _Asset, CachedTextureAtlass, CachedTextureAtlasNames);
+}
+
 void BFW::Assets::Manager::AddDynamicWaveFrontObjRef(const BFW_CHAR_TYPE* _Name, SharedPointer<WaveFrontObj>& _Asset)
 {
 	ManagerAddDynamicRef<WaveFrontObj>(_Name, _Asset, CachedWaveFrontObjs, CachedWaveFrontObjNames);
@@ -3661,6 +3736,7 @@ const bool BFW::Assets::Manager::Update(Graphics::Context& _Context, std::mutex*
 	OldLastWriteCubeBitMaps = LastWriteCubeBitMaps;
 	OldLastWriteCubeHdrs = LastWriteCubeHdrs;
 	OldLastWriteWaves = LastWriteWaves;
+	OldLastWriteTextureAtlass = LastWriteTextureAtlass;
 	OldLastWriteWaveFrontObjs = LastWriteWaveFrontObjs;
 	OldLastWriteMaterialLibs = LastWriteMaterialLibs;
 	OldLastWriteGLSLs = LastWriteGLSLs;
@@ -3679,6 +3755,7 @@ const bool BFW::Assets::Manager::Update(Graphics::Context& _Context, std::mutex*
 	ManagerUpdate<CubeBitMap>(_Threads, CachedCubeBitMaps, LastWriteCubeBitMaps, CachedCubeBitMapNames, ManagerCubeBitMapLoader);
 	ManagerUpdate<CubeHdr>(_Threads, CachedCubeHdrs, LastWriteCubeHdrs, CachedCubeHdrNames, ManagerCubeHdrLoader);
 	ManagerUpdate<Wave>(_Threads, CachedWaves, LastWriteWaves, CachedWaveNames, ManagerWaveLoader);
+	ManagerUpdate<TextureAtlas>(_Threads, CachedTextureAtlass, LastWriteTextureAtlass, CachedTextureAtlasNames, ManagerTextureAtlasLoader);
 	ManagerUpdate<WaveFrontObj>(_Threads, CachedWaveFrontObjs, LastWriteWaveFrontObjs, CachedWaveFrontObjNames, ManagerWaveFrontObjLoader);
 	ManagerUpdate<MaterialLib>(_Threads, CachedMaterialLibs, LastWriteMaterialLibs, CachedMaterialLibNames, ManagerMaterialLibLoader);
 	ManagerUpdate<FileContent>(_Threads, CachedGLSLs, LastWriteGLSLs, CachedGLSLNames, ManagerGLSLLoader);
@@ -3801,6 +3878,11 @@ void BFW::Assets::Manager::ReleaseWave(const BFW_CHAR_TYPE* _Name)
 	ManagerRelease<Wave>(_Name, LoadedWaves);
 }
 
+void BFW::Assets::Manager::ReleaseTextureAtlas(const BFW_CHAR_TYPE* _Name)
+{
+	ManagerRelease<TextureAtlas>(_Name, LoadedTextureAtlass);
+}
+
 void BFW::Assets::Manager::ReleaseWaveFrontObj(const BFW_CHAR_TYPE* _Name)
 {
 	ManagerRelease<WaveFrontObj>(_Name, LoadedWaveFrontObjs);
@@ -3878,6 +3960,11 @@ void BFW::Assets::Manager::ReleaseResourceWave(const size_t _Id)
 	ManagerReleaseResource<Wave>(_Id, LoadedResourceWaves);
 }
 
+void BFW::Assets::Manager::ReleaseResourceTextureAtlas(const size_t _Id)
+{
+	ManagerReleaseResource<TextureAtlas>(_Id, LoadedResourceTextureAtlass);
+}
+
 void BFW::Assets::Manager::ReleaseResourceWaveFrontObj(const size_t _Id)
 {
 	ManagerReleaseResource<WaveFrontObj>(_Id, LoadedResourceWaveFrontObjs);
@@ -3953,6 +4040,11 @@ const bool BFW::Assets::Manager::WasCubeHdrUpdated(const BFW_CHAR_TYPE* _Name) c
 const bool BFW::Assets::Manager::WasWaveUpdated(const BFW_CHAR_TYPE* _Name) const
 {
 	return ManagerWasUpdated(_Name, LastWriteWaves, OldLastWriteWaves);
+}
+
+const bool BFW::Assets::Manager::WasTextureAtlasUpdated(const BFW_CHAR_TYPE* _Name) const
+{
+	return ManagerWasUpdated(_Name, LastWriteTextureAtlass, OldLastWriteTextureAtlass);
 }
 
 const bool BFW::Assets::Manager::WasWaveFrontObjUpdated(const BFW_CHAR_TYPE* _Name) const
@@ -4107,6 +4199,16 @@ const BFW::SharedPointer<BFW::Assets::Wave> BFW::Assets::Manager::GetWave(const 
 	return ManagerGet<Wave>(_Name, CachedWaves, LastWriteWaves, CachedWaveNames, ManagerWaveLoader);
 }
 
+BFW::SharedPointer<BFW::Assets::TextureAtlas> BFW::Assets::Manager::GetTextureAtlas(const BFW_CHAR_TYPE* _Name, Graphics::Context& _Context, std::mutex* _ContextMutex)
+{
+	return ManagerGetMeshes<TextureAtlas>(_Name, CachedTextureAtlass, LastWriteTextureAtlass, CachedTextureAtlasNames, ManagerTextureAtlasLoader, _Context, _ContextMutex);
+}
+
+const BFW::SharedPointer<BFW::Assets::TextureAtlas> BFW::Assets::Manager::GetTextureAtlas(const BFW_CHAR_TYPE* _Name, Graphics::Context& _Context, std::mutex* _ContextMutex) const
+{
+	return ManagerGetMeshes<TextureAtlas>(_Name, CachedTextureAtlass, LastWriteTextureAtlass, CachedTextureAtlasNames, ManagerTextureAtlasLoader, _Context, _ContextMutex);
+}
+
 BFW::SharedPointer<BFW::Assets::WaveFrontObj> BFW::Assets::Manager::GetWaveFrontObj(const BFW_CHAR_TYPE* _Name, Graphics::Context& _Context, std::mutex* _ContextMutex)
 {
 	return ManagerGetMeshes<WaveFrontObj>(_Name, CachedWaveFrontObjs, LastWriteWaveFrontObjs, CachedWaveFrontObjNames, ManagerWaveFrontObjLoader, _Context, _ContextMutex);
@@ -4257,6 +4359,16 @@ BFW::SharedPointer<BFW::Assets::Wave> BFW::Assets::Manager::GetResourceWave(cons
 const BFW::SharedPointer<BFW::Assets::Wave> BFW::Assets::Manager::GetResourceWave(const size_t _Id) const
 {
 	return ManagerGetResource<Wave>(_Id, BFW_WAV_RESOURCE, CachedResourceWaves, CachedResourceWaveNames, ManagerWaveLoader);
+}
+
+BFW::SharedPointer<BFW::Assets::TextureAtlas> BFW::Assets::Manager::GetResourceTextureAtlas(const size_t _Id, Graphics::Context& _Context, std::mutex* _ContextMutex)
+{
+	return ManagerGetResourceMeshes<TextureAtlas>(_Id, BFW_JSON_RESOURCE, CachedResourceTextureAtlass, CachedResourceTextureAtlasNames, ManagerTextureAtlasLoader, _Context, _ContextMutex);
+}
+
+const BFW::SharedPointer<BFW::Assets::TextureAtlas> BFW::Assets::Manager::GetResourceTextureAtlas(const size_t _Id, Graphics::Context& _Context, std::mutex* _ContextMutex) const
+{
+	return ManagerGetResourceMeshes<TextureAtlas>(_Id, BFW_JSON_RESOURCE, CachedResourceTextureAtlass, CachedResourceTextureAtlasNames, ManagerTextureAtlasLoader, _Context, _ContextMutex);
 }
 
 BFW::SharedPointer<BFW::Assets::WaveFrontObj> BFW::Assets::Manager::GetResourceWaveFrontObj(const size_t _Id, Graphics::Context& _Context, std::mutex* _ContextMutex)
@@ -5068,6 +5180,7 @@ BFW::Assets::Manager& BFW::Assets::Manager::operator= (Manager&& _Other) noexcep
 	QueuedCubeBitMaps = (Vector<BFW_STRING_TYPE>&&)(_Other.QueuedCubeBitMaps);
 	QueuedCubeHdrs = (Vector<BFW_STRING_TYPE>&&)(_Other.QueuedCubeHdrs);
 	QueuedWaves = (Vector<BFW_STRING_TYPE>&&)(_Other.QueuedWaves);
+	QueuedTextureAtlass = (Vector<BFW_STRING_TYPE>&&)(_Other.QueuedTextureAtlass);
 	QueuedWaveFrontObjs = (Vector<BFW_STRING_TYPE>&&)(_Other.QueuedWaveFrontObjs);
 	QueuedMaterialLibs = (Vector<BFW_STRING_TYPE>&&)(_Other.QueuedMaterialLibs);
 	QueuedGLSLs = (Vector<BFW_STRING_TYPE>&&)(_Other.QueuedGLSLs);
@@ -5084,6 +5197,7 @@ BFW::Assets::Manager& BFW::Assets::Manager::operator= (Manager&& _Other) noexcep
 	QueuedResourceCubeBitMaps = (Vector<size_t>&&)(_Other.QueuedResourceCubeBitMaps);
 	QueuedResourceCubeHdrs = (Vector<size_t>&&)(_Other.QueuedResourceCubeHdrs);
 	QueuedResourceWaves = (Vector<size_t>&&)(_Other.QueuedResourceWaves);
+	QueuedResourceTextureAtlass = (Vector<size_t>&&)(_Other.QueuedResourceTextureAtlass);
 	QueuedResourceWaveFrontObjs = (Vector<size_t>&&)(_Other.QueuedResourceWaveFrontObjs);
 	QueuedResourceMaterialLibs = (Vector<size_t>&&)(_Other.QueuedResourceMaterialLibs);
 	QueuedResourceGLSLs = (Vector<size_t>&&)(_Other.QueuedResourceGLSLs);
@@ -5100,6 +5214,7 @@ BFW::Assets::Manager& BFW::Assets::Manager::operator= (Manager&& _Other) noexcep
 	LoadedCubeBitMaps = (Trie<SharedPointer<CubeBitMap>>&&)(_Other.LoadedCubeBitMaps);
 	LoadedCubeHdrs = (Trie<SharedPointer<CubeHdr>>&&)(_Other.LoadedCubeHdrs);
 	LoadedWaves = (Trie<SharedPointer<Wave>>&&)(_Other.LoadedWaves);
+	LoadedTextureAtlass = (Trie<SharedPointer<TextureAtlas>>&&)(_Other.LoadedTextureAtlass);
 	LoadedWaveFrontObjs = (Trie<SharedPointer<WaveFrontObj>>&&)(_Other.LoadedWaveFrontObjs);
 	LoadedMaterialLibs = (Trie<SharedPointer<MaterialLib>>&&)(_Other.LoadedMaterialLibs);
 	LoadedGLSLs = (Trie<SharedPointer<FileContent>>&&)(_Other.LoadedGLSLs);
@@ -5116,6 +5231,7 @@ BFW::Assets::Manager& BFW::Assets::Manager::operator= (Manager&& _Other) noexcep
 	LoadedResourceCubeBitMaps = (Trie<SharedPointer<CubeBitMap>>&&)(_Other.LoadedResourceCubeBitMaps);
 	LoadedResourceCubeHdrs = (Trie<SharedPointer<CubeHdr>>&&)(_Other.LoadedResourceCubeHdrs);
 	LoadedResourceWaves = (Trie<SharedPointer<Wave>>&&)(_Other.LoadedResourceWaves);
+	LoadedResourceTextureAtlass = (Trie<SharedPointer<TextureAtlas>>&&)(_Other.LoadedResourceTextureAtlass);
 	LoadedResourceWaveFrontObjs = (Trie<SharedPointer<WaveFrontObj>>&&)(_Other.LoadedResourceWaveFrontObjs);
 	LoadedResourceMaterialLibs = (Trie<SharedPointer<MaterialLib>>&&)(_Other.LoadedResourceMaterialLibs);
 	LoadedResourceGLSLs = (Trie<SharedPointer<FileContent>>&&)(_Other.LoadedResourceGLSLs);
@@ -5132,6 +5248,7 @@ BFW::Assets::Manager& BFW::Assets::Manager::operator= (Manager&& _Other) noexcep
 	CachedCubeBitMapNames = (Vector<BFW_STRING_TYPE>&&)(_Other.CachedCubeBitMapNames);
 	CachedCubeHdrNames = (Vector<BFW_STRING_TYPE>&&)(_Other.CachedCubeHdrNames);
 	CachedWaveNames = (Vector<BFW_STRING_TYPE>&&)(_Other.CachedWaveNames);
+	CachedTextureAtlasNames = (Vector<BFW_STRING_TYPE>&&)(_Other.CachedTextureAtlasNames);
 	CachedWaveFrontObjNames = (Vector<BFW_STRING_TYPE>&&)(_Other.CachedWaveFrontObjNames);
 	CachedMaterialLibNames = (Vector<BFW_STRING_TYPE>&&)(_Other.CachedMaterialLibNames);
 	CachedGLSLNames = (Vector<BFW_STRING_TYPE>&&)(_Other.CachedGLSLNames);
@@ -5148,6 +5265,7 @@ BFW::Assets::Manager& BFW::Assets::Manager::operator= (Manager&& _Other) noexcep
 	CachedCubeBitMaps = (Trie<WeakPointer<CubeBitMap>>&&)(_Other.CachedCubeBitMaps);
 	CachedCubeHdrs = (Trie<WeakPointer<CubeHdr>>&&)(_Other.CachedCubeHdrs);
 	CachedWaves = (Trie<WeakPointer<Wave>>&&)(_Other.CachedWaves);
+	CachedTextureAtlass = (Trie<WeakPointer<TextureAtlas>>&&)(_Other.CachedTextureAtlass);
 	CachedWaveFrontObjs = (Trie<WeakPointer<WaveFrontObj>>&&)(_Other.CachedWaveFrontObjs);
 	CachedMaterialLibs = (Trie<WeakPointer<MaterialLib>>&&)(_Other.CachedMaterialLibs);
 	CachedGLSLs = (Trie<WeakPointer<FileContent>>&&)(_Other.CachedGLSLs);
@@ -5164,6 +5282,7 @@ BFW::Assets::Manager& BFW::Assets::Manager::operator= (Manager&& _Other) noexcep
 	LastWriteCubeBitMaps = (Trie<uint64_t>&&)(_Other.LastWriteCubeBitMaps);
 	LastWriteCubeHdrs = (Trie<uint64_t>&&)(_Other.LastWriteCubeHdrs);
 	LastWriteWaves = (Trie<uint64_t>&&)(_Other.LastWriteWaves);
+	LastWriteTextureAtlass = (Trie<uint64_t>&&)(_Other.LastWriteTextureAtlass);
 	LastWriteWaveFrontObjs = (Trie<uint64_t>&&)(_Other.LastWriteWaveFrontObjs);
 	LastWriteMaterialLibs = (Trie<uint64_t>&&)(_Other.LastWriteMaterialLibs);
 	LastWriteGLSLs = (Trie<uint64_t>&&)(_Other.LastWriteGLSLs);
@@ -5180,6 +5299,7 @@ BFW::Assets::Manager& BFW::Assets::Manager::operator= (Manager&& _Other) noexcep
 	OldLastWriteCubeBitMaps = (Trie<uint64_t>&&)(_Other.OldLastWriteCubeBitMaps);
 	OldLastWriteCubeHdrs = (Trie<uint64_t>&&)(_Other.OldLastWriteCubeHdrs);
 	OldLastWriteWaves = (Trie<uint64_t>&&)(_Other.OldLastWriteWaves);
+	OldLastWriteTextureAtlass = (Trie<uint64_t>&&)(_Other.OldLastWriteTextureAtlass);
 	OldLastWriteWaveFrontObjs = (Trie<uint64_t>&&)(_Other.OldLastWriteWaveFrontObjs);
 	OldLastWriteMaterialLibs = (Trie<uint64_t>&&)(_Other.OldLastWriteMaterialLibs);
 	OldLastWriteGLSLs = (Trie<uint64_t>&&)(_Other.OldLastWriteGLSLs);
@@ -5196,6 +5316,7 @@ BFW::Assets::Manager& BFW::Assets::Manager::operator= (Manager&& _Other) noexcep
 	CachedResourceCubeBitMapNames = (Vector<BFW_STRING_TYPE>&&)(_Other.CachedResourceCubeBitMapNames);
 	CachedResourceCubeHdrNames = (Vector<BFW_STRING_TYPE>&&)(_Other.CachedResourceCubeHdrNames);
 	CachedResourceWaveNames = (Vector<BFW_STRING_TYPE>&&)(_Other.CachedResourceWaveNames);
+	CachedResourceTextureAtlasNames = (Vector<BFW_STRING_TYPE>&&)(_Other.CachedResourceTextureAtlasNames);
 	CachedResourceWaveFrontObjNames = (Vector<BFW_STRING_TYPE>&&)(_Other.CachedResourceWaveFrontObjNames);
 	CachedResourceMaterialLibNames = (Vector<BFW_STRING_TYPE>&&)(_Other.CachedResourceMaterialLibNames);
 	CachedResourceGLSLNames = (Vector<BFW_STRING_TYPE>&&)(_Other.CachedResourceGLSLNames);
@@ -5212,6 +5333,7 @@ BFW::Assets::Manager& BFW::Assets::Manager::operator= (Manager&& _Other) noexcep
 	CachedResourceCubeBitMaps = (Trie<WeakPointer<CubeBitMap>>&&)(_Other.CachedResourceCubeBitMaps);
 	CachedResourceCubeHdrs = (Trie<WeakPointer<CubeHdr>>&&)(_Other.CachedResourceCubeHdrs);
 	CachedResourceWaves = (Trie<WeakPointer<Wave>>&&)(_Other.CachedResourceWaves);
+	CachedResourceTextureAtlass = (Trie<WeakPointer<TextureAtlas>>&&)(_Other.CachedResourceTextureAtlass);
 	CachedResourceWaveFrontObjs = (Trie<WeakPointer<WaveFrontObj>>&&)(_Other.CachedResourceWaveFrontObjs);
 	CachedResourceMaterialLibs = (Trie<WeakPointer<MaterialLib>>&&)(_Other.CachedResourceMaterialLibs);
 	CachedResourceGLSLs = (Trie<WeakPointer<FileContent>>&&)(_Other.CachedResourceGLSLs);
@@ -5242,6 +5364,7 @@ BFW::Assets::Manager& BFW::Assets::Manager::operator= (Manager&& _Other) noexcep
 	QueuedCubeBitMaps = (Vector<BFW_STRING_TYPE>&&)(_Other.QueuedCubeBitMaps);
 	QueuedCubeHdrs = (Vector<BFW_STRING_TYPE>&&)(_Other.QueuedCubeHdrs);
 	QueuedWaves = (Vector<BFW_STRING_TYPE>&&)(_Other.QueuedWaves);
+	QueuedTextureAtlass = (Vector<BFW_STRING_TYPE>&&)(_Other.QueuedTextureAtlass);
 	QueuedWaveFrontObjs = (Vector<BFW_STRING_TYPE>&&)(_Other.QueuedWaveFrontObjs);
 	QueuedMaterialLibs = (Vector<BFW_STRING_TYPE>&&)(_Other.QueuedMaterialLibs);
 	QueuedGLSLs = (Vector<BFW_STRING_TYPE>&&)(_Other.QueuedGLSLs);
@@ -5258,6 +5381,7 @@ BFW::Assets::Manager& BFW::Assets::Manager::operator= (Manager&& _Other) noexcep
 	LoadedCubeBitMaps = (Trie<SharedPointer<CubeBitMap>>&&)(_Other.LoadedCubeBitMaps);
 	LoadedCubeHdrs = (Trie<SharedPointer<CubeHdr>>&&)(_Other.LoadedCubeHdrs);
 	LoadedWaves = (Trie<SharedPointer<Wave>>&&)(_Other.LoadedWaves);
+	LoadedTextureAtlass = (Trie<SharedPointer<TextureAtlas>>&&)(_Other.LoadedTextureAtlass);
 	LoadedWaveFrontObjs = (Trie<SharedPointer<WaveFrontObj>>&&)(_Other.LoadedWaveFrontObjs);
 	LoadedMaterialLibs = (Trie<SharedPointer<MaterialLib>>&&)(_Other.LoadedMaterialLibs);
 	LoadedGLSLs = (Trie<SharedPointer<FileContent>>&&)(_Other.LoadedGLSLs);
@@ -5274,6 +5398,7 @@ BFW::Assets::Manager& BFW::Assets::Manager::operator= (Manager&& _Other) noexcep
 	CachedCubeBitMapNames = (Vector<BFW_STRING_TYPE>&&)(_Other.CachedCubeBitMapNames);
 	CachedCubeHdrNames = (Vector<BFW_STRING_TYPE>&&)(_Other.CachedCubeHdrNames);
 	CachedWaveNames = (Vector<BFW_STRING_TYPE>&&)(_Other.CachedWaveNames);
+	CachedTextureAtlasNames = (Vector<BFW_STRING_TYPE>&&)(_Other.CachedTextureAtlasNames);
 	CachedWaveFrontObjNames = (Vector<BFW_STRING_TYPE>&&)(_Other.CachedWaveFrontObjNames);
 	CachedMaterialLibNames = (Vector<BFW_STRING_TYPE>&&)(_Other.CachedMaterialLibNames);
 	CachedGLSLNames = (Vector<BFW_STRING_TYPE>&&)(_Other.CachedGLSLNames);
@@ -5290,6 +5415,7 @@ BFW::Assets::Manager& BFW::Assets::Manager::operator= (Manager&& _Other) noexcep
 	CachedCubeBitMaps = (Trie<WeakPointer<CubeBitMap>>&&)(_Other.CachedCubeBitMaps);
 	CachedCubeHdrs = (Trie<WeakPointer<CubeHdr>>&&)(_Other.CachedCubeHdrs);
 	CachedWaves = (Trie<WeakPointer<Wave>>&&)(_Other.CachedWaves);
+	CachedTextureAtlass = (Trie<WeakPointer<TextureAtlas>>&&)(_Other.CachedTextureAtlass);
 	CachedWaveFrontObjs = (Trie<WeakPointer<WaveFrontObj>>&&)(_Other.CachedWaveFrontObjs);
 	CachedMaterialLibs = (Trie<WeakPointer<MaterialLib>>&&)(_Other.CachedMaterialLibs);
 	CachedGLSLs = (Trie<WeakPointer<FileContent>>&&)(_Other.CachedGLSLs);
@@ -5306,6 +5432,7 @@ BFW::Assets::Manager& BFW::Assets::Manager::operator= (Manager&& _Other) noexcep
 	LastWriteCubeBitMaps = (Trie<uint64_t>&&)(_Other.LastWriteCubeBitMaps);
 	LastWriteCubeHdrs = (Trie<uint64_t>&&)(_Other.LastWriteCubeHdrs);
 	LastWriteWaves = (Trie<uint64_t>&&)(_Other.LastWriteWaves);
+	LastWriteTextureAtlass = (Trie<uint64_t>&&)(_Other.LastWriteTextureAtlass);
 	LastWriteWaveFrontObjs = (Trie<uint64_t>&&)(_Other.LastWriteWaveFrontObjs);
 	LastWriteMaterialLibs = (Trie<uint64_t>&&)(_Other.LastWriteMaterialLibs);
 	LastWriteGLSLs = (Trie<uint64_t>&&)(_Other.LastWriteGLSLs);
@@ -5322,6 +5449,7 @@ BFW::Assets::Manager& BFW::Assets::Manager::operator= (Manager&& _Other) noexcep
 	OldLastWriteCubeBitMaps = (Trie<uint64_t>&&)(_Other.OldLastWriteCubeBitMaps);
 	OldLastWriteCubeHdrs = (Trie<uint64_t>&&)(_Other.OldLastWriteCubeHdrs);
 	OldLastWriteWaves = (Trie<uint64_t>&&)(_Other.OldLastWriteWaves);
+	OldLastWriteTextureAtlass = (Trie<uint64_t>&&)(_Other.OldLastWriteTextureAtlass);
 	OldLastWriteWaveFrontObjs = (Trie<uint64_t>&&)(_Other.OldLastWriteWaveFrontObjs);
 	OldLastWriteMaterialLibs = (Trie<uint64_t>&&)(_Other.OldLastWriteMaterialLibs);
 	OldLastWriteGLSLs = (Trie<uint64_t>&&)(_Other.OldLastWriteGLSLs);
@@ -5345,6 +5473,7 @@ void BFW::Assets::Manager::RefreshCache()
 	ManagerRefreshCache<CubeBitMap>(CachedCubeBitMaps, LastWriteCubeBitMaps, CachedCubeBitMapNames);
 	ManagerRefreshCache<CubeHdr>(CachedCubeHdrs, LastWriteCubeHdrs, CachedCubeHdrNames);
 	ManagerRefreshCache<Wave>(CachedWaves, LastWriteWaves, CachedWaveNames);
+	ManagerRefreshCache<TextureAtlas>(CachedTextureAtlass, LastWriteTextureAtlass, CachedTextureAtlasNames);
 	ManagerRefreshCache<WaveFrontObj>(CachedWaveFrontObjs, LastWriteWaveFrontObjs, CachedWaveFrontObjNames);
 	ManagerRefreshCache<MaterialLib>(CachedMaterialLibs, LastWriteMaterialLibs, CachedMaterialLibNames);
 	ManagerRefreshCache<FileContent>(CachedGLSLs, LastWriteGLSLs, CachedGLSLNames);
@@ -5363,6 +5492,7 @@ void BFW::Assets::Manager::RefreshCache()
 	ManagerRefreshResourceCache<CubeBitMap>(CachedResourceCubeBitMaps, CachedResourceCubeBitMapNames);
 	ManagerRefreshResourceCache<CubeHdr>(CachedResourceCubeHdrs, CachedResourceCubeHdrNames);
 	ManagerRefreshResourceCache<Wave>(CachedResourceWaves, CachedResourceWaveNames);
+	ManagerRefreshResourceCache<TextureAtlas>(CachedResourceTextureAtlass, CachedResourceTextureAtlasNames);
 	ManagerRefreshResourceCache<WaveFrontObj>(CachedResourceWaveFrontObjs, CachedResourceWaveFrontObjNames);
 	ManagerRefreshResourceCache<MaterialLib>(CachedResourceMaterialLibs, CachedResourceMaterialLibNames);
 	ManagerRefreshResourceCache<FileContent>(CachedResourceGLSLs, CachedResourceGLSLNames);
