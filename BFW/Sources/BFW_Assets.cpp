@@ -4201,12 +4201,12 @@ const BFW::SharedPointer<BFW::Assets::Wave> BFW::Assets::Manager::GetWave(const 
 
 BFW::SharedPointer<BFW::Assets::TextureAtlas> BFW::Assets::Manager::GetTextureAtlas(const BFW_CHAR_TYPE* _Name, Graphics::Context& _Context, std::mutex* _ContextMutex)
 {
-	return ManagerGetMeshes<TextureAtlas>(_Name, CachedTextureAtlass, LastWriteTextureAtlass, CachedTextureAtlasNames, ManagerTextureAtlasLoader, _Context, _ContextMutex);
+	return ManagerGet<TextureAtlas>(_Name, CachedTextureAtlass, LastWriteTextureAtlass, CachedTextureAtlasNames, ManagerTextureAtlasLoader);
 }
 
 const BFW::SharedPointer<BFW::Assets::TextureAtlas> BFW::Assets::Manager::GetTextureAtlas(const BFW_CHAR_TYPE* _Name, Graphics::Context& _Context, std::mutex* _ContextMutex) const
 {
-	return ManagerGetMeshes<TextureAtlas>(_Name, CachedTextureAtlass, LastWriteTextureAtlass, CachedTextureAtlasNames, ManagerTextureAtlasLoader, _Context, _ContextMutex);
+	return ManagerGet<TextureAtlas>(_Name, CachedTextureAtlass, LastWriteTextureAtlass, CachedTextureAtlasNames, ManagerTextureAtlasLoader);
 }
 
 BFW::SharedPointer<BFW::Assets::WaveFrontObj> BFW::Assets::Manager::GetWaveFrontObj(const BFW_CHAR_TYPE* _Name, Graphics::Context& _Context, std::mutex* _ContextMutex)
@@ -4363,12 +4363,12 @@ const BFW::SharedPointer<BFW::Assets::Wave> BFW::Assets::Manager::GetResourceWav
 
 BFW::SharedPointer<BFW::Assets::TextureAtlas> BFW::Assets::Manager::GetResourceTextureAtlas(const size_t _Id, Graphics::Context& _Context, std::mutex* _ContextMutex)
 {
-	return ManagerGetResourceMeshes<TextureAtlas>(_Id, BFW_JSON_RESOURCE, CachedResourceTextureAtlass, CachedResourceTextureAtlasNames, ManagerTextureAtlasLoader, _Context, _ContextMutex);
+	return ManagerGetResource<TextureAtlas>(_Id, BFW_JSON_RESOURCE, CachedResourceTextureAtlass, CachedResourceTextureAtlasNames, ManagerTextureAtlasLoader);
 }
 
 const BFW::SharedPointer<BFW::Assets::TextureAtlas> BFW::Assets::Manager::GetResourceTextureAtlas(const size_t _Id, Graphics::Context& _Context, std::mutex* _ContextMutex) const
 {
-	return ManagerGetResourceMeshes<TextureAtlas>(_Id, BFW_JSON_RESOURCE, CachedResourceTextureAtlass, CachedResourceTextureAtlasNames, ManagerTextureAtlasLoader, _Context, _ContextMutex);
+	return ManagerGetResource<TextureAtlas>(_Id, BFW_JSON_RESOURCE, CachedResourceTextureAtlass, CachedResourceTextureAtlasNames, ManagerTextureAtlasLoader);
 }
 
 BFW::SharedPointer<BFW::Assets::WaveFrontObj> BFW::Assets::Manager::GetResourceWaveFrontObj(const size_t _Id, Graphics::Context& _Context, std::mutex* _ContextMutex)

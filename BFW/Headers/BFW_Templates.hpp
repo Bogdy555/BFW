@@ -286,6 +286,10 @@ BFW_EXTERN template class BFW_API BFW::Vector<BFW::Vector<BFW::GUI::PopUp>>;
 
 
 
+BFW_EXTERN template class BFW_API BFW::UniquePointer<BFW::Assets::Sprite>;
+BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<BFW::Assets::Sprite>>;
+BFW_EXTERN template class BFW_API BFW::Trie<BFW::Assets::Sprite>;
+
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::Assets::TriangleVertexData>;
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::Assets::TriangleIndexData>;
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::Assets::LineVertexData>;
@@ -313,6 +317,7 @@ BFW_EXTERN template class BFW_API BFW::WeakPointer<BFW::Assets::Hdr>;
 BFW_EXTERN template class BFW_API BFW::WeakPointer<BFW::Assets::CubeBitMap>;
 BFW_EXTERN template class BFW_API BFW::WeakPointer<BFW::Assets::CubeHdr>;
 BFW_EXTERN template class BFW_API BFW::WeakPointer<BFW::Assets::Wave>;
+BFW_EXTERN template class BFW_API BFW::WeakPointer<BFW::Assets::TextureAtlas>;
 BFW_EXTERN template class BFW_API BFW::WeakPointer<BFW::Assets::WaveFrontObj>;
 BFW_EXTERN template class BFW_API BFW::WeakPointer<BFW::Assets::MaterialLib>;
 BFW_EXTERN template class BFW_API BFW::WeakPointer<BFW::Assets::ShaderProgram>;
@@ -326,6 +331,7 @@ BFW_EXTERN template class BFW_API BFW::SharedPointer<BFW::Assets::Hdr>;
 BFW_EXTERN template class BFW_API BFW::SharedPointer<BFW::Assets::CubeBitMap>;
 BFW_EXTERN template class BFW_API BFW::SharedPointer<BFW::Assets::CubeHdr>;
 BFW_EXTERN template class BFW_API BFW::SharedPointer<BFW::Assets::Wave>;
+BFW_EXTERN template class BFW_API BFW::SharedPointer<BFW::Assets::TextureAtlas>;
 BFW_EXTERN template class BFW_API BFW::SharedPointer<BFW::Assets::WaveFrontObj>;
 BFW_EXTERN template class BFW_API BFW::SharedPointer<BFW::Assets::MaterialLib>;
 BFW_EXTERN template class BFW_API BFW::SharedPointer<BFW::Assets::ShaderProgram>;
@@ -351,6 +357,9 @@ BFW_EXTERN template class BFW_API BFW::Trie<BFW::SharedPointer<BFW::Assets::Cube
 BFW_EXTERN template class BFW_API BFW::UniquePointer<BFW::SharedPointer<BFW::Assets::Wave>>;
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<BFW::SharedPointer<BFW::Assets::Wave>>>;
 BFW_EXTERN template class BFW_API BFW::Trie<BFW::SharedPointer<BFW::Assets::Wave>>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<BFW::SharedPointer<BFW::Assets::TextureAtlas>>;
+BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<BFW::SharedPointer<BFW::Assets::TextureAtlas>>>;
+BFW_EXTERN template class BFW_API BFW::Trie<BFW::SharedPointer<BFW::Assets::TextureAtlas>>;
 BFW_EXTERN template class BFW_API BFW::UniquePointer<BFW::SharedPointer<BFW::Assets::WaveFrontObj>>;
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<BFW::SharedPointer<BFW::Assets::WaveFrontObj>>>;
 BFW_EXTERN template class BFW_API BFW::Trie<BFW::SharedPointer<BFW::Assets::WaveFrontObj>>;
@@ -388,6 +397,9 @@ BFW_EXTERN template class BFW_API BFW::Trie<BFW::WeakPointer<BFW::Assets::CubeHd
 BFW_EXTERN template class BFW_API BFW::UniquePointer<BFW::WeakPointer<BFW::Assets::Wave>>;
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<BFW::WeakPointer<BFW::Assets::Wave>>>;
 BFW_EXTERN template class BFW_API BFW::Trie<BFW::WeakPointer<BFW::Assets::Wave>>;
+BFW_EXTERN template class BFW_API BFW::UniquePointer<BFW::WeakPointer<BFW::Assets::TextureAtlas>>;
+BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<BFW::WeakPointer<BFW::Assets::TextureAtlas>>>;
+BFW_EXTERN template class BFW_API BFW::Trie<BFW::WeakPointer<BFW::Assets::TextureAtlas>>;
 BFW_EXTERN template class BFW_API BFW::UniquePointer<BFW::WeakPointer<BFW::Assets::WaveFrontObj>>;
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::Trie<BFW::WeakPointer<BFW::Assets::WaveFrontObj>>>;
 BFW_EXTERN template class BFW_API BFW::Trie<BFW::WeakPointer<BFW::Assets::WaveFrontObj>>;
