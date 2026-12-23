@@ -474,10 +474,6 @@ namespace BFW
 
 		class BFW_API CubeHdr;
 
-		struct BFW_API WaveFormat;
-
-		class BFW_API Wave;
-
 		struct BFW_API TriangleVertexData;
 
 		struct BFW_API TriangleIndexData;
@@ -499,6 +495,10 @@ namespace BFW
 		class BFW_API MaterialLib;
 
 		class BFW_API ShaderProgram;
+
+		struct BFW_API WaveFormat;
+
+		class BFW_API Wave;
 
 		enum BFW_API XMLNodeTypes : const uint8_t;
 
