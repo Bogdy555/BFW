@@ -245,6 +245,7 @@
     <ClCompile Include="Sources\BFW_Assets_ScriptLib.cpp" />
     <ClCompile Include="Sources\BFW_Assets_ShaderProgram.cpp" />
     <ClCompile Include="Sources\BFW_Assets_Sounds.cpp" />
+    <ClCompile Include="Sources\BFW_Assets_TextureAtlas.cpp" />
     <ClCompile Include="Sources\BFW_Assets_WaveFront.cpp" />
     <ClCompile Include="Sources\BFW_Assets_Web.cpp" />
     <ClCompile Include="Sources\BFW_Cryptography.cpp" />

@@ -239,6 +239,142 @@ namespace BFW
 
 		};
 
+#pragma pack(push, 1)
+
+		struct BFW_API WaveFormat
+		{
+
+			uint16_t FormatTag;
+			uint16_t Channels;
+			uint32_t SamplesPerSec;
+			uint32_t AvgBytesPerSec;
+			uint16_t BlockAlign;
+			uint16_t BitsPerSample;
+
+			WaveFormat();
+			WaveFormat(const WaveFormat& _Other) = default;
+			WaveFormat(WaveFormat&& _Other) noexcept;
+			WaveFormat& operator= (const WaveFormat& _Other) = default;
+			WaveFormat& operator= (WaveFormat&& _Other) noexcept;
+
+		};
+
+#pragma pack(pop)
+
+		class BFW_API Wave
+		{
+
+		public:
+
+			Wave();
+			Wave(const Wave& _Other);
+			Wave(Wave&& _Other) noexcept;
+			~Wave();
+
+			const bool Create(const WaveFormat& _Info, const size_t _Size);
+			const bool Load(const FileContent& _FileContent);
+			void Destroy();
+
+			const FileContent Save() const;
+
+			const WaveFormat GetInfo() const;
+			uint8_t* GetData8();
+			const uint8_t* GetData8() const;
+			int16_t* GetData16();
+			const int16_t* GetData16() const;
+			const size_t GetSize() const;
+
+			explicit operator uint8_t* ();
+			explicit operator const uint8_t* () const;
+
+			uint8_t& operator* ();
+			const uint8_t& operator* () const;
+
+			uint8_t& operator[] (const size_t _Index);
+			const uint8_t& operator[] (const size_t _Index) const;
+
+			Wave& operator= (const Wave& _Other);
+			Wave& operator= (Wave&& _Other) noexcept;
+
+		private:
+
+			WaveFormat Info;
+			uint8_t* Data;
+			size_t Size;
+
+		};
+
+		struct BFW_API Sprite
+		{
+
+			size_t UnitsX;
+			size_t UnitsY;
+			size_t OffsetX;
+			size_t OffsetY;
+
+			Sprite();
+			Sprite(const size_t _UnitsX, const size_t _UnitsY, const size_t _OffsetX, const size_t _OffsetY);
+			Sprite(const Sprite& _Other) = default;
+			Sprite(Sprite&& _Other) noexcept;
+			Sprite& operator= (const Sprite& _Other) = default;
+			Sprite& operator= (Sprite&& _Other) noexcept;
+
+		};
+
+		class BFW_API TextureAtlas
+		{
+
+		public:
+
+			TextureAtlas();
+			TextureAtlas(const TextureAtlas& _Other);
+			TextureAtlas(TextureAtlas&& _Other) noexcept;
+			~TextureAtlas();
+
+			const bool Create(const BFW_STRING_VIEW_TYPE& _Texture, const bool _TextureIsHDR, const size_t _UnitsX, const size_t _UnitsY);
+			const bool Load(const FileContent& _FileContent, const BFW_CHAR_TYPE* _Path = nullptr, const BFW_CHAR_TYPE* _CurrentPath = nullptr);
+			void Destroy();
+
+			Sprite& Push(const BFW_CHAR_TYPE* _Name, const Sprite& _Data);
+			Sprite& Emplace(const BFW_CHAR_TYPE* _Name, Sprite&& _Data);
+
+			void Erase(const BFW_CHAR_TYPE* _Name);
+			void Clear();
+
+			const FileContent Save() const;
+
+			const Vector<BFW_STRING_TYPE>& GetSpriteNames() const;
+
+			Sprite* GetData(const BFW_CHAR_TYPE* _Name);
+			const Sprite* GetData(const BFW_CHAR_TYPE* _Name) const;
+
+			const BFW_STRING_TYPE& GetTexture() const;
+			const bool GetTextureIsHdr() const;
+
+			const size_t GetUnitsX() const;
+			const size_t GetUnitsY() const;
+
+			const Vector<BFW_STRING_TYPE> GetBitMaps() const;
+			const Vector<BFW_STRING_TYPE> GetHdrs() const;
+
+			Sprite& operator[] (const BFW_CHAR_TYPE* _Name);
+			const Sprite& operator[] (const BFW_CHAR_TYPE* _Name) const;
+
+			TextureAtlas& operator= (const TextureAtlas& _Other);
+			TextureAtlas& operator= (TextureAtlas&& _Other) noexcept;
+
+		private:
+
+			Vector<BFW_STRING_TYPE> SpriteNames;
+			Trie<Sprite> Sprites;
+			BFW_STRING_TYPE Texture;
+			bool TextureIsHDR;
+
+			size_t UnitsX;
+			size_t UnitsY;
+
+		};
+
 		struct BFW_API TriangleVertexData
 		{
 
@@ -630,71 +766,6 @@ namespace BFW
 			const Manager* ManagerPtr;
 
 #endif
-
-		};
-
-#pragma pack(push, 1)
-
-		struct BFW_API WaveFormat
-		{
-
-			uint16_t FormatTag;
-			uint16_t Channels;
-			uint32_t SamplesPerSec;
-			uint32_t AvgBytesPerSec;
-			uint16_t BlockAlign;
-			uint16_t BitsPerSample;
-
-			WaveFormat();
-			WaveFormat(const WaveFormat& _Other) = default;
-			WaveFormat(WaveFormat&& _Other) noexcept;
-			WaveFormat& operator= (const WaveFormat& _Other) = default;
-			WaveFormat& operator= (WaveFormat&& _Other) noexcept;
-
-		};
-
-#pragma pack(pop)
-
-		class BFW_API Wave
-		{
-
-		public:
-
-			Wave();
-			Wave(const Wave& _Other);
-			Wave(Wave&& _Other) noexcept;
-			~Wave();
-
-			const bool Create(const WaveFormat& _Info, const size_t _Size);
-			const bool Load(const FileContent& _FileContent);
-			void Destroy();
-
-			const FileContent Save() const;
-
-			const WaveFormat GetInfo() const;
-			uint8_t* GetData8();
-			const uint8_t* GetData8() const;
-			int16_t* GetData16();
-			const int16_t* GetData16() const;
-			const size_t GetSize() const;
-
-			explicit operator uint8_t* ();
-			explicit operator const uint8_t* () const;
-
-			uint8_t& operator* ();
-			const uint8_t& operator* () const;
-
-			uint8_t& operator[] (const size_t _Index);
-			const uint8_t& operator[] (const size_t _Index) const;
-
-			Wave& operator= (const Wave& _Other);
-			Wave& operator= (Wave&& _Other) noexcept;
-
-		private:
-
-			WaveFormat Info;
-			uint8_t* Data;
-			size_t Size;
 
 		};
 
