@@ -521,6 +521,284 @@ BFW::ECS::TransformComponent& BFW::ECS::TransformComponent::operator= (Transform
 
 
 
+BFW::ECS::SpriteComponent::SpriteComponent() : SafePointers(), TextureAtlasName(BFW_STRING_PREFIX("")), TextureAtlas(), SpriteName(BFW_STRING_PREFIX("")), TextureBitMap(), TextureHdr(), ShaderProgramName(BFW_STRING_PREFIX("")), ShaderProgram(), CustomUniformNames(), CustomUniformTypes(), CustomUniforms(), CustomUniformBindingSlots(), CustomUniformBindings(), CustomUniformBindingOffsets(), CustomUniformBindingSizes()
+{
+
+}
+
+BFW::ECS::SpriteComponent::SpriteComponent(const SpriteComponent& _Other) : SafePointers(), TextureAtlasName(_Other.TextureAtlasName), TextureAtlas(_Other.TextureAtlas), SpriteName(_Other.SpriteName), TextureBitMap(_Other.TextureBitMap), TextureHdr(_Other.TextureHdr), ShaderProgramName(_Other.ShaderProgramName), ShaderProgram(_Other.ShaderProgram), CustomUniformNames(_Other.CustomUniformNames), CustomUniformTypes(_Other.CustomUniformTypes), CustomUniforms(_Other.CustomUniforms), CustomUniformBindingSlots(_Other.CustomUniformBindingSlots), CustomUniformBindings(_Other.CustomUniformBindings), CustomUniformBindingOffsets(_Other.CustomUniformBindingOffsets), CustomUniformBindingSizes(_Other.CustomUniformBindingSizes)
+{
+
+}
+
+BFW::ECS::SpriteComponent::SpriteComponent(SpriteComponent&& _Other) noexcept : SafePointers(), TextureAtlasName(_Other.TextureAtlasName), TextureAtlas((SharedPointer<Assets::TextureAtlas>&&)(_Other.TextureAtlas)), SpriteName(_Other.SpriteName), TextureBitMap((SharedPointer<Assets::BitMap>&&)(_Other.TextureBitMap)), TextureHdr((SharedPointer<Assets::Hdr>&&)(_Other.TextureHdr)), ShaderProgramName(_Other.ShaderProgramName), ShaderProgram((SharedPointer<Assets::ShaderProgram>&&)(_Other.ShaderProgram)), CustomUniformNames((Vector<BFW_STRING_TYPE_A>&&)(_Other.CustomUniformNames)), CustomUniformTypes((Vector<uint8_t>&&)(_Other.CustomUniformTypes)), CustomUniforms((Vector<Rasterizer::Uniform>&&)(_Other.CustomUniforms)), CustomUniformBindingSlots((Vector<size_t>&&)(_Other.CustomUniformBindingSlots)), CustomUniformBindings((Vector<SharedPointer<Graphics::UniformBuffer, false>>&&)(_Other.CustomUniformBindings)), CustomUniformBindingOffsets((Vector<size_t>&&)(_Other.CustomUniformBindingOffsets)), CustomUniformBindingSizes((Vector<size_t>&&)(_Other.CustomUniformBindingSizes))
+{
+	SafePointer<SpriteComponent>::MoveAll(this, &_Other);
+
+	_Other.TextureAtlasName = BFW_STRING_PREFIX("");
+	_Other.SpriteName = BFW_STRING_PREFIX("");
+	_Other.ShaderProgramName = BFW_STRING_PREFIX("");
+}
+
+BFW::ECS::SpriteComponent::~SpriteComponent()
+{
+	SafePointer<SpriteComponent>::ReleaseAll(this);
+}
+
+const bool BFW::ECS::SpriteComponent::Deserialize(const Assets::Json& _Json)
+{
+	*this = SpriteComponent();
+
+	if (_Json.GetType() != Assets::_ObjectJsonType)
+	{
+		return false;
+	}
+
+	const Assets::JsonObjectData& _ObjectData = _Json.GetObjectData();
+
+	if (_ObjectData.Tags.GetSize() != 3 ||
+		_ObjectData.Tags[0] != "TextureAtlasName" ||
+		_ObjectData.Tags[1] != "SpriteName" ||
+		_ObjectData.Tags[2] != "ShaderProgramName" ||
+		_ObjectData.Object.GetSize() != 3 ||
+		_ObjectData.Object[0].GetType() != Assets::_StringJsonType ||
+		_ObjectData.Object[1].GetType() != Assets::_StringJsonType ||
+		_ObjectData.Object[2].GetType() != Assets::_StringJsonType)
+	{
+		return false;
+	}
+
+	bool _Error = false;
+
+	TextureAtlasName = BFW_UTF8_TO_MACHINE(_ObjectData.Object[0].GetString(), &_Error);
+
+	if (_Error)
+	{
+		*this = SpriteComponent();
+		return false;
+	}
+
+	SpriteName = BFW_UTF8_TO_MACHINE(_ObjectData.Object[1].GetString(), &_Error);
+
+	if (_Error)
+	{
+		*this = SpriteComponent();
+		return false;
+	}
+
+	ShaderProgramName = BFW_UTF8_TO_MACHINE(_ObjectData.Object[2].GetString(), &_Error);
+
+	if (_Error)
+	{
+		*this = SpriteComponent();
+		return false;
+	}
+
+	return true;
+}
+
+void BFW::ECS::SpriteComponent::SetSprite(const BFW_STRING_VIEW_TYPE& _TextureAtlasName, const SharedPointer<Assets::TextureAtlas> _TextureAtlas, const BFW_STRING_VIEW_TYPE& _SpriteName, const SharedPointer<Assets::BitMap> _TextureBitMap, const SharedPointer<Assets::Hdr> _TextureHdr)
+{
+	TextureAtlasName = _TextureAtlasName;
+	TextureAtlas = _TextureAtlas;
+	SpriteName = _SpriteName;
+	TextureBitMap = _TextureBitMap;
+	TextureHdr = _TextureHdr;
+}
+
+void BFW::ECS::SpriteComponent::SetShaderProgram(const BFW_STRING_VIEW_TYPE& _ShaderProgramName, const SharedPointer<Assets::ShaderProgram> _ShaderProgram)
+{
+	ShaderProgramName = _ShaderProgramName;
+	ShaderProgram = _ShaderProgram;
+	CustomUniformNames = Vector<BFW_STRING_TYPE_A>();
+	CustomUniformTypes = Vector<uint8_t>();
+	CustomUniforms = Vector<Rasterizer::Uniform>();
+	CustomUniformBindingSlots = Vector<size_t>();
+	CustomUniformBindings = Vector<SharedPointer<Graphics::UniformBuffer, false>>();
+	CustomUniformBindingOffsets = Vector<size_t>();
+	CustomUniformBindingSizes = Vector<size_t>();
+}
+
+void BFW::ECS::SpriteComponent::SetCustomUniforms(const Vector<BFW_STRING_TYPE_A>& _CustomUniformNames, const Vector<uint8_t>& _CustomUniformTypes, const Vector<Rasterizer::Uniform>& _CustomUniforms, const Vector<size_t>& _CustomUniformBindingSlots, const Vector<SharedPointer<Graphics::UniformBuffer, false>>& _CustomUniformBindings, const Vector<size_t>& _CustomUniformBindingOffsets, const Vector<size_t>& _CustomUniformBindingSizes)
+{
+	if (_CustomUniformNames.GetSize() != _CustomUniformTypes.GetSize() || _CustomUniformNames.GetSize() != _CustomUniforms.GetSize() || _CustomUniformBindingSlots.GetSize() != _CustomUniformBindings.GetSize() || _CustomUniformBindingSlots.GetSize() != _CustomUniformBindingOffsets.GetSize() || _CustomUniformBindingSlots.GetSize() != _CustomUniformBindingSizes.GetSize())
+	{
+		Log::Warning(BFW_STRING_PREFIX("Custom uniforms are invalid, they will be ignored!"));
+		return;
+	}
+
+	for (size_t _Index = 0; _Index < _CustomUniformNames.GetSize(); _Index++)
+	{
+		if (!_CustomUniformNames[_Index].size() || _CustomUniformTypes[_Index] > Rasterizer::_ui64UniformType)
+		{
+			Log::Warning(BFW_STRING_PREFIX("Custom uniforms are invalid, they will be ignored!"));
+			return;
+		}
+	}
+
+	for (size_t _Index = 0; _Index < _CustomUniformBindings.GetSize(); _Index++)
+	{
+		if (!(const Graphics::UniformBuffer*)(_CustomUniformBindings[_Index]) || !_CustomUniformBindings[_Index]->CheckCreated())
+		{
+			Log::Warning(BFW_STRING_PREFIX("Custom uniforms are invalid, they will be ignored!"));
+			return;
+		}
+	}
+
+	CustomUniformNames = _CustomUniformNames;
+	CustomUniformTypes = _CustomUniformTypes;
+	CustomUniforms = _CustomUniforms;
+	CustomUniformBindingSlots = _CustomUniformBindingSlots;
+	CustomUniformBindings = _CustomUniformBindings;
+	CustomUniformBindingOffsets = _CustomUniformBindingOffsets;
+	CustomUniformBindingSizes = _CustomUniformBindingSizes;
+}
+
+const BFW::Assets::Json BFW::ECS::SpriteComponent::Serialize() const
+{
+	Assets::Json _Result;
+
+	_Result.SetObject();
+
+	Assets::JsonObjectData& _ObjectData = _Result.GetObjectData();
+
+	bool _Error = false;
+
+	_ObjectData.Tags.PushBack("TextureAtlasName");
+	_ObjectData.Object.PushBack(Assets::Json()).SetString(BFW_MACHINE_TO_UTF8(TextureAtlasName, &_Error).c_str());
+
+	if (_Error)
+	{
+		return Assets::Json();
+	}
+
+	_ObjectData.Tags.PushBack("SpriteName");
+	_ObjectData.Object.PushBack(Assets::Json()).SetString(BFW_MACHINE_TO_UTF8(SpriteName, &_Error).c_str());
+
+	if (_Error)
+	{
+		return Assets::Json();
+	}
+
+	_ObjectData.Tags.PushBack("ShaderProgramName");
+	_ObjectData.Object.PushBack(Assets::Json()).SetString(BFW_MACHINE_TO_UTF8(ShaderProgramName, &_Error).c_str());
+
+	if (_Error)
+	{
+		return Assets::Json();
+	}
+
+	return _Result;
+}
+
+const BFW_STRING_TYPE& BFW::ECS::SpriteComponent::GetTextureAtlasName() const
+{
+	return TextureAtlasName;
+}
+
+const BFW_STRING_TYPE& BFW::ECS::SpriteComponent::GetSpriteName() const
+{
+	return SpriteName;
+}
+
+const BFW_STRING_TYPE& BFW::ECS::SpriteComponent::GetShaderProgramName() const
+{
+	return ShaderProgramName;
+}
+
+const BFW::Vector<BFW_STRING_TYPE_A>& BFW::ECS::SpriteComponent::GetCustomUniformNames() const
+{
+	return CustomUniformNames;
+}
+
+const BFW::Vector<uint8_t>& BFW::ECS::SpriteComponent::GetCustomUniformTypes() const
+{
+	return CustomUniformTypes;
+}
+
+const BFW::Vector<BFW::Rasterizer::Uniform>& BFW::ECS::SpriteComponent::GetCustomUniforms() const
+{
+	return CustomUniforms;
+}
+
+const BFW::Vector<size_t>& BFW::ECS::SpriteComponent::GetCustomUniformBindingSlots() const
+{
+	return CustomUniformBindingSlots;
+}
+
+const BFW::Vector<BFW::SharedPointer<BFW::Graphics::UniformBuffer, false>>& BFW::ECS::SpriteComponent::GetCustomUniformBindings() const
+{
+	return CustomUniformBindings;
+}
+
+const BFW::Vector<size_t>& BFW::ECS::SpriteComponent::GetCustomUniformBindingOffsets() const
+{
+	return CustomUniformBindingOffsets;
+}
+
+const BFW::Vector<size_t>& BFW::ECS::SpriteComponent::GetCustomUniformBindingSizes() const
+{
+	return CustomUniformBindingSizes;
+}
+
+BFW::ECS::SpriteComponent& BFW::ECS::SpriteComponent::operator= (const SpriteComponent& _Other)
+{
+	if (this == &_Other)
+	{
+		return *this;
+	}
+
+	TextureAtlasName = _Other.TextureAtlasName;
+	TextureAtlas = _Other.TextureAtlas;
+	SpriteName = _Other.SpriteName;
+	TextureBitMap = _Other.TextureBitMap;
+	TextureHdr = _Other.TextureHdr;
+	ShaderProgramName = _Other.ShaderProgramName;
+	ShaderProgram = _Other.ShaderProgram;
+	CustomUniformNames = _Other.CustomUniformNames;
+	CustomUniformTypes = _Other.CustomUniformTypes;
+	CustomUniforms = _Other.CustomUniforms;
+	CustomUniformBindingSlots = _Other.CustomUniformBindingSlots;
+	CustomUniformBindings = _Other.CustomUniformBindings;
+	CustomUniformBindingOffsets = _Other.CustomUniformBindingOffsets;
+	CustomUniformBindingSizes = _Other.CustomUniformBindingSizes;
+
+	return *this;
+}
+
+BFW::ECS::SpriteComponent& BFW::ECS::SpriteComponent::operator= (SpriteComponent&& _Other) noexcept
+{
+	if (this == &_Other)
+	{
+		return *this;
+	}
+
+	SafePointer<SpriteComponent>::MoveAll(this, &_Other);
+
+	TextureAtlasName = _Other.TextureAtlasName;
+	TextureAtlas = (SharedPointer<Assets::TextureAtlas>&&)(_Other.TextureAtlas);
+	SpriteName = _Other.SpriteName;
+	TextureBitMap = (SharedPointer<Assets::BitMap>&&)(_Other.TextureBitMap);
+	TextureHdr = (SharedPointer<Assets::Hdr>&&)(_Other.TextureHdr);
+	ShaderProgramName = _Other.ShaderProgramName;
+	ShaderProgram = (SharedPointer<Assets::ShaderProgram>&&)(_Other.ShaderProgram);
+	CustomUniformNames = (Vector<BFW_STRING_TYPE_A>&&)(_Other.CustomUniformNames);
+	CustomUniformTypes = (Vector<uint8_t>&&)(_Other.CustomUniformTypes);
+	CustomUniforms = (Vector<Rasterizer::Uniform>&&)(_Other.CustomUniforms);
+	CustomUniformBindingSlots = (Vector<size_t>&&)(_Other.CustomUniformBindingSlots);
+	CustomUniformBindings = (Vector<SharedPointer<Graphics::UniformBuffer, false>>&&)(_Other.CustomUniformBindings);
+	CustomUniformBindingOffsets = (Vector<size_t>&&)(_Other.CustomUniformBindingOffsets);
+	CustomUniformBindingSizes = (Vector<size_t>&&)(_Other.CustomUniformBindingSizes);
+
+	_Other.TextureAtlasName = BFW_STRING_PREFIX("");
+	_Other.SpriteName = BFW_STRING_PREFIX("");
+	_Other.ShaderProgramName = BFW_STRING_PREFIX("");
+
+	return *this;
+}
+
+
+
 BFW::ECS::MeshComponent::MeshComponent() : SafePointers(), WaveFrontObjName(BFW_STRING_PREFIX("")), WaveFrontObj(), MeshName(BFW_STRING_PREFIX("")), MaterialLibName(BFW_STRING_PREFIX("")), MaterialLib(), MaterialName(BFW_STRING_PREFIX("")), MaterialStorage(), ShaderProgramName(BFW_STRING_PREFIX("")), ShaderProgram(), CustomUniformNames(), CustomUniformTypes(), CustomUniforms(), CustomUniformBindingSlots(), CustomUniformBindings(), CustomUniformBindingOffsets(), CustomUniformBindingSizes()
 {
 
@@ -1741,12 +2019,12 @@ BFW::ECS::ScriptComponent& BFW::ECS::ScriptComponent::operator= (ScriptComponent
 
 
 
-BFW::ECS::Entity::Entity() : Transform(), SafePointers(), CurrentScene(nullptr), GUID(GUID::GetString()), Name(BFW_STRING_PREFIX("Name")), Prefab(BFW_STRING_PREFIX("")), PrefabJson(), TagsList(), Tags(), Parent(nullptr), Children(), Mesh(), Camera(), Light(), Script()
+BFW::ECS::Entity::Entity() : Transform(), SafePointers(), CurrentScene(nullptr), GUID(GUID::GetString()), Name(BFW_STRING_PREFIX("Name")), Prefab(BFW_STRING_PREFIX("")), PrefabJson(), TagsList(), Tags(), Parent(nullptr), Children(), Sprite(), Mesh(), Camera(), Light(), Script()
 {
 
 }
 
-BFW::ECS::Entity::Entity(const Entity& _Other) : Transform(_Other.Transform), SafePointers(), CurrentScene(_Other.CurrentScene), GUID(GUID::GetString()), Name(_Other.Name), Prefab(_Other.Prefab), PrefabJson(_Other.PrefabJson), TagsList(_Other.TagsList), Tags(_Other.Tags), Parent(nullptr), Children(_Other.Children), Mesh(), Camera(), Light(), Script()
+BFW::ECS::Entity::Entity(const Entity& _Other) : Transform(_Other.Transform), SafePointers(), CurrentScene(_Other.CurrentScene), GUID(GUID::GetString()), Name(_Other.Name), Prefab(_Other.Prefab), PrefabJson(_Other.PrefabJson), TagsList(_Other.TagsList), Tags(_Other.Tags), Parent(nullptr), Children(_Other.Children), Sprite(), Mesh(), Camera(), Light(), Script()
 {
 	for (size_t _Index = 0; _Index < Children.GetSize(); _Index++)
 	{
@@ -1756,6 +2034,11 @@ BFW::ECS::Entity::Entity(const Entity& _Other) : Transform(_Other.Transform), Sa
 	if (!CurrentScene)
 	{
 		return;
+	}
+
+	if ((const SpriteComponent*)(_Other.Sprite))
+	{
+		AddSpriteComponent(*_Other.Sprite);
 	}
 
 	if ((const MeshComponent*)(_Other.Mesh))
@@ -1779,7 +2062,7 @@ BFW::ECS::Entity::Entity(const Entity& _Other) : Transform(_Other.Transform), Sa
 	}
 }
 
-BFW::ECS::Entity::Entity(Entity&& _Other) noexcept : Transform((TransformComponent&&)(_Other.Transform)), SafePointers(), CurrentScene(_Other.CurrentScene), GUID(_Other.GUID), Name(_Other.Name), Prefab(_Other.Prefab), PrefabJson((Assets::Json&&)(_Other.PrefabJson)), TagsList((Vector<BFW_STRING_TYPE>&&)(_Other.TagsList)), Tags((Trie<bool>&&)(_Other.Tags)), Parent((SafePointer<Entity>&&)(_Other.Parent)), Children((Vector<Entity>&&)(_Other.Children)), Mesh((SafePointer<MeshComponent>&&)(_Other.Mesh)), Camera((SafePointer<CameraComponent>&&)(_Other.Camera)), Light((SafePointer<LightComponent>&&)(_Other.Light)), Script((SafePointer<ScriptComponent>&&)(_Other.Script))
+BFW::ECS::Entity::Entity(Entity&& _Other) noexcept : Transform((TransformComponent&&)(_Other.Transform)), SafePointers(), CurrentScene(_Other.CurrentScene), GUID(_Other.GUID), Name(_Other.Name), Prefab(_Other.Prefab), PrefabJson((Assets::Json&&)(_Other.PrefabJson)), TagsList((Vector<BFW_STRING_TYPE>&&)(_Other.TagsList)), Tags((Trie<bool>&&)(_Other.Tags)), Parent((SafePointer<Entity>&&)(_Other.Parent)), Children((Vector<Entity>&&)(_Other.Children)), Sprite((SafePointer<SpriteComponent>&&)(_Other.Sprite)), Mesh((SafePointer<MeshComponent>&&)(_Other.Mesh)), Camera((SafePointer<CameraComponent>&&)(_Other.Camera)), Light((SafePointer<LightComponent>&&)(_Other.Light)), Script((SafePointer<ScriptComponent>&&)(_Other.Script))
 {
 	SafePointer<Entity>::MoveAll(this, &_Other);
 
@@ -1793,6 +2076,7 @@ BFW::ECS::Entity::~Entity()
 {
 	SafePointer<Entity>::ReleaseAll(this);
 
+	RemoveSpriteComponent();
 	RemoveMeshComponent();
 	RemoveCameraComponent();
 	RemoveLightComponent();
@@ -2022,6 +2306,21 @@ const bool BFW::ECS::Entity::Deserialize(const Assets::Json& _Json)
 			continue;
 		}
 
+		if (_ObjectData.Tags[_Index] == "Sprite")
+		{
+			if (!CurrentScene || !AddSpriteComponent().Deserialize(_ObjectData.Object[_Index]))
+			{
+				SafePointer<Entity> _Parent = Parent;
+				Scene* _CurrentScene = CurrentScene;
+				*this = Entity();
+				CurrentScene = _CurrentScene;
+				Parent = _Parent;
+				return false;
+			}
+
+			continue;
+		}
+
 		if (_ObjectData.Tags[_Index] == "Mesh")
 		{
 			if (!CurrentScene || !AddMeshComponent().Deserialize(_ObjectData.Object[_Index]))
@@ -2146,6 +2445,8 @@ void BFW::ECS::Entity::SetCurrentScene(Scene* _CurrentScene)
 		return;
 	}
 
+	bool _HasSpriteComponent = (SpriteComponent*)(Sprite) != nullptr;
+	SpriteComponent _Sprite;
 	bool _HasMeshComponent = (MeshComponent*)(Mesh) != nullptr;
 	MeshComponent _Mesh;
 	bool _HasCameraComponent = (CameraComponent*)(Camera) != nullptr;
@@ -2154,6 +2455,11 @@ void BFW::ECS::Entity::SetCurrentScene(Scene* _CurrentScene)
 	LightComponent _Light;
 	bool _HasScriptComponent = (ScriptComponent*)(Script) != nullptr;
 	ScriptComponent _Script;
+
+	if (_HasSpriteComponent)
+	{
+		_Sprite = *Sprite;
+	}
 
 	if (_HasMeshComponent)
 	{
@@ -2175,12 +2481,18 @@ void BFW::ECS::Entity::SetCurrentScene(Scene* _CurrentScene)
 		_Script = *Script;
 	}
 
+	RemoveSpriteComponent();
 	RemoveMeshComponent();
 	RemoveCameraComponent();
 	RemoveLightComponent();
 	RemoveScriptComponent();
 
 	CurrentScene = _CurrentScene;
+
+	if (_HasSpriteComponent)
+	{
+		AddSpriteComponent(_Sprite);
+	}
 
 	if (_HasMeshComponent)
 	{
@@ -2313,6 +2625,16 @@ void BFW::ECS::Entity::ClearChildren()
 	Children.Clear();
 }
 
+BFW::ECS::SpriteComponent& BFW::ECS::Entity::AddSpriteComponent(const SpriteComponent& _Component)
+{
+	if (!CurrentScene || !EntityAddComponent<SpriteComponent>(CurrentScene->SpriteComponents, Sprite, _Component))
+	{
+		throw nullptr;
+	}
+
+	return *Sprite;
+}
+
 BFW::ECS::MeshComponent& BFW::ECS::Entity::AddMeshComponent(const MeshComponent& _Component)
 {
 	if (!CurrentScene || !EntityAddComponent<MeshComponent>(CurrentScene->MeshComponents, Mesh, _Component))
@@ -2351,6 +2673,11 @@ BFW::ECS::ScriptComponent& BFW::ECS::Entity::AddScriptComponent(const ScriptComp
 	}
 
 	return *Script;
+}
+
+void BFW::ECS::Entity::RemoveSpriteComponent()
+{
+	bool _Removed = !CurrentScene || !(SpriteComponent*)(Sprite) || EntityRemoveComponent<SpriteComponent>(CurrentScene->SpriteComponents, Sprite);
 }
 
 void BFW::ECS::Entity::RemoveMeshComponent()
@@ -2428,6 +2755,15 @@ const BFW::Assets::Json BFW::ECS::Entity::Serialize() const
 	if (_ObjectData.Object.PushBack(Transform.Serialize()).GetType() == Assets::_NullJsonType)
 	{
 		return Assets::Json();
+	}
+
+	if ((const SpriteComponent*)(Sprite))
+	{
+		_ObjectData.Tags.PushBack("Sprite");
+		if (_ObjectData.Object.PushBack(Sprite->Serialize()).GetType() == Assets::_NullJsonType)
+		{
+			return Assets::Json();
+		}
 	}
 
 	if ((const MeshComponent*)(Mesh))
@@ -2541,6 +2877,16 @@ const BFW::ECS::Entity& BFW::ECS::Entity::GetChild(const size_t _Index) const
 	return Children[_Index];
 }
 
+BFW::SafePointer<BFW::ECS::SpriteComponent> BFW::ECS::Entity::GetSprite()
+{
+	return Sprite;
+}
+
+const BFW::SafePointer<BFW::ECS::SpriteComponent> BFW::ECS::Entity::GetSprite() const
+{
+	return Sprite;
+}
+
 BFW::SafePointer<BFW::ECS::MeshComponent> BFW::ECS::Entity::GetMesh()
 {
 	return Mesh;
@@ -2588,6 +2934,7 @@ BFW::ECS::Entity& BFW::ECS::Entity::operator= (const Entity& _Other)
 		return *this;
 	}
 
+	RemoveSpriteComponent();
 	RemoveMeshComponent();
 	RemoveCameraComponent();
 	RemoveLightComponent();
@@ -2613,6 +2960,11 @@ BFW::ECS::Entity& BFW::ECS::Entity::operator= (const Entity& _Other)
 	if (!CurrentScene)
 	{
 		return *this;
+	}
+
+	if ((const SpriteComponent*)(_Other.Sprite))
+	{
+		AddSpriteComponent(*_Other.Sprite);
 	}
 
 	if ((const MeshComponent*)(_Other.Mesh))
@@ -2645,6 +2997,7 @@ BFW::ECS::Entity& BFW::ECS::Entity::operator= (Entity&& _Other) noexcept
 		return *this;
 	}
 
+	RemoveSpriteComponent();
 	RemoveMeshComponent();
 	RemoveCameraComponent();
 	RemoveLightComponent();
@@ -2663,6 +3016,7 @@ BFW::ECS::Entity& BFW::ECS::Entity::operator= (Entity&& _Other) noexcept
 	Tags = (Trie<bool>&&)(_Other.Tags);
 	Parent = (SafePointer<Entity>&&)(_Other.Parent);
 	Children = (Vector<Entity>&&)(_Other.Children);
+	Sprite = (SafePointer<SpriteComponent>&&)(_Other.Sprite);
 	Mesh = (SafePointer<MeshComponent>&&)(_Other.Mesh);
 	Camera = (SafePointer<CameraComponent>&&)(_Other.Camera);
 	Light = (SafePointer<LightComponent>&&)(_Other.Light);
@@ -2746,6 +3100,32 @@ const bool BFW::ECS::Entity::ApplyDiff(const Assets::Json& _OldJson, const Asset
 	if (Transform.FlipAxis == _Old.Transform.FlipAxis)
 	{
 		Transform.FlipAxis = _New.Transform.FlipAxis;
+	}
+
+	if (!(SpriteComponent*)(Sprite) && !(SpriteComponent*)(_Old.Sprite) && (SpriteComponent*)(_New.Sprite))
+	{
+		AddSpriteComponent(*_New.Sprite);
+	}
+
+	if ((SpriteComponent*)(Sprite) && (SpriteComponent*)(_Old.Sprite) && !(SpriteComponent*)(_New.Sprite))
+	{
+		if (Sprite->GetTextureAtlasName() == _Old.Sprite->GetTextureAtlasName() && Sprite->GetSpriteName() == _Old.Sprite->GetSpriteName() && Sprite->GetShaderProgramName() == _Old.Sprite->GetShaderProgramName())
+		{
+			RemoveSpriteComponent();
+		}
+	}
+
+	if ((SpriteComponent*)(Sprite) && (SpriteComponent*)(_Old.Sprite) && (SpriteComponent*)(_New.Sprite))
+	{
+		if (Sprite->GetTextureAtlasName() == _Old.Sprite->GetTextureAtlasName() && Sprite->GetSpriteName() == _Old.Sprite->GetSpriteName())
+		{
+			Sprite->SetSprite(_New.Sprite->GetTextureAtlasName(), SharedPointer<Assets::TextureAtlas>(), _New.Sprite->GetSpriteName(), SharedPointer<Assets::BitMap>(), SharedPointer<Assets::Hdr>());
+		}
+
+		if (Sprite->GetShaderProgramName() == _Old.Sprite->GetShaderProgramName())
+		{
+			Sprite->SetShaderProgram(_New.Sprite->GetShaderProgramName(), SharedPointer<Assets::ShaderProgram>());
+		}
 	}
 
 	if (!(MeshComponent*)(Mesh) && !(MeshComponent*)(_Old.Mesh) && (MeshComponent*)(_New.Mesh))
@@ -3014,12 +3394,12 @@ const bool BFW::ECS::Entity::ApplyDiff(const Assets::Json& _OldJson, const Asset
 
 
 
-BFW::ECS::Scene::Scene() : GUID(GUID::GetString()), Name(BFW_STRING_PREFIX("Name")), LoadingScreen(false), Entities(), MeshComponents(), CameraComponents(), LightComponents(), ScriptComponents(), SpawnQueue(), DespawnQueue(), ActiveCamera(nullptr), SimulationSpeed(1.0f), QueuedScene(BFW_STRING_PREFIX(""))
+BFW::ECS::Scene::Scene() : GUID(GUID::GetString()), Name(BFW_STRING_PREFIX("Name")), LoadingScreen(false), Entities(), SpriteComponents(), MeshComponents(), CameraComponents(), LightComponents(), ScriptComponents(), SpawnQueue(), DespawnQueue(), ActiveCamera(nullptr), SimulationSpeed(1.0f), QueuedScene(BFW_STRING_PREFIX(""))
 {
 
 }
 
-BFW::ECS::Scene::Scene(const Scene& _Other) : GUID(GUID::GetString()), Name(_Other.Name), LoadingScreen(_Other.LoadingScreen), Entities(_Other.Entities), MeshComponents(), CameraComponents(), LightComponents(), ScriptComponents(), SpawnQueue(_Other.SpawnQueue), DespawnQueue(), ActiveCamera(nullptr), SimulationSpeed(_Other.SimulationSpeed), QueuedScene(_Other.QueuedScene)
+BFW::ECS::Scene::Scene(const Scene& _Other) : GUID(GUID::GetString()), Name(_Other.Name), LoadingScreen(_Other.LoadingScreen), Entities(_Other.Entities), SpriteComponents(), MeshComponents(), CameraComponents(), LightComponents(), ScriptComponents(), SpawnQueue(_Other.SpawnQueue), DespawnQueue(), ActiveCamera(nullptr), SimulationSpeed(_Other.SimulationSpeed), QueuedScene(_Other.QueuedScene)
 {
 	for (size_t _Index = 0; _Index < Entities.GetSize(); _Index++)
 	{
@@ -3078,7 +3458,7 @@ BFW::ECS::Scene::Scene(const Scene& _Other) : GUID(GUID::GetString()), Name(_Oth
 	}
 }
 
-BFW::ECS::Scene::Scene(Scene&& _Other) noexcept : GUID(_Other.GUID), Name(_Other.Name), LoadingScreen(_Other.LoadingScreen), Entities((Vector<Entity>&&)(_Other.Entities)), MeshComponents(), CameraComponents(), LightComponents(), ScriptComponents(), SpawnQueue((Vector<Entity>&&)(_Other.SpawnQueue)), DespawnQueue((Vector<SafePointer<Entity>>&&)(_Other.DespawnQueue)), ActiveCamera((SafePointer<CameraComponent>)(_Other.ActiveCamera)), SimulationSpeed(_Other.SimulationSpeed), QueuedScene(_Other.QueuedScene)
+BFW::ECS::Scene::Scene(Scene&& _Other) noexcept : GUID(_Other.GUID), Name(_Other.Name), LoadingScreen(_Other.LoadingScreen), Entities((Vector<Entity>&&)(_Other.Entities)), SpriteComponents(), MeshComponents(), CameraComponents(), LightComponents(), ScriptComponents(), SpawnQueue((Vector<Entity>&&)(_Other.SpawnQueue)), DespawnQueue((Vector<SafePointer<Entity>>&&)(_Other.DespawnQueue)), ActiveCamera((SafePointer<CameraComponent>)(_Other.ActiveCamera)), SimulationSpeed(_Other.SimulationSpeed), QueuedScene(_Other.QueuedScene)
 {
 	for (size_t _Index = 0; _Index < Entities.GetSize(); _Index++)
 	{
@@ -3230,6 +3610,58 @@ const bool BFW::ECS::Scene::Setup(RunTime::Application& _Application, RunTime::M
 			Entity* _Current = _Queue[_Queue.GetSize() - 1];
 			_Queue.Erase(_Queue.GetSize() - 1);
 
+			if ((SpriteComponent*)(_Current->GetSprite()) != nullptr && _Current->GetSprite()->GetTextureAtlasName().size() != 0)
+			{
+#ifdef BFW_WINDOWS_PLATFORM
+
+				size_t _Id = 0;
+				BFW_STRING_STREAM_TYPE _Stream(_Current->GetSprite()->GetTextureAtlasName());
+				_Stream.imbue(std::locale::classic());
+
+				if ((_Stream >> _Id) && _Stream.eof())
+				{
+					_Manager.QueueResourceTextureAtlas(_Id);
+				}
+				else
+				{
+					_Manager.QueueTextureAtlas(_Current->GetSprite()->GetTextureAtlasName().c_str());
+				}
+
+#endif
+
+#if defined BFW_LINUX_PLATFORM || defined BFW_ESP32_PLATFORM
+
+				_Manager.QueueTextureAtlas(_Current->GetSprite()->GetTextureAtlasName().c_str());
+
+#endif
+			}
+
+			if ((SpriteComponent*)(_Current->GetSprite()) != nullptr && _Current->GetSprite()->GetShaderProgramName().size() != 0)
+			{
+#ifdef BFW_WINDOWS_PLATFORM
+
+				size_t _Id = 0;
+				BFW_STRING_STREAM_TYPE _Stream(_Current->GetSprite()->GetShaderProgramName());
+				_Stream.imbue(std::locale::classic());
+
+				if ((_Stream >> _Id) && _Stream.eof())
+				{
+					_Manager.QueueResourceShaderProgram(_Id);
+				}
+				else
+				{
+					_Manager.QueueShaderProgram(_Current->GetSprite()->GetShaderProgramName().c_str());
+				}
+
+#endif
+
+#if defined BFW_LINUX_PLATFORM || defined BFW_ESP32_PLATFORM
+
+				_Manager.QueueShaderProgram(_Current->GetSprite()->GetShaderProgramName().c_str());
+
+#endif
+			}
+
 			if ((MeshComponent*)(_Current->GetMesh()) != nullptr && _Current->GetMesh()->GetWaveFrontObjName().size() != 0)
 			{
 #ifdef BFW_WINDOWS_PLATFORM
@@ -3351,6 +3783,58 @@ const bool BFW::ECS::Scene::Setup(RunTime::Application& _Application, RunTime::M
 			{
 				Entity* _Current = _Queue[_Queue.GetSize() - 1];
 				_Queue.Erase(_Queue.GetSize() - 1);
+
+				if ((SpriteComponent*)(_Current->GetSprite()) != nullptr && _Current->GetSprite()->GetTextureAtlasName().size() != 0)
+				{
+#ifdef BFW_WINDOWS_PLATFORM
+
+					size_t _Id = 0;
+					BFW_STRING_STREAM_TYPE _Stream(_Current->GetSprite()->GetTextureAtlasName());
+					_Stream.imbue(std::locale::classic());
+
+					if ((_Stream >> _Id) && _Stream.eof())
+					{
+						_Manager.ReleaseResourceTextureAtlas(_Id);
+					}
+					else
+					{
+						_Manager.ReleaseTextureAtlas(_Current->GetSprite()->GetTextureAtlasName().c_str());
+					}
+
+#endif
+
+#if defined BFW_LINUX_PLATFORM || defined BFW_ESP32_PLATFORM
+
+					_Manager.ReleaseTextureAtlas(_Current->GetSprite()->GetTextureAtlasName().c_str());
+
+#endif
+				}
+
+				if ((SpriteComponent*)(_Current->GetSprite()) != nullptr && _Current->GetSprite()->GetShaderProgramName().size() != 0)
+				{
+#ifdef BFW_WINDOWS_PLATFORM
+
+					size_t _Id = 0;
+					BFW_STRING_STREAM_TYPE _Stream(_Current->GetSprite()->GetShaderProgramName());
+					_Stream.imbue(std::locale::classic());
+
+					if ((_Stream >> _Id) && _Stream.eof())
+					{
+						_Manager.ReleaseResourceShaderProgram(_Id);
+					}
+					else
+					{
+						_Manager.ReleaseShaderProgram(_Current->GetSprite()->GetShaderProgramName().c_str());
+					}
+
+#endif
+
+#if defined BFW_LINUX_PLATFORM || defined BFW_ESP32_PLATFORM
+
+					_Manager.ReleaseShaderProgram(_Current->GetSprite()->GetShaderProgramName().c_str());
+
+#endif
+				}
 
 				if ((MeshComponent*)(_Current->GetMesh()) != nullptr && _Current->GetMesh()->GetWaveFrontObjName().size() != 0)
 				{
@@ -3478,6 +3962,92 @@ const bool BFW::ECS::Scene::Setup(RunTime::Application& _Application, RunTime::M
 			_Queue.Erase(_Queue.GetSize() - 1);
 
 			_Order.PushBack(_Current);
+
+			if ((SpriteComponent*)(_Current->GetSprite()) != nullptr && _Current->GetSprite()->GetTextureAtlasName().size() != 0)
+			{
+				SharedPointer<Assets::TextureAtlas> _TextureAtlas = _Manager.GetTextureAtlas(_Current->GetSprite()->GetTextureAtlasName().c_str(), _Context, _ContextMutex);
+
+#ifdef BFW_WINDOWS_PLATFORM
+
+				if ((Assets::TextureAtlas*)(_TextureAtlas) == nullptr)
+				{
+					size_t _Id = 0;
+					BFW_STRING_STREAM_TYPE _Stream(_Current->GetSprite()->GetTextureAtlasName().c_str());
+
+					if ((_Stream >> _Id) && _Stream.eof())
+					{
+						_TextureAtlas = _Manager.GetResourceTextureAtlas(_Id, _Context, _ContextMutex);
+					}
+				}
+
+#endif
+
+				SharedPointer<Assets::BitMap> _TextureBitMap;
+				SharedPointer<Assets::Hdr> _TextureHdr;
+
+				if (_TextureAtlas->GetTextureIsHdr())
+				{
+					_TextureHdr = _Manager.GetHdr(_TextureAtlas->GetTexture().c_str(), _Context, _ContextMutex);
+
+#ifdef BFW_WINDOWS_PLATFORM
+
+					if ((Assets::Hdr*)(_TextureHdr) == nullptr)
+					{
+						size_t _Id = 0;
+						BFW_STRING_STREAM_TYPE _Stream(_TextureAtlas->GetTexture().c_str());
+
+						if ((_Stream >> _Id) && _Stream.eof())
+						{
+							_TextureHdr = _Manager.GetResourceHdr(_Id, _Context, _ContextMutex);
+						}
+					}
+
+#endif
+				}
+				else
+				{
+					_TextureBitMap = _Manager.GetBitMap(_TextureAtlas->GetTexture().c_str(), _Context, _ContextMutex);
+
+#ifdef BFW_WINDOWS_PLATFORM
+
+					if ((Assets::BitMap*)(_TextureBitMap) == nullptr)
+					{
+						size_t _Id = 0;
+						BFW_STRING_STREAM_TYPE _Stream(_TextureAtlas->GetTexture().c_str());
+
+						if ((_Stream >> _Id) && _Stream.eof())
+						{
+							_TextureBitMap = _Manager.GetResourceBitMap(_Id, _Context, _ContextMutex);
+						}
+					}
+
+#endif
+				}
+
+				_Current->GetSprite()->SetSprite(_Current->GetSprite()->GetTextureAtlasName(), _TextureAtlas, _Current->GetSprite()->GetSpriteName(), _TextureBitMap, _TextureHdr);
+			}
+
+			if ((SpriteComponent*)(_Current->GetSprite()) != nullptr && _Current->GetSprite()->GetShaderProgramName().size() != 0)
+			{
+				SharedPointer<Assets::ShaderProgram> _ShaderProgram = _Manager.GetShaderProgram(_Current->GetSprite()->GetShaderProgramName().c_str(), _Context, _ContextMutex);
+
+#ifdef BFW_WINDOWS_PLATFORM
+
+				if ((Assets::ShaderProgram*)(_ShaderProgram) == nullptr)
+				{
+					size_t _Id = 0;
+					BFW_STRING_STREAM_TYPE _Stream(_Current->GetSprite()->GetShaderProgramName().c_str());
+
+					if ((_Stream >> _Id) && _Stream.eof())
+					{
+						_ShaderProgram = _Manager.GetResourceShaderProgram(_Id, _Context, _ContextMutex);
+					}
+				}
+
+#endif
+
+				_Current->GetSprite()->SetShaderProgram(_Current->GetSprite()->GetShaderProgramName(), _ShaderProgram);
+			}
 
 			if ((MeshComponent*)(_Current->GetMesh()) != nullptr && _Current->GetMesh()->GetWaveFrontObjName().size() != 0)
 			{
@@ -3918,6 +4488,13 @@ void BFW::ECS::Scene::Stop(RunTime::Application& _Application, RunTime::Menu& _M
 				_Current->GetMesh()->SetCustomUniforms(Vector<BFW_STRING_TYPE_A>(), Vector<uint8_t>(), Vector<Rasterizer::Uniform>(), Vector<size_t>(), Vector<SharedPointer<Graphics::UniformBuffer, false>>(), Vector<size_t>(), Vector<size_t>());
 			}
 
+			if ((SpriteComponent*)(_Current->GetSprite()) != nullptr)
+			{
+				_Current->GetSprite()->SetSprite(_Current->GetSprite()->GetTextureAtlasName(), SharedPointer<Assets::TextureAtlas>(), _Current->GetSprite()->GetSpriteName(), SharedPointer<Assets::BitMap>(), SharedPointer<Assets::Hdr>());
+				_Current->GetSprite()->SetShaderProgram(_Current->GetSprite()->GetShaderProgramName(), SharedPointer<Assets::ShaderProgram>());
+				_Current->GetSprite()->SetCustomUniforms(Vector<BFW_STRING_TYPE_A>(), Vector<uint8_t>(), Vector<Rasterizer::Uniform>(), Vector<size_t>(), Vector<SharedPointer<Graphics::UniformBuffer, false>>(), Vector<size_t>(), Vector<size_t>());
+			}
+
 			for (size_t _Child = 0; _Child < _Current->GetChildrenSize(); _Child++)
 			{
 				_Queue.PushBack(&_Current->GetChild(_Current->GetChildrenSize() - 1 - _Child));
@@ -3933,6 +4510,58 @@ void BFW::ECS::Scene::Stop(RunTime::Application& _Application, RunTime::Menu& _M
 		{
 			Entity* _Current = _Queue[_Queue.GetSize() - 1];
 			_Queue.Erase(_Queue.GetSize() - 1);
+
+			if ((SpriteComponent*)(_Current->GetSprite()) != nullptr && _Current->GetSprite()->GetTextureAtlasName().size() != 0)
+			{
+#ifdef BFW_WINDOWS_PLATFORM
+
+				size_t _Id = 0;
+				BFW_STRING_STREAM_TYPE _Stream(_Current->GetSprite()->GetTextureAtlasName());
+				_Stream.imbue(std::locale::classic());
+
+				if ((_Stream >> _Id) && _Stream.eof())
+				{
+					_Manager.ReleaseResourceTextureAtlas(_Id);
+				}
+				else
+				{
+					_Manager.ReleaseTextureAtlas(_Current->GetSprite()->GetTextureAtlasName().c_str());
+				}
+
+#endif
+
+#if defined BFW_LINUX_PLATFORM || defined BFW_ESP32_PLATFORM
+
+				_Manager.ReleaseTextureAtlas(_Current->GetSprite()->GetTextureAtlasName().c_str());
+
+#endif
+			}
+
+			if ((SpriteComponent*)(_Current->GetSprite()) != nullptr && _Current->GetSprite()->GetShaderProgramName().size() != 0)
+			{
+#ifdef BFW_WINDOWS_PLATFORM
+
+				size_t _Id = 0;
+				BFW_STRING_STREAM_TYPE _Stream(_Current->GetSprite()->GetShaderProgramName());
+				_Stream.imbue(std::locale::classic());
+
+				if ((_Stream >> _Id) && _Stream.eof())
+				{
+					_Manager.ReleaseResourceShaderProgram(_Id);
+				}
+				else
+				{
+					_Manager.ReleaseShaderProgram(_Current->GetSprite()->GetShaderProgramName().c_str());
+				}
+
+#endif
+
+#if defined BFW_LINUX_PLATFORM || defined BFW_ESP32_PLATFORM
+
+				_Manager.ReleaseShaderProgram(_Current->GetSprite()->GetShaderProgramName().c_str());
+
+#endif
+			}
 
 			if ((MeshComponent*)(_Current->GetMesh()) != nullptr && _Current->GetMesh()->GetWaveFrontObjName().size() != 0)
 			{
@@ -4199,6 +4828,7 @@ void BFW::ECS::Scene::Remove(const Entity* _Entity)
 void BFW::ECS::Scene::Clear()
 {
 	Entities.Clear();
+	SpriteComponents.Clear();
 	MeshComponents.Clear();
 	CameraComponents.Clear();
 	LightComponents.Clear();

@@ -529,6 +529,8 @@ namespace BFW
 
 		class BFW_API TransformComponent;
 
+		class BFW_API SpriteComponent;
+
 		class BFW_API MeshComponent;
 
 		class BFW_API CameraComponent;

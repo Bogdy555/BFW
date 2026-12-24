@@ -42,6 +42,63 @@ namespace BFW
 
 		};
 
+		class BFW_API SpriteComponent
+		{
+
+		public:
+
+			SpriteComponent();
+			SpriteComponent(const SpriteComponent& _Other);
+			SpriteComponent(SpriteComponent&& _Other) noexcept;
+			~SpriteComponent();
+
+			const bool Deserialize(const Assets::Json& _Json);
+
+			void SetSprite(const BFW_STRING_VIEW_TYPE& _TextureAtlasName, const SharedPointer<Assets::TextureAtlas> _TextureAtlas, const BFW_STRING_VIEW_TYPE& _SpriteName, const SharedPointer<Assets::BitMap> _TextureBitMap, const SharedPointer<Assets::Hdr> _TextureHdr);
+			void SetShaderProgram(const BFW_STRING_VIEW_TYPE& _ShaderProgramName, const SharedPointer<Assets::ShaderProgram> _ShaderProgram);
+			void SetCustomUniforms(const Vector<BFW_STRING_TYPE_A>& _CustomUniformNames, const Vector<uint8_t>& _CustomUniformTypes, const Vector<Rasterizer::Uniform>& _CustomUniforms, const Vector<size_t>& _CustomUniformBindingSlots, const Vector<SharedPointer<Graphics::UniformBuffer, false>>& _CustomUniformBindings, const Vector<size_t>& _CustomUniformBindingOffsets, const Vector<size_t>& _CustomUniformBindingSizes);
+
+			const Assets::Json Serialize() const;
+
+			const BFW_STRING_TYPE& GetTextureAtlasName() const;
+			const BFW_STRING_TYPE& GetSpriteName() const;
+			const BFW_STRING_TYPE& GetShaderProgramName() const;
+			const Vector<BFW_STRING_TYPE_A>& GetCustomUniformNames() const;
+			const Vector<uint8_t>& GetCustomUniformTypes() const;
+			const Vector<Rasterizer::Uniform>& GetCustomUniforms() const;
+			const Vector<size_t>& GetCustomUniformBindingSlots() const;
+			const Vector<SharedPointer<Graphics::UniformBuffer, false>>& GetCustomUniformBindings() const;
+			const Vector<size_t>& GetCustomUniformBindingOffsets() const;
+			const Vector<size_t>& GetCustomUniformBindingSizes() const;
+
+			SpriteComponent& operator= (const SpriteComponent& _Other);
+			SpriteComponent& operator= (SpriteComponent&& _Other) noexcept;
+
+		private:
+
+			friend SafePointer<SpriteComponent>;
+
+			mutable Vector<SafePointer<SpriteComponent>*> SafePointers;
+
+			BFW_STRING_TYPE TextureAtlasName;
+			SharedPointer<Assets::TextureAtlas> TextureAtlas;
+			BFW_STRING_TYPE SpriteName;
+			SharedPointer<Assets::BitMap> TextureBitMap;
+			SharedPointer<Assets::Hdr> TextureHdr;
+
+			BFW_STRING_TYPE ShaderProgramName;
+			SharedPointer<Assets::ShaderProgram> ShaderProgram;
+
+			Vector<BFW_STRING_TYPE_A> CustomUniformNames;
+			Vector<uint8_t> CustomUniformTypes;
+			Vector<Rasterizer::Uniform> CustomUniforms;
+			Vector<size_t> CustomUniformBindingSlots;
+			Vector<SharedPointer<Graphics::UniformBuffer, false>> CustomUniformBindings;
+			Vector<size_t> CustomUniformBindingOffsets;
+			Vector<size_t> CustomUniformBindingSizes;
+
+		};
+
 		class BFW_API MeshComponent
 		{
 
@@ -260,11 +317,13 @@ namespace BFW
 			void EraseChild(const size_t _Index);
 			void ClearChildren();
 
+			SpriteComponent& AddSpriteComponent(const SpriteComponent& _Component = SpriteComponent());
 			MeshComponent& AddMeshComponent(const MeshComponent& _Component = MeshComponent());
 			CameraComponent& AddCameraComponent(const CameraComponent& _Component = CameraComponent());
 			LightComponent& AddLightComponent(const LightComponent& _Component = LightComponent());
 			ScriptComponent& AddScriptComponent(const ScriptComponent& _Component = ScriptComponent());
 
+			void RemoveSpriteComponent();
 			void RemoveMeshComponent();
 			void RemoveCameraComponent();
 			void RemoveLightComponent();
@@ -285,6 +344,8 @@ namespace BFW
 			const size_t GetChildrenSize() const;
 			Entity& GetChild(const size_t _Index);
 			const Entity& GetChild(const size_t _Index) const;
+			SafePointer<SpriteComponent> GetSprite();
+			const SafePointer<SpriteComponent> GetSprite() const;
 			SafePointer<MeshComponent> GetMesh();
 			const SafePointer<MeshComponent> GetMesh() const;
 			SafePointer<CameraComponent> GetCamera();
@@ -315,6 +376,7 @@ namespace BFW
 			Trie<bool> Tags;
 			SafePointer<Entity> Parent;
 			Vector<Entity> Children;
+			SafePointer<SpriteComponent> Sprite;
 			SafePointer<MeshComponent> Mesh;
 			SafePointer<CameraComponent> Camera;
 			SafePointer<LightComponent> Light;
@@ -398,6 +460,7 @@ namespace BFW
 			bool LoadingScreen;
 
 			Vector<Entity> Entities;
+			Vector<SpriteComponent> SpriteComponents;
 			Vector<MeshComponent> MeshComponents;
 			Vector<CameraComponent> CameraComponents;
 			Vector<LightComponent> LightComponents;
