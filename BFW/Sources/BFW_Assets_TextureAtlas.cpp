@@ -87,22 +87,24 @@ static const bool TextureAtlasLoadPath(const BFW_CHAR_TYPE* _Path, const BFW_CHA
 
 
 
-BFW::Assets::Sprite::Sprite() : UnitsX(0), UnitsY(0), OffsetX(0), OffsetY(0)
+BFW::Assets::Sprite::Sprite() : UnitsX(0), UnitsY(0), OffsetX(0), OffsetY(0), FlipX(false), FlipY(false)
 {
 
 }
 
-BFW::Assets::Sprite::Sprite(const size_t _UnitsX, const size_t _UnitsY, const size_t _OffsetX, const size_t _OffsetY) : UnitsX(_UnitsX), UnitsY(_UnitsY), OffsetX(_OffsetX), OffsetY(_OffsetY)
+BFW::Assets::Sprite::Sprite(const size_t _UnitsX, const size_t _UnitsY, const size_t _OffsetX, const size_t _OffsetY, const bool _FlipX, const bool _FlipY) : UnitsX(_UnitsX), UnitsY(_UnitsY), OffsetX(_OffsetX), OffsetY(_OffsetY), FlipX(_FlipX), FlipY(_FlipY)
 {
 
 }
 
-BFW::Assets::Sprite::Sprite(Sprite&& _Other) noexcept : UnitsX(_Other.UnitsX), UnitsY(_Other.UnitsY), OffsetX(_Other.OffsetX), OffsetY(_Other.OffsetY)
+BFW::Assets::Sprite::Sprite(Sprite&& _Other) noexcept : UnitsX(_Other.UnitsX), UnitsY(_Other.UnitsY), OffsetX(_Other.OffsetX), OffsetY(_Other.OffsetY), FlipX(_Other.FlipX), FlipY(_Other.FlipY)
 {
 	_Other.UnitsX = 0;
 	_Other.UnitsY = 0;
 	_Other.OffsetX = 0;
 	_Other.OffsetY = 0;
+	_Other.FlipX = false;
+	_Other.FlipY = false;
 }
 
 BFW::Assets::Sprite& BFW::Assets::Sprite::operator= (Sprite&& _Other) noexcept
@@ -116,11 +118,15 @@ BFW::Assets::Sprite& BFW::Assets::Sprite::operator= (Sprite&& _Other) noexcept
 	UnitsY = _Other.UnitsY;
 	OffsetX = _Other.OffsetX;
 	OffsetY = _Other.OffsetY;
+	FlipX = _Other.FlipX;
+	FlipY = _Other.FlipY;
 
 	_Other.UnitsX = 0;
 	_Other.UnitsY = 0;
 	_Other.OffsetX = 0;
 	_Other.OffsetY = 0;
+	_Other.FlipX = false;
+	_Other.FlipY = false;
 
 	return *this;
 }
@@ -235,18 +241,22 @@ const bool BFW::Assets::TextureAtlas::Load(const FileContent& _FileContent, cons
 	for (size_t _Index = 1; _Index < _Array.GetSize(); _Index++)
 	{
 		if (_Array[_Index].GetType() != _ObjectJsonType ||
-			_Array[_Index].GetObjectData().Tags.GetSize() != 5 ||
+			_Array[_Index].GetObjectData().Tags.GetSize() != 7 ||
 			_Array[_Index].GetObjectData().Tags[0] != "Name" ||
 			_Array[_Index].GetObjectData().Tags[1] != "UnitsX" ||
 			_Array[_Index].GetObjectData().Tags[2] != "UnitsY" ||
 			_Array[_Index].GetObjectData().Tags[3] != "OffsetX" ||
 			_Array[_Index].GetObjectData().Tags[4] != "OffsetY" ||
-			_Array[_Index].GetObjectData().Object.GetSize() != 5 ||
+			_Array[_Index].GetObjectData().Tags[5] != "FlipX" ||
+			_Array[_Index].GetObjectData().Tags[6] != "FlipY" ||
+			_Array[_Index].GetObjectData().Object.GetSize() != 7 ||
 			_Array[_Index].GetObjectData().Object[0].GetType() != _StringJsonType ||
 			_Array[_Index].GetObjectData().Object[1].GetType() != _NumberJsonType ||
 			_Array[_Index].GetObjectData().Object[2].GetType() != _NumberJsonType ||
 			_Array[_Index].GetObjectData().Object[3].GetType() != _NumberJsonType ||
-			_Array[_Index].GetObjectData().Object[4].GetType() != _NumberJsonType)
+			_Array[_Index].GetObjectData().Object[4].GetType() != _NumberJsonType ||
+			_Array[_Index].GetObjectData().Object[5].GetType() != _BoolJsonType ||
+			_Array[_Index].GetObjectData().Object[6].GetType() != _BoolJsonType)
 		{
 			Destroy();
 			return false;
@@ -281,6 +291,9 @@ const bool BFW::Assets::TextureAtlas::Load(const FileContent& _FileContent, cons
 		_Sprite.UnitsY = (size_t)(_UnitsY);
 		_Sprite.OffsetX = (size_t)(_OffsetX);
 		_Sprite.OffsetY = (size_t)(_OffsetY);
+
+		_Sprite.FlipX = _Array[_Index].GetObjectData().Object[5].GetBool();
+		_Sprite.FlipY = _Array[_Index].GetObjectData().Object[6].GetBool();
 
 		Emplace(_Name.c_str(), (Sprite&&)(_Sprite));
 	}
@@ -428,6 +441,12 @@ const BFW::Assets::FileContent BFW::Assets::TextureAtlas::Save() const
 
 		_Object.Tags.PushBack("OffsetY");
 		_Object.Object.EmplaceBack(Json()).SetNumber((float)(Sprites[SpriteNames[_Index].c_str()].OffsetY));
+
+		_Object.Tags.PushBack("FlipX");
+		_Object.Object.EmplaceBack(Json()).SetBool(Sprites[SpriteNames[_Index].c_str()].FlipX);
+
+		_Object.Tags.PushBack("FlipY");
+		_Object.Object.EmplaceBack(Json()).SetBool(Sprites[SpriteNames[_Index].c_str()].FlipY);
 	}
 
 	return _Config.Save();

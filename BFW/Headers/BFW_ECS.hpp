@@ -182,6 +182,8 @@ namespace BFW
 
 			const bool Deserialize(const Assets::Json& _Json);
 
+			void FromOrbit(const Math::Vec3& _Center, const Math::Vec3& _Direction);
+
 			const Assets::Json Serialize() const;
 
 			const Math::Mat4 View() const;
@@ -215,6 +217,7 @@ namespace BFW
 			Math::Vec3 Direction;
 			float ThetaCone;
 			float ThetaFade;
+			bool CastShadows;
 
 			LightComponent();
 			LightComponent(const LightComponent& _Other);
@@ -396,12 +399,12 @@ namespace BFW
 
 			const bool Deserialize(const Assets::Json& _Json);
 
-			const bool Setup(RunTime::Application& _Application, RunTime::Menu& _Menu, Assets::Manager& _Manager, Graphics::Context& _Context, std::mutex* _ContextMutex);
-			void Update(RunTime::Application& _Application, RunTime::Menu& _Menu, Assets::Manager& _Manager);
-			void LateUpdate(RunTime::Application& _Application, RunTime::Menu& _Menu, Assets::Manager& _Manager);
-			void FixedUpdate(RunTime::Application& _Application, RunTime::Menu& _Menu, Assets::Manager& _Manager);
-			void Render(RunTime::Application& _Application, RunTime::Menu& _Menu, Assets::Manager& _Manager);
-			void Stop(RunTime::Application& _Application, RunTime::Menu& _Menu, Assets::Manager& _Manager);
+			const bool Setup(RunTime::Application& _Application, RunTime::Menu& _Menu, Assets::Manager& _Manager, const bool _InEditor, Graphics::Context& _Context, std::mutex* _ContextMutex);
+			void Update(RunTime::Application& _Application, RunTime::Menu& _Menu, Assets::Manager& _Manager, const bool _InEditor);
+			void LateUpdate(RunTime::Application& _Application, RunTime::Menu& _Menu, Assets::Manager& _Manager, const bool _InEditor);
+			void FixedUpdate(RunTime::Application& _Application, RunTime::Menu& _Menu, Assets::Manager& _Manager, const bool _InEditor);
+			void Render(RunTime::Application& _Application, RunTime::Menu& _Menu, Assets::Manager& _Manager, const bool _InEditor);
+			void Stop(RunTime::Application& _Application, RunTime::Menu& _Menu, Assets::Manager& _Manager, const bool _InEditor);
 
 			void UpdatePrefabs(const Assets::Manager& _Manager);
 

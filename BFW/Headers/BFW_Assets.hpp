@@ -311,9 +311,11 @@ namespace BFW
 			size_t UnitsY;
 			size_t OffsetX;
 			size_t OffsetY;
+			bool FlipX;
+			bool FlipY;
 
 			Sprite();
-			Sprite(const size_t _UnitsX, const size_t _UnitsY, const size_t _OffsetX, const size_t _OffsetY);
+			Sprite(const size_t _UnitsX, const size_t _UnitsY, const size_t _OffsetX, const size_t _OffsetY, const bool _FlipX, const bool _FlipY);
 			Sprite(const Sprite& _Other) = default;
 			Sprite(Sprite&& _Other) noexcept;
 			Sprite& operator= (const Sprite& _Other) = default;

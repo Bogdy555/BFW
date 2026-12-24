@@ -1320,6 +1320,12 @@ const bool BFW::ECS::CameraComponent::Deserialize(const Assets::Json& _Json)
 	return true;
 }
 
+void BFW::ECS::CameraComponent::FromOrbit(const Math::Vec3& _Center, const Math::Vec3& _Direction)
+{
+	Position = _Center + _Direction;
+	Rotation = Math::Vec3(-asinf(Math::Clamp(_Direction.y, -1.0f, 1.0f)), atan2f(-_Direction.x, _Direction.z), 0.0f);
+}
+
 const BFW::Assets::Json BFW::ECS::CameraComponent::Serialize() const
 {
 	Assets::Json _Result;
@@ -1439,17 +1445,17 @@ BFW::ECS::CameraComponent& BFW::ECS::CameraComponent::operator= (CameraComponent
 
 
 
-BFW::ECS::LightComponent::LightComponent() : Color(Math::Vec3(1.0f, 1.0f, 1.0f)), Intensity(1.0f), Direction(), ThetaCone(0.0f), ThetaFade(0.0f), SafePointers(), Type(_PointLightType)
+BFW::ECS::LightComponent::LightComponent() : Color(Math::Vec3(1.0f, 1.0f, 1.0f)), Intensity(1.0f), Direction(), ThetaCone(0.0f), ThetaFade(0.0f), CastShadows(false), SafePointers(), Type(_PointLightType)
 {
 
 }
 
-BFW::ECS::LightComponent::LightComponent(const LightComponent& _Other) : Color(_Other.Color), Intensity(_Other.Intensity), Direction(_Other.Direction), ThetaCone(_Other.ThetaCone), ThetaFade(_Other.ThetaFade), SafePointers(), Type(_Other.Type)
+BFW::ECS::LightComponent::LightComponent(const LightComponent& _Other) : Color(_Other.Color), Intensity(_Other.Intensity), Direction(_Other.Direction), ThetaCone(_Other.ThetaCone), ThetaFade(_Other.ThetaFade), CastShadows(_Other.CastShadows), SafePointers(), Type(_Other.Type)
 {
 
 }
 
-BFW::ECS::LightComponent::LightComponent(LightComponent&& _Other) noexcept : Color(_Other.Color), Intensity(_Other.Intensity), Direction((Math::Vec3&&)(_Other.Direction)), ThetaCone(_Other.ThetaCone), ThetaFade(_Other.ThetaFade), SafePointers(), Type(_Other.Type)
+BFW::ECS::LightComponent::LightComponent(LightComponent&& _Other) noexcept : Color(_Other.Color), Intensity(_Other.Intensity), Direction((Math::Vec3&&)(_Other.Direction)), ThetaCone(_Other.ThetaCone), ThetaFade(_Other.ThetaFade), CastShadows(_Other.CastShadows), SafePointers(), Type(_Other.Type)
 {
 	SafePointer<LightComponent>::MoveAll(this, &_Other);
 
@@ -1457,6 +1463,7 @@ BFW::ECS::LightComponent::LightComponent(LightComponent&& _Other) noexcept : Col
 	_Other.Intensity = 1.0f;
 	_Other.ThetaCone = 0.0f;
 	_Other.ThetaFade = 0.0f;
+	_Other.CastShadows = false;
 	_Other.Type = _PointLightType;
 }
 
@@ -1612,6 +1619,18 @@ const bool BFW::ECS::LightComponent::Deserialize(const Assets::Json& _Json)
 			continue;
 		}
 
+		if (_ObjectData.Tags[_Index] == "CastShadows")
+		{
+			if (_ObjectData.Object[_Index].GetType() != Assets::_BoolJsonType)
+			{
+				*this = LightComponent();
+				return false;
+			}
+
+			CastShadows = _ObjectData.Object[_Index].GetBool();
+			continue;
+		}
+
 		*this = LightComponent();
 		return false;
 	}
@@ -1667,6 +1686,9 @@ const BFW::Assets::Json BFW::ECS::LightComponent::Serialize() const
 	_ObjectData.Tags.PushBack("ThetaFade");
 	_ObjectData.Object.PushBack(Assets::Json()).SetNumber(ThetaFade);
 
+	_ObjectData.Tags.PushBack("CastShadows");
+	_ObjectData.Object.PushBack(Assets::Json()).SetBool(CastShadows);
+
 	return _Result;
 }
 
@@ -1687,6 +1709,7 @@ BFW::ECS::LightComponent& BFW::ECS::LightComponent::operator= (const LightCompon
 	Direction = _Other.Direction;
 	ThetaCone = _Other.ThetaCone;
 	ThetaFade = _Other.ThetaFade;
+	CastShadows = _Other.CastShadows;
 	Type = _Other.Type;
 
 	return *this;
@@ -1706,12 +1729,14 @@ BFW::ECS::LightComponent& BFW::ECS::LightComponent::operator= (LightComponent&& 
 	Direction = (Math::Vec3&&)(_Other.Direction);
 	ThetaCone = _Other.ThetaCone;
 	ThetaFade = _Other.ThetaFade;
+	CastShadows = _Other.CastShadows;
 	Type = _Other.Type;
 
 	_Other.Color = Math::Vec3(1.0f, 1.0f, 1.0f);
 	_Other.Intensity = 1.0f;
 	_Other.ThetaCone = 0.0f;
 	_Other.ThetaFade = 0.0f;
+	_Other.CastShadows = false;
 	_Other.Type = _PointLightType;
 
 	return *this;
@@ -3597,7 +3622,7 @@ const bool BFW::ECS::Scene::Deserialize(const Assets::Json& _Json)
 	return true;
 }
 
-const bool BFW::ECS::Scene::Setup(RunTime::Application& _Application, RunTime::Menu& _Menu, Assets::Manager& _Manager, Graphics::Context& _Context, std::mutex* _ContextMutex)
+const bool BFW::ECS::Scene::Setup(RunTime::Application& _Application, RunTime::Menu& _Menu, Assets::Manager& _Manager, const bool _InEditor, Graphics::Context& _Context, std::mutex* _ContextMutex)
 {
 	Vector<Entity*> _Queue;
 
@@ -4161,7 +4186,14 @@ const bool BFW::ECS::Scene::Setup(RunTime::Application& _Application, RunTime::M
 			}
 			catch (...)
 			{
-				Log::Error(_Order[_Order.GetSize() - 1 - _CurrentIndex]->GetName() + BFW_STRING_PREFIX(" (") + _Order[_Order.GetSize() - 1 - _CurrentIndex]->GetGUID() + BFW_STRING_PREFIX(") crashed on setup!"));
+				if (_InEditor)
+				{
+					Log::Error(_Order[_Order.GetSize() - 1 - _CurrentIndex]->GetName() + BFW_STRING_PREFIX(" (") + _Order[_Order.GetSize() - 1 - _CurrentIndex]->GetGUID() + BFW_STRING_PREFIX(") crashed on setup!"));
+				}
+				else
+				{
+					throw nullptr;
+				}
 			}
 		}
 	}
@@ -4169,7 +4201,7 @@ const bool BFW::ECS::Scene::Setup(RunTime::Application& _Application, RunTime::M
 	return true;
 }
 
-void BFW::ECS::Scene::Update(RunTime::Application& _Application, RunTime::Menu& _Menu, Assets::Manager& _Manager)
+void BFW::ECS::Scene::Update(RunTime::Application& _Application, RunTime::Menu& _Menu, Assets::Manager& _Manager, const bool _InEditor)
 {
 	Vector<Entity*> _Queue;
 
@@ -4190,7 +4222,14 @@ void BFW::ECS::Scene::Update(RunTime::Application& _Application, RunTime::Menu& 
 				}
 				catch (...)
 				{
-					Log::Error(_Current->GetName() + BFW_STRING_PREFIX(" (") + _Current->GetGUID() + BFW_STRING_PREFIX(") crashed on update!"));
+					if (_InEditor)
+					{
+						Log::Error(_Current->GetName() + BFW_STRING_PREFIX(" (") + _Current->GetGUID() + BFW_STRING_PREFIX(") crashed on update!"));
+					}
+					else
+					{
+						throw nullptr;
+					}
 				}
 			}
 
@@ -4202,7 +4241,7 @@ void BFW::ECS::Scene::Update(RunTime::Application& _Application, RunTime::Menu& 
 	}
 }
 
-void BFW::ECS::Scene::LateUpdate(RunTime::Application& _Application, RunTime::Menu& _Menu, Assets::Manager& _Manager)
+void BFW::ECS::Scene::LateUpdate(RunTime::Application& _Application, RunTime::Menu& _Menu, Assets::Manager& _Manager, const bool _InEditor)
 {
 	Vector<Entity*> _Queue;
 
@@ -4223,7 +4262,14 @@ void BFW::ECS::Scene::LateUpdate(RunTime::Application& _Application, RunTime::Me
 				}
 				catch (...)
 				{
-					Log::Error(_Current->GetName() + BFW_STRING_PREFIX(" (") + _Current->GetGUID() + BFW_STRING_PREFIX(") crashed on late update!"));
+					if (_InEditor)
+					{
+						Log::Error(_Current->GetName() + BFW_STRING_PREFIX(" (") + _Current->GetGUID() + BFW_STRING_PREFIX(") crashed on late update!"));
+					}
+					else
+					{
+						throw nullptr;
+					}
 				}
 			}
 
@@ -4268,7 +4314,14 @@ void BFW::ECS::Scene::LateUpdate(RunTime::Application& _Application, RunTime::Me
 						}
 						catch (...)
 						{
-							Log::Error(_Current->GetName() + BFW_STRING_PREFIX(" (") + _Current->GetGUID() + BFW_STRING_PREFIX(") crashed on stop!"));
+							if (_InEditor)
+							{
+								Log::Error(_Current->GetName() + BFW_STRING_PREFIX(" (") + _Current->GetGUID() + BFW_STRING_PREFIX(") crashed on stop!"));
+							}
+							else
+							{
+								throw nullptr;
+							}
 						}
 					}
 
@@ -4310,7 +4363,14 @@ void BFW::ECS::Scene::LateUpdate(RunTime::Application& _Application, RunTime::Me
 					}
 					catch (...)
 					{
-						Log::Error(_Current->GetName() + BFW_STRING_PREFIX(" (") + _Current->GetGUID() + BFW_STRING_PREFIX(") crashed on stop!"));
+						if (_InEditor)
+						{
+							Log::Error(_Current->GetName() + BFW_STRING_PREFIX(" (") + _Current->GetGUID() + BFW_STRING_PREFIX(") crashed on stop!"));
+						}
+						else
+						{
+							throw nullptr;
+						}
 					}
 				}
 
@@ -4375,7 +4435,14 @@ void BFW::ECS::Scene::LateUpdate(RunTime::Application& _Application, RunTime::Me
 				}
 				catch (...)
 				{
-					Log::Error(_Order[_Order.GetSize() - 1 - _CurrentIndex]->GetName() + BFW_STRING_PREFIX(" (") + _Order[_Order.GetSize() - 1 - _CurrentIndex]->GetGUID() + BFW_STRING_PREFIX(") crashed on setup!"));
+					if (_InEditor)
+					{
+						Log::Error(_Order[_Order.GetSize() - 1 - _CurrentIndex]->GetName() + BFW_STRING_PREFIX(" (") + _Order[_Order.GetSize() - 1 - _CurrentIndex]->GetGUID() + BFW_STRING_PREFIX(") crashed on setup!"));
+					}
+					else
+					{
+						throw nullptr;
+					}
 				}
 			}
 		}
@@ -4384,7 +4451,7 @@ void BFW::ECS::Scene::LateUpdate(RunTime::Application& _Application, RunTime::Me
 	}
 }
 
-void BFW::ECS::Scene::FixedUpdate(RunTime::Application& _Application, RunTime::Menu& _Menu, Assets::Manager& _Manager)
+void BFW::ECS::Scene::FixedUpdate(RunTime::Application& _Application, RunTime::Menu& _Menu, Assets::Manager& _Manager, const bool _InEditor)
 {
 	Vector<Entity*> _Queue;
 
@@ -4405,7 +4472,14 @@ void BFW::ECS::Scene::FixedUpdate(RunTime::Application& _Application, RunTime::M
 				}
 				catch (...)
 				{
-					Log::Error(_Current->GetName() + BFW_STRING_PREFIX(" (") + _Current->GetGUID() + BFW_STRING_PREFIX(") crashed on fixed update!"));
+					if (_InEditor)
+					{
+						Log::Error(_Current->GetName() + BFW_STRING_PREFIX(" (") + _Current->GetGUID() + BFW_STRING_PREFIX(") crashed on fixed update!"));
+					}
+					else
+					{
+						throw nullptr;
+					}
 				}
 			}
 
@@ -4417,7 +4491,7 @@ void BFW::ECS::Scene::FixedUpdate(RunTime::Application& _Application, RunTime::M
 	}
 }
 
-void BFW::ECS::Scene::Render(RunTime::Application& _Application, RunTime::Menu& _Menu, Assets::Manager& _Manager)
+void BFW::ECS::Scene::Render(RunTime::Application& _Application, RunTime::Menu& _Menu, Assets::Manager& _Manager, const bool _InEditor)
 {
 	Vector<Entity*> _Queue;
 
@@ -4438,7 +4512,14 @@ void BFW::ECS::Scene::Render(RunTime::Application& _Application, RunTime::Menu& 
 				}
 				catch (...)
 				{
-					Log::Error(_Current->GetName() + BFW_STRING_PREFIX(" (") + _Current->GetGUID() + BFW_STRING_PREFIX(") crashed on render!"));
+					if (_InEditor)
+					{
+						Log::Error(_Current->GetName() + BFW_STRING_PREFIX(" (") + _Current->GetGUID() + BFW_STRING_PREFIX(") crashed on render!"));
+					}
+					else
+					{
+						throw nullptr;
+					}
 				}
 			}
 
@@ -4450,7 +4531,7 @@ void BFW::ECS::Scene::Render(RunTime::Application& _Application, RunTime::Menu& 
 	}
 }
 
-void BFW::ECS::Scene::Stop(RunTime::Application& _Application, RunTime::Menu& _Menu, Assets::Manager& _Manager)
+void BFW::ECS::Scene::Stop(RunTime::Application& _Application, RunTime::Menu& _Menu, Assets::Manager& _Manager, const bool _InEditor)
 {
 	SpawnQueue.Clear();
 	DespawnQueue.Clear();
@@ -4474,7 +4555,14 @@ void BFW::ECS::Scene::Stop(RunTime::Application& _Application, RunTime::Menu& _M
 				}
 				catch (...)
 				{
-					Log::Error(_Current->GetName() + BFW_STRING_PREFIX(" (") + _Current->GetGUID() + BFW_STRING_PREFIX(") crashed on stop!"));
+					if (_InEditor)
+					{
+						Log::Error(_Current->GetName() + BFW_STRING_PREFIX(" (") + _Current->GetGUID() + BFW_STRING_PREFIX(") crashed on stop!"));
+					}
+					else
+					{
+						throw nullptr;
+					}
 				}
 
 				_Current->GetScript()->SetScript(_Current->GetScript()->GetScriptLibName(), SharedPointer<Assets::ScriptLib>(), _Current->GetScript()->GetNameSpace());
