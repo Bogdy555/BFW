@@ -524,6 +524,17 @@ namespace BFW
 
 	}
 
+	namespace Renderer
+	{
+
+		class BFW_API Settings;
+
+		class BFW_API SpriteSettings;
+
+		class BFW_API MeshSettings;
+
+	}
+
 	namespace ECS
 	{
 

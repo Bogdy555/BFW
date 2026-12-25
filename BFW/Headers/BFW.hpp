@@ -36,6 +36,8 @@
 
 #include "BFW_Assets.hpp"
 
+#include "BFW_Renderer.hpp"
+
 #include "BFW_ECS.hpp"
 
 

@@ -55,6 +55,7 @@ namespace BFW
 			const bool Deserialize(const Assets::Json& _Json);
 
 			void SetSprite(const BFW_STRING_VIEW_TYPE& _TextureAtlasName, const SharedPointer<Assets::TextureAtlas> _TextureAtlas, const BFW_STRING_VIEW_TYPE& _SpriteName, const SharedPointer<Assets::BitMap> _TextureBitMap, const SharedPointer<Assets::Hdr> _TextureHdr);
+			void SetSettings(const Renderer::SpriteSettings& _Settings);
 			void SetShaderProgram(const BFW_STRING_VIEW_TYPE& _ShaderProgramName, const SharedPointer<Assets::ShaderProgram> _ShaderProgram);
 			void SetCustomUniforms(const Vector<BFW_STRING_TYPE_A>& _CustomUniformNames, const Vector<uint8_t>& _CustomUniformTypes, const Vector<Rasterizer::Uniform>& _CustomUniforms, const Vector<size_t>& _CustomUniformBindingSlots, const Vector<SharedPointer<Graphics::UniformBuffer, false>>& _CustomUniformBindings, const Vector<size_t>& _CustomUniformBindingOffsets, const Vector<size_t>& _CustomUniformBindingSizes);
 
@@ -62,6 +63,7 @@ namespace BFW
 
 			const BFW_STRING_TYPE& GetTextureAtlasName() const;
 			const BFW_STRING_TYPE& GetSpriteName() const;
+			const Renderer::SpriteSettings& GetSettings() const;
 			const BFW_STRING_TYPE& GetShaderProgramName() const;
 			const Vector<BFW_STRING_TYPE_A>& GetCustomUniformNames() const;
 			const Vector<uint8_t>& GetCustomUniformTypes() const;
@@ -85,6 +87,8 @@ namespace BFW
 			BFW_STRING_TYPE SpriteName;
 			SharedPointer<Assets::BitMap> TextureBitMap;
 			SharedPointer<Assets::Hdr> TextureHdr;
+
+			Renderer::SpriteSettings Settings;
 
 			BFW_STRING_TYPE ShaderProgramName;
 			SharedPointer<Assets::ShaderProgram> ShaderProgram;
@@ -112,6 +116,7 @@ namespace BFW
 			const bool Deserialize(const Assets::Json& _Json);
 
 			void SetMesh(const BFW_STRING_VIEW_TYPE& _WaveFrontObjName, const SharedPointer<Assets::WaveFrontObj> _WaveFrontObj, const BFW_STRING_VIEW_TYPE& _MeshName);
+			void SetSettings(const Renderer::MeshSettings& _Settings);
 			void SetMaterial(const BFW_STRING_VIEW_TYPE& _MaterialLibName, const SharedPointer<Assets::MaterialLib> _MaterialLib, const BFW_STRING_VIEW_TYPE& _MaterialName, const Assets::MaterialStorage& _MaterialStorage);
 			void SetShaderProgram(const BFW_STRING_VIEW_TYPE& _ShaderProgramName, const SharedPointer<Assets::ShaderProgram> _ShaderProgram);
 			void SetCustomUniforms(const Vector<BFW_STRING_TYPE_A>& _CustomUniformNames, const Vector<uint8_t>& _CustomUniformTypes, const Vector<Rasterizer::Uniform>& _CustomUniforms, const Vector<size_t>& _CustomUniformBindingSlots, const Vector<SharedPointer<Graphics::UniformBuffer, false>>& _CustomUniformBindings, const Vector<size_t>& _CustomUniformBindingOffsets, const Vector<size_t>& _CustomUniformBindingSizes);
@@ -120,6 +125,7 @@ namespace BFW
 
 			const BFW_STRING_TYPE& GetWaveFrontObjName() const;
 			const BFW_STRING_TYPE& GetMeshName() const;
+			const Renderer::MeshSettings& GetSettings() const;
 			const BFW_STRING_TYPE& GetMaterialLibName() const;
 			const BFW_STRING_TYPE& GetMaterialName() const;
 			const BFW_STRING_TYPE& GetShaderProgramName() const;
@@ -143,6 +149,8 @@ namespace BFW
 			BFW_STRING_TYPE WaveFrontObjName;
 			SharedPointer<Assets::WaveFrontObj> WaveFrontObj;
 			BFW_STRING_TYPE MeshName;
+
+			Renderer::MeshSettings Settings;
 
 			BFW_STRING_TYPE MaterialLibName;
 			SharedPointer<Assets::MaterialLib> MaterialLib;
@@ -217,6 +225,7 @@ namespace BFW
 			Math::Vec3 Direction;
 			float ThetaCone;
 			float ThetaFade;
+			float Radius;
 			bool CastShadows;
 
 			LightComponent();
@@ -421,6 +430,7 @@ namespace BFW
 
 			const bool SetName(const BFW_STRING_VIEW_TYPE& _Name);
 			void SetLoadingScreen(const bool _LoadingScreen);
+			void SetRendererSettings(const Renderer::Settings& _RendererSettings);
 			void SetActiveCamera(const CameraComponent* _ActiveCamera);
 			void SetSimulationSpeed(const float _SimulationSpeed);
 			void SetQueuedScene(const BFW_STRING_VIEW_TYPE& _QueuedScene);
@@ -440,6 +450,7 @@ namespace BFW
 			const BFW_STRING_TYPE& GetGUID() const;
 			const BFW_STRING_TYPE& GetName() const;
 			const bool GetLoadingScreen() const;
+			const Renderer::Settings& GetRendererSettings() const;
 			CameraComponent* GetActiveCamera();
 			const CameraComponent* GetActiveCamera() const;
 			const float GetSimulationSpeed() const;
@@ -461,6 +472,7 @@ namespace BFW
 			BFW_STRING_TYPE GUID;
 			BFW_STRING_TYPE Name;
 			bool LoadingScreen;
+			Renderer::Settings RendererSettings;
 
 			Vector<Entity> Entities;
 			Vector<SpriteComponent> SpriteComponents;
