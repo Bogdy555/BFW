@@ -1153,8 +1153,8 @@ namespace BFW
 			const SharedPointer<CubeHdr> GetCubeHdr(const BFW_CHAR_TYPE* _Name, Graphics::Context& _Context, std::mutex* _ContextMutex) const;
 			SharedPointer<Wave> GetWave(const BFW_CHAR_TYPE* _Name);
 			const SharedPointer<Wave> GetWave(const BFW_CHAR_TYPE* _Name) const;
-			SharedPointer<TextureAtlas> GetTextureAtlas(const BFW_CHAR_TYPE* _Name, Graphics::Context& _Context, std::mutex* _ContextMutex);
-			const SharedPointer<TextureAtlas> GetTextureAtlas(const BFW_CHAR_TYPE* _Name, Graphics::Context& _Context, std::mutex* _ContextMutex) const;
+			SharedPointer<TextureAtlas> GetTextureAtlas(const BFW_CHAR_TYPE* _Name);
+			const SharedPointer<TextureAtlas> GetTextureAtlas(const BFW_CHAR_TYPE* _Name) const;
 			SharedPointer<WaveFrontObj> GetWaveFrontObj(const BFW_CHAR_TYPE* _Name, Graphics::Context& _Context, std::mutex* _ContextMutex);
 			const SharedPointer<WaveFrontObj> GetWaveFrontObj(const BFW_CHAR_TYPE* _Name, Graphics::Context& _Context, std::mutex* _ContextMutex) const;
 			SharedPointer<MaterialLib> GetMaterialLib(const BFW_CHAR_TYPE* _Name);
@@ -1188,8 +1188,8 @@ namespace BFW
 			const SharedPointer<CubeHdr> GetResourceCubeHdr(const size_t _Id, Graphics::Context& _Context, std::mutex* _ContextMutex) const;
 			SharedPointer<Wave> GetResourceWave(const size_t _Id);
 			const SharedPointer<Wave> GetResourceWave(const size_t _Id) const;
-			SharedPointer<TextureAtlas> GetResourceTextureAtlas(const size_t _Id, Graphics::Context& _Context, std::mutex* _ContextMutex);
-			const SharedPointer<TextureAtlas> GetResourceTextureAtlas(const size_t _Id, Graphics::Context& _Context, std::mutex* _ContextMutex) const;
+			SharedPointer<TextureAtlas> GetResourceTextureAtlas(const size_t _Id);
+			const SharedPointer<TextureAtlas> GetResourceTextureAtlas(const size_t _Id) const;
 			SharedPointer<WaveFrontObj> GetResourceWaveFrontObj(const size_t _Id, Graphics::Context& _Context, std::mutex* _ContextMutex);
 			const SharedPointer<WaveFrontObj> GetResourceWaveFrontObj(const size_t _Id, Graphics::Context& _Context, std::mutex* _ContextMutex) const;
 			SharedPointer<MaterialLib> GetResourceMaterialLib(const size_t _Id);

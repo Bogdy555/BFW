@@ -3694,7 +3694,7 @@ const bool BFW::ECS::Scene::Deserialize(const Assets::Json& _Json)
 
 		if (_SceneData.Tags[_Index] == "RendererSettings")
 		{
-			if (RendererSettings.Deserialize(_SceneData.Object[_Index]))
+			if (!RendererSettings.Deserialize(_SceneData.Object[_Index]))
 			{
 				*this = Scene();
 				return false;
@@ -4092,7 +4092,7 @@ const bool BFW::ECS::Scene::Setup(RunTime::Application& _Application, RunTime::M
 
 			if ((SpriteComponent*)(_Current->GetSprite()) != nullptr && _Current->GetSprite()->GetTextureAtlasName().size() != 0)
 			{
-				SharedPointer<Assets::TextureAtlas> _TextureAtlas = _Manager.GetTextureAtlas(_Current->GetSprite()->GetTextureAtlasName().c_str(), _Context, _ContextMutex);
+				SharedPointer<Assets::TextureAtlas> _TextureAtlas = _Manager.GetTextureAtlas(_Current->GetSprite()->GetTextureAtlasName().c_str());
 
 #ifdef BFW_WINDOWS_PLATFORM
 
@@ -4103,7 +4103,7 @@ const bool BFW::ECS::Scene::Setup(RunTime::Application& _Application, RunTime::M
 
 					if ((_Stream >> _Id) && _Stream.eof())
 					{
-						_TextureAtlas = _Manager.GetResourceTextureAtlas(_Id, _Context, _ContextMutex);
+						_TextureAtlas = _Manager.GetResourceTextureAtlas(_Id);
 					}
 				}
 

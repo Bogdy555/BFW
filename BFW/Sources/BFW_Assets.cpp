@@ -4199,12 +4199,12 @@ const BFW::SharedPointer<BFW::Assets::Wave> BFW::Assets::Manager::GetWave(const 
 	return ManagerGet<Wave>(_Name, CachedWaves, LastWriteWaves, CachedWaveNames, ManagerWaveLoader);
 }
 
-BFW::SharedPointer<BFW::Assets::TextureAtlas> BFW::Assets::Manager::GetTextureAtlas(const BFW_CHAR_TYPE* _Name, Graphics::Context& _Context, std::mutex* _ContextMutex)
+BFW::SharedPointer<BFW::Assets::TextureAtlas> BFW::Assets::Manager::GetTextureAtlas(const BFW_CHAR_TYPE* _Name)
 {
 	return ManagerGet<TextureAtlas>(_Name, CachedTextureAtlass, LastWriteTextureAtlass, CachedTextureAtlasNames, ManagerTextureAtlasLoader);
 }
 
-const BFW::SharedPointer<BFW::Assets::TextureAtlas> BFW::Assets::Manager::GetTextureAtlas(const BFW_CHAR_TYPE* _Name, Graphics::Context& _Context, std::mutex* _ContextMutex) const
+const BFW::SharedPointer<BFW::Assets::TextureAtlas> BFW::Assets::Manager::GetTextureAtlas(const BFW_CHAR_TYPE* _Name) const
 {
 	return ManagerGet<TextureAtlas>(_Name, CachedTextureAtlass, LastWriteTextureAtlass, CachedTextureAtlasNames, ManagerTextureAtlasLoader);
 }
@@ -4361,12 +4361,12 @@ const BFW::SharedPointer<BFW::Assets::Wave> BFW::Assets::Manager::GetResourceWav
 	return ManagerGetResource<Wave>(_Id, BFW_WAV_RESOURCE, CachedResourceWaves, CachedResourceWaveNames, ManagerWaveLoader);
 }
 
-BFW::SharedPointer<BFW::Assets::TextureAtlas> BFW::Assets::Manager::GetResourceTextureAtlas(const size_t _Id, Graphics::Context& _Context, std::mutex* _ContextMutex)
+BFW::SharedPointer<BFW::Assets::TextureAtlas> BFW::Assets::Manager::GetResourceTextureAtlas(const size_t _Id)
 {
 	return ManagerGetResource<TextureAtlas>(_Id, BFW_JSON_RESOURCE, CachedResourceTextureAtlass, CachedResourceTextureAtlasNames, ManagerTextureAtlasLoader);
 }
 
-const BFW::SharedPointer<BFW::Assets::TextureAtlas> BFW::Assets::Manager::GetResourceTextureAtlas(const size_t _Id, Graphics::Context& _Context, std::mutex* _ContextMutex) const
+const BFW::SharedPointer<BFW::Assets::TextureAtlas> BFW::Assets::Manager::GetResourceTextureAtlas(const size_t _Id) const
 {
 	return ManagerGetResource<TextureAtlas>(_Id, BFW_JSON_RESOURCE, CachedResourceTextureAtlass, CachedResourceTextureAtlasNames, ManagerTextureAtlasLoader);
 }
