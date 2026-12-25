@@ -408,7 +408,7 @@ namespace BFW
 
 			const bool Deserialize(const Assets::Json& _Json);
 
-			const bool Setup(RunTime::Application& _Application, RunTime::Menu& _Menu, Assets::Manager& _Manager, const bool _InEditor, Graphics::Context& _Context, std::mutex* _ContextMutex);
+			const bool Setup(RunTime::Application& _Application, RunTime::Menu& _Menu, Assets::Manager& _Manager, const bool _InEditor, const Graphics::Context& _Context, std::mutex* _ContextMutex);
 			void Update(RunTime::Application& _Application, RunTime::Menu& _Menu, Assets::Manager& _Manager, const bool _InEditor);
 			void LateUpdate(RunTime::Application& _Application, RunTime::Menu& _Menu, Assets::Manager& _Manager, const bool _InEditor);
 			void FixedUpdate(RunTime::Application& _Application, RunTime::Menu& _Menu, Assets::Manager& _Manager, const bool _InEditor);

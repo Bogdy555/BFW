@@ -3539,7 +3539,7 @@ BFW::Assets::MaterialStorage::MaterialStorage() :
 
 }
 
-BFW::Assets::MaterialStorage::MaterialStorage(const Material& _Material, const Manager& _Manager, Graphics::Context& _Context, std::mutex* _ContextMutex) :
+BFW::Assets::MaterialStorage::MaterialStorage(const Material& _Material, const Manager& _Manager, const Graphics::Context& _Context, std::mutex* _ContextMutex) :
 	AlbedoTexture(),
 	SpecularColorTexture(),
 	SpecularExponentTexture(),

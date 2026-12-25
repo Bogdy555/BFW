@@ -3724,7 +3724,7 @@ const bool BFW::ECS::Scene::Deserialize(const Assets::Json& _Json)
 	return true;
 }
 
-const bool BFW::ECS::Scene::Setup(RunTime::Application& _Application, RunTime::Menu& _Menu, Assets::Manager& _Manager, const bool _InEditor, Graphics::Context& _Context, std::mutex* _ContextMutex)
+const bool BFW::ECS::Scene::Setup(RunTime::Application& _Application, RunTime::Menu& _Menu, Assets::Manager& _Manager, const bool _InEditor, const Graphics::Context& _Context, std::mutex* _ContextMutex)
 {
 	Vector<Entity*> _Queue;
 
