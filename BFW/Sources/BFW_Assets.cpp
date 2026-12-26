@@ -3909,7 +3909,7 @@ const bool BFW::Assets::Manager::Flush(const Graphics::Context& _Context, std::m
 
 #endif
 
-	bool _Result = false;
+	bool _Result = true;
 
 	if (_RecursionFail)
 	{
