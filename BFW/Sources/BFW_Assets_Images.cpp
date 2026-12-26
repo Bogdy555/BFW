@@ -38,9 +38,9 @@ struct BitMapInfoHeader
 
 	BitMapInfoHeader();
 	BitMapInfoHeader(const BitMapInfoHeader& _Other) = default;
-	BitMapInfoHeader(BitMapInfoHeader& _Other) noexcept;
+	BitMapInfoHeader(BitMapInfoHeader&& _Other) noexcept;
 	BitMapInfoHeader& operator= (const BitMapInfoHeader& _Other) = default;
-	BitMapInfoHeader& operator= (BitMapInfoHeader& _Other) noexcept;
+	BitMapInfoHeader& operator= (BitMapInfoHeader&& _Other) noexcept;
 
 };
 
@@ -111,7 +111,7 @@ BitMapInfoHeader::BitMapInfoHeader() : Size(0), Width(0), Height(0), Planes(0), 
 
 }
 
-BitMapInfoHeader::BitMapInfoHeader(BitMapInfoHeader& _Other) noexcept : Size(_Other.Size), Width(_Other.Width), Height(_Other.Height), Planes(_Other.Planes), BitCount(_Other.BitCount), Compression(_Other.Compression), ImageSize(_Other.ImageSize), DPIX(_Other.DPIX), DPIY(_Other.DPIY), ColorsUsed(_Other.ColorsUsed), ColorsImportant(_Other.ColorsImportant)
+BitMapInfoHeader::BitMapInfoHeader(BitMapInfoHeader&& _Other) noexcept : Size(_Other.Size), Width(_Other.Width), Height(_Other.Height), Planes(_Other.Planes), BitCount(_Other.BitCount), Compression(_Other.Compression), ImageSize(_Other.ImageSize), DPIX(_Other.DPIX), DPIY(_Other.DPIY), ColorsUsed(_Other.ColorsUsed), ColorsImportant(_Other.ColorsImportant)
 {
 	_Other.Size = 0;
 	_Other.Width = 0;
@@ -126,7 +126,7 @@ BitMapInfoHeader::BitMapInfoHeader(BitMapInfoHeader& _Other) noexcept : Size(_Ot
 	_Other.ColorsImportant = 0;
 }
 
-BitMapInfoHeader& BitMapInfoHeader::operator= (BitMapInfoHeader& _Other) noexcept
+BitMapInfoHeader& BitMapInfoHeader::operator= (BitMapInfoHeader&& _Other) noexcept
 {
 	if (this == &_Other)
 	{
@@ -416,12 +416,12 @@ static void HdrEncodeRGBE(const float _RValue, const float _GValue, const float 
 
 
 
-BFW::Assets::BitMap::BitMap() : Data(nullptr), ChannelsCount(0), Width(0), Height(0), Texture()
+BFW::Assets::BitMap::BitMap() : Data(nullptr), ChannelsCount(0), Width(0), Height(0), Texture(), Context(nullptr), ContextMutex(nullptr)
 {
 
 }
 
-BFW::Assets::BitMap::BitMap(const BitMap& _Other) : Data(nullptr), ChannelsCount(0), Width(0), Height(0), Texture()
+BFW::Assets::BitMap::BitMap(const BitMap& _Other) : Data(nullptr), ChannelsCount(0), Width(0), Height(0), Texture(), Context(nullptr), ContextMutex(nullptr)
 {
 	if (!_Other.Data)
 	{
@@ -430,7 +430,7 @@ BFW::Assets::BitMap::BitMap(const BitMap& _Other) : Data(nullptr), ChannelsCount
 
 	Data = new uint8_t[_Other.Width * _Other.Height * _Other.ChannelsCount];
 
-	if (!Data || (_Other.Texture.CheckCreated() && !Texture.Create(_Other.Width, _Other.Height, _Other.ChannelsCount, _Other.Data, Rasterizer::_LinearFilteringType, Rasterizer::_LinearFilteringType, Rasterizer::_RepeatWrappingType, Rasterizer::_RepeatWrappingType)))
+	if (!Data)
 	{
 		throw nullptr;
 	}
@@ -443,20 +443,35 @@ BFW::Assets::BitMap::BitMap(const BitMap& _Other) : Data(nullptr), ChannelsCount
 	{
 		Data[_Index] = _Other.Data[_Index];
 	}
+
+	if (_Other.Context && !CreateTexture(*_Other.Context, _Other.ContextMutex))
+	{
+		Destroy();
+		throw nullptr;
+	}
 }
 
-BFW::Assets::BitMap::BitMap(BitMap&& _Other) noexcept : Data(_Other.Data), ChannelsCount(_Other.ChannelsCount), Width(_Other.Width), Height(_Other.Height), Texture((Graphics::TextureSDR&&)(_Other.Texture))
+BFW::Assets::BitMap::BitMap(BitMap&& _Other) noexcept : Data(_Other.Data), ChannelsCount(_Other.ChannelsCount), Width(_Other.Width), Height(_Other.Height), Texture((Graphics::TextureSDR&&)(_Other.Texture)), Context(_Other.Context), ContextMutex(_Other.ContextMutex)
 {
 	_Other.Data = nullptr;
 	_Other.ChannelsCount = 0;
 	_Other.Width = 0;
 	_Other.Height = 0;
+	_Other.Context = nullptr;
+	_Other.ContextMutex = nullptr;
 }
 
 BFW::Assets::BitMap::~BitMap()
 {
 	delete[] Data;
-	Texture.Destroy();
+	if (Context)
+	{
+		ContextMutex->lock();
+		Context->Bind();
+		Texture.Destroy();
+		Context->Unbind();
+		ContextMutex->unlock();
+	}
 }
 
 const bool BFW::Assets::BitMap::Create(const size_t _Width, const size_t _Height, const size_t _ChannelsCount)
@@ -673,17 +688,58 @@ void BFW::Assets::BitMap::Destroy()
 	ChannelsCount = 0;
 	Width = 0;
 	Height = 0;
-	Texture.Destroy();
+	if (Context)
+	{
+		ContextMutex->lock();
+		Context->Bind();
+		Texture.Destroy();
+		Context->Unbind();
+		ContextMutex->unlock();
+	}
+	Context = nullptr;
+	ContextMutex = nullptr;
 }
 
-const bool BFW::Assets::BitMap::CreateTexture()
+const bool BFW::Assets::BitMap::CreateTexture(const Graphics::Context& _Context, std::mutex* _ContextMutex)
 {
-	if (!Data)
+	if (Context)
+	{
+		ContextMutex->lock();
+		Context->Bind();
+		Texture.Destroy();
+		Context->Unbind();
+		ContextMutex->unlock();
+	}
+	Context = nullptr;
+	ContextMutex = nullptr;
+
+	if (!Data || !_Context.CheckCreated() || !_ContextMutex)
 	{
 		return false;
 	}
 
-	return Texture.Create(Width, Height, ChannelsCount, Data, Rasterizer::_LinearFilteringType, Rasterizer::_LinearFilteringType, Rasterizer::_RepeatWrappingType, Rasterizer::_RepeatWrappingType);
+	_ContextMutex->lock();
+
+	if (!_Context.Bind())
+	{
+		_ContextMutex->unlock();
+		return false;
+	}
+
+	if (!Texture.Create(Width, Height, ChannelsCount, Data, Rasterizer::_LinearFilteringType, Rasterizer::_LinearFilteringType, Rasterizer::_RepeatWrappingType, Rasterizer::_RepeatWrappingType))
+	{
+		_Context.Unbind();
+		_ContextMutex->unlock();
+		return false;
+	}
+
+	_Context.Unbind();
+	_ContextMutex->unlock();
+
+	Context = &_Context;
+	ContextMutex = _ContextMutex;
+
+	return true;
 }
 
 const BFW::Assets::FileContent BFW::Assets::BitMap::Save(const bool _Flip) const
@@ -938,7 +994,7 @@ BFW::Assets::BitMap& BFW::Assets::BitMap::operator= (const BitMap& _Other)
 
 	Data = new uint8_t[_Other.Width * _Other.Height * _Other.ChannelsCount];
 
-	if (!Data || (_Other.Texture.CheckCreated() && !Texture.Create(_Other.Width, _Other.Height, _Other.ChannelsCount, _Other.Data, Rasterizer::_LinearFilteringType, Rasterizer::_LinearFilteringType, Rasterizer::_RepeatWrappingType, Rasterizer::_RepeatWrappingType)))
+	if (!Data)
 	{
 		throw nullptr;
 	}
@@ -950,6 +1006,12 @@ BFW::Assets::BitMap& BFW::Assets::BitMap::operator= (const BitMap& _Other)
 	for (size_t _Index = 0; _Index < Width * Height * ChannelsCount; _Index++)
 	{
 		Data[_Index] = _Other.Data[_Index];
+	}
+
+	if (_Other.Context && !CreateTexture(*_Other.Context, _Other.ContextMutex))
+	{
+		Destroy();
+		throw nullptr;
 	}
 
 	return *this;
@@ -969,23 +1031,27 @@ BFW::Assets::BitMap& BFW::Assets::BitMap::operator= (BitMap&& _Other) noexcept
 	Width = _Other.Width;
 	Height = _Other.Height;
 	Texture = (Graphics::TextureSDR&&)(_Other.Texture);
+	Context = _Other.Context;
+	ContextMutex = _Other.ContextMutex;
 
 	_Other.Data = nullptr;
 	_Other.ChannelsCount = 0;
 	_Other.Width = 0;
 	_Other.Height = 0;
+	_Other.Context = nullptr;
+	_Other.ContextMutex = nullptr;
 
 	return *this;
 }
 
 
 
-BFW::Assets::Hdr::Hdr() : Data(nullptr), ChannelsCount(0), Width(0), Height(0), Texture()
+BFW::Assets::Hdr::Hdr() : Data(nullptr), ChannelsCount(0), Width(0), Height(0), Texture(), Context(nullptr), ContextMutex(nullptr)
 {
 
 }
 
-BFW::Assets::Hdr::Hdr(const Hdr& _Other) : Data(nullptr), ChannelsCount(0), Width(0), Height(0), Texture()
+BFW::Assets::Hdr::Hdr(const Hdr& _Other) : Data(nullptr), ChannelsCount(0), Width(0), Height(0), Texture(), Context(nullptr), ContextMutex(nullptr)
 {
 	if (!_Other.Data)
 	{
@@ -994,7 +1060,7 @@ BFW::Assets::Hdr::Hdr(const Hdr& _Other) : Data(nullptr), ChannelsCount(0), Widt
 
 	Data = new float[_Other.Width * _Other.Height * _Other.ChannelsCount];
 
-	if (!Data || (_Other.Texture.CheckCreated() && !Texture.Create(_Other.Width, _Other.Height, _Other.ChannelsCount, _Other.Data, Rasterizer::_LinearFilteringType, Rasterizer::_LinearFilteringType, Rasterizer::_RepeatWrappingType, Rasterizer::_RepeatWrappingType)))
+	if (!Data)
 	{
 		throw nullptr;
 	}
@@ -1007,20 +1073,35 @@ BFW::Assets::Hdr::Hdr(const Hdr& _Other) : Data(nullptr), ChannelsCount(0), Widt
 	{
 		Data[_Index] = _Other.Data[_Index];
 	}
+
+	if (_Other.Context && !CreateTexture(*_Other.Context, _Other.ContextMutex))
+	{
+		Destroy();
+		throw nullptr;
+	}
 }
 
-BFW::Assets::Hdr::Hdr(Hdr&& _Other) noexcept : Data(_Other.Data), ChannelsCount(_Other.ChannelsCount), Width(_Other.Width), Height(_Other.Height), Texture((Graphics::TextureHDR&&)(_Other.Texture))
+BFW::Assets::Hdr::Hdr(Hdr&& _Other) noexcept : Data(_Other.Data), ChannelsCount(_Other.ChannelsCount), Width(_Other.Width), Height(_Other.Height), Texture((Graphics::TextureHDR&&)(_Other.Texture)), Context(_Other.Context), ContextMutex(_Other.ContextMutex)
 {
 	_Other.Data = nullptr;
 	_Other.ChannelsCount = 0;
 	_Other.Width = 0;
 	_Other.Height = 0;
+	_Other.Context = nullptr;
+	_Other.ContextMutex = nullptr;
 }
 
 BFW::Assets::Hdr::~Hdr()
 {
 	delete[] Data;
-	Texture.Destroy();
+	if (Context)
+	{
+		ContextMutex->lock();
+		Context->Bind();
+		Texture.Destroy();
+		Context->Unbind();
+		ContextMutex->unlock();
+	}
 }
 
 const bool BFW::Assets::Hdr::Create(const size_t _Width, const size_t _Height, const size_t _ChannelsCount)
@@ -1483,17 +1564,58 @@ void BFW::Assets::Hdr::Destroy()
 	ChannelsCount = 0;
 	Width = 0;
 	Height = 0;
-	Texture.Destroy();
+	if (Context)
+	{
+		ContextMutex->lock();
+		Context->Bind();
+		Texture.Destroy();
+		Context->Unbind();
+		ContextMutex->unlock();
+	}
+	Context = nullptr;
+	ContextMutex = nullptr;
 }
 
-const bool BFW::Assets::Hdr::CreateTexture()
+const bool BFW::Assets::Hdr::CreateTexture(const Graphics::Context& _Context, std::mutex* _ContextMutex)
 {
-	if (!Data)
+	if (Context)
+	{
+		ContextMutex->lock();
+		Context->Bind();
+		Texture.Destroy();
+		Context->Unbind();
+		ContextMutex->unlock();
+	}
+	Context = nullptr;
+	ContextMutex = nullptr;
+
+	if (!Data || !_Context.CheckCreated() || !_ContextMutex)
 	{
 		return false;
 	}
 
-	return Texture.Create(Width, Height, ChannelsCount, Data, Rasterizer::_LinearFilteringType, Rasterizer::_LinearFilteringType, Rasterizer::_RepeatWrappingType, Rasterizer::_RepeatWrappingType);
+	_ContextMutex->lock();
+
+	if (!_Context.Bind())
+	{
+		_ContextMutex->unlock();
+		return false;
+	}
+
+	if (!Texture.Create(Width, Height, ChannelsCount, Data, Rasterizer::_LinearFilteringType, Rasterizer::_LinearFilteringType, Rasterizer::_RepeatWrappingType, Rasterizer::_RepeatWrappingType))
+	{
+		_Context.Unbind();
+		_ContextMutex->unlock();
+		return false;
+	}
+
+	_Context.Unbind();
+	_ContextMutex->unlock();
+
+	Context = &_Context;
+	ContextMutex = _ContextMutex;
+
+	return true;
 }
 
 const BFW::Assets::FileContent BFW::Assets::Hdr::Save(const bool _Flip) const
@@ -1779,7 +1901,7 @@ BFW::Assets::Hdr& BFW::Assets::Hdr::operator= (const Hdr& _Other)
 
 	Data = new float[_Other.Width * _Other.Height * _Other.ChannelsCount];
 
-	if (!Data || (_Other.Texture.CheckCreated() && !Texture.Create(_Other.Width, _Other.Height, _Other.ChannelsCount, _Other.Data, Rasterizer::_LinearFilteringType, Rasterizer::_LinearFilteringType, Rasterizer::_RepeatWrappingType, Rasterizer::_RepeatWrappingType)))
+	if (!Data)
 	{
 		throw nullptr;
 	}
@@ -1791,6 +1913,12 @@ BFW::Assets::Hdr& BFW::Assets::Hdr::operator= (const Hdr& _Other)
 	for (size_t _Index = 0; _Index < Width * Height * ChannelsCount; _Index++)
 	{
 		Data[_Index] = _Other.Data[_Index];
+	}
+
+	if (_Other.Context && !CreateTexture(*_Other.Context, _Other.ContextMutex))
+	{
+		Destroy();
+		throw nullptr;
 	}
 
 	return *this;
@@ -1810,56 +1938,58 @@ BFW::Assets::Hdr& BFW::Assets::Hdr::operator= (Hdr&& _Other) noexcept
 	Width = _Other.Width;
 	Height = _Other.Height;
 	Texture = (Graphics::TextureHDR&&)(_Other.Texture);
+	Context = _Other.Context;
+	ContextMutex = _Other.ContextMutex;
 
 	_Other.Data = nullptr;
 	_Other.ChannelsCount = 0;
 	_Other.Width = 0;
 	_Other.Height = 0;
+	_Other.Context = nullptr;
+	_Other.ContextMutex = nullptr;
 
 	return *this;
 }
 
 
 
-BFW::Assets::CubeBitMap::CubeBitMap() : Images(Vector<BitMap>(6)), ChannelsCount(0), Size(0), Texture()
+BFW::Assets::CubeBitMap::CubeBitMap() : Images(Vector<BitMap>(6)), ChannelsCount(0), Size(0), Texture(), Context(nullptr), ContextMutex(nullptr)
 {
 
 }
 
-BFW::Assets::CubeBitMap::CubeBitMap(const CubeBitMap& _Other) : Images(Vector<BitMap>(6)), ChannelsCount(0), Size(0), Texture()
+BFW::Assets::CubeBitMap::CubeBitMap(const CubeBitMap& _Other) : Images(Vector<BitMap>(6)), ChannelsCount(0), Size(0), Texture(), Context(nullptr), ContextMutex(nullptr)
 {
-	if (_Other.Texture.CheckCreated())
-	{
-		if (!Texture.Create(_Other.Size, _Other.Size, _Other.ChannelsCount, Rasterizer::_LinearFilteringType, Rasterizer::_LinearFilteringType))
-		{
-			throw nullptr;
-		}
-
-		for (size_t _Face = 0; _Face < 6; _Face++)
-		{
-			if (!Texture.Data(_Face, 0, _Other.Size, _Other.Size, _Other.ChannelsCount, _Other.Images[_Face].GetData()))
-			{
-				Texture.Destroy();
-				throw nullptr;
-			}
-		}
-	}
-
 	Images = _Other.Images;
 	ChannelsCount = _Other.ChannelsCount;
 	Size = _Other.Size;
+
+	if (_Other.Context && !CreateTexture(*_Other.Context, _Other.ContextMutex))
+	{
+		Destroy();
+		throw nullptr;
+	}
 }
 
-BFW::Assets::CubeBitMap::CubeBitMap(CubeBitMap&& _Other) noexcept : Images((Vector<BitMap>&&)(_Other.Images)), ChannelsCount(_Other.ChannelsCount), Size(_Other.Size), Texture((Graphics::CubeTextureSDR&&)(_Other.Texture))
+BFW::Assets::CubeBitMap::CubeBitMap(CubeBitMap&& _Other) noexcept : Images((Vector<BitMap>&&)(_Other.Images)), ChannelsCount(_Other.ChannelsCount), Size(_Other.Size), Texture((Graphics::CubeTextureSDR&&)(_Other.Texture)), Context(_Other.Context), ContextMutex(_Other.ContextMutex)
 {
 	_Other.Images = Vector<BitMap>(6);
 	_Other.ChannelsCount = 0;
 	_Other.Size = 0;
+	_Other.Context = nullptr;
+	_Other.ContextMutex = nullptr;
 }
 
 BFW::Assets::CubeBitMap::~CubeBitMap()
 {
-	Texture.Destroy();
+	if (Context)
+	{
+		ContextMutex->lock();
+		Context->Bind();
+		Texture.Destroy();
+		Context->Unbind();
+		ContextMutex->unlock();
+	}
 }
 
 const bool BFW::Assets::CubeBitMap::Create(const size_t _Size, const size_t _ChannelsCount)
@@ -2063,11 +2193,36 @@ void BFW::Assets::CubeBitMap::Destroy()
 	Images = Vector<BitMap>(6);
 	ChannelsCount = 0;
 	Size = 0;
-	Texture.Destroy();
+	if (Context)
+	{
+		ContextMutex->lock();
+		Context->Bind();
+		Texture.Destroy();
+		Context->Unbind();
+		ContextMutex->unlock();
+	}
+	Context = nullptr;
+	ContextMutex = nullptr;
 }
 
-const bool BFW::Assets::CubeBitMap::CreateTexture()
+const bool BFW::Assets::CubeBitMap::CreateTexture(const Graphics::Context& _Context, std::mutex* _ContextMutex)
 {
+	if (Context)
+	{
+		ContextMutex->lock();
+		Context->Bind();
+		Texture.Destroy();
+		Context->Unbind();
+		ContextMutex->unlock();
+	}
+	Context = nullptr;
+	ContextMutex = nullptr;
+
+	if (!_Context.CheckCreated() || !_ContextMutex)
+	{
+		return false;
+	}
+
 	for (size_t _Face = 0; _Face < 6; _Face++)
 	{
 		if (!Images[_Face].GetData() || Images[_Face].GetWidth() != Size || Images[_Face].GetHeight() != Size || Images[_Face].GetChannelsCount() != ChannelsCount)
@@ -2076,23 +2231,37 @@ const bool BFW::Assets::CubeBitMap::CreateTexture()
 		}
 	}
 
-	Graphics::CubeTextureSDR _Texture;
+	_ContextMutex->lock();
 
-	if (!_Texture.Create(Size, Size, ChannelsCount, Rasterizer::_LinearFilteringType, Rasterizer::_LinearFilteringType))
+	if (!_Context.Bind())
 	{
+		_ContextMutex->unlock();
+		return false;
+	}
+
+	if (!Texture.Create(Size, Size, ChannelsCount, Rasterizer::_LinearFilteringType, Rasterizer::_LinearFilteringType))
+	{
+		_Context.Unbind();
+		_ContextMutex->unlock();
 		return false;
 	}
 
 	for (size_t _Face = 0; _Face < 6; _Face++)
 	{
-		if (!_Texture.Data(_Face, 0, Size, Size, ChannelsCount, Images[_Face].GetData()))
+		if (!Texture.Data(_Face, 0, Size, Size, ChannelsCount, Images[_Face].GetData()))
 		{
-			_Texture.Destroy();
+			Texture.Destroy();
+			_Context.Unbind();
+			_ContextMutex->unlock();
 			return false;
 		}
 	}
 
-	Texture = (Graphics::CubeTextureSDR&&)(_Texture);
+	_Context.Unbind();
+	_ContextMutex->unlock();
+
+	Context = &_Context;
+	ContextMutex = _ContextMutex;
 
 	return true;
 }
@@ -2187,26 +2356,15 @@ BFW::Assets::CubeBitMap& BFW::Assets::CubeBitMap::operator= (const CubeBitMap& _
 
 	Destroy();
 
-	if (_Other.Texture.CheckCreated())
-	{
-		if (!Texture.Create(_Other.Size, _Other.Size, _Other.ChannelsCount, Rasterizer::_LinearFilteringType, Rasterizer::_LinearFilteringType))
-		{
-			throw nullptr;
-		}
-
-		for (size_t _Face = 0; _Face < 6; _Face++)
-		{
-			if (!Texture.Data(_Face, 0, _Other.Size, _Other.Size, _Other.ChannelsCount, _Other.Images[_Face].GetData()))
-			{
-				Texture.Destroy();
-				throw nullptr;
-			}
-		}
-	}
-
 	Images = _Other.Images;
 	ChannelsCount = _Other.ChannelsCount;
 	Size = _Other.Size;
+
+	if (_Other.Context && !CreateTexture(*_Other.Context, _Other.ContextMutex))
+	{
+		Destroy();
+		throw nullptr;
+	}
 
 	return *this;
 }
@@ -2224,55 +2382,57 @@ BFW::Assets::CubeBitMap& BFW::Assets::CubeBitMap::operator= (CubeBitMap&& _Other
 	ChannelsCount = _Other.ChannelsCount;
 	Size = _Other.Size;
 	Texture = (Graphics::CubeTextureSDR&&)(_Other.Texture);
+	Context = _Other.Context;
+	ContextMutex = _Other.ContextMutex;
 
 	_Other.Images = Vector<BitMap>(6);
 	_Other.ChannelsCount = 0;
 	_Other.Size = 0;
+	_Other.Context = nullptr;
+	_Other.ContextMutex = nullptr;
 
 	return *this;
 }
 
 
 
-BFW::Assets::CubeHdr::CubeHdr() : Images(Vector<Hdr>(6)), ChannelsCount(0), Size(0), Texture()
+BFW::Assets::CubeHdr::CubeHdr() : Images(Vector<Hdr>(6)), ChannelsCount(0), Size(0), Texture(), Context(nullptr), ContextMutex(nullptr)
 {
 
 }
 
-BFW::Assets::CubeHdr::CubeHdr(const CubeHdr& _Other) : Images(Vector<Hdr>(6)), ChannelsCount(0), Size(0), Texture()
+BFW::Assets::CubeHdr::CubeHdr(const CubeHdr& _Other) : Images(Vector<Hdr>(6)), ChannelsCount(0), Size(0), Texture(), Context(nullptr), ContextMutex(nullptr)
 {
-	if (_Other.Texture.CheckCreated())
-	{
-		if (!Texture.Create(_Other.Size, _Other.Size, _Other.ChannelsCount, Rasterizer::_LinearFilteringType, Rasterizer::_LinearFilteringType))
-		{
-			throw nullptr;
-		}
-
-		for (size_t _Face = 0; _Face < 6; _Face++)
-		{
-			if (!Texture.Data(_Face, 0, _Other.Size, _Other.Size, _Other.ChannelsCount, _Other.Images[_Face].GetData()))
-			{
-				Texture.Destroy();
-				throw nullptr;
-			}
-		}
-	}
-
 	Images = _Other.Images;
 	ChannelsCount = _Other.ChannelsCount;
 	Size = _Other.Size;
+
+	if (_Other.Context && !CreateTexture(*_Other.Context, _Other.ContextMutex))
+	{
+		Destroy();
+		throw nullptr;
+	}
 }
 
-BFW::Assets::CubeHdr::CubeHdr(CubeHdr&& _Other) noexcept : Images((Vector<Hdr>&&)(_Other.Images)), ChannelsCount(_Other.ChannelsCount), Size(_Other.Size), Texture((Graphics::CubeTextureHDR&&)(_Other.Texture))
+BFW::Assets::CubeHdr::CubeHdr(CubeHdr&& _Other) noexcept : Images((Vector<Hdr>&&)(_Other.Images)), ChannelsCount(_Other.ChannelsCount), Size(_Other.Size), Texture((Graphics::CubeTextureHDR&&)(_Other.Texture)), Context(_Other.Context), ContextMutex(_Other.ContextMutex)
 {
 	_Other.Images = Vector<Hdr>(6);
 	_Other.ChannelsCount = 0;
 	_Other.Size = 0;
+	_Other.Context = nullptr;
+	_Other.ContextMutex = nullptr;
 }
 
 BFW::Assets::CubeHdr::~CubeHdr()
 {
-	Texture.Destroy();
+	if (Context)
+	{
+		ContextMutex->lock();
+		Context->Bind();
+		Texture.Destroy();
+		Context->Unbind();
+		ContextMutex->unlock();
+	}
 }
 
 const bool BFW::Assets::CubeHdr::Create(const size_t _Size, const size_t _ChannelsCount)
@@ -2476,11 +2636,36 @@ void BFW::Assets::CubeHdr::Destroy()
 	Images = Vector<Hdr>(6);
 	ChannelsCount = 0;
 	Size = 0;
-	Texture.Destroy();
+	if (Context)
+	{
+		ContextMutex->lock();
+		Context->Bind();
+		Texture.Destroy();
+		Context->Unbind();
+		ContextMutex->unlock();
+	}
+	Context = nullptr;
+	ContextMutex = nullptr;
 }
 
-const bool BFW::Assets::CubeHdr::CreateTexture()
+const bool BFW::Assets::CubeHdr::CreateTexture(const Graphics::Context& _Context, std::mutex* _ContextMutex)
 {
+	if (Context)
+	{
+		ContextMutex->lock();
+		Context->Bind();
+		Texture.Destroy();
+		Context->Unbind();
+		ContextMutex->unlock();
+	}
+	Context = nullptr;
+	ContextMutex = nullptr;
+
+	if (!_Context.CheckCreated() || !_ContextMutex)
+	{
+		return false;
+	}
+
 	for (size_t _Face = 0; _Face < 6; _Face++)
 	{
 		if (!Images[_Face].GetData() || Images[_Face].GetWidth() != Size || Images[_Face].GetHeight() != Size || Images[_Face].GetChannelsCount() != ChannelsCount)
@@ -2489,23 +2674,37 @@ const bool BFW::Assets::CubeHdr::CreateTexture()
 		}
 	}
 
-	Graphics::CubeTextureHDR _Texture;
+	_ContextMutex->lock();
 
-	if (!_Texture.Create(Size, Size, ChannelsCount, Rasterizer::_LinearFilteringType, Rasterizer::_LinearFilteringType))
+	if (!_Context.Bind())
 	{
+		_ContextMutex->unlock();
+		return false;
+	}
+
+	if (!Texture.Create(Size, Size, ChannelsCount, Rasterizer::_LinearFilteringType, Rasterizer::_LinearFilteringType))
+	{
+		_Context.Unbind();
+		_ContextMutex->unlock();
 		return false;
 	}
 
 	for (size_t _Face = 0; _Face < 6; _Face++)
 	{
-		if (!_Texture.Data(_Face, 0, Size, Size, ChannelsCount, Images[_Face].GetData()))
+		if (!Texture.Data(_Face, 0, Size, Size, ChannelsCount, Images[_Face].GetData()))
 		{
-			_Texture.Destroy();
+			Texture.Destroy();
+			_Context.Unbind();
+			_ContextMutex->unlock();
 			return false;
 		}
 	}
 
-	Texture = (Graphics::CubeTextureHDR&&)(_Texture);
+	_Context.Unbind();
+	_ContextMutex->unlock();
+
+	Context = &_Context;
+	ContextMutex = _ContextMutex;
 
 	return true;
 }
@@ -2600,26 +2799,15 @@ BFW::Assets::CubeHdr& BFW::Assets::CubeHdr::operator= (const CubeHdr& _Other)
 
 	Destroy();
 
-	if (_Other.Texture.CheckCreated())
-	{
-		if (!Texture.Create(_Other.Size, _Other.Size, _Other.ChannelsCount, Rasterizer::_LinearFilteringType, Rasterizer::_LinearFilteringType))
-		{
-			throw nullptr;
-		}
-
-		for (size_t _Face = 0; _Face < 6; _Face++)
-		{
-			if (!Texture.Data(_Face, 0, _Other.Size, _Other.Size, _Other.ChannelsCount, _Other.Images[_Face].GetData()))
-			{
-				Texture.Destroy();
-				throw nullptr;
-			}
-		}
-	}
-
 	Images = _Other.Images;
 	ChannelsCount = _Other.ChannelsCount;
 	Size = _Other.Size;
+
+	if (_Other.Context && !CreateTexture(*_Other.Context, _Other.ContextMutex))
+	{
+		Destroy();
+		throw nullptr;
+	}
 
 	return *this;
 }
@@ -2637,10 +2825,14 @@ BFW::Assets::CubeHdr& BFW::Assets::CubeHdr::operator= (CubeHdr&& _Other) noexcep
 	ChannelsCount = _Other.ChannelsCount;
 	Size = _Other.Size;
 	Texture = (Graphics::CubeTextureHDR&&)(_Other.Texture);
+	Context = _Other.Context;
+	ContextMutex = _Other.ContextMutex;
 
 	_Other.Images = Vector<Hdr>(6);
 	_Other.ChannelsCount = 0;
 	_Other.Size = 0;
+	_Other.Context = nullptr;
+	_Other.ContextMutex = nullptr;
 
 	return *this;
 }

@@ -1042,15 +1042,10 @@ template <typename T> static BFW::SharedPointer<T> ManagerGetTexture(const BFW_C
 		return BFW::SharedPointer<T>();
 	}
 
-	_ContextMutex->lock();
-	if (!_Context.Bind() || !_Shared->CreateTexture())
+	if (!_Context.Bind() || !_Shared->CreateTexture(_Context, _ContextMutex))
 	{
-		_Context.Unbind();
-		_ContextMutex->unlock();
 		return BFW::SharedPointer<T>();
 	}
-	_Context.Unbind();
-	_ContextMutex->unlock();
 
 	uint64_t _LastWriteValue = 0;
 
@@ -1151,15 +1146,10 @@ template <typename T> static BFW::SharedPointer<T> ManagerGetResourceTexture(con
 		return BFW::SharedPointer<T>();
 	}
 
-	_ContextMutex->lock();
-	if (!_Context.Bind() || !_Shared->CreateTexture())
+	if (!_Context.Bind() || !_Shared->CreateTexture(_Context, _ContextMutex))
 	{
-		_Context.Unbind();
-		_ContextMutex->unlock();
 		return BFW::SharedPointer<T>();
 	}
-	_Context.Unbind();
-	_ContextMutex->unlock();
 
 	_Cached.Emplace(BFW_TO_STRING_PTR(_Id), _Shared);
 
@@ -1257,15 +1247,10 @@ template <typename T> static BFW::SharedPointer<T> ManagerGetMeshes(const BFW_CH
 		return BFW::SharedPointer<T>();
 	}
 
-	_ContextMutex->lock();
-	if (!_Context.Bind() || !_Shared->CreateMeshes())
+	if (!_Context.Bind() || !_Shared->CreateMeshes(_Context, _ContextMutex))
 	{
-		_Context.Unbind();
-		_ContextMutex->unlock();
 		return BFW::SharedPointer<T>();
 	}
-	_Context.Unbind();
-	_ContextMutex->unlock();
 
 	uint64_t _LastWriteValue = 0;
 
@@ -1366,15 +1351,10 @@ template <typename T> static BFW::SharedPointer<T> ManagerGetResourceMeshes(cons
 		return BFW::SharedPointer<T>();
 	}
 
-	_ContextMutex->lock();
-	if (!_Context.Bind() || !_Shared->CreateMeshes())
+	if (!_Context.Bind() || !_Shared->CreateMeshes(_Context, _ContextMutex))
 	{
-		_Context.Unbind();
-		_ContextMutex->unlock();
 		return BFW::SharedPointer<T>();
 	}
-	_Context.Unbind();
-	_ContextMutex->unlock();
 
 	_Cached.Emplace(BFW_TO_STRING_PTR(_Id), _Shared);
 
@@ -1472,15 +1452,10 @@ template <typename T> static BFW::SharedPointer<T> ManagerGetProgram(const BFW_C
 		return BFW::SharedPointer<T>();
 	}
 
-	_ContextMutex->lock();
-	if (!_Context.Bind() || !_Shared->CreateProgram(_Manager))
+	if (!_Context.Bind() || !_Shared->CreateProgram(_Manager, _Context, _ContextMutex))
 	{
-		_Context.Unbind();
-		_ContextMutex->unlock();
 		return BFW::SharedPointer<T>();
 	}
-	_Context.Unbind();
-	_ContextMutex->unlock();
 
 	uint64_t _LastWriteValue = 0;
 
@@ -1581,15 +1556,10 @@ template <typename T> static BFW::SharedPointer<T> ManagerGetResourceProgram(con
 		return BFW::SharedPointer<T>();
 	}
 
-	_ContextMutex->lock();
-	if (!_Context.Bind() || !_Shared->CreateProgram(_Manager))
+	if (!_Context.Bind() || !_Shared->CreateProgram(_Manager, _Context, _ContextMutex))
 	{
-		_Context.Unbind();
-		_ContextMutex->unlock();
 		return BFW::SharedPointer<T>();
 	}
-	_Context.Unbind();
-	_ContextMutex->unlock();
 
 	_Cached.Emplace(BFW_TO_STRING_PTR(_Id), _Shared);
 
@@ -3400,160 +3370,100 @@ const bool BFW::Assets::Manager::Flush(const Graphics::Context& _Context, std::m
 
 	for (size_t _Index = 0; _Index < _OldQueuedBitMaps.GetSize(); _Index++)
 	{
-		_ContextMutex->lock();
-		if (!_Context.Bind() || !LoadedBitMaps[_OldQueuedBitMaps[_Index].c_str()]->CreateTexture())
+		if (!_Context.Bind() || !LoadedBitMaps[_OldQueuedBitMaps[_Index].c_str()]->CreateTexture(_Context, _ContextMutex))
 		{
-			_Context.Unbind();
-			_ContextMutex->unlock();
 			return false;
 		}
-		_Context.Unbind();
-		_ContextMutex->unlock();
 	}
 
 	for (size_t _Index = 0; _Index < _OldQueuedHdrs.GetSize(); _Index++)
 	{
-		_ContextMutex->lock();
-		if (!_Context.Bind() || !LoadedHdrs[_OldQueuedHdrs[_Index].c_str()]->CreateTexture())
+		if (!_Context.Bind() || !LoadedHdrs[_OldQueuedHdrs[_Index].c_str()]->CreateTexture(_Context, _ContextMutex))
 		{
-			_Context.Unbind();
-			_ContextMutex->unlock();
 			return false;
 		}
-		_Context.Unbind();
-		_ContextMutex->unlock();
 	}
 
 	for (size_t _Index = 0; _Index < _OldQueuedCubeBitMaps.GetSize(); _Index++)
 	{
-		_ContextMutex->lock();
-		if (!_Context.Bind() || !LoadedCubeBitMaps[_OldQueuedCubeBitMaps[_Index].c_str()]->CreateTexture())
+		if (!_Context.Bind() || !LoadedCubeBitMaps[_OldQueuedCubeBitMaps[_Index].c_str()]->CreateTexture(_Context, _ContextMutex))
 		{
-			_Context.Unbind();
-			_ContextMutex->unlock();
 			return false;
 		}
-		_Context.Unbind();
-		_ContextMutex->unlock();
 	}
 
 	for (size_t _Index = 0; _Index < _OldQueuedCubeHdrs.GetSize(); _Index++)
 	{
-		_ContextMutex->lock();
-		if (!_Context.Bind() || !LoadedCubeHdrs[_OldQueuedCubeHdrs[_Index].c_str()]->CreateTexture())
+		if (!_Context.Bind() || !LoadedCubeHdrs[_OldQueuedCubeHdrs[_Index].c_str()]->CreateTexture(_Context, _ContextMutex))
 		{
-			_Context.Unbind();
-			_ContextMutex->unlock();
 			return false;
 		}
-		_Context.Unbind();
-		_ContextMutex->unlock();
 	}
 
 	for (size_t _Index = 0; _Index < _OldQueuedWaveFrontObjs.GetSize(); _Index++)
 	{
-		_ContextMutex->lock();
-		if (!_Context.Bind() || !LoadedWaveFrontObjs[_OldQueuedWaveFrontObjs[_Index].c_str()]->CreateMeshes())
+		if (!_Context.Bind() || !LoadedWaveFrontObjs[_OldQueuedWaveFrontObjs[_Index].c_str()]->CreateMeshes(_Context, _ContextMutex))
 		{
-			_Context.Unbind();
-			_ContextMutex->unlock();
 			return false;
 		}
-		_Context.Unbind();
-		_ContextMutex->unlock();
 	}
 
 	for (size_t _Index = 0; _Index < _OldQueuedShaderPrograms.GetSize(); _Index++)
 	{
-		_ContextMutex->lock();
-		if (!_Context.Bind() || !LoadedShaderPrograms[_OldQueuedShaderPrograms[_Index].c_str()]->CreateProgram(*this))
+		if (!_Context.Bind() || !LoadedShaderPrograms[_OldQueuedShaderPrograms[_Index].c_str()]->CreateProgram(*this, _Context, _ContextMutex))
 		{
-			_Context.Unbind();
-			_ContextMutex->unlock();
 			return false;
 		}
-		_Context.Unbind();
-		_ContextMutex->unlock();
 	}
 
 #ifdef BFW_WINDOWS_PLATFORM
 
 	for (size_t _Index = 0; _Index < _OldQueuedResourceBitMaps.GetSize(); _Index++)
 	{
-		_ContextMutex->lock();
-		if (!_Context.Bind() || !LoadedResourceBitMaps[BFW_TO_STRING(_OldQueuedResourceBitMaps[_Index]).c_str()]->CreateTexture())
+		if (!_Context.Bind() || !LoadedResourceBitMaps[BFW_TO_STRING(_OldQueuedResourceBitMaps[_Index]).c_str()]->CreateTexture(_Context, _ContextMutex))
 		{
-			_Context.Unbind();
-			_ContextMutex->unlock();
 			return false;
 		}
-		_Context.Unbind();
-		_ContextMutex->unlock();
 	}
 
 	for (size_t _Index = 0; _Index < _OldQueuedResourceHdrs.GetSize(); _Index++)
 	{
-		_ContextMutex->lock();
-		if (!_Context.Bind() || !LoadedResourceHdrs[BFW_TO_STRING(_OldQueuedResourceHdrs[_Index]).c_str()]->CreateTexture())
+		if (!_Context.Bind() || !LoadedResourceHdrs[BFW_TO_STRING(_OldQueuedResourceHdrs[_Index]).c_str()]->CreateTexture(_Context, _ContextMutex))
 		{
-			_Context.Unbind();
-			_ContextMutex->unlock();
 			return false;
 		}
-		_Context.Unbind();
-		_ContextMutex->unlock();
 	}
 
 	for (size_t _Index = 0; _Index < _OldQueuedResourceCubeBitMaps.GetSize(); _Index++)
 	{
-		_ContextMutex->lock();
-		if (!_Context.Bind() || !LoadedResourceCubeBitMaps[BFW_TO_STRING(_OldQueuedResourceCubeBitMaps[_Index]).c_str()]->CreateTexture())
+		if (!_Context.Bind() || !LoadedResourceCubeBitMaps[BFW_TO_STRING(_OldQueuedResourceCubeBitMaps[_Index]).c_str()]->CreateTexture(_Context, _ContextMutex))
 		{
-			_Context.Unbind();
-			_ContextMutex->unlock();
 			return false;
 		}
-		_Context.Unbind();
-		_ContextMutex->unlock();
 	}
 
 	for (size_t _Index = 0; _Index < _OldQueuedResourceCubeHdrs.GetSize(); _Index++)
 	{
-		_ContextMutex->lock();
-		if (!_Context.Bind() || !LoadedResourceCubeHdrs[BFW_TO_STRING(_OldQueuedResourceCubeHdrs[_Index]).c_str()]->CreateTexture())
+		if (!_Context.Bind() || !LoadedResourceCubeHdrs[BFW_TO_STRING(_OldQueuedResourceCubeHdrs[_Index]).c_str()]->CreateTexture(_Context, _ContextMutex))
 		{
-			_Context.Unbind();
-			_ContextMutex->unlock();
 			return false;
 		}
-		_Context.Unbind();
-		_ContextMutex->unlock();
 	}
 
 	for (size_t _Index = 0; _Index < _OldQueuedResourceWaveFrontObjs.GetSize(); _Index++)
 	{
-		_ContextMutex->lock();
-		if (!_Context.Bind() || !LoadedResourceWaveFrontObjs[BFW_TO_STRING(_OldQueuedResourceWaveFrontObjs[_Index]).c_str()]->CreateMeshes())
+		if (!_Context.Bind() || !LoadedResourceWaveFrontObjs[BFW_TO_STRING(_OldQueuedResourceWaveFrontObjs[_Index]).c_str()]->CreateMeshes(_Context, _ContextMutex))
 		{
-			_Context.Unbind();
-			_ContextMutex->unlock();
 			return false;
 		}
-		_Context.Unbind();
-		_ContextMutex->unlock();
 	}
 
 	for (size_t _Index = 0; _Index < _OldQueuedResourceShaderPrograms.GetSize(); _Index++)
 	{
-		_ContextMutex->lock();
-		if (!_Context.Bind() || !LoadedResourceShaderPrograms[BFW_TO_STRING(_OldQueuedResourceShaderPrograms[_Index]).c_str()]->CreateProgram(*this))
+		if (!_Context.Bind() || !LoadedResourceShaderPrograms[BFW_TO_STRING(_OldQueuedResourceShaderPrograms[_Index]).c_str()]->CreateProgram(*this, _Context, _ContextMutex))
 		{
-			_Context.Unbind();
-			_ContextMutex->unlock();
 			return false;
 		}
-		_Context.Unbind();
-		_ContextMutex->unlock();
 	}
 
 #endif
@@ -3775,74 +3685,56 @@ const bool BFW::Assets::Manager::Update(const Graphics::Context& _Context, std::
 
 	for (size_t _Index = 0; _Index < CachedBitMapNames.GetSize(); _Index++)
 	{
-		_ContextMutex->lock();
-		if (WasBitMapUpdated(CachedBitMapNames[_Index].c_str()) && (!_Context.Bind() || !CachedBitMaps[CachedBitMapNames[_Index].c_str()].Lock()->CreateTexture()))
+		if (WasBitMapUpdated(CachedBitMapNames[_Index].c_str()) && (!_Context.Bind() || !CachedBitMaps[CachedBitMapNames[_Index].c_str()].Lock()->CreateTexture(_Context, _ContextMutex)))
 		{
 			_Result = false;
 			Log::Warning(BFW_STRING_PREFIX("Failed to update GPU texture \"") + CachedBitMapNames[_Index] + BFW_STRING_PREFIX("\"!"));
 		}
-		_Context.Unbind();
-		_ContextMutex->unlock();
 	}
 
 	for (size_t _Index = 0; _Index < CachedHdrNames.GetSize(); _Index++)
 	{
-		_ContextMutex->lock();
-		if (WasHdrUpdated(CachedHdrNames[_Index].c_str()) && (!_Context.Bind() || !CachedHdrs[CachedHdrNames[_Index].c_str()].Lock()->CreateTexture()))
+		if (WasHdrUpdated(CachedHdrNames[_Index].c_str()) && (!_Context.Bind() || !CachedHdrs[CachedHdrNames[_Index].c_str()].Lock()->CreateTexture(_Context, _ContextMutex)))
 		{
 			_Result = false;
 			Log::Warning(BFW_STRING_PREFIX("Failed to update GPU texture \"") + CachedHdrNames[_Index] + BFW_STRING_PREFIX("\"!"));
 		}
-		_Context.Unbind();
-		_ContextMutex->unlock();
 	}
 
 	for (size_t _Index = 0; _Index < CachedCubeBitMapNames.GetSize(); _Index++)
 	{
-		_ContextMutex->lock();
-		if (WasCubeBitMapUpdated(CachedCubeBitMapNames[_Index].c_str()) && (!_Context.Bind() || !CachedCubeBitMaps[CachedCubeBitMapNames[_Index].c_str()].Lock()->CreateTexture()))
+		if (WasCubeBitMapUpdated(CachedCubeBitMapNames[_Index].c_str()) && (!_Context.Bind() || !CachedCubeBitMaps[CachedCubeBitMapNames[_Index].c_str()].Lock()->CreateTexture(_Context, _ContextMutex)))
 		{
 			_Result = false;
 			Log::Warning(BFW_STRING_PREFIX("Failed to update GPU cube texture \"") + CachedCubeBitMapNames[_Index] + BFW_STRING_PREFIX("\"!"));
 		}
-		_Context.Unbind();
-		_ContextMutex->unlock();
 	}
 
 	for (size_t _Index = 0; _Index < CachedCubeHdrNames.GetSize(); _Index++)
 	{
-		_ContextMutex->lock();
-		if (WasCubeHdrUpdated(CachedCubeHdrNames[_Index].c_str()) && (!_Context.Bind() || !CachedCubeHdrs[CachedCubeHdrNames[_Index].c_str()].Lock()->CreateTexture()))
+		if (WasCubeHdrUpdated(CachedCubeHdrNames[_Index].c_str()) && (!_Context.Bind() || !CachedCubeHdrs[CachedCubeHdrNames[_Index].c_str()].Lock()->CreateTexture(_Context, _ContextMutex)))
 		{
 			_Result = false;
 			Log::Warning(BFW_STRING_PREFIX("Failed to update GPU cube texture \"") + CachedCubeHdrNames[_Index] + BFW_STRING_PREFIX("\"!"));
 		}
-		_Context.Unbind();
-		_ContextMutex->unlock();
 	}
 
 	for (size_t _Index = 0; _Index < CachedWaveFrontObjNames.GetSize(); _Index++)
 	{
-		_ContextMutex->lock();
-		if (WasWaveFrontObjUpdated(CachedWaveFrontObjNames[_Index].c_str()) && (!_Context.Bind() || !CachedWaveFrontObjs[CachedWaveFrontObjNames[_Index].c_str()].Lock()->CreateMeshes()))
+		if (WasWaveFrontObjUpdated(CachedWaveFrontObjNames[_Index].c_str()) && (!_Context.Bind() || !CachedWaveFrontObjs[CachedWaveFrontObjNames[_Index].c_str()].Lock()->CreateMeshes(_Context, _ContextMutex)))
 		{
 			_Result = false;
 			Log::Warning(BFW_STRING_PREFIX("Failed to update GPU meshes from \"") + CachedWaveFrontObjNames[_Index] + BFW_STRING_PREFIX("\"!"));
 		}
-		_Context.Unbind();
-		_ContextMutex->unlock();
 	}
 
 	for (size_t _Index = 0; _Index < CachedShaderProgramNames.GetSize(); _Index++)
 	{
-		_ContextMutex->lock();
-		if (WasShaderProgramUpdated(CachedShaderProgramNames[_Index].c_str()) && (!_Context.Bind() || !CachedShaderPrograms[CachedShaderProgramNames[_Index].c_str()].Lock()->CreateProgram(*this)))
+		if (WasShaderProgramUpdated(CachedShaderProgramNames[_Index].c_str()) && (!_Context.Bind() || !CachedShaderPrograms[CachedShaderProgramNames[_Index].c_str()].Lock()->CreateProgram(*this, _Context, _ContextMutex)))
 		{
 			_Result = false;
 			Log::Warning(BFW_STRING_PREFIX("Failed to update GPU shader from \"") + CachedShaderProgramNames[_Index] + BFW_STRING_PREFIX("\"!"));
 		}
-		_Context.Unbind();
-		_ContextMutex->unlock();
 	}
 
 	return _Result;

@@ -89,106 +89,34 @@ static const bool ShaderProgramLoadPath(const BFW_CHAR_TYPE* _Path, const BFW_CH
 
 #if defined BFW_WINDOWS_PLATFORM || defined BFW_LINUX_PLATFORM
 
-BFW::Assets::ShaderProgram::ShaderProgram() : VertexGLSL(BFW_STRING_PREFIX("")), FragmentGLSL(BFW_STRING_PREFIX("")), GeometryGLSL(BFW_STRING_PREFIX("")), UniformBlocks(), UniformBlockBindings(), Program(), ManagerPtr(nullptr)
+BFW::Assets::ShaderProgram::ShaderProgram() : VertexGLSL(BFW_STRING_PREFIX("")), FragmentGLSL(BFW_STRING_PREFIX("")), GeometryGLSL(BFW_STRING_PREFIX("")), UniformBlocks(), UniformBlockBindings(), Program(), ManagerPtr(nullptr), Context(nullptr), ContextMutex(nullptr)
 {
 
 }
 
-BFW::Assets::ShaderProgram::ShaderProgram(const ShaderProgram& _Other) : VertexGLSL(BFW_STRING_PREFIX("")), FragmentGLSL(BFW_STRING_PREFIX("")), GeometryGLSL(BFW_STRING_PREFIX("")), UniformBlocks(), UniformBlockBindings(), Program(), ManagerPtr(nullptr)
+BFW::Assets::ShaderProgram::ShaderProgram(const ShaderProgram& _Other) : VertexGLSL(BFW_STRING_PREFIX("")), FragmentGLSL(BFW_STRING_PREFIX("")), GeometryGLSL(BFW_STRING_PREFIX("")), UniformBlocks(), UniformBlockBindings(), Program(), ManagerPtr(nullptr), Context(nullptr), ContextMutex(nullptr)
 {
-	if (_Other.Program.CheckCreated())
-	{
-		SharedPointer<FileContent> _VS = _Other.ManagerPtr->GetGLSL(_Other.VertexGLSL.c_str());
-
-#ifdef BFW_WINDOWS_PLATFORM
-
-		if (!(FileContent*)(_VS))
-		{
-			size_t _Id = 0;
-			BFW_STRING_STREAM_TYPE _Stream(_Other.VertexGLSL);
-
-			if ((_Stream >> _Id) && _Stream.eof())
-			{
-				_VS = _Other.ManagerPtr->GetResourceGLSL(_Id);
-			}
-		}
-
-#endif
-
-		if (!(FileContent*)(_VS))
-		{
-			throw nullptr;
-		}
-
-		SharedPointer<FileContent> _FS = _Other.ManagerPtr->GetGLSL(_Other.FragmentGLSL.c_str());
-
-#ifdef BFW_WINDOWS_PLATFORM
-
-		if (!(FileContent*)(_FS))
-		{
-			size_t _Id = 0;
-			BFW_STRING_STREAM_TYPE _Stream(_Other.FragmentGLSL);
-
-			if ((_Stream >> _Id) && _Stream.eof())
-			{
-				_FS = _Other.ManagerPtr->GetResourceGLSL(_Id);
-			}
-		}
-
-#endif
-
-		if (!(FileContent*)(_FS))
-		{
-			throw nullptr;
-		}
-
-		SharedPointer<FileContent> _GS = _Other.ManagerPtr->GetGLSL(_Other.GeometryGLSL.c_str());
-
-#ifdef BFW_WINDOWS_PLATFORM
-
-		if (!(FileContent*)(_GS))
-		{
-			size_t _Id = 0;
-			BFW_STRING_STREAM_TYPE _Stream(_Other.GeometryGLSL);
-
-			if ((_Stream >> _Id) && _Stream.eof())
-			{
-				_GS = _Other.ManagerPtr->GetResourceGLSL(_Id);
-			}
-		}
-
-#endif
-
-		if (!(FileContent*)(_GS) || !_GS->GetData())
-		{
-			if (!Program.Create((const BFW_CHAR_TYPE_A*)(_VS->GetData()), (const BFW_CHAR_TYPE_A*)(_FS->GetData()), _Other.UniformBlocks, _Other.UniformBlockBindings))
-			{
-				throw nullptr;
-			}
-		}
-		else
-		{
-			if (!Program.Create((const BFW_CHAR_TYPE_A*)(_VS->GetData()), (const BFW_CHAR_TYPE_A*)(_FS->GetData()), _Other.UniformBlocks, _Other.UniformBlockBindings, (const BFW_CHAR_TYPE_A*)(_GS->GetData())))
-			{
-				throw nullptr;
-			}
-		}
-	}
-
 	VertexGLSL = _Other.VertexGLSL;
 	FragmentGLSL = _Other.FragmentGLSL;
 	GeometryGLSL = _Other.GeometryGLSL;
 	UniformBlocks = _Other.UniformBlocks;
 	UniformBlockBindings = _Other.UniformBlockBindings;
-	ManagerPtr = _Other.ManagerPtr;
+
+	if (_Other.Context && !CreateProgram(*_Other.ManagerPtr, *_Other.Context, _Other.ContextMutex))
+	{
+		Destroy();
+		throw nullptr;
+	}
 }
 
-BFW::Assets::ShaderProgram::ShaderProgram(ShaderProgram&& _Other) noexcept : VertexGLSL(_Other.VertexGLSL), FragmentGLSL(_Other.FragmentGLSL), GeometryGLSL(_Other.GeometryGLSL), UniformBlocks((Vector<BFW_STRING_TYPE_A>&&)(_Other.UniformBlocks)), UniformBlockBindings((Vector<size_t>&&)(_Other.UniformBlockBindings)), Program((Graphics::Program&&)(_Other.Program)), ManagerPtr(_Other.ManagerPtr)
+BFW::Assets::ShaderProgram::ShaderProgram(ShaderProgram&& _Other) noexcept : VertexGLSL(_Other.VertexGLSL), FragmentGLSL(_Other.FragmentGLSL), GeometryGLSL(_Other.GeometryGLSL), UniformBlocks((Vector<BFW_STRING_TYPE_A>&&)(_Other.UniformBlocks)), UniformBlockBindings((Vector<size_t>&&)(_Other.UniformBlockBindings)), Program((Graphics::Program&&)(_Other.Program)), ManagerPtr(_Other.ManagerPtr), Context(_Other.Context), ContextMutex(_Other.ContextMutex)
 {
 	_Other.VertexGLSL = BFW_STRING_PREFIX("");
 	_Other.FragmentGLSL = BFW_STRING_PREFIX("");
 	_Other.GeometryGLSL = BFW_STRING_PREFIX("");
 	_Other.ManagerPtr = nullptr;
+	_Other.Context = nullptr;
+	_Other.ContextMutex = nullptr;
 }
 
 BFW::Assets::ShaderProgram::~ShaderProgram()
@@ -307,12 +235,38 @@ void BFW::Assets::ShaderProgram::Destroy()
 	GeometryGLSL = BFW_STRING_PREFIX("");
 	UniformBlocks = Vector<BFW_STRING_TYPE_A>();
 	UniformBlockBindings = Vector<size_t>();
-	Program.Destroy();
+	if (Context)
+	{
+		ContextMutex->lock();
+		Context->Bind();
+		Program.Destroy();
+		Context->Unbind();
+		ContextMutex->unlock();
+	}
 	ManagerPtr = nullptr;
+	Context = nullptr;
+	ContextMutex = nullptr;
 }
 
-const bool BFW::Assets::ShaderProgram::CreateProgram(const Manager& _Manager)
+const bool BFW::Assets::ShaderProgram::CreateProgram(const Manager& _Manager, const Graphics::Context& _Context, std::mutex* _ContextMutex)
 {
+	if (Context)
+	{
+		ContextMutex->lock();
+		Context->Bind();
+		Program.Destroy();
+		Context->Unbind();
+		ContextMutex->unlock();
+	}
+	ManagerPtr = nullptr;
+	Context = nullptr;
+	ContextMutex = nullptr;
+
+	if (!_Context.CheckCreated() || !_ContextMutex)
+	{
+		return false;
+	}
+
 	SharedPointer<FileContent> _VS = _Manager.GetGLSL(VertexGLSL.c_str());
 
 #ifdef BFW_WINDOWS_PLATFORM
@@ -330,7 +284,7 @@ const bool BFW::Assets::ShaderProgram::CreateProgram(const Manager& _Manager)
 
 #endif
 
-	if (!(FileContent*)(_VS))
+	if (!(FileContent*)(_VS) || !_VS->GetData())
 	{
 		return false;
 	}
@@ -352,47 +306,71 @@ const bool BFW::Assets::ShaderProgram::CreateProgram(const Manager& _Manager)
 
 #endif
 
-	if (!(FileContent*)(_FS))
+	if (!(FileContent*)(_FS) || !_FS->GetData())
 	{
 		return false;
 	}
 
-	SharedPointer<FileContent> _GS = _Manager.GetGLSL(GeometryGLSL.c_str());
+	SharedPointer<FileContent> _GS;
+
+	if (GeometryGLSL.size())
+	{
+		_GS = _Manager.GetGLSL(GeometryGLSL.c_str());
 
 #ifdef BFW_WINDOWS_PLATFORM
 
-	if (!(FileContent*)(_GS))
-	{
-		size_t _Id = 0;
-		BFW_STRING_STREAM_TYPE _Stream(GeometryGLSL);
-
-		if ((_Stream >> _Id) && _Stream.eof())
+		if (!(FileContent*)(_GS))
 		{
-			_GS = _Manager.GetResourceGLSL(_Id);
+			size_t _Id = 0;
+			BFW_STRING_STREAM_TYPE _Stream(GeometryGLSL);
+
+			if ((_Stream >> _Id) && _Stream.eof())
+			{
+				_GS = _Manager.GetResourceGLSL(_Id);
+			}
 		}
-	}
 
 #endif
 
-	Graphics::Program _Program;
-
-	if (!(FileContent*)(_GS) || !_GS->GetData())
-	{
-		if (!_Program.Create((const BFW_CHAR_TYPE_A*)(_VS->GetData()), (const BFW_CHAR_TYPE_A*)(_FS->GetData()), UniformBlocks, UniformBlockBindings))
+		if (!(FileContent*)(_GS) || !_GS->GetData())
 		{
+			return false;
+		}
+	}
+
+	_ContextMutex->lock();
+
+	if (!_Context.Bind())
+	{
+		_ContextMutex->unlock();
+		return false;
+	}
+
+	if (GeometryGLSL.size())
+	{
+		if (!Program.Create((const BFW_CHAR_TYPE_A*)(_VS->GetData()), (const BFW_CHAR_TYPE_A*)(_FS->GetData()), UniformBlocks, UniformBlockBindings, (const BFW_CHAR_TYPE_A*)(_GS->GetData())))
+		{
+			_Context.Unbind();
+			_ContextMutex->unlock();
 			return false;
 		}
 	}
 	else
 	{
-		if (!_Program.Create((const BFW_CHAR_TYPE_A*)(_VS->GetData()), (const BFW_CHAR_TYPE_A*)(_FS->GetData()), UniformBlocks, UniformBlockBindings, (const BFW_CHAR_TYPE_A*)(_GS->GetData())))
+		if (!Program.Create((const BFW_CHAR_TYPE_A*)(_VS->GetData()), (const BFW_CHAR_TYPE_A*)(_FS->GetData()), UniformBlocks, UniformBlockBindings))
 		{
+			_Context.Unbind();
+			_ContextMutex->unlock();
 			return false;
 		}
 	}
 
-	Program = (Graphics::Program&&)(_Program);
+	_Context.Unbind();
+	_ContextMutex->unlock();
+
 	ManagerPtr = &_Manager;
+	Context = &_Context;
+	ContextMutex = _ContextMutex;
 
 	return true;
 }
@@ -489,91 +467,17 @@ BFW::Assets::ShaderProgram& BFW::Assets::ShaderProgram::operator= (const ShaderP
 
 	Destroy();
 
-	if (_Other.Program.CheckCreated())
-	{
-		SharedPointer<FileContent> _VS = _Other.ManagerPtr->GetGLSL(_Other.VertexGLSL.c_str());
-
-#ifdef BFW_WINDOWS_PLATFORM
-
-		if (!(FileContent*)(_VS))
-		{
-			size_t _Id = 0;
-			BFW_STRING_STREAM_TYPE _Stream(_Other.VertexGLSL);
-
-			if ((_Stream >> _Id) && _Stream.eof())
-			{
-				_VS = _Other.ManagerPtr->GetResourceGLSL(_Id);
-			}
-		}
-
-#endif
-
-		if (!(FileContent*)(_VS))
-		{
-			throw nullptr;
-		}
-
-		SharedPointer<FileContent> _FS = _Other.ManagerPtr->GetGLSL(_Other.FragmentGLSL.c_str());
-
-#ifdef BFW_WINDOWS_PLATFORM
-
-		if (!(FileContent*)(_FS))
-		{
-			size_t _Id = 0;
-			BFW_STRING_STREAM_TYPE _Stream(_Other.FragmentGLSL);
-
-			if ((_Stream >> _Id) && _Stream.eof())
-			{
-				_FS = _Other.ManagerPtr->GetResourceGLSL(_Id);
-			}
-		}
-
-#endif
-
-		if (!(FileContent*)(_FS))
-		{
-			throw nullptr;
-		}
-
-		SharedPointer<FileContent> _GS = _Other.ManagerPtr->GetGLSL(_Other.GeometryGLSL.c_str());
-
-#ifdef BFW_WINDOWS_PLATFORM
-
-		if (!(FileContent*)(_GS))
-		{
-			size_t _Id = 0;
-			BFW_STRING_STREAM_TYPE _Stream(_Other.GeometryGLSL);
-
-			if ((_Stream >> _Id) && _Stream.eof())
-			{
-				_GS = _Other.ManagerPtr->GetResourceGLSL(_Id);
-			}
-		}
-
-#endif
-
-		if (!(FileContent*)(_GS) || !_GS->GetData())
-		{
-			if (!Program.Create((const BFW_CHAR_TYPE_A*)(_VS->GetData()), (const BFW_CHAR_TYPE_A*)(_FS->GetData()), _Other.UniformBlocks, _Other.UniformBlockBindings))
-			{
-				throw nullptr;
-			}
-		}
-		else
-		{
-			if (!Program.Create((const BFW_CHAR_TYPE_A*)(_VS->GetData()), (const BFW_CHAR_TYPE_A*)(_FS->GetData()), _Other.UniformBlocks, _Other.UniformBlockBindings, (const BFW_CHAR_TYPE_A*)(_GS->GetData())))
-			{
-				throw nullptr;
-			}
-		}
-	}
-
 	VertexGLSL = _Other.VertexGLSL;
 	FragmentGLSL = _Other.FragmentGLSL;
 	GeometryGLSL = _Other.GeometryGLSL;
 	UniformBlocks = _Other.UniformBlocks;
 	UniformBlockBindings = _Other.UniformBlockBindings;
-	ManagerPtr = _Other.ManagerPtr;
+
+	if (_Other.Context && !CreateProgram(*_Other.ManagerPtr, *_Other.Context, _Other.ContextMutex))
+	{
+		Destroy();
+		throw nullptr;
+	}
 
 	return *this;
 }
@@ -594,11 +498,15 @@ BFW::Assets::ShaderProgram& BFW::Assets::ShaderProgram::operator= (ShaderProgram
 	UniformBlockBindings = (Vector<size_t>&&)(_Other.UniformBlockBindings);
 	Program = (Graphics::Program&&)(_Other.Program);
 	ManagerPtr = _Other.ManagerPtr;
+	Context = _Other.Context;
+	ContextMutex = _Other.ContextMutex;
 
 	_Other.VertexGLSL = BFW_STRING_PREFIX("");
 	_Other.FragmentGLSL = BFW_STRING_PREFIX("");
 	_Other.GeometryGLSL = BFW_STRING_PREFIX("");
 	_Other.ManagerPtr = nullptr;
+	_Other.Context = nullptr;
+	_Other.ContextMutex = nullptr;
 
 	return *this;
 }
@@ -607,26 +515,29 @@ BFW::Assets::ShaderProgram& BFW::Assets::ShaderProgram::operator= (ShaderProgram
 
 #ifdef BFW_ESP32_PLATFORM
 
-BFW::Assets::ShaderProgram::ShaderProgram() : Lib(BFW_STRING_PREFIX("")), NameSpace(BFW_STRING_PREFIX("")), Program()
+BFW::Assets::ShaderProgram::ShaderProgram() : Lib(BFW_STRING_PREFIX("")), NameSpace(BFW_STRING_PREFIX("")), Program(), Context(nullptr), ContextMutex(nullptr)
 {
 
 }
 
-BFW::Assets::ShaderProgram::ShaderProgram(const ShaderProgram& _Other) : Lib(BFW_STRING_PREFIX("")), NameSpace(BFW_STRING_PREFIX("")), Program()
+BFW::Assets::ShaderProgram::ShaderProgram(const ShaderProgram& _Other) : Lib(BFW_STRING_PREFIX("")), NameSpace(BFW_STRING_PREFIX("")), Program(), Context(nullptr), ContextMutex(nullptr)
 {
-	if (_Other.Program.CheckCreated() && !Program.Create(_Other.Lib.c_str(), _Other.NameSpace.c_str()))
-	{
-		throw nullptr;
-	}
-
 	Lib = _Other.Lib;
 	NameSpace = _Other.NameSpace;
+
+	if (_Other.Context && !CreateProgram(Manager(), *_Other.Context, _Other.ContextMutex))
+	{
+		Destroy();
+		throw nullptr;
+	}
 }
 
-BFW::Assets::ShaderProgram::ShaderProgram(ShaderProgram&& _Other) noexcept : Lib(_Other.Lib), NameSpace(_Other.NameSpace), Program((Graphics::Program&&)(_Other.Program))
+BFW::Assets::ShaderProgram::ShaderProgram(ShaderProgram&& _Other) noexcept : Lib(_Other.Lib), NameSpace(_Other.NameSpace), Program((Graphics::Program&&)(_Other.Program)), Context(_Other.Context), ContextMutex(_Other.ContextMutex)
 {
 	_Other.Lib = BFW_STRING_PREFIX("");
 	_Other.NameSpace = BFW_STRING_PREFIX("");
+	_Other.Context = nullptr;
+	_Other.ContextMutex = nullptr;
 }
 
 BFW::Assets::ShaderProgram::~ShaderProgram()
@@ -694,28 +605,58 @@ void BFW::Assets::ShaderProgram::Destroy()
 {
 	Lib = BFW_STRING_PREFIX("");
 	NameSpace = BFW_STRING_PREFIX("");
-	Program.Destroy();
+	if (Context)
+	{
+		ContextMutex->lock();
+		Context->Bind();
+		Program.Destroy();
+		Context->Unbind();
+		ContextMutex->unlock();
+	}
+	Context = nullptr;
+	ContextMutex = nullptr;
 }
 
-const bool BFW::Assets::ShaderProgram::CreateProgram(const Manager& _Manager)
+const bool BFW::Assets::ShaderProgram::CreateProgram(const Manager& _Manager, const Graphics::Context& _Context, std::mutex* _ContextMutex)
 {
-	if (!Lib.size() || !NameSpace.size())
+	if (Context)
+	{
+		ContextMutex->lock();
+		Context->Bind();
+		Program.Destroy();
+		Context->Unbind();
+		ContextMutex->unlock();
+	}
+	Context = nullptr;
+	ContextMutex = nullptr;
+
+	if (!_Context.CheckCreated() || !_ContextMutex)
 	{
 		return false;
 	}
 
-	Graphics::Program _Program;
+	_ContextMutex->lock();
 
-	bool _Result = _Program.Create(Lib.c_str(), NameSpace.c_str());
-
-	if (!_Result)
+	if (!_Context.Bind())
 	{
-		return _Result;
+		_ContextMutex->unlock();
+		return false;
 	}
 
-	Program = (Graphics::Program&&)(_Program);
+	if (!Program.Create(Lib.c_str(), NameSpace.c_str()))
+	{
+		_Context.Unbind();
+		_ContextMutex->unlock();
+		return false;
+	}
 
-	return _Result;
+	_Context.Unbind();
+	_ContextMutex->unlock();
+
+	Context = &_Context;
+	ContextMutex = _ContextMutex;
+
+	return true;
 }
 
 const BFW::Assets::FileContent BFW::Assets::ShaderProgram::Save() const
@@ -764,13 +705,14 @@ BFW::Assets::ShaderProgram& BFW::Assets::ShaderProgram::operator= (const ShaderP
 
 	Destroy();
 
-	if (_Other.Program.CheckCreated() && !Program.Create(_Other.Lib.c_str(), _Other.NameSpace.c_str()))
-	{
-		throw nullptr;
-	}
-
 	Lib = _Other.Lib;
 	NameSpace = _Other.NameSpace;
+
+	if (_Other.Context && !CreateProgram(Manager(), *_Other.Context, _Other.ContextMutex))
+	{
+		Destroy();
+		throw nullptr;
+	}
 
 	return *this;
 }
@@ -787,9 +729,13 @@ BFW::Assets::ShaderProgram& BFW::Assets::ShaderProgram::operator= (ShaderProgram
 	Lib = _Other.Lib;
 	NameSpace = _Other.NameSpace;
 	Program = (Graphics::Program&&)(_Other.Program);
+	Context = _Other.Context;
+	ContextMutex = _Other.ContextMutex;
 
 	_Other.Lib = BFW_STRING_PREFIX("");
 	_Other.NameSpace = BFW_STRING_PREFIX("");
+	_Other.Context = nullptr;
+	_Other.ContextMutex = nullptr;
 
 	return *this;
 }

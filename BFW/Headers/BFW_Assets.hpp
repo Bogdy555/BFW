@@ -78,7 +78,7 @@ namespace BFW
 			const bool Create(const size_t _Width, const size_t _Height, const size_t _ChannelsCount = 4);
 			const bool Load(const FileContent& _FileContent, const bool _Flip = true);
 			void Destroy();
-			const bool CreateTexture();
+			const bool CreateTexture(const Graphics::Context& _Context, std::mutex* _ContextMutex);
 
 			const FileContent Save(const bool _Flip = true) const;
 
@@ -109,6 +109,8 @@ namespace BFW
 			size_t Width;
 			size_t Height;
 			Graphics::TextureSDR Texture;
+			const Graphics::Context* Context;
+			std::mutex* ContextMutex;
 
 		};
 
@@ -125,7 +127,7 @@ namespace BFW
 			const bool Create(const size_t _Width, const size_t _Height, const size_t _ChannelsCount = 4);
 			const bool Load(const FileContent& _FileContent, const bool _Flip = true);
 			void Destroy();
-			const bool CreateTexture();
+			const bool CreateTexture(const Graphics::Context& _Context, std::mutex* _ContextMutex);
 
 			const FileContent Save(const bool _Flip = true) const;
 
@@ -156,6 +158,8 @@ namespace BFW
 			size_t Width;
 			size_t Height;
 			Graphics::TextureHDR Texture;
+			const Graphics::Context* Context;
+			std::mutex* ContextMutex;
 
 		};
 
@@ -173,7 +177,7 @@ namespace BFW
 			const bool Load(const FileContent& _FileContent);
 			const bool CompileHDRi(const size_t _Size, const BitMap& _HDRi);
 			void Destroy();
-			const bool CreateTexture();
+			const bool CreateTexture(const Graphics::Context& _Context, std::mutex* _ContextMutex);
 
 			const FileContent Save() const;
 
@@ -196,6 +200,8 @@ namespace BFW
 			size_t ChannelsCount;
 			size_t Size;
 			Graphics::CubeTextureSDR Texture;
+			const Graphics::Context* Context;
+			std::mutex* ContextMutex;
 
 		};
 
@@ -213,7 +219,7 @@ namespace BFW
 			const bool Load(const FileContent& _FileContent);
 			const bool CompileHDRi(const size_t _Size, const Hdr& _HDRi);
 			void Destroy();
-			const bool CreateTexture();
+			const bool CreateTexture(const Graphics::Context& _Context, std::mutex* _ContextMutex);
 
 			const FileContent Save() const;
 
@@ -236,6 +242,8 @@ namespace BFW
 			size_t ChannelsCount;
 			size_t Size;
 			Graphics::CubeTextureHDR Texture;
+			const Graphics::Context* Context;
+			std::mutex* ContextMutex;
 
 		};
 
@@ -462,13 +470,18 @@ namespace BFW
 			Mesh(Mesh&& _Other) noexcept;
 			~Mesh();
 
-			const bool CreateMesh();
-
 			void GenerateUnitQuad();
 			void GenerateUnitCube();
+			const bool CreateMesh(const Graphics::Context& _Context, std::mutex* _ContextMutex);
+			void Destroy();
 
 			Mesh& operator= (const Mesh& _Other);
 			Mesh& operator= (Mesh&& _Other) noexcept;
+
+		private:
+
+			const Graphics::Context* Context;
+			std::mutex* ContextMutex;
 
 		};
 
@@ -483,7 +496,7 @@ namespace BFW
 			~WaveFrontObj();
 
 			const bool Load(const FileContent& _FileContent, const BFW_CHAR_TYPE* _Path = nullptr, const BFW_CHAR_TYPE* _CurrentPath = nullptr);
-			const bool CreateMeshes();
+			const bool CreateMeshes(const Graphics::Context& _Context, std::mutex* _ContextMutex);
 
 			Mesh& Push(const BFW_CHAR_TYPE* _Name, const Mesh& _Data);
 			Mesh& Emplace(const BFW_CHAR_TYPE* _Name, Mesh&& _Data);
@@ -752,7 +765,7 @@ namespace BFW
 
 			const bool Load(const FileContent& _FileContent, const BFW_CHAR_TYPE* _Path = nullptr, const BFW_CHAR_TYPE* _CurrentPath = nullptr);
 			void Destroy();
-			const bool CreateProgram(const Manager& _Manager);
+			const bool CreateProgram(const Manager& _Manager, const Graphics::Context& _Context, std::mutex* _ContextMutex);
 
 			const FileContent Save() const;
 
@@ -768,6 +781,9 @@ namespace BFW
 			const Manager* ManagerPtr;
 
 #endif
+
+			const Graphics::Context* Context;
+			std::mutex* ContextMutex;
 
 		};
 
