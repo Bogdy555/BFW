@@ -248,6 +248,25 @@ template <typename T> static void ManagerFlushSpawn(BFW::Vector<std::thread>& _T
 	}
 }
 
+template <typename T> static void ManagerFlushRelease(BFW::Vector<BFW_STRING_TYPE>& _Queued, BFW::Trie<BFW::SharedPointer<T>>& _Loaded, BFW::Trie<BFW::WeakPointer<T>>& _Cached, BFW::Trie<uint64_t>& _LastWrite, BFW::Vector<BFW_STRING_TYPE>& _CachedNames)
+{
+	for (size_t _Index = 0; _Index < _Queued.GetSize(); _Index++)
+	{
+		_Cached.Erase(_Queued[_Index].c_str());
+		_LastWrite.Erase(_Queued[_Index].c_str());
+		_Loaded.Erase(_Queued[_Index].c_str());
+
+		for (size_t _NameIndex = 0; _NameIndex < _CachedNames.GetSize(); _NameIndex++)
+		{
+			if (_CachedNames[_NameIndex] == _Queued[_Index])
+			{
+				_CachedNames.Erase(_NameIndex);
+				break;
+			}
+		}
+	}
+}
+
 #ifdef BFW_WINDOWS_PLATFORM
 
 template <typename T> static void ManagerFlushAllocateResource(BFW::Vector<size_t>& _Queued, BFW::Trie<BFW::SharedPointer<T>>& _Loaded, BFW::Trie<BFW::WeakPointer<T>>& _Cached, BFW::Vector<BFW_STRING_TYPE>& _CachedNames)
@@ -330,6 +349,24 @@ template <typename T> static void ManagerFlushSpawnResource(BFW::Vector<std::thr
 				_Loader
 			)
 		);
+	}
+}
+
+template <typename T> static void ManagerFlushReleaseResource(BFW::Vector<size_t>& _Queued, BFW::Trie<BFW::SharedPointer<T>>& _Loaded, BFW::Trie<BFW::WeakPointer<T>>& _Cached, BFW::Vector<BFW_STRING_TYPE>& _CachedNames)
+{
+	for (size_t _Index = 0; _Index < _Queued.GetSize(); _Index++)
+	{
+		_Cached.Erase(BFW_TO_STRING_PTR(_Queued[_Index]));
+		_Loaded.Erase(BFW_TO_STRING_PTR(_Queued[_Index]));
+
+		for (size_t _NameIndex = 0; _NameIndex < _CachedNames.GetSize(); _NameIndex++)
+		{
+			if (_CachedNames[_NameIndex] == BFW_TO_STRING_PTR(_Queued[_Index]))
+			{
+				_CachedNames.Erase(_NameIndex);
+				break;
+			}
+		}
 	}
 }
 
@@ -3572,6 +3609,23 @@ const bool BFW::Assets::Manager::Flush(const Graphics::Context& _Context, std::m
 
 	if (_Fail)
 	{
+		ManagerFlushRelease<FileContent>(QueuedRawFiles, LoadedRawFiles, CachedRawFiles, LastWriteRawFiles, CachedRawFileNames);
+		ManagerFlushRelease<BitMap>(QueuedBitMaps, LoadedBitMaps, CachedBitMaps, LastWriteBitMaps, CachedBitMapNames);
+		ManagerFlushRelease<Hdr>(QueuedHdrs, LoadedHdrs, CachedHdrs, LastWriteHdrs, CachedHdrNames);
+		ManagerFlushRelease<CubeBitMap>(QueuedCubeBitMaps, LoadedCubeBitMaps, CachedCubeBitMaps, LastWriteCubeBitMaps, CachedCubeBitMapNames);
+		ManagerFlushRelease<CubeHdr>(QueuedCubeHdrs, LoadedCubeHdrs, CachedCubeHdrs, LastWriteCubeHdrs, CachedCubeHdrNames);
+		ManagerFlushRelease<Wave>(QueuedWaves, LoadedWaves, CachedWaves, LastWriteWaves, CachedWaveNames);
+		ManagerFlushRelease<TextureAtlas>(QueuedTextureAtlass, LoadedTextureAtlass, CachedTextureAtlass, LastWriteTextureAtlass, CachedTextureAtlasNames);
+		ManagerFlushRelease<WaveFrontObj>(QueuedWaveFrontObjs, LoadedWaveFrontObjs, CachedWaveFrontObjs, LastWriteWaveFrontObjs, CachedWaveFrontObjNames);
+		ManagerFlushRelease<MaterialLib>(QueuedMaterialLibs, LoadedMaterialLibs, CachedMaterialLibs, LastWriteMaterialLibs, CachedMaterialLibNames);
+		ManagerFlushRelease<FileContent>(QueuedGLSLs, LoadedGLSLs, CachedGLSLs, LastWriteGLSLs, CachedGLSLNames);
+		ManagerFlushRelease<ShaderProgram>(QueuedShaderPrograms, LoadedShaderPrograms, CachedShaderPrograms, LastWriteShaderPrograms, CachedShaderProgramNames);
+		ManagerFlushRelease<XML>(QueuedXMLs, LoadedXMLs, CachedXMLs, LastWriteXMLs, CachedXMLNames);
+		ManagerFlushRelease<FileContent>(QueuedCSSs, LoadedCSSs, CachedCSSs, LastWriteCSSs, CachedCSSNames);
+		ManagerFlushRelease<FileContent>(QueuedJavaScripts, LoadedJavaScripts, CachedJavaScripts, LastWriteJavaScripts, CachedJavaScriptNames);
+		ManagerFlushRelease<Json>(QueuedJsons, LoadedJsons, CachedJsons, LastWriteJsons, CachedJsonNames);
+		ManagerFlushRelease<ScriptLib>(QueuedScriptLibs, LoadedScriptLibs, CachedScriptLibs, LastWriteScriptLibs, CachedScriptLibNames);
+
 		QueuedRawFiles.Clear();
 		QueuedBitMaps.Clear();
 		QueuedHdrs.Clear();
@@ -3590,6 +3644,23 @@ const bool BFW::Assets::Manager::Flush(const Graphics::Context& _Context, std::m
 		QueuedScriptLibs.Clear();
 
 #ifdef BFW_WINDOWS_PLATFORM
+
+		ManagerFlushReleaseResource<FileContent>(QueuedResourceRawFiles, LoadedResourceRawFiles, CachedResourceRawFiles, CachedResourceRawFileNames);
+		ManagerFlushReleaseResource<BitMap>(QueuedResourceBitMaps, LoadedResourceBitMaps, CachedResourceBitMaps, CachedResourceBitMapNames);
+		ManagerFlushReleaseResource<Hdr>(QueuedResourceHdrs, LoadedResourceHdrs, CachedResourceHdrs, CachedResourceHdrNames);
+		ManagerFlushReleaseResource<CubeBitMap>(QueuedResourceCubeBitMaps, LoadedResourceCubeBitMaps, CachedResourceCubeBitMaps, CachedResourceCubeBitMapNames);
+		ManagerFlushReleaseResource<CubeHdr>(QueuedResourceCubeHdrs, LoadedResourceCubeHdrs, CachedResourceCubeHdrs, CachedResourceCubeHdrNames);
+		ManagerFlushReleaseResource<Wave>(QueuedResourceWaves, LoadedResourceWaves, CachedResourceWaves, CachedResourceWaveNames);
+		ManagerFlushReleaseResource<TextureAtlas>(QueuedResourceTextureAtlass, LoadedResourceTextureAtlass, CachedResourceTextureAtlass, CachedResourceTextureAtlasNames);
+		ManagerFlushReleaseResource<WaveFrontObj>(QueuedResourceWaveFrontObjs, LoadedResourceWaveFrontObjs, CachedResourceWaveFrontObjs, CachedResourceWaveFrontObjNames);
+		ManagerFlushReleaseResource<MaterialLib>(QueuedResourceMaterialLibs, LoadedResourceMaterialLibs, CachedResourceMaterialLibs, CachedResourceMaterialLibNames);
+		ManagerFlushReleaseResource<FileContent>(QueuedResourceGLSLs, LoadedResourceGLSLs, CachedResourceGLSLs, CachedResourceGLSLNames);
+		ManagerFlushReleaseResource<ShaderProgram>(QueuedResourceShaderPrograms, LoadedResourceShaderPrograms, CachedResourceShaderPrograms, CachedResourceShaderProgramNames);
+		ManagerFlushReleaseResource<XML>(QueuedResourceXMLs, LoadedResourceXMLs, CachedResourceXMLs, CachedResourceXMLNames);
+		ManagerFlushReleaseResource<FileContent>(QueuedResourceCSSs, LoadedResourceCSSs, CachedResourceCSSs, CachedResourceCSSNames);
+		ManagerFlushReleaseResource<FileContent>(QueuedResourceJavaScripts, LoadedResourceJavaScripts, CachedResourceJavaScripts, CachedResourceJavaScriptNames);
+		ManagerFlushReleaseResource<Json>(QueuedResourceJsons, LoadedResourceJsons, CachedResourceJsons, CachedResourceJsonNames);
+		ManagerFlushReleaseResource<ScriptLib>(QueuedResourceScriptLibs, LoadedResourceScriptLibs, CachedResourceScriptLibs, CachedResourceScriptLibNames);
 
 		QueuedResourceRawFiles.Clear();
 		QueuedResourceBitMaps.Clear();
@@ -3612,6 +3683,23 @@ const bool BFW::Assets::Manager::Flush(const Graphics::Context& _Context, std::m
 
 		return false;
 	}
+
+	Vector<BFW_STRING_TYPE> _OldQueuedRawFiles = QueuedRawFiles;
+	Vector<BFW_STRING_TYPE> _OldQueuedBitMaps = QueuedBitMaps;
+	Vector<BFW_STRING_TYPE> _OldQueuedHdrs = QueuedHdrs;
+	Vector<BFW_STRING_TYPE> _OldQueuedCubeBitMaps = QueuedCubeBitMaps;
+	Vector<BFW_STRING_TYPE> _OldQueuedCubeHdrs = QueuedCubeHdrs;
+	Vector<BFW_STRING_TYPE> _OldQueuedWaves = QueuedWaves;
+	Vector<BFW_STRING_TYPE> _OldQueuedTextureAtlass = QueuedTextureAtlass;
+	Vector<BFW_STRING_TYPE> _OldQueuedWaveFrontObjs = QueuedWaveFrontObjs;
+	Vector<BFW_STRING_TYPE> _OldQueuedMaterialLibs = QueuedMaterialLibs;
+	Vector<BFW_STRING_TYPE> _OldQueuedGLSLs = QueuedGLSLs;
+	Vector<BFW_STRING_TYPE> _OldQueuedShaderPrograms = QueuedShaderPrograms;
+	Vector<BFW_STRING_TYPE> _OldQueuedXMLs = QueuedXMLs;
+	Vector<BFW_STRING_TYPE> _OldQueuedCSSs = QueuedCSSs;
+	Vector<BFW_STRING_TYPE> _OldQueuedJavaScripts = QueuedJavaScripts;
+	Vector<BFW_STRING_TYPE> _OldQueuedJsons = QueuedJsons;
+	Vector<BFW_STRING_TYPE> _OldQueuedScriptLibs = QueuedScriptLibs;
 
 	Vector<BFW_STRING_TYPE> _NewQueuedRawFiles;
 	Vector<BFW_STRING_TYPE> _NewQueuedBitMaps;
@@ -3821,16 +3909,18 @@ const bool BFW::Assets::Manager::Flush(const Graphics::Context& _Context, std::m
 
 #endif
 
+	bool _Result = false;
+
 	if (_RecursionFail)
 	{
-		return false;
+		_Result = false;
 	}
 
 	for (size_t _Index = 0; _Index < _OldQueuedBitMaps.GetSize(); _Index++)
 	{
 		if (!LoadedBitMaps[_OldQueuedBitMaps[_Index].c_str()]->CreateTexture(_Context, _ContextMutex))
 		{
-			return false;
+			_Result = false;
 		}
 	}
 
@@ -3838,7 +3928,7 @@ const bool BFW::Assets::Manager::Flush(const Graphics::Context& _Context, std::m
 	{
 		if (!LoadedHdrs[_OldQueuedHdrs[_Index].c_str()]->CreateTexture(_Context, _ContextMutex))
 		{
-			return false;
+			_Result = false;
 		}
 	}
 
@@ -3846,7 +3936,7 @@ const bool BFW::Assets::Manager::Flush(const Graphics::Context& _Context, std::m
 	{
 		if (!LoadedCubeBitMaps[_OldQueuedCubeBitMaps[_Index].c_str()]->CreateTexture(_Context, _ContextMutex))
 		{
-			return false;
+			_Result = false;
 		}
 	}
 
@@ -3854,7 +3944,7 @@ const bool BFW::Assets::Manager::Flush(const Graphics::Context& _Context, std::m
 	{
 		if (!LoadedCubeHdrs[_OldQueuedCubeHdrs[_Index].c_str()]->CreateTexture(_Context, _ContextMutex))
 		{
-			return false;
+			_Result = false;
 		}
 	}
 
@@ -3862,7 +3952,7 @@ const bool BFW::Assets::Manager::Flush(const Graphics::Context& _Context, std::m
 	{
 		if (!LoadedWaveFrontObjs[_OldQueuedWaveFrontObjs[_Index].c_str()]->CreateMeshes(_Context, _ContextMutex))
 		{
-			return false;
+			_Result = false;
 		}
 	}
 
@@ -3870,7 +3960,7 @@ const bool BFW::Assets::Manager::Flush(const Graphics::Context& _Context, std::m
 	{
 		if (!LoadedShaderPrograms[_OldQueuedShaderPrograms[_Index].c_str()]->CreateProgram(*this, _Context, _ContextMutex))
 		{
-			return false;
+			_Result = false;
 		}
 	}
 
@@ -3880,7 +3970,7 @@ const bool BFW::Assets::Manager::Flush(const Graphics::Context& _Context, std::m
 	{
 		if (!LoadedResourceBitMaps[BFW_TO_STRING(_OldQueuedResourceBitMaps[_Index]).c_str()]->CreateTexture(_Context, _ContextMutex))
 		{
-			return false;
+			_Result = false;
 		}
 	}
 
@@ -3888,7 +3978,7 @@ const bool BFW::Assets::Manager::Flush(const Graphics::Context& _Context, std::m
 	{
 		if (!LoadedResourceHdrs[BFW_TO_STRING(_OldQueuedResourceHdrs[_Index]).c_str()]->CreateTexture(_Context, _ContextMutex))
 		{
-			return false;
+			_Result = false;
 		}
 	}
 
@@ -3896,7 +3986,7 @@ const bool BFW::Assets::Manager::Flush(const Graphics::Context& _Context, std::m
 	{
 		if (!LoadedResourceCubeBitMaps[BFW_TO_STRING(_OldQueuedResourceCubeBitMaps[_Index]).c_str()]->CreateTexture(_Context, _ContextMutex))
 		{
-			return false;
+			_Result = false;
 		}
 	}
 
@@ -3904,7 +3994,7 @@ const bool BFW::Assets::Manager::Flush(const Graphics::Context& _Context, std::m
 	{
 		if (!LoadedResourceCubeHdrs[BFW_TO_STRING(_OldQueuedResourceCubeHdrs[_Index]).c_str()]->CreateTexture(_Context, _ContextMutex))
 		{
-			return false;
+			_Result = false;
 		}
 	}
 
@@ -3912,7 +4002,7 @@ const bool BFW::Assets::Manager::Flush(const Graphics::Context& _Context, std::m
 	{
 		if (!LoadedResourceWaveFrontObjs[BFW_TO_STRING(_OldQueuedResourceWaveFrontObjs[_Index]).c_str()]->CreateMeshes(_Context, _ContextMutex))
 		{
-			return false;
+			_Result = false;
 		}
 	}
 
@@ -3920,13 +4010,54 @@ const bool BFW::Assets::Manager::Flush(const Graphics::Context& _Context, std::m
 	{
 		if (!LoadedResourceShaderPrograms[BFW_TO_STRING(_OldQueuedResourceShaderPrograms[_Index]).c_str()]->CreateProgram(*this, _Context, _ContextMutex))
 		{
-			return false;
+			_Result = false;
 		}
 	}
 
 #endif
 
-	return true;
+	if (!_Result)
+	{
+		ManagerFlushRelease<FileContent>(_OldQueuedRawFiles, LoadedRawFiles, CachedRawFiles, LastWriteRawFiles, CachedRawFileNames);
+		ManagerFlushRelease<BitMap>(_OldQueuedBitMaps, LoadedBitMaps, CachedBitMaps, LastWriteBitMaps, CachedBitMapNames);
+		ManagerFlushRelease<Hdr>(_OldQueuedHdrs, LoadedHdrs, CachedHdrs, LastWriteHdrs, CachedHdrNames);
+		ManagerFlushRelease<CubeBitMap>(_OldQueuedCubeBitMaps, LoadedCubeBitMaps, CachedCubeBitMaps, LastWriteCubeBitMaps, CachedCubeBitMapNames);
+		ManagerFlushRelease<CubeHdr>(_OldQueuedCubeHdrs, LoadedCubeHdrs, CachedCubeHdrs, LastWriteCubeHdrs, CachedCubeHdrNames);
+		ManagerFlushRelease<Wave>(_OldQueuedWaves, LoadedWaves, CachedWaves, LastWriteWaves, CachedWaveNames);
+		ManagerFlushRelease<TextureAtlas>(_OldQueuedTextureAtlass, LoadedTextureAtlass, CachedTextureAtlass, LastWriteTextureAtlass, CachedTextureAtlasNames);
+		ManagerFlushRelease<WaveFrontObj>(_OldQueuedWaveFrontObjs, LoadedWaveFrontObjs, CachedWaveFrontObjs, LastWriteWaveFrontObjs, CachedWaveFrontObjNames);
+		ManagerFlushRelease<MaterialLib>(_OldQueuedMaterialLibs, LoadedMaterialLibs, CachedMaterialLibs, LastWriteMaterialLibs, CachedMaterialLibNames);
+		ManagerFlushRelease<FileContent>(_OldQueuedGLSLs, LoadedGLSLs, CachedGLSLs, LastWriteGLSLs, CachedGLSLNames);
+		ManagerFlushRelease<ShaderProgram>(_OldQueuedShaderPrograms, LoadedShaderPrograms, CachedShaderPrograms, LastWriteShaderPrograms, CachedShaderProgramNames);
+		ManagerFlushRelease<XML>(_OldQueuedXMLs, LoadedXMLs, CachedXMLs, LastWriteXMLs, CachedXMLNames);
+		ManagerFlushRelease<FileContent>(_OldQueuedCSSs, LoadedCSSs, CachedCSSs, LastWriteCSSs, CachedCSSNames);
+		ManagerFlushRelease<FileContent>(_OldQueuedJavaScripts, LoadedJavaScripts, CachedJavaScripts, LastWriteJavaScripts, CachedJavaScriptNames);
+		ManagerFlushRelease<Json>(_OldQueuedJsons, LoadedJsons, CachedJsons, LastWriteJsons, CachedJsonNames);
+		ManagerFlushRelease<ScriptLib>(_OldQueuedScriptLibs, LoadedScriptLibs, CachedScriptLibs, LastWriteScriptLibs, CachedScriptLibNames);
+
+#ifdef BFW_WINDOWS_PLATFORM
+
+		ManagerFlushReleaseResource<FileContent>(_OldQueuedResourceRawFiles, LoadedResourceRawFiles, CachedResourceRawFiles, CachedResourceRawFileNames);
+		ManagerFlushReleaseResource<BitMap>(_OldQueuedResourceBitMaps, LoadedResourceBitMaps, CachedResourceBitMaps, CachedResourceBitMapNames);
+		ManagerFlushReleaseResource<Hdr>(_OldQueuedResourceHdrs, LoadedResourceHdrs, CachedResourceHdrs, CachedResourceHdrNames);
+		ManagerFlushReleaseResource<CubeBitMap>(_OldQueuedResourceCubeBitMaps, LoadedResourceCubeBitMaps, CachedResourceCubeBitMaps, CachedResourceCubeBitMapNames);
+		ManagerFlushReleaseResource<CubeHdr>(_OldQueuedResourceCubeHdrs, LoadedResourceCubeHdrs, CachedResourceCubeHdrs, CachedResourceCubeHdrNames);
+		ManagerFlushReleaseResource<Wave>(_OldQueuedResourceWaves, LoadedResourceWaves, CachedResourceWaves, CachedResourceWaveNames);
+		ManagerFlushReleaseResource<TextureAtlas>(_OldQueuedResourceTextureAtlass, LoadedResourceTextureAtlass, CachedResourceTextureAtlass, CachedResourceTextureAtlasNames);
+		ManagerFlushReleaseResource<WaveFrontObj>(_OldQueuedResourceWaveFrontObjs, LoadedResourceWaveFrontObjs, CachedResourceWaveFrontObjs, CachedResourceWaveFrontObjNames);
+		ManagerFlushReleaseResource<MaterialLib>(_OldQueuedResourceMaterialLibs, LoadedResourceMaterialLibs, CachedResourceMaterialLibs, CachedResourceMaterialLibNames);
+		ManagerFlushReleaseResource<FileContent>(_OldQueuedResourceGLSLs, LoadedResourceGLSLs, CachedResourceGLSLs, CachedResourceGLSLNames);
+		ManagerFlushReleaseResource<ShaderProgram>(_OldQueuedResourceShaderPrograms, LoadedResourceShaderPrograms, CachedResourceShaderPrograms, CachedResourceShaderProgramNames);
+		ManagerFlushReleaseResource<XML>(_OldQueuedResourceXMLs, LoadedResourceXMLs, CachedResourceXMLs, CachedResourceXMLNames);
+		ManagerFlushReleaseResource<FileContent>(_OldQueuedResourceCSSs, LoadedResourceCSSs, CachedResourceCSSs, CachedResourceCSSNames);
+		ManagerFlushReleaseResource<FileContent>(_OldQueuedResourceJavaScripts, LoadedResourceJavaScripts, CachedResourceJavaScripts, CachedResourceJavaScriptNames);
+		ManagerFlushReleaseResource<Json>(_OldQueuedResourceJsons, LoadedResourceJsons, CachedResourceJsons, CachedResourceJsonNames);
+		ManagerFlushReleaseResource<ScriptLib>(_OldQueuedResourceScriptLibs, LoadedResourceScriptLibs, CachedResourceScriptLibs, CachedResourceScriptLibNames);
+
+#endif
+	}
+
+	return _Result;
 }
 
 void BFW::Assets::Manager::AddDynamicRawFile(const BFW_CHAR_TYPE* _Name, SharedPointer<FileContent> _Asset)
