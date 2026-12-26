@@ -1517,7 +1517,7 @@ template <typename T> static BFW::SharedPointer<T> ManagerGetTexture(const BFW_C
 		return BFW::SharedPointer<T>();
 	}
 
-	if (!_Context.Bind() || !_Shared->CreateTexture(_Context, _ContextMutex))
+	if (!_Shared->CreateTexture(_Context, _ContextMutex))
 	{
 		return BFW::SharedPointer<T>();
 	}
@@ -1621,7 +1621,7 @@ template <typename T> static BFW::SharedPointer<T> ManagerGetResourceTexture(con
 		return BFW::SharedPointer<T>();
 	}
 
-	if (!_Context.Bind() || !_Shared->CreateTexture(_Context, _ContextMutex))
+	if (!_Shared->CreateTexture(_Context, _ContextMutex))
 	{
 		return BFW::SharedPointer<T>();
 	}
@@ -1722,7 +1722,7 @@ template <typename T> static BFW::SharedPointer<T> ManagerGetMeshes(const BFW_CH
 		return BFW::SharedPointer<T>();
 	}
 
-	if (!_Context.Bind() || !_Shared->CreateMeshes(_Context, _ContextMutex))
+	if (!_Shared->CreateMeshes(_Context, _ContextMutex))
 	{
 		return BFW::SharedPointer<T>();
 	}
@@ -1826,7 +1826,7 @@ template <typename T> static BFW::SharedPointer<T> ManagerGetResourceMeshes(cons
 		return BFW::SharedPointer<T>();
 	}
 
-	if (!_Context.Bind() || !_Shared->CreateMeshes(_Context, _ContextMutex))
+	if (!_Shared->CreateMeshes(_Context, _ContextMutex))
 	{
 		return BFW::SharedPointer<T>();
 	}
@@ -1927,7 +1927,7 @@ template <typename T> static BFW::SharedPointer<T> ManagerGetProgram(const BFW_C
 		return BFW::SharedPointer<T>();
 	}
 
-	if (!_Context.Bind() || !_Shared->CreateProgram(_Manager, _Context, _ContextMutex))
+	if (!_Shared->CreateProgram(_Manager, _Context, _ContextMutex))
 	{
 		return BFW::SharedPointer<T>();
 	}
@@ -2031,7 +2031,7 @@ template <typename T> static BFW::SharedPointer<T> ManagerGetResourceProgram(con
 		return BFW::SharedPointer<T>();
 	}
 
-	if (!_Context.Bind() || !_Shared->CreateProgram(_Manager, _Context, _ContextMutex))
+	if (!_Shared->CreateProgram(_Manager, _Context, _ContextMutex))
 	{
 		return BFW::SharedPointer<T>();
 	}
@@ -3613,23 +3613,6 @@ const bool BFW::Assets::Manager::Flush(const Graphics::Context& _Context, std::m
 		return false;
 	}
 
-	Vector<BFW_STRING_TYPE> _OldQueuedRawFiles = QueuedRawFiles;
-	Vector<BFW_STRING_TYPE> _OldQueuedBitMaps = QueuedBitMaps;
-	Vector<BFW_STRING_TYPE> _OldQueuedHdrs = QueuedHdrs;
-	Vector<BFW_STRING_TYPE> _OldQueuedCubeBitMaps = QueuedCubeBitMaps;
-	Vector<BFW_STRING_TYPE> _OldQueuedCubeHdrs = QueuedCubeHdrs;
-	Vector<BFW_STRING_TYPE> _OldQueuedWaves = QueuedWaves;
-	Vector<BFW_STRING_TYPE> _OldQueuedTextureAtlass = QueuedTextureAtlass;
-	Vector<BFW_STRING_TYPE> _OldQueuedWaveFrontObjs = QueuedWaveFrontObjs;
-	Vector<BFW_STRING_TYPE> _OldQueuedMaterialLibs = QueuedMaterialLibs;
-	Vector<BFW_STRING_TYPE> _OldQueuedGLSLs = QueuedGLSLs;
-	Vector<BFW_STRING_TYPE> _OldQueuedShaderPrograms = QueuedShaderPrograms;
-	Vector<BFW_STRING_TYPE> _OldQueuedXMLs = QueuedXMLs;
-	Vector<BFW_STRING_TYPE> _OldQueuedCSSs = QueuedCSSs;
-	Vector<BFW_STRING_TYPE> _OldQueuedJavaScripts = QueuedJavaScripts;
-	Vector<BFW_STRING_TYPE> _OldQueuedJsons = QueuedJsons;
-	Vector<BFW_STRING_TYPE> _OldQueuedScriptLibs = QueuedScriptLibs;
-
 	Vector<BFW_STRING_TYPE> _NewQueuedRawFiles;
 	Vector<BFW_STRING_TYPE> _NewQueuedBitMaps;
 	Vector<BFW_STRING_TYPE> _NewQueuedHdrs;
@@ -3845,7 +3828,7 @@ const bool BFW::Assets::Manager::Flush(const Graphics::Context& _Context, std::m
 
 	for (size_t _Index = 0; _Index < _OldQueuedBitMaps.GetSize(); _Index++)
 	{
-		if (!_Context.Bind() || !LoadedBitMaps[_OldQueuedBitMaps[_Index].c_str()]->CreateTexture(_Context, _ContextMutex))
+		if (!LoadedBitMaps[_OldQueuedBitMaps[_Index].c_str()]->CreateTexture(_Context, _ContextMutex))
 		{
 			return false;
 		}
@@ -3853,7 +3836,7 @@ const bool BFW::Assets::Manager::Flush(const Graphics::Context& _Context, std::m
 
 	for (size_t _Index = 0; _Index < _OldQueuedHdrs.GetSize(); _Index++)
 	{
-		if (!_Context.Bind() || !LoadedHdrs[_OldQueuedHdrs[_Index].c_str()]->CreateTexture(_Context, _ContextMutex))
+		if (!LoadedHdrs[_OldQueuedHdrs[_Index].c_str()]->CreateTexture(_Context, _ContextMutex))
 		{
 			return false;
 		}
@@ -3861,7 +3844,7 @@ const bool BFW::Assets::Manager::Flush(const Graphics::Context& _Context, std::m
 
 	for (size_t _Index = 0; _Index < _OldQueuedCubeBitMaps.GetSize(); _Index++)
 	{
-		if (!_Context.Bind() || !LoadedCubeBitMaps[_OldQueuedCubeBitMaps[_Index].c_str()]->CreateTexture(_Context, _ContextMutex))
+		if (!LoadedCubeBitMaps[_OldQueuedCubeBitMaps[_Index].c_str()]->CreateTexture(_Context, _ContextMutex))
 		{
 			return false;
 		}
@@ -3869,7 +3852,7 @@ const bool BFW::Assets::Manager::Flush(const Graphics::Context& _Context, std::m
 
 	for (size_t _Index = 0; _Index < _OldQueuedCubeHdrs.GetSize(); _Index++)
 	{
-		if (!_Context.Bind() || !LoadedCubeHdrs[_OldQueuedCubeHdrs[_Index].c_str()]->CreateTexture(_Context, _ContextMutex))
+		if (!LoadedCubeHdrs[_OldQueuedCubeHdrs[_Index].c_str()]->CreateTexture(_Context, _ContextMutex))
 		{
 			return false;
 		}
@@ -3877,7 +3860,7 @@ const bool BFW::Assets::Manager::Flush(const Graphics::Context& _Context, std::m
 
 	for (size_t _Index = 0; _Index < _OldQueuedWaveFrontObjs.GetSize(); _Index++)
 	{
-		if (!_Context.Bind() || !LoadedWaveFrontObjs[_OldQueuedWaveFrontObjs[_Index].c_str()]->CreateMeshes(_Context, _ContextMutex))
+		if (!LoadedWaveFrontObjs[_OldQueuedWaveFrontObjs[_Index].c_str()]->CreateMeshes(_Context, _ContextMutex))
 		{
 			return false;
 		}
@@ -3885,7 +3868,7 @@ const bool BFW::Assets::Manager::Flush(const Graphics::Context& _Context, std::m
 
 	for (size_t _Index = 0; _Index < _OldQueuedShaderPrograms.GetSize(); _Index++)
 	{
-		if (!_Context.Bind() || !LoadedShaderPrograms[_OldQueuedShaderPrograms[_Index].c_str()]->CreateProgram(*this, _Context, _ContextMutex))
+		if (!LoadedShaderPrograms[_OldQueuedShaderPrograms[_Index].c_str()]->CreateProgram(*this, _Context, _ContextMutex))
 		{
 			return false;
 		}
@@ -3895,7 +3878,7 @@ const bool BFW::Assets::Manager::Flush(const Graphics::Context& _Context, std::m
 
 	for (size_t _Index = 0; _Index < _OldQueuedResourceBitMaps.GetSize(); _Index++)
 	{
-		if (!_Context.Bind() || !LoadedResourceBitMaps[BFW_TO_STRING(_OldQueuedResourceBitMaps[_Index]).c_str()]->CreateTexture(_Context, _ContextMutex))
+		if (!LoadedResourceBitMaps[BFW_TO_STRING(_OldQueuedResourceBitMaps[_Index]).c_str()]->CreateTexture(_Context, _ContextMutex))
 		{
 			return false;
 		}
@@ -3903,7 +3886,7 @@ const bool BFW::Assets::Manager::Flush(const Graphics::Context& _Context, std::m
 
 	for (size_t _Index = 0; _Index < _OldQueuedResourceHdrs.GetSize(); _Index++)
 	{
-		if (!_Context.Bind() || !LoadedResourceHdrs[BFW_TO_STRING(_OldQueuedResourceHdrs[_Index]).c_str()]->CreateTexture(_Context, _ContextMutex))
+		if (!LoadedResourceHdrs[BFW_TO_STRING(_OldQueuedResourceHdrs[_Index]).c_str()]->CreateTexture(_Context, _ContextMutex))
 		{
 			return false;
 		}
@@ -3911,7 +3894,7 @@ const bool BFW::Assets::Manager::Flush(const Graphics::Context& _Context, std::m
 
 	for (size_t _Index = 0; _Index < _OldQueuedResourceCubeBitMaps.GetSize(); _Index++)
 	{
-		if (!_Context.Bind() || !LoadedResourceCubeBitMaps[BFW_TO_STRING(_OldQueuedResourceCubeBitMaps[_Index]).c_str()]->CreateTexture(_Context, _ContextMutex))
+		if (!LoadedResourceCubeBitMaps[BFW_TO_STRING(_OldQueuedResourceCubeBitMaps[_Index]).c_str()]->CreateTexture(_Context, _ContextMutex))
 		{
 			return false;
 		}
@@ -3919,7 +3902,7 @@ const bool BFW::Assets::Manager::Flush(const Graphics::Context& _Context, std::m
 
 	for (size_t _Index = 0; _Index < _OldQueuedResourceCubeHdrs.GetSize(); _Index++)
 	{
-		if (!_Context.Bind() || !LoadedResourceCubeHdrs[BFW_TO_STRING(_OldQueuedResourceCubeHdrs[_Index]).c_str()]->CreateTexture(_Context, _ContextMutex))
+		if (!LoadedResourceCubeHdrs[BFW_TO_STRING(_OldQueuedResourceCubeHdrs[_Index]).c_str()]->CreateTexture(_Context, _ContextMutex))
 		{
 			return false;
 		}
@@ -3927,7 +3910,7 @@ const bool BFW::Assets::Manager::Flush(const Graphics::Context& _Context, std::m
 
 	for (size_t _Index = 0; _Index < _OldQueuedResourceWaveFrontObjs.GetSize(); _Index++)
 	{
-		if (!_Context.Bind() || !LoadedResourceWaveFrontObjs[BFW_TO_STRING(_OldQueuedResourceWaveFrontObjs[_Index]).c_str()]->CreateMeshes(_Context, _ContextMutex))
+		if (!LoadedResourceWaveFrontObjs[BFW_TO_STRING(_OldQueuedResourceWaveFrontObjs[_Index]).c_str()]->CreateMeshes(_Context, _ContextMutex))
 		{
 			return false;
 		}
@@ -3935,7 +3918,7 @@ const bool BFW::Assets::Manager::Flush(const Graphics::Context& _Context, std::m
 
 	for (size_t _Index = 0; _Index < _OldQueuedResourceShaderPrograms.GetSize(); _Index++)
 	{
-		if (!_Context.Bind() || !LoadedResourceShaderPrograms[BFW_TO_STRING(_OldQueuedResourceShaderPrograms[_Index]).c_str()]->CreateProgram(*this, _Context, _ContextMutex))
+		if (!LoadedResourceShaderPrograms[BFW_TO_STRING(_OldQueuedResourceShaderPrograms[_Index]).c_str()]->CreateProgram(*this, _Context, _ContextMutex))
 		{
 			return false;
 		}
