@@ -4184,16 +4184,162 @@ void BFW::Assets::Manager::ReleaseWave(const BFW_CHAR_TYPE* _Name)
 
 void BFW::Assets::Manager::ReleaseTextureAtlas(const BFW_CHAR_TYPE* _Name)
 {
+	WeakPointer<TextureAtlas>* _WeakAsset = CachedTextureAtlass.GetData(_Name);
+
+	SharedPointer<TextureAtlas> _Asset;
+
+	if (_WeakAsset)
+	{
+		_Asset = _WeakAsset->Lock();
+	}
+
+	if ((TextureAtlas*)(_Asset))
+	{
+		Vector<BFW_STRING_TYPE> _BitMaps = _Asset->GetBitMaps();
+
+		for (size_t _Index = 0; _Index < _BitMaps.GetSize(); _Index++)
+		{
+#ifdef BFW_WINDOWS_PLATFORM
+
+			size_t _Id = 0;
+			BFW_STRING_STREAM_TYPE _Stream(_BitMaps[_Index].c_str());
+
+			if ((_Stream >> _Id) && _Stream.eof())
+			{
+				ReleaseResourceBitMap(_Id);
+			}
+			else
+
+#endif
+
+			{
+				ReleaseBitMap(_BitMaps[_Index].c_str());
+			}
+		}
+
+		Vector<BFW_STRING_TYPE> _Hdrs = _Asset->GetHdrs();
+
+		for (size_t _Index = 0; _Index < _Hdrs.GetSize(); _Index++)
+		{
+#ifdef BFW_WINDOWS_PLATFORM
+
+			size_t _Id = 0;
+			BFW_STRING_STREAM_TYPE _Stream(_Hdrs[_Index].c_str());
+
+			if ((_Stream >> _Id) && _Stream.eof())
+			{
+				ReleaseResourceHdr(_Id);
+			}
+			else
+
+#endif
+
+			{
+				ReleaseHdr(_Hdrs[_Index].c_str());
+			}
+		}
+	}
+
 	ManagerRelease<TextureAtlas>(_Name, LoadedTextureAtlass);
 }
 
 void BFW::Assets::Manager::ReleaseWaveFrontObj(const BFW_CHAR_TYPE* _Name)
 {
+	WeakPointer<WaveFrontObj>* _WeakAsset = CachedWaveFrontObjs.GetData(_Name);
+
+	SharedPointer<WaveFrontObj> _Asset;
+
+	if (_WeakAsset)
+	{
+		_Asset = _WeakAsset->Lock();
+	}
+
+	if ((WaveFrontObj*)(_Asset))
+	{
+		Vector<BFW_STRING_TYPE> _MaterialLibs = _Asset->GetMaterialLibs();
+
+		for (size_t _Index = 0; _Index < _MaterialLibs.GetSize(); _Index++)
+		{
+#ifdef BFW_WINDOWS_PLATFORM
+
+			size_t _Id = 0;
+			BFW_STRING_STREAM_TYPE _Stream(_MaterialLibs[_Index].c_str());
+
+			if ((_Stream >> _Id) && _Stream.eof())
+			{
+				ReleaseResourceMaterialLib(_Id);
+			}
+			else
+
+#endif
+
+			{
+				ReleaseMaterialLib(_MaterialLibs[_Index].c_str());
+			}
+		}
+	}
+
 	ManagerRelease<WaveFrontObj>(_Name, LoadedWaveFrontObjs);
 }
 
 void BFW::Assets::Manager::ReleaseMaterialLib(const BFW_CHAR_TYPE* _Name)
 {
+	WeakPointer<MaterialLib>* _WeakAsset = CachedMaterialLibs.GetData(_Name);
+
+	SharedPointer<MaterialLib> _Asset;
+
+	if (_WeakAsset)
+	{
+		_Asset = _WeakAsset->Lock();
+	}
+
+	if ((MaterialLib*)(_Asset))
+	{
+		Vector<BFW_STRING_TYPE> _BitMaps = _Asset->GetBitMaps();
+
+		for (size_t _Index = 0; _Index < _BitMaps.GetSize(); _Index++)
+		{
+#ifdef BFW_WINDOWS_PLATFORM
+
+			size_t _Id = 0;
+			BFW_STRING_STREAM_TYPE _Stream(_BitMaps[_Index].c_str());
+
+			if ((_Stream >> _Id) && _Stream.eof())
+			{
+				ReleaseResourceBitMap(_Id);
+			}
+			else
+
+#endif
+
+			{
+				ReleaseBitMap(_BitMaps[_Index].c_str());
+			}
+		}
+
+		Vector<BFW_STRING_TYPE> _Hdrs = _Asset->GetHdrs();
+
+		for (size_t _Index = 0; _Index < _Hdrs.GetSize(); _Index++)
+		{
+#ifdef BFW_WINDOWS_PLATFORM
+
+			size_t _Id = 0;
+			BFW_STRING_STREAM_TYPE _Stream(_Hdrs[_Index].c_str());
+
+			if ((_Stream >> _Id) && _Stream.eof())
+			{
+				ReleaseResourceHdr(_Id);
+			}
+			else
+
+#endif
+
+			{
+				ReleaseHdr(_Hdrs[_Index].c_str());
+			}
+		}
+	}
+
 	ManagerRelease<MaterialLib>(_Name, LoadedMaterialLibs);
 }
 
@@ -4204,6 +4350,40 @@ void BFW::Assets::Manager::ReleaseGLSL(const BFW_CHAR_TYPE* _Name)
 
 void BFW::Assets::Manager::ReleaseShaderProgram(const BFW_CHAR_TYPE* _Name)
 {
+	WeakPointer<ShaderProgram>* _WeakAsset = CachedShaderPrograms.GetData(_Name);
+
+	SharedPointer<ShaderProgram> _Asset;
+
+	if (_WeakAsset)
+	{
+		_Asset = _WeakAsset->Lock();
+	}
+
+	if ((ShaderProgram*)(_Asset))
+	{
+		Vector<BFW_STRING_TYPE> _GLSLs = _Asset->GetGLSLs();
+
+		for (size_t _Index = 0; _Index < _GLSLs.GetSize(); _Index++)
+		{
+#ifdef BFW_WINDOWS_PLATFORM
+
+			size_t _Id = 0;
+			BFW_STRING_STREAM_TYPE _Stream(_GLSLs[_Index].c_str());
+
+			if ((_Stream >> _Id) && _Stream.eof())
+			{
+				ReleaseResourceGLSL(_Id);
+			}
+			else
+
+#endif
+
+			{
+				ReleaseGLSL(_GLSLs[_Index].c_str());
+			}
+		}
+	}
+
 	ManagerRelease<ShaderProgram>(_Name, LoadedShaderPrograms);
 }
 
@@ -4266,16 +4446,162 @@ void BFW::Assets::Manager::ReleaseResourceWave(const size_t _Id)
 
 void BFW::Assets::Manager::ReleaseResourceTextureAtlas(const size_t _Id)
 {
+	WeakPointer<TextureAtlas>* _WeakAsset = CachedResourceTextureAtlass.GetData(BFW_TO_STRING(_Id).c_str());
+
+	SharedPointer<TextureAtlas> _Asset;
+
+	if (_WeakAsset)
+	{
+		_Asset = _WeakAsset->Lock();
+	}
+
+	if ((TextureAtlas*)(_Asset))
+	{
+		Vector<BFW_STRING_TYPE> _BitMaps = _Asset->GetBitMaps();
+
+		for (size_t _Index = 0; _Index < _BitMaps.GetSize(); _Index++)
+		{
+#ifdef BFW_WINDOWS_PLATFORM
+
+			size_t _Id = 0;
+			BFW_STRING_STREAM_TYPE _Stream(_BitMaps[_Index].c_str());
+
+			if ((_Stream >> _Id) && _Stream.eof())
+			{
+				ReleaseResourceBitMap(_Id);
+			}
+			else
+
+#endif
+
+			{
+				ReleaseBitMap(_BitMaps[_Index].c_str());
+			}
+		}
+
+		Vector<BFW_STRING_TYPE> _Hdrs = _Asset->GetHdrs();
+
+		for (size_t _Index = 0; _Index < _Hdrs.GetSize(); _Index++)
+		{
+#ifdef BFW_WINDOWS_PLATFORM
+
+			size_t _Id = 0;
+			BFW_STRING_STREAM_TYPE _Stream(_Hdrs[_Index].c_str());
+
+			if ((_Stream >> _Id) && _Stream.eof())
+			{
+				ReleaseResourceHdr(_Id);
+			}
+			else
+
+#endif
+
+			{
+				ReleaseHdr(_Hdrs[_Index].c_str());
+			}
+		}
+	}
+
 	ManagerReleaseResource<TextureAtlas>(_Id, LoadedResourceTextureAtlass);
 }
 
 void BFW::Assets::Manager::ReleaseResourceWaveFrontObj(const size_t _Id)
 {
+	WeakPointer<WaveFrontObj>* _WeakAsset = CachedResourceWaveFrontObjs.GetData(BFW_TO_STRING(_Id).c_str());
+
+	SharedPointer<WaveFrontObj> _Asset;
+
+	if (_WeakAsset)
+	{
+		_Asset = _WeakAsset->Lock();
+	}
+
+	if ((WaveFrontObj*)(_Asset))
+	{
+		Vector<BFW_STRING_TYPE> _MaterialLibs = _Asset->GetMaterialLibs();
+
+		for (size_t _Index = 0; _Index < _MaterialLibs.GetSize(); _Index++)
+		{
+#ifdef BFW_WINDOWS_PLATFORM
+
+			size_t _Id = 0;
+			BFW_STRING_STREAM_TYPE _Stream(_MaterialLibs[_Index].c_str());
+
+			if ((_Stream >> _Id) && _Stream.eof())
+			{
+				ReleaseResourceMaterialLib(_Id);
+			}
+			else
+
+#endif
+
+			{
+				ReleaseMaterialLib(_MaterialLibs[_Index].c_str());
+			}
+		}
+	}
+
 	ManagerReleaseResource<WaveFrontObj>(_Id, LoadedResourceWaveFrontObjs);
 }
 
 void BFW::Assets::Manager::ReleaseResourceMaterialLib(const size_t _Id)
 {
+	WeakPointer<MaterialLib>* _WeakAsset = CachedResourceMaterialLibs.GetData(BFW_TO_STRING(_Id).c_str());
+
+	SharedPointer<MaterialLib> _Asset;
+
+	if (_WeakAsset)
+	{
+		_Asset = _WeakAsset->Lock();
+	}
+
+	if ((MaterialLib*)(_Asset))
+	{
+		Vector<BFW_STRING_TYPE> _BitMaps = _Asset->GetBitMaps();
+
+		for (size_t _Index = 0; _Index < _BitMaps.GetSize(); _Index++)
+		{
+#ifdef BFW_WINDOWS_PLATFORM
+
+			size_t _Id = 0;
+			BFW_STRING_STREAM_TYPE _Stream(_BitMaps[_Index].c_str());
+
+			if ((_Stream >> _Id) && _Stream.eof())
+			{
+				ReleaseResourceBitMap(_Id);
+			}
+			else
+
+#endif
+
+			{
+				ReleaseBitMap(_BitMaps[_Index].c_str());
+			}
+		}
+
+		Vector<BFW_STRING_TYPE> _Hdrs = _Asset->GetHdrs();
+
+		for (size_t _Index = 0; _Index < _Hdrs.GetSize(); _Index++)
+		{
+#ifdef BFW_WINDOWS_PLATFORM
+
+			size_t _Id = 0;
+			BFW_STRING_STREAM_TYPE _Stream(_Hdrs[_Index].c_str());
+
+			if ((_Stream >> _Id) && _Stream.eof())
+			{
+				ReleaseResourceHdr(_Id);
+			}
+			else
+
+#endif
+
+			{
+				ReleaseHdr(_Hdrs[_Index].c_str());
+			}
+		}
+	}
+
 	ManagerReleaseResource<MaterialLib>(_Id, LoadedResourceMaterialLibs);
 }
 
@@ -4286,6 +4612,40 @@ void BFW::Assets::Manager::ReleaseResourceGLSL(const size_t _Id)
 
 void BFW::Assets::Manager::ReleaseResourceShaderProgram(const size_t _Id)
 {
+	WeakPointer<ShaderProgram>* _WeakAsset = CachedResourceShaderPrograms.GetData(BFW_TO_STRING(_Id).c_str());
+
+	SharedPointer<ShaderProgram> _Asset;
+
+	if (_WeakAsset)
+	{
+		_Asset = _WeakAsset->Lock();
+	}
+
+	if ((ShaderProgram*)(_Asset))
+	{
+		Vector<BFW_STRING_TYPE> _GLSLs = _Asset->GetGLSLs();
+
+		for (size_t _Index = 0; _Index < _GLSLs.GetSize(); _Index++)
+		{
+#ifdef BFW_WINDOWS_PLATFORM
+
+			size_t _Id = 0;
+			BFW_STRING_STREAM_TYPE _Stream(_GLSLs[_Index].c_str());
+
+			if ((_Stream >> _Id) && _Stream.eof())
+			{
+				ReleaseResourceGLSL(_Id);
+			}
+			else
+
+#endif
+
+			{
+				ReleaseGLSL(_GLSLs[_Index].c_str());
+			}
+		}
+	}
+
 	ManagerReleaseResource<ShaderProgram>(_Id, LoadedResourceShaderPrograms);
 }
 
