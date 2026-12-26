@@ -736,6 +736,481 @@ template <typename T> static void ManagerUpdate(BFW::Vector<std::thread>& _Threa
 	}
 }
 
+template <typename T> static void ManagerUpdateTexture(BFW::Vector<std::thread>& _Threads, BFW::Trie<BFW::WeakPointer<T>>& _Cached, BFW::Trie<uint64_t>& _LastWrite, BFW::Vector<BFW_STRING_TYPE>& _CachedNames, const bool (*_Loader)(BFW::Assets::FileContent& _FileContent, BFW::SharedPointer<T>& _Asset, const BFW_CHAR_TYPE* _Path, const BFW_CHAR_TYPE* _CurrentPath), const BFW::Graphics::Context& _Context, std::mutex* _ContextMutex)
+{
+	for (size_t _Index = 0; _Index < _CachedNames.GetSize(); _Index++)
+	{
+		if (_CachedNames[_Index].starts_with(BFW_STRING_PREFIX("Dynamic/")))
+		{
+			continue;
+		}
+
+		uint64_t _LastWriteValue = 0;
+
+		try
+		{
+#if defined BFW_WINDOWS_PLATFORM || defined BFW_LINUX_PLATFORM
+
+			_LastWriteValue = std::filesystem::directory_entry(_CachedNames[_Index]).last_write_time().time_since_epoch().count();
+
+#endif
+
+#ifdef BFW_ESP32_PLATFORM
+
+			if (_CachedNames[_Index].starts_with(BFW_STRING_PREFIX("../")))
+			{
+				throw nullptr;
+			}
+			else if (_CachedNames[_Index] == BFW_STRING_PREFIX("."))
+			{
+				throw nullptr;
+			}
+			else if (_CachedNames[_Index] == BFW_STRING_PREFIX(".."))
+			{
+				throw nullptr;
+			}
+			else if (_CachedNames[_Index].starts_with(BFW_STRING_PREFIX("./")))
+			{
+				_LastWriteValue = std::filesystem::directory_entry(BFW_STRING_TYPE("/sdcard/") + _CachedNames[_Index].substr(2)).last_write_time().time_since_epoch().count();
+			}
+			else if (_CachedNames[_Index].starts_with(BFW_STRING_PREFIX("/sdcard")))
+			{
+				_LastWriteValue = std::filesystem::directory_entry(_CachedNames[_Index]).last_write_time().time_since_epoch().count();
+			}
+			else if (_CachedNames[_Index].starts_with(BFW_STRING_PREFIX("/")))
+			{
+				_LastWriteValue = std::filesystem::directory_entry(BFW_STRING_TYPE("/sdcard/") + _CachedNames[_Index].substr(1)).last_write_time().time_since_epoch().count();
+			}
+			else
+			{
+				_LastWriteValue = std::filesystem::directory_entry(BFW_STRING_TYPE("/sdcard/") + _CachedNames[_Index]).last_write_time().time_since_epoch().count();
+			}
+
+#endif
+		}
+		catch (...)
+		{
+			continue;
+		}
+
+		uint64_t& _OldLastWrite = *_LastWrite.GetData(_CachedNames[_Index].c_str());
+
+		if (_LastWriteValue == _OldLastWrite)
+		{
+			continue;
+		}
+
+		BFW::SharedPointer<T> _CachedShared = _Cached.GetData(_CachedNames[_Index].c_str())->Lock();
+
+		if (!(T*)(_CachedShared))
+		{
+			continue;
+		}
+
+		_Threads.EmplaceBack
+		(
+			std::thread
+			(
+				[](const BFW_CHAR_TYPE* _Name, BFW::SharedPointer<T> _CachedShared, uint64_t& _OldLastWrite, const uint64_t _LastWriteValue, const bool (*_Loader)(BFW::Assets::FileContent& _FileContent, BFW::SharedPointer<T>& _Asset, const BFW_CHAR_TYPE* _Path, const BFW_CHAR_TYPE* _CurrentPath), const BFW::Graphics::Context& _Context, std::mutex* _ContextMutex)
+				{
+					std::ifstream _InStream;
+
+#if defined BFW_WINDOWS_PLATFORM || defined BFW_LINUX_PLATFORM
+
+					_InStream.open(_Name, std::ios::binary);
+
+#endif
+
+#ifdef BFW_ESP32_PLATFORM
+
+					if (BFW_STRING_TYPE(_Name).starts_with(BFW_STRING_PREFIX("../")))
+					{
+						throw nullptr;
+					}
+					else if (BFW_STRING_TYPE(_Name) == BFW_STRING_PREFIX("."))
+					{
+						throw nullptr;
+					}
+					else if (BFW_STRING_TYPE(_Name) == BFW_STRING_PREFIX(".."))
+					{
+						throw nullptr;
+					}
+					else if (BFW_STRING_TYPE(_Name).starts_with(BFW_STRING_PREFIX("./")))
+					{
+						_InStream.open(BFW_STRING_TYPE("/sdcard/") + (_Name + 2), std::ios::binary);
+					}
+					else if (BFW_STRING_TYPE(_Name).starts_with(BFW_STRING_PREFIX("/sdcard")))
+					{
+						_InStream.open(_Name, std::ios::binary);
+					}
+					else if (BFW_STRING_TYPE(_Name).starts_with(BFW_STRING_PREFIX("/")))
+					{
+						_InStream.open(BFW_STRING_TYPE("/sdcard/") + (_Name + 1), std::ios::binary);
+					}
+					else
+					{
+						_InStream.open(BFW_STRING_TYPE("/sdcard/") + _Name, std::ios::binary);
+					}
+
+#endif
+
+					if (!_InStream.is_open())
+					{
+						return;
+					}
+
+					BFW::Assets::FileContent _FileContent;
+
+					if (!_FileContent.Load(_InStream))
+					{
+						return;
+					}
+
+					BFW::SharedPointer<T> _Asset = BFW::SharedPointer<T>::MakeShared(T());
+
+					if (!_Loader(_FileContent, _Asset, _Name, BFW_WINDOWS_PLATFORM_CALL(BFW_STRING_PREFIX("./")) BFW_LINUX_PLATFORM_CALL(BFW_STRING_PREFIX("./")) BFW_ESP32_PLATFORM_CALL(BFW_STRING_PREFIX("/sdcard/"))))
+					{
+						return;
+					}
+
+					if (!_Asset->CreateTexture(_Context, _ContextMutex))
+					{
+						return;
+					}
+
+					*_CachedShared = (T&&)(*_Asset);
+
+					_OldLastWrite = _LastWriteValue;
+				},
+				_CachedNames[_Index].c_str(),
+				_CachedShared,
+				std::ref(_OldLastWrite),
+				_LastWriteValue,
+				_Loader,
+				std::ref(_Context),
+				_ContextMutex
+			)
+		);
+	}
+}
+
+template <typename T> static void ManagerUpdateMeshes(BFW::Vector<std::thread>& _Threads, BFW::Trie<BFW::WeakPointer<T>>& _Cached, BFW::Trie<uint64_t>& _LastWrite, BFW::Vector<BFW_STRING_TYPE>& _CachedNames, const bool (*_Loader)(BFW::Assets::FileContent& _FileContent, BFW::SharedPointer<T>& _Asset, const BFW_CHAR_TYPE* _Path, const BFW_CHAR_TYPE* _CurrentPath), const BFW::Graphics::Context& _Context, std::mutex* _ContextMutex)
+{
+	for (size_t _Index = 0; _Index < _CachedNames.GetSize(); _Index++)
+	{
+		if (_CachedNames[_Index].starts_with(BFW_STRING_PREFIX("Dynamic/")))
+		{
+			continue;
+		}
+
+		uint64_t _LastWriteValue = 0;
+
+		try
+		{
+#if defined BFW_WINDOWS_PLATFORM || defined BFW_LINUX_PLATFORM
+
+			_LastWriteValue = std::filesystem::directory_entry(_CachedNames[_Index]).last_write_time().time_since_epoch().count();
+
+#endif
+
+#ifdef BFW_ESP32_PLATFORM
+
+			if (_CachedNames[_Index].starts_with(BFW_STRING_PREFIX("../")))
+			{
+				throw nullptr;
+			}
+			else if (_CachedNames[_Index] == BFW_STRING_PREFIX("."))
+			{
+				throw nullptr;
+			}
+			else if (_CachedNames[_Index] == BFW_STRING_PREFIX(".."))
+			{
+				throw nullptr;
+			}
+			else if (_CachedNames[_Index].starts_with(BFW_STRING_PREFIX("./")))
+			{
+				_LastWriteValue = std::filesystem::directory_entry(BFW_STRING_TYPE("/sdcard/") + _CachedNames[_Index].substr(2)).last_write_time().time_since_epoch().count();
+			}
+			else if (_CachedNames[_Index].starts_with(BFW_STRING_PREFIX("/sdcard")))
+			{
+				_LastWriteValue = std::filesystem::directory_entry(_CachedNames[_Index]).last_write_time().time_since_epoch().count();
+			}
+			else if (_CachedNames[_Index].starts_with(BFW_STRING_PREFIX("/")))
+			{
+				_LastWriteValue = std::filesystem::directory_entry(BFW_STRING_TYPE("/sdcard/") + _CachedNames[_Index].substr(1)).last_write_time().time_since_epoch().count();
+			}
+			else
+			{
+				_LastWriteValue = std::filesystem::directory_entry(BFW_STRING_TYPE("/sdcard/") + _CachedNames[_Index]).last_write_time().time_since_epoch().count();
+			}
+
+#endif
+		}
+		catch (...)
+		{
+			continue;
+		}
+
+		uint64_t& _OldLastWrite = *_LastWrite.GetData(_CachedNames[_Index].c_str());
+
+		if (_LastWriteValue == _OldLastWrite)
+		{
+			continue;
+		}
+
+		BFW::SharedPointer<T> _CachedShared = _Cached.GetData(_CachedNames[_Index].c_str())->Lock();
+
+		if (!(T*)(_CachedShared))
+		{
+			continue;
+		}
+
+		_Threads.EmplaceBack
+		(
+			std::thread
+			(
+				[](const BFW_CHAR_TYPE* _Name, BFW::SharedPointer<T> _CachedShared, uint64_t& _OldLastWrite, const uint64_t _LastWriteValue, const bool (*_Loader)(BFW::Assets::FileContent& _FileContent, BFW::SharedPointer<T>& _Asset, const BFW_CHAR_TYPE* _Path, const BFW_CHAR_TYPE* _CurrentPath), const BFW::Graphics::Context& _Context, std::mutex* _ContextMutex)
+				{
+					std::ifstream _InStream;
+
+#if defined BFW_WINDOWS_PLATFORM || defined BFW_LINUX_PLATFORM
+
+					_InStream.open(_Name, std::ios::binary);
+
+#endif
+
+#ifdef BFW_ESP32_PLATFORM
+
+					if (BFW_STRING_TYPE(_Name).starts_with(BFW_STRING_PREFIX("../")))
+					{
+						throw nullptr;
+					}
+					else if (BFW_STRING_TYPE(_Name) == BFW_STRING_PREFIX("."))
+					{
+						throw nullptr;
+					}
+					else if (BFW_STRING_TYPE(_Name) == BFW_STRING_PREFIX(".."))
+					{
+						throw nullptr;
+					}
+					else if (BFW_STRING_TYPE(_Name).starts_with(BFW_STRING_PREFIX("./")))
+					{
+						_InStream.open(BFW_STRING_TYPE("/sdcard/") + (_Name + 2), std::ios::binary);
+					}
+					else if (BFW_STRING_TYPE(_Name).starts_with(BFW_STRING_PREFIX("/sdcard")))
+					{
+						_InStream.open(_Name, std::ios::binary);
+					}
+					else if (BFW_STRING_TYPE(_Name).starts_with(BFW_STRING_PREFIX("/")))
+					{
+						_InStream.open(BFW_STRING_TYPE("/sdcard/") + (_Name + 1), std::ios::binary);
+					}
+					else
+					{
+						_InStream.open(BFW_STRING_TYPE("/sdcard/") + _Name, std::ios::binary);
+					}
+
+#endif
+
+					if (!_InStream.is_open())
+					{
+						return;
+					}
+
+					BFW::Assets::FileContent _FileContent;
+
+					if (!_FileContent.Load(_InStream))
+					{
+						return;
+					}
+
+					BFW::SharedPointer<T> _Asset = BFW::SharedPointer<T>::MakeShared(T());
+
+					if (!_Loader(_FileContent, _Asset, _Name, BFW_WINDOWS_PLATFORM_CALL(BFW_STRING_PREFIX("./")) BFW_LINUX_PLATFORM_CALL(BFW_STRING_PREFIX("./")) BFW_ESP32_PLATFORM_CALL(BFW_STRING_PREFIX("/sdcard/"))))
+					{
+						return;
+					}
+
+					if (!_Asset->CreateMeshes(_Context, _ContextMutex))
+					{
+						return;
+					}
+
+					*_CachedShared = (T&&)(*_Asset);
+
+					_OldLastWrite = _LastWriteValue;
+				},
+				_CachedNames[_Index].c_str(),
+				_CachedShared,
+				std::ref(_OldLastWrite),
+				_LastWriteValue,
+				_Loader,
+				std::ref(_Context),
+				_ContextMutex
+			)
+		);
+	}
+}
+
+template <typename T> static void ManagerUpdateProgram(BFW::Vector<std::thread>& _Threads, BFW::Trie<BFW::WeakPointer<T>>& _Cached, BFW::Trie<uint64_t>& _LastWrite, BFW::Vector<BFW_STRING_TYPE>& _CachedNames, const bool (*_Loader)(BFW::Assets::FileContent& _FileContent, BFW::SharedPointer<T>& _Asset, const BFW_CHAR_TYPE* _Path, const BFW_CHAR_TYPE* _CurrentPath), const BFW::Assets::Manager& _Manager, const BFW::Graphics::Context& _Context, std::mutex* _ContextMutex)
+{
+	for (size_t _Index = 0; _Index < _CachedNames.GetSize(); _Index++)
+	{
+		if (_CachedNames[_Index].starts_with(BFW_STRING_PREFIX("Dynamic/")))
+		{
+			continue;
+		}
+
+		uint64_t _LastWriteValue = 0;
+
+		try
+		{
+#if defined BFW_WINDOWS_PLATFORM || defined BFW_LINUX_PLATFORM
+
+			_LastWriteValue = std::filesystem::directory_entry(_CachedNames[_Index]).last_write_time().time_since_epoch().count();
+
+#endif
+
+#ifdef BFW_ESP32_PLATFORM
+
+			if (_CachedNames[_Index].starts_with(BFW_STRING_PREFIX("../")))
+			{
+				throw nullptr;
+			}
+			else if (_CachedNames[_Index] == BFW_STRING_PREFIX("."))
+			{
+				throw nullptr;
+			}
+			else if (_CachedNames[_Index] == BFW_STRING_PREFIX(".."))
+			{
+				throw nullptr;
+			}
+			else if (_CachedNames[_Index].starts_with(BFW_STRING_PREFIX("./")))
+			{
+				_LastWriteValue = std::filesystem::directory_entry(BFW_STRING_TYPE("/sdcard/") + _CachedNames[_Index].substr(2)).last_write_time().time_since_epoch().count();
+			}
+			else if (_CachedNames[_Index].starts_with(BFW_STRING_PREFIX("/sdcard")))
+			{
+				_LastWriteValue = std::filesystem::directory_entry(_CachedNames[_Index]).last_write_time().time_since_epoch().count();
+			}
+			else if (_CachedNames[_Index].starts_with(BFW_STRING_PREFIX("/")))
+			{
+				_LastWriteValue = std::filesystem::directory_entry(BFW_STRING_TYPE("/sdcard/") + _CachedNames[_Index].substr(1)).last_write_time().time_since_epoch().count();
+			}
+			else
+			{
+				_LastWriteValue = std::filesystem::directory_entry(BFW_STRING_TYPE("/sdcard/") + _CachedNames[_Index]).last_write_time().time_since_epoch().count();
+			}
+
+#endif
+		}
+		catch (...)
+		{
+			continue;
+		}
+
+		uint64_t& _OldLastWrite = *_LastWrite.GetData(_CachedNames[_Index].c_str());
+
+		if (_LastWriteValue == _OldLastWrite)
+		{
+			continue;
+		}
+
+		BFW::SharedPointer<T> _CachedShared = _Cached.GetData(_CachedNames[_Index].c_str())->Lock();
+
+		if (!(T*)(_CachedShared))
+		{
+			continue;
+		}
+
+		_Threads.EmplaceBack
+		(
+			std::thread
+			(
+				[](const BFW_CHAR_TYPE* _Name, BFW::SharedPointer<T> _CachedShared, uint64_t& _OldLastWrite, const uint64_t _LastWriteValue, const bool (*_Loader)(BFW::Assets::FileContent& _FileContent, BFW::SharedPointer<T>& _Asset, const BFW_CHAR_TYPE* _Path, const BFW_CHAR_TYPE* _CurrentPath), const BFW::Assets::Manager& _Manager, const BFW::Graphics::Context& _Context, std::mutex* _ContextMutex)
+				{
+					std::ifstream _InStream;
+
+#if defined BFW_WINDOWS_PLATFORM || defined BFW_LINUX_PLATFORM
+
+					_InStream.open(_Name, std::ios::binary);
+
+#endif
+
+#ifdef BFW_ESP32_PLATFORM
+
+					if (BFW_STRING_TYPE(_Name).starts_with(BFW_STRING_PREFIX("../")))
+					{
+						throw nullptr;
+					}
+					else if (BFW_STRING_TYPE(_Name) == BFW_STRING_PREFIX("."))
+					{
+						throw nullptr;
+					}
+					else if (BFW_STRING_TYPE(_Name) == BFW_STRING_PREFIX(".."))
+					{
+						throw nullptr;
+					}
+					else if (BFW_STRING_TYPE(_Name).starts_with(BFW_STRING_PREFIX("./")))
+					{
+						_InStream.open(BFW_STRING_TYPE("/sdcard/") + (_Name + 2), std::ios::binary);
+					}
+					else if (BFW_STRING_TYPE(_Name).starts_with(BFW_STRING_PREFIX("/sdcard")))
+					{
+						_InStream.open(_Name, std::ios::binary);
+					}
+					else if (BFW_STRING_TYPE(_Name).starts_with(BFW_STRING_PREFIX("/")))
+					{
+						_InStream.open(BFW_STRING_TYPE("/sdcard/") + (_Name + 1), std::ios::binary);
+					}
+					else
+					{
+						_InStream.open(BFW_STRING_TYPE("/sdcard/") + _Name, std::ios::binary);
+					}
+
+#endif
+
+					if (!_InStream.is_open())
+					{
+						return;
+					}
+
+					BFW::Assets::FileContent _FileContent;
+
+					if (!_FileContent.Load(_InStream))
+					{
+						return;
+					}
+
+					BFW::SharedPointer<T> _Asset = BFW::SharedPointer<T>::MakeShared(T());
+
+					if (!_Loader(_FileContent, _Asset, _Name, BFW_WINDOWS_PLATFORM_CALL(BFW_STRING_PREFIX("./")) BFW_LINUX_PLATFORM_CALL(BFW_STRING_PREFIX("./")) BFW_ESP32_PLATFORM_CALL(BFW_STRING_PREFIX("/sdcard/"))))
+					{
+						return;
+					}
+
+					if (!_Asset->CreateProgram(_Manager, _Context, _ContextMutex))
+					{
+						return;
+					}
+
+					*_CachedShared = (T&&)(*_Asset);
+
+					_OldLastWrite = _LastWriteValue;
+				},
+				_CachedNames[_Index].c_str(),
+				_CachedShared,
+				std::ref(_OldLastWrite),
+				_LastWriteValue,
+				_Loader,
+				std::ref(_Manager),
+				std::ref(_Context),
+				_ContextMutex
+			)
+		);
+	}
+}
+
 template <typename T> static void ManagerRelease(const BFW_CHAR_TYPE* _Name, BFW::Trie<BFW::SharedPointer<T>>& _Loaded)
 {
 	_Loaded.Erase(_Name);
@@ -3631,14 +4106,9 @@ void BFW::Assets::Manager::AddDynamicScriptLibRef(const BFW_CHAR_TYPE* _Name, Sh
 	ManagerAddDynamicRef<ScriptLib>(_Name, _Asset, CachedScriptLibs, CachedScriptLibNames);
 }
 
-const bool BFW::Assets::Manager::Update(const Graphics::Context& _Context, std::mutex* _ContextMutex)
+void BFW::Assets::Manager::Update(const Graphics::Context& _Context, std::mutex* _ContextMutex)
 {
 	RefreshCache();
-
-	if (!_Context.CheckCreated() || !_ContextMutex)
-	{
-		return false;
-	}
 
 	OldLastWriteRawFiles = LastWriteRawFiles;
 	OldLastWriteBitMaps = LastWriteBitMaps;
@@ -3660,16 +4130,16 @@ const bool BFW::Assets::Manager::Update(const Graphics::Context& _Context, std::
 	Vector<std::thread> _Threads;
 
 	ManagerUpdate<FileContent>(_Threads, CachedRawFiles, LastWriteRawFiles, CachedRawFileNames, ManagerRawFileLoader);
-	ManagerUpdate<BitMap>(_Threads, CachedBitMaps, LastWriteBitMaps, CachedBitMapNames, ManagerBitMapLoader);
-	ManagerUpdate<Hdr>(_Threads, CachedHdrs, LastWriteHdrs, CachedHdrNames, ManagerHdrLoader);
-	ManagerUpdate<CubeBitMap>(_Threads, CachedCubeBitMaps, LastWriteCubeBitMaps, CachedCubeBitMapNames, ManagerCubeBitMapLoader);
-	ManagerUpdate<CubeHdr>(_Threads, CachedCubeHdrs, LastWriteCubeHdrs, CachedCubeHdrNames, ManagerCubeHdrLoader);
+	ManagerUpdateTexture<BitMap>(_Threads, CachedBitMaps, LastWriteBitMaps, CachedBitMapNames, ManagerBitMapLoader, _Context, _ContextMutex);
+	ManagerUpdateTexture<Hdr>(_Threads, CachedHdrs, LastWriteHdrs, CachedHdrNames, ManagerHdrLoader, _Context, _ContextMutex);
+	ManagerUpdateTexture<CubeBitMap>(_Threads, CachedCubeBitMaps, LastWriteCubeBitMaps, CachedCubeBitMapNames, ManagerCubeBitMapLoader, _Context, _ContextMutex);
+	ManagerUpdateTexture<CubeHdr>(_Threads, CachedCubeHdrs, LastWriteCubeHdrs, CachedCubeHdrNames, ManagerCubeHdrLoader, _Context, _ContextMutex);
 	ManagerUpdate<Wave>(_Threads, CachedWaves, LastWriteWaves, CachedWaveNames, ManagerWaveLoader);
 	ManagerUpdate<TextureAtlas>(_Threads, CachedTextureAtlass, LastWriteTextureAtlass, CachedTextureAtlasNames, ManagerTextureAtlasLoader);
-	ManagerUpdate<WaveFrontObj>(_Threads, CachedWaveFrontObjs, LastWriteWaveFrontObjs, CachedWaveFrontObjNames, ManagerWaveFrontObjLoader);
+	ManagerUpdateMeshes<WaveFrontObj>(_Threads, CachedWaveFrontObjs, LastWriteWaveFrontObjs, CachedWaveFrontObjNames, ManagerWaveFrontObjLoader, _Context, _ContextMutex);
 	ManagerUpdate<MaterialLib>(_Threads, CachedMaterialLibs, LastWriteMaterialLibs, CachedMaterialLibNames, ManagerMaterialLibLoader);
 	ManagerUpdate<FileContent>(_Threads, CachedGLSLs, LastWriteGLSLs, CachedGLSLNames, ManagerGLSLLoader);
-	ManagerUpdate<ShaderProgram>(_Threads, CachedShaderPrograms, LastWriteShaderPrograms, CachedShaderProgramNames, ManagerShaderProgramLoader);
+	ManagerUpdateProgram<ShaderProgram>(_Threads, CachedShaderPrograms, LastWriteShaderPrograms, CachedShaderProgramNames, ManagerShaderProgramLoader, *this, _Context, _ContextMutex);
 	ManagerUpdate<XML>(_Threads, CachedXMLs, LastWriteXMLs, CachedXMLNames, ManagerXMLLoader);
 	ManagerUpdate<FileContent>(_Threads, CachedCSSs, LastWriteCSSs, CachedCSSNames, ManagerCSSLoader);
 	ManagerUpdate<FileContent>(_Threads, CachedJavaScripts, LastWriteJavaScripts, CachedJavaScriptNames, ManagerJavaScriptLoader);
@@ -3680,64 +4150,6 @@ const bool BFW::Assets::Manager::Update(const Graphics::Context& _Context, std::
 	{
 		_Threads[_Index].join();
 	}
-
-	bool _Result = true;
-
-	for (size_t _Index = 0; _Index < CachedBitMapNames.GetSize(); _Index++)
-	{
-		if (WasBitMapUpdated(CachedBitMapNames[_Index].c_str()) && (!_Context.Bind() || !CachedBitMaps[CachedBitMapNames[_Index].c_str()].Lock()->CreateTexture(_Context, _ContextMutex)))
-		{
-			_Result = false;
-			Log::Warning(BFW_STRING_PREFIX("Failed to update GPU texture \"") + CachedBitMapNames[_Index] + BFW_STRING_PREFIX("\"!"));
-		}
-	}
-
-	for (size_t _Index = 0; _Index < CachedHdrNames.GetSize(); _Index++)
-	{
-		if (WasHdrUpdated(CachedHdrNames[_Index].c_str()) && (!_Context.Bind() || !CachedHdrs[CachedHdrNames[_Index].c_str()].Lock()->CreateTexture(_Context, _ContextMutex)))
-		{
-			_Result = false;
-			Log::Warning(BFW_STRING_PREFIX("Failed to update GPU texture \"") + CachedHdrNames[_Index] + BFW_STRING_PREFIX("\"!"));
-		}
-	}
-
-	for (size_t _Index = 0; _Index < CachedCubeBitMapNames.GetSize(); _Index++)
-	{
-		if (WasCubeBitMapUpdated(CachedCubeBitMapNames[_Index].c_str()) && (!_Context.Bind() || !CachedCubeBitMaps[CachedCubeBitMapNames[_Index].c_str()].Lock()->CreateTexture(_Context, _ContextMutex)))
-		{
-			_Result = false;
-			Log::Warning(BFW_STRING_PREFIX("Failed to update GPU cube texture \"") + CachedCubeBitMapNames[_Index] + BFW_STRING_PREFIX("\"!"));
-		}
-	}
-
-	for (size_t _Index = 0; _Index < CachedCubeHdrNames.GetSize(); _Index++)
-	{
-		if (WasCubeHdrUpdated(CachedCubeHdrNames[_Index].c_str()) && (!_Context.Bind() || !CachedCubeHdrs[CachedCubeHdrNames[_Index].c_str()].Lock()->CreateTexture(_Context, _ContextMutex)))
-		{
-			_Result = false;
-			Log::Warning(BFW_STRING_PREFIX("Failed to update GPU cube texture \"") + CachedCubeHdrNames[_Index] + BFW_STRING_PREFIX("\"!"));
-		}
-	}
-
-	for (size_t _Index = 0; _Index < CachedWaveFrontObjNames.GetSize(); _Index++)
-	{
-		if (WasWaveFrontObjUpdated(CachedWaveFrontObjNames[_Index].c_str()) && (!_Context.Bind() || !CachedWaveFrontObjs[CachedWaveFrontObjNames[_Index].c_str()].Lock()->CreateMeshes(_Context, _ContextMutex)))
-		{
-			_Result = false;
-			Log::Warning(BFW_STRING_PREFIX("Failed to update GPU meshes from \"") + CachedWaveFrontObjNames[_Index] + BFW_STRING_PREFIX("\"!"));
-		}
-	}
-
-	for (size_t _Index = 0; _Index < CachedShaderProgramNames.GetSize(); _Index++)
-	{
-		if (WasShaderProgramUpdated(CachedShaderProgramNames[_Index].c_str()) && (!_Context.Bind() || !CachedShaderPrograms[CachedShaderProgramNames[_Index].c_str()].Lock()->CreateProgram(*this, _Context, _ContextMutex)))
-		{
-			_Result = false;
-			Log::Warning(BFW_STRING_PREFIX("Failed to update GPU shader from \"") + CachedShaderProgramNames[_Index] + BFW_STRING_PREFIX("\"!"));
-		}
-	}
-
-	return _Result;
 }
 
 void BFW::Assets::Manager::ReleaseRawFile(const BFW_CHAR_TYPE* _Name)

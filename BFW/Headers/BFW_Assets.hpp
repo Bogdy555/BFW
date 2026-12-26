@@ -1100,7 +1100,7 @@ namespace BFW
 			void AddDynamicJsonRef(const BFW_CHAR_TYPE* _Name, SharedPointer<Json>& _Asset);
 			void AddDynamicScriptLibRef(const BFW_CHAR_TYPE* _Name, SharedPointer<ScriptLib>& _Asset);
 
-			const bool Update(const Graphics::Context& _Context, std::mutex* _ContextMutex);
+			void Update(const Graphics::Context& _Context, std::mutex* _ContextMutex);
 
 			void ReleaseRawFile(const BFW_CHAR_TYPE* _Name);
 			void ReleaseBitMap(const BFW_CHAR_TYPE* _Name);
