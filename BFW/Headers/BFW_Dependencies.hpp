@@ -533,7 +533,7 @@ namespace BFW
 
 		class BFW_API MeshSettings;
 
-		class BFW_API DefaultsStorage;
+		struct BFW_API DefaultsStorage;
 
 		class BFW_API Queue;
 
