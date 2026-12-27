@@ -533,6 +533,10 @@ namespace BFW
 
 		class BFW_API MeshSettings;
 
+		class BFW_API DefaultsStorage;
+
+		class BFW_API Queue;
+
 	}
 
 	namespace ECS

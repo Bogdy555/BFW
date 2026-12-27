@@ -1,3 +1,16 @@
+#ifdef _MSVC_LANG
+
+#pragma warning(disable : 4297)
+
+#endif
+
+#ifdef __GNUC__
+
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wterminate"
+
+#endif
+
 #include "../Headers/BFW.hpp"
 
 
@@ -469,3 +482,308 @@ BFW::Renderer::MeshSettings& BFW::Renderer::MeshSettings::operator= (MeshSetting
 
 	return *this;
 }
+
+
+
+BFW::Renderer::DefaultsStorage::DefaultsStorage() :
+	WhiteSDR(), WhiteHDR(), CubeWhiteSDR(), CubeWhiteHDR(),
+	MissingSDR(), MissingHDR(), CubeMissingSDR(), CubeMissingHDR(),
+	UnitMeshes()
+{
+
+}
+
+BFW::Renderer::DefaultsStorage::DefaultsStorage(DefaultsStorage&& _Other) noexcept :
+	WhiteSDR((SharedPointer<Assets::BitMap>&&)(_Other.WhiteSDR)), WhiteHDR((SharedPointer<Assets::Hdr>&&)(_Other.WhiteHDR)), CubeWhiteSDR((SharedPointer<Assets::CubeBitMap>&&)(_Other.CubeWhiteSDR)), CubeWhiteHDR((SharedPointer<Assets::CubeHdr>&&)(_Other.CubeWhiteHDR)),
+	MissingSDR((SharedPointer<Assets::BitMap>&&)(_Other.MissingSDR)), MissingHDR((SharedPointer<Assets::Hdr>&&)(_Other.MissingHDR)), CubeMissingSDR((SharedPointer<Assets::CubeBitMap>&&)(_Other.CubeMissingSDR)), CubeMissingHDR((SharedPointer<Assets::CubeHdr>&&)(_Other.CubeMissingHDR)),
+	UnitMeshes((SharedPointer<Assets::WaveFrontObj>&&)(_Other.UnitMeshes))
+{
+
+}
+
+BFW::Renderer::DefaultsStorage& BFW::Renderer::DefaultsStorage::operator= (DefaultsStorage&& _Other) noexcept
+{
+	if (this == &_Other)
+	{
+		return *this;
+	}
+
+	WhiteSDR = (SharedPointer<Assets::BitMap>&&)(_Other.WhiteSDR);
+	WhiteHDR = (SharedPointer<Assets::Hdr>&&)(_Other.WhiteHDR);
+	CubeWhiteSDR = (SharedPointer<Assets::CubeBitMap>&&)(_Other.CubeWhiteSDR);
+	CubeWhiteHDR = (SharedPointer<Assets::CubeHdr>&&)(_Other.CubeWhiteHDR);
+	MissingSDR = (SharedPointer<Assets::BitMap>&&)(_Other.MissingSDR);
+	MissingHDR = (SharedPointer<Assets::Hdr>&&)(_Other.MissingHDR);
+	CubeMissingSDR = (SharedPointer<Assets::CubeBitMap>&&)(_Other.CubeMissingSDR);
+	CubeMissingHDR = (SharedPointer<Assets::CubeHdr>&&)(_Other.CubeMissingHDR);
+	UnitMeshes = (SharedPointer<Assets::WaveFrontObj>&&)(_Other.UnitMeshes);
+
+	return *this;
+}
+
+
+
+BFW::Renderer::Queue::Queue() :
+	Mutex(new std::mutex()),
+	Defaults(),
+	Camera(),
+	InstancedSpritesParentModels(), InstancedSpritesTransforms(), InstancedSpritesComponents(), InstancedSpritesGUIDs(),
+	ForwardSpritesParentModels(), ForwardSpritesTransforms(), ForwardSpritesComponents(), ForwardSpritesGUIDs(),
+	CompositMeshesParentModels(), CompositMeshesTransforms(), CompositMeshesComponents(), CompositMeshesGUIDs(),
+	ForwardMeshesParentModels(), ForwardMeshesTransforms(), ForwardMeshesComponents(), ForwardMeshesGUIDs(),
+	LightsTransforms(), LightsComponents()
+{
+	if (!Mutex)
+	{
+		throw nullptr;
+	}
+}
+
+BFW::Renderer::Queue::Queue(const Queue& _Other) :
+	Mutex(new std::mutex()),
+	Defaults(),
+	Camera(),
+	InstancedSpritesParentModels(), InstancedSpritesTransforms(), InstancedSpritesComponents(), InstancedSpritesGUIDs(),
+	ForwardSpritesParentModels(), ForwardSpritesTransforms(), ForwardSpritesComponents(), ForwardSpritesGUIDs(),
+	CompositMeshesParentModels(), CompositMeshesTransforms(), CompositMeshesComponents(), CompositMeshesGUIDs(),
+	ForwardMeshesParentModels(), ForwardMeshesTransforms(), ForwardMeshesComponents(), ForwardMeshesGUIDs(),
+	LightsTransforms(), LightsComponents()
+{
+	if (!Mutex)
+	{
+		throw nullptr;
+	}
+
+	_Other.Mutex->lock();
+
+	Defaults = _Other.Defaults;
+	Camera = _Other.Camera;
+	InstancedSpritesParentModels = _Other.InstancedSpritesParentModels;
+	InstancedSpritesTransforms = _Other.InstancedSpritesTransforms;
+	InstancedSpritesComponents = _Other.InstancedSpritesComponents;
+	InstancedSpritesGUIDs = _Other.InstancedSpritesGUIDs;
+	ForwardSpritesParentModels = _Other.ForwardSpritesParentModels;
+	ForwardSpritesTransforms = _Other.ForwardSpritesTransforms;
+	ForwardSpritesComponents = _Other.ForwardSpritesComponents;
+	ForwardSpritesGUIDs = _Other.ForwardSpritesGUIDs;
+	CompositMeshesParentModels = _Other.CompositMeshesParentModels;
+	CompositMeshesTransforms = _Other.CompositMeshesTransforms;
+	CompositMeshesComponents = _Other.CompositMeshesComponents;
+	CompositMeshesGUIDs = _Other.CompositMeshesGUIDs;
+	ForwardMeshesParentModels = _Other.ForwardMeshesParentModels;
+	ForwardMeshesTransforms = _Other.ForwardMeshesTransforms;
+	ForwardMeshesComponents = _Other.ForwardMeshesComponents;
+	ForwardMeshesGUIDs = _Other.ForwardMeshesGUIDs;
+	LightsTransforms = _Other.LightsTransforms;
+	LightsComponents = _Other.LightsComponents;
+
+	_Other.Mutex->unlock();
+}
+
+BFW::Renderer::Queue::Queue(Queue&& _Other) noexcept :
+	Mutex(new std::mutex()),
+	Defaults(),
+	Camera(),
+	InstancedSpritesParentModels(), InstancedSpritesTransforms(), InstancedSpritesComponents(), InstancedSpritesGUIDs(),
+	ForwardSpritesParentModels(), ForwardSpritesTransforms(), ForwardSpritesComponents(), ForwardSpritesGUIDs(),
+	CompositMeshesParentModels(), CompositMeshesTransforms(), CompositMeshesComponents(), CompositMeshesGUIDs(),
+	ForwardMeshesParentModels(), ForwardMeshesTransforms(), ForwardMeshesComponents(), ForwardMeshesGUIDs(),
+	LightsTransforms(), LightsComponents()
+{
+	if (!Mutex)
+	{
+		throw nullptr;
+	}
+
+	_Other.Mutex->lock();
+
+	Defaults = (DefaultsStorage&&)(_Other.Defaults);
+	Camera = (ECS::CameraComponent&&)(_Other.Camera);
+	InstancedSpritesParentModels = (Vector<Math::Mat4>&&)(_Other.InstancedSpritesParentModels);
+	InstancedSpritesTransforms = (Vector<ECS::TransformComponent>&&)(_Other.InstancedSpritesTransforms);
+	InstancedSpritesComponents = (Vector<ECS::SpriteComponent>&&)(_Other.InstancedSpritesComponents);
+	InstancedSpritesGUIDs = (Vector<uint64_t>&&)(_Other.InstancedSpritesGUIDs);
+	ForwardSpritesParentModels = (Vector<Math::Mat4>&&)(_Other.ForwardSpritesParentModels);
+	ForwardSpritesTransforms = (Vector<ECS::TransformComponent>&&)(_Other.ForwardSpritesTransforms);
+	ForwardSpritesComponents = (Vector<ECS::SpriteComponent>&&)(_Other.ForwardSpritesComponents);
+	ForwardSpritesGUIDs = (Vector<uint64_t>&&)(_Other.ForwardSpritesGUIDs);
+	CompositMeshesParentModels = (Vector<Math::Mat4>&&)(_Other.CompositMeshesParentModels);
+	CompositMeshesTransforms = (Vector<ECS::TransformComponent>&&)(_Other.CompositMeshesTransforms);
+	CompositMeshesComponents = (Vector<ECS::MeshComponent>&&)(_Other.CompositMeshesComponents);
+	CompositMeshesGUIDs = (Vector<uint64_t>&&)(_Other.CompositMeshesGUIDs);
+	ForwardMeshesParentModels = (Vector<Math::Mat4>&&)(_Other.ForwardMeshesParentModels);
+	ForwardMeshesTransforms = (Vector<ECS::TransformComponent>&&)(_Other.ForwardMeshesTransforms);
+	ForwardMeshesComponents = (Vector<ECS::MeshComponent>&&)(_Other.ForwardMeshesComponents);
+	ForwardMeshesGUIDs = (Vector<uint64_t>&&)(_Other.ForwardMeshesGUIDs);
+	LightsTransforms = (Vector<ECS::TransformComponent>&&)(_Other.LightsTransforms);
+	LightsComponents = (Vector<ECS::LightComponent>&&)(_Other.LightsComponents);
+
+	_Other.Mutex->unlock();
+}
+
+BFW::Renderer::Queue::~Queue()
+{
+	delete Mutex;
+}
+
+void BFW::Renderer::Queue::SubmitDefaults(const DefaultsStorage& _Defaults)
+{
+	Mutex->lock();
+	Defaults = _Defaults;
+	Mutex->unlock();
+}
+
+void BFW::Renderer::Queue::SubmitCamera(const ECS::CameraComponent& _Camera)
+{
+	Mutex->lock();
+	Camera = _Camera;
+	Mutex->unlock();
+}
+
+void BFW::Renderer::Queue::SubmitSprite(const Math::Mat4& _ParentModel, const ECS::TransformComponent& _TransformComponent, const ECS::SpriteComponent& _SpriteComponent, const uint64_t _GUID)
+{
+	Mutex->lock();
+
+	if (_SpriteComponent.GetSettings().Transparent || _SpriteComponent.GetShaderProgramName().size())
+	{
+		ForwardSpritesParentModels.PushBack(_ParentModel);
+		ForwardSpritesTransforms.PushBack(_TransformComponent);
+		ForwardSpritesComponents.PushBack(_SpriteComponent);
+		ForwardSpritesGUIDs.PushBack(_GUID);
+	}
+	else
+	{
+		InstancedSpritesParentModels.PushBack(_ParentModel);
+		InstancedSpritesTransforms.PushBack(_TransformComponent);
+		InstancedSpritesComponents.PushBack(_SpriteComponent);
+		InstancedSpritesGUIDs.PushBack(_GUID);
+	}
+
+	Mutex->unlock();
+}
+
+void BFW::Renderer::Queue::SubmitMesh(const Math::Mat4& _ParentModel, const ECS::TransformComponent& _TransformComponent, const ECS::MeshComponent& _MeshComponent, const uint64_t _GUID)
+{
+	Mutex->lock();
+
+	if (_MeshComponent.GetSettings().Transparent || _MeshComponent.GetShaderProgramName().size())
+	{
+		ForwardMeshesParentModels.PushBack(_ParentModel);
+		ForwardMeshesTransforms.PushBack(_TransformComponent);
+		ForwardMeshesComponents.PushBack(_MeshComponent);
+		ForwardMeshesGUIDs.PushBack(_GUID);
+	}
+	else
+	{
+		CompositMeshesParentModels.PushBack(_ParentModel);
+		CompositMeshesTransforms.PushBack(_TransformComponent);
+		CompositMeshesComponents.PushBack(_MeshComponent);
+		CompositMeshesGUIDs.PushBack(_GUID);
+	}
+
+	Mutex->unlock();
+}
+
+void BFW::Renderer::Queue::SubmitLight(const ECS::TransformComponent& _TransformComponent, const ECS::LightComponent& _LightComponent)
+{
+	Mutex->lock();
+	LightsTransforms.PushBack(_TransformComponent);
+	LightsComponents.PushBack(_LightComponent);
+	Mutex->unlock();
+}
+
+BFW::Renderer::Queue& BFW::Renderer::Queue::operator= (const Queue& _Other)
+{
+	if (this == &_Other)
+	{
+		return *this;
+	}
+
+	if (Mutex < _Other.Mutex)
+	{
+		Mutex->lock();
+		_Other.Mutex->lock();
+	}
+	else
+	{
+		_Other.Mutex->lock();
+		Mutex->lock();
+	}
+
+	Defaults = _Other.Defaults;
+	Camera = _Other.Camera;
+	InstancedSpritesParentModels = _Other.InstancedSpritesParentModels;
+	InstancedSpritesTransforms = _Other.InstancedSpritesTransforms;
+	InstancedSpritesComponents = _Other.InstancedSpritesComponents;
+	InstancedSpritesGUIDs = _Other.InstancedSpritesGUIDs;
+	ForwardSpritesParentModels = _Other.ForwardSpritesParentModels;
+	ForwardSpritesTransforms = _Other.ForwardSpritesTransforms;
+	ForwardSpritesComponents = _Other.ForwardSpritesComponents;
+	ForwardSpritesGUIDs = _Other.ForwardSpritesGUIDs;
+	CompositMeshesParentModels = _Other.CompositMeshesParentModels;
+	CompositMeshesTransforms = _Other.CompositMeshesTransforms;
+	CompositMeshesComponents = _Other.CompositMeshesComponents;
+	CompositMeshesGUIDs = _Other.CompositMeshesGUIDs;
+	ForwardMeshesParentModels = _Other.ForwardMeshesParentModels;
+	ForwardMeshesTransforms = _Other.ForwardMeshesTransforms;
+	ForwardMeshesComponents = _Other.ForwardMeshesComponents;
+	ForwardMeshesGUIDs = _Other.ForwardMeshesGUIDs;
+	LightsTransforms = _Other.LightsTransforms;
+	LightsComponents = _Other.LightsComponents;
+
+	Mutex->unlock();
+	_Other.Mutex->unlock();
+
+	return *this;
+}
+
+BFW::Renderer::Queue& BFW::Renderer::Queue::operator= (Queue&& _Other) noexcept
+{
+	if (this == &_Other)
+	{
+		return *this;
+	}
+
+	if (Mutex < _Other.Mutex)
+	{
+		Mutex->lock();
+		_Other.Mutex->lock();
+	}
+	else
+	{
+		_Other.Mutex->lock();
+		Mutex->lock();
+	}
+
+	Defaults = (DefaultsStorage&&)(_Other.Defaults);
+	Camera = (ECS::CameraComponent&&)(_Other.Camera);
+	InstancedSpritesParentModels = (Vector<Math::Mat4>&&)(_Other.InstancedSpritesParentModels);
+	InstancedSpritesTransforms = (Vector<ECS::TransformComponent>&&)(_Other.InstancedSpritesTransforms);
+	InstancedSpritesComponents = (Vector<ECS::SpriteComponent>&&)(_Other.InstancedSpritesComponents);
+	InstancedSpritesGUIDs = (Vector<uint64_t>&&)(_Other.InstancedSpritesGUIDs);
+	ForwardSpritesParentModels = (Vector<Math::Mat4>&&)(_Other.ForwardSpritesParentModels);
+	ForwardSpritesTransforms = (Vector<ECS::TransformComponent>&&)(_Other.ForwardSpritesTransforms);
+	ForwardSpritesComponents = (Vector<ECS::SpriteComponent>&&)(_Other.ForwardSpritesComponents);
+	ForwardSpritesGUIDs = (Vector<uint64_t>&&)(_Other.ForwardSpritesGUIDs);
+	CompositMeshesParentModels = (Vector<Math::Mat4>&&)(_Other.CompositMeshesParentModels);
+	CompositMeshesTransforms = (Vector<ECS::TransformComponent>&&)(_Other.CompositMeshesTransforms);
+	CompositMeshesComponents = (Vector<ECS::MeshComponent>&&)(_Other.CompositMeshesComponents);
+	CompositMeshesGUIDs = (Vector<uint64_t>&&)(_Other.CompositMeshesGUIDs);
+	ForwardMeshesParentModels = (Vector<Math::Mat4>&&)(_Other.ForwardMeshesParentModels);
+	ForwardMeshesTransforms = (Vector<ECS::TransformComponent>&&)(_Other.ForwardMeshesTransforms);
+	ForwardMeshesComponents = (Vector<ECS::MeshComponent>&&)(_Other.ForwardMeshesComponents);
+	ForwardMeshesGUIDs = (Vector<uint64_t>&&)(_Other.ForwardMeshesGUIDs);
+	LightsTransforms = (Vector<ECS::TransformComponent>&&)(_Other.LightsTransforms);
+	LightsComponents = (Vector<ECS::LightComponent>&&)(_Other.LightsComponents);
+
+	Mutex->unlock();
+	_Other.Mutex->unlock();
+
+	return *this;
+}
+
+#ifdef __GNUC__
+
+#pragma GCC diagnostic pop
+
+#endif
