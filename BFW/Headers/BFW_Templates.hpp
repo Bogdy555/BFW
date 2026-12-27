@@ -421,6 +421,13 @@ BFW_EXTERN template class BFW_API BFW::Trie<BFW::WeakPointer<BFW::Assets::Script
 
 
 
+BFW_EXTERN template class BFW_API BFW::UniquePointer<BFW::ECS::CameraComponent>;
+
+BFW_EXTERN template class BFW_API BFW::Vector<BFW::Math::Mat4>;
+BFW_EXTERN template class BFW_API BFW::Vector<BFW::ECS::TransformComponent>;
+
+
+
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::SafePointer<BFW::ECS::SpriteComponent>*>;
 BFW_EXTERN template class BFW_API BFW::SafePointer<BFW::ECS::SpriteComponent>;
 BFW_EXTERN template class BFW_API BFW::Vector<BFW::SafePointer<BFW::ECS::MeshComponent>*>;

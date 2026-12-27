@@ -222,7 +222,7 @@ namespace BFW
 
 			DefaultsStorage Defaults;
 
-			ECS::CameraComponent Camera;
+			UniquePointer<ECS::CameraComponent> Camera;
 
 			Vector<Math::Mat4> InstancedSpritesParentModels;
 			Vector<ECS::TransformComponent> InstancedSpritesTransforms;

@@ -942,7 +942,7 @@ BFW::Renderer::Frame& BFW::Renderer::Frame::operator= (Frame&& _Other) noexcept
 BFW::Renderer::Queue::Queue() :
 	Mutex(new std::mutex()),
 	Defaults(),
-	Camera(),
+	Camera(UniquePointer<ECS::CameraComponent>::MakeUnique(ECS::CameraComponent())),
 	InstancedSpritesParentModels(), InstancedSpritesTransforms(), InstancedSpritesComponents(), InstancedSpritesGUIDs(),
 	ForwardSpritesParentModels(), ForwardSpritesTransforms(), ForwardSpritesComponents(), ForwardSpritesGUIDs(),
 	CompositMeshesParentModels(), CompositMeshesTransforms(), CompositMeshesComponents(), CompositMeshesGUIDs(),
@@ -958,7 +958,7 @@ BFW::Renderer::Queue::Queue() :
 BFW::Renderer::Queue::Queue(const Queue& _Other) :
 	Mutex(new std::mutex()),
 	Defaults(),
-	Camera(),
+	Camera(UniquePointer<ECS::CameraComponent>::MakeUnique(ECS::CameraComponent())),
 	InstancedSpritesParentModels(), InstancedSpritesTransforms(), InstancedSpritesComponents(), InstancedSpritesGUIDs(),
 	ForwardSpritesParentModels(), ForwardSpritesTransforms(), ForwardSpritesComponents(), ForwardSpritesGUIDs(),
 	CompositMeshesParentModels(), CompositMeshesTransforms(), CompositMeshesComponents(), CompositMeshesGUIDs(),
@@ -973,7 +973,7 @@ BFW::Renderer::Queue::Queue(const Queue& _Other) :
 	_Other.Mutex->lock();
 
 	Defaults = _Other.Defaults;
-	Camera = _Other.Camera;
+	*Camera = *_Other.Camera;
 	InstancedSpritesParentModels = _Other.InstancedSpritesParentModels;
 	InstancedSpritesTransforms = _Other.InstancedSpritesTransforms;
 	InstancedSpritesComponents = _Other.InstancedSpritesComponents;
@@ -999,7 +999,7 @@ BFW::Renderer::Queue::Queue(const Queue& _Other) :
 BFW::Renderer::Queue::Queue(Queue&& _Other) noexcept :
 	Mutex(new std::mutex()),
 	Defaults(),
-	Camera(),
+	Camera(UniquePointer<ECS::CameraComponent>::MakeUnique(ECS::CameraComponent())),
 	InstancedSpritesParentModels(), InstancedSpritesTransforms(), InstancedSpritesComponents(), InstancedSpritesGUIDs(),
 	ForwardSpritesParentModels(), ForwardSpritesTransforms(), ForwardSpritesComponents(), ForwardSpritesGUIDs(),
 	CompositMeshesParentModels(), CompositMeshesTransforms(), CompositMeshesComponents(), CompositMeshesGUIDs(),
@@ -1014,7 +1014,7 @@ BFW::Renderer::Queue::Queue(Queue&& _Other) noexcept :
 	_Other.Mutex->lock();
 
 	Defaults = (DefaultsStorage&&)(_Other.Defaults);
-	Camera = (ECS::CameraComponent&&)(_Other.Camera);
+	*Camera = (ECS::CameraComponent&&)(_Other.Camera);
 	InstancedSpritesParentModels = (Vector<Math::Mat4>&&)(_Other.InstancedSpritesParentModels);
 	InstancedSpritesTransforms = (Vector<ECS::TransformComponent>&&)(_Other.InstancedSpritesTransforms);
 	InstancedSpritesComponents = (Vector<ECS::SpriteComponent>&&)(_Other.InstancedSpritesComponents);
@@ -1052,7 +1052,7 @@ void BFW::Renderer::Queue::SubmitDefaults(const DefaultsStorage& _Defaults)
 void BFW::Renderer::Queue::SubmitCamera(const ECS::CameraComponent& _Camera)
 {
 	Mutex->lock();
-	Camera = _Camera;
+	*Camera = _Camera;
 	Mutex->unlock();
 }
 
@@ -1127,7 +1127,7 @@ BFW::Renderer::Queue& BFW::Renderer::Queue::operator= (const Queue& _Other)
 	}
 
 	Defaults = _Other.Defaults;
-	Camera = _Other.Camera;
+	*Camera = *_Other.Camera;
 	InstancedSpritesParentModels = _Other.InstancedSpritesParentModels;
 	InstancedSpritesTransforms = _Other.InstancedSpritesTransforms;
 	InstancedSpritesComponents = _Other.InstancedSpritesComponents;
@@ -1172,7 +1172,7 @@ BFW::Renderer::Queue& BFW::Renderer::Queue::operator= (Queue&& _Other) noexcept
 	}
 
 	Defaults = (DefaultsStorage&&)(_Other.Defaults);
-	Camera = (ECS::CameraComponent&&)(_Other.Camera);
+	*Camera = (ECS::CameraComponent&&)(_Other.Camera);
 	InstancedSpritesParentModels = (Vector<Math::Mat4>&&)(_Other.InstancedSpritesParentModels);
 	InstancedSpritesTransforms = (Vector<ECS::TransformComponent>&&)(_Other.InstancedSpritesTransforms);
 	InstancedSpritesComponents = (Vector<ECS::SpriteComponent>&&)(_Other.InstancedSpritesComponents);
