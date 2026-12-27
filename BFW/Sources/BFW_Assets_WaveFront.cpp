@@ -954,7 +954,7 @@ const bool BFW::Assets::Mesh::CreateMesh(const Graphics::Context& _Context, std:
 		return false;
 	}
 
-	if (!GPUTriangleVBO.Create(TriangleVBO.GetSize() * sizeof(TriangleVertexData), TriangleVBO.GetData()))
+	if (TriangleVBO.GetSize() && !GPUTriangleVBO.Create(TriangleVBO.GetSize() * sizeof(TriangleVertexData), TriangleVBO.GetData()))
 	{
 		_TempVAO.Destroy();
 		_Context.Unbind();
@@ -962,7 +962,7 @@ const bool BFW::Assets::Mesh::CreateMesh(const Graphics::Context& _Context, std:
 		return false;
 	}
 
-	if (!GPUTriangleIBO.Create(TriangleIBO.GetSize() * sizeof(TriangleIndexData), TriangleIBO.GetData()))
+	if (TriangleIBO.GetSize() && !GPUTriangleIBO.Create(TriangleIBO.GetSize() * sizeof(TriangleIndexData), TriangleIBO.GetData()))
 	{
 		_TempVAO.Destroy();
 		GPUTriangleVBO.Destroy();
@@ -971,7 +971,7 @@ const bool BFW::Assets::Mesh::CreateMesh(const Graphics::Context& _Context, std:
 		return false;
 	}
 
-	if (!GPULineVBO.Create(LineVBO.GetSize() * sizeof(LineVertexData), LineVBO.GetData()))
+	if (LineVBO.GetSize() && !GPULineVBO.Create(LineVBO.GetSize() * sizeof(LineVertexData), LineVBO.GetData()))
 	{
 		_TempVAO.Destroy();
 		GPUTriangleVBO.Destroy();
@@ -981,7 +981,7 @@ const bool BFW::Assets::Mesh::CreateMesh(const Graphics::Context& _Context, std:
 		return false;
 	}
 
-	if (!GPULineIBO.Create(LineIBO.GetSize() * sizeof(LineIndexData), LineIBO.GetData()))
+	if (LineIBO.GetSize() && !GPULineIBO.Create(LineIBO.GetSize() * sizeof(LineIndexData), LineIBO.GetData()))
 	{
 		_TempVAO.Destroy();
 		GPUTriangleVBO.Destroy();
