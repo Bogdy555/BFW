@@ -535,6 +535,8 @@ namespace BFW
 
 		struct BFW_API DefaultsStorage;
 
+		class BFW_API Frame;
+
 		class BFW_API Queue;
 
 	}

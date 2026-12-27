@@ -523,6 +523,422 @@ BFW::Renderer::DefaultsStorage& BFW::Renderer::DefaultsStorage::operator= (Defau
 
 
 
+BFW::Renderer::Frame::Frame() : Color(), Depth(), Albedo(), SpecularColor(), SpecularExponent(), EmissionColor(), Roughness(), Metalness(), AmbientOcclusion(), AmbientColor(), ThinFilm(), ThinFilmIOR(), Sheen(), SheenColor(), ClearCoat(), ClearCoatColor(), ClearCoatRoughness(), Anisotropy(), AnisotropyRotation(), Displacement(), Position(), Normal(), Tangent(), ClearCoatNormal(), Decal(), Bump()
+{
+
+}
+
+BFW::Renderer::Frame::Frame(const Frame& _Other) : Color(_Other.Color), Depth(_Other.Depth), Albedo(_Other.Albedo), SpecularColor(_Other.SpecularColor), SpecularExponent(_Other.SpecularExponent), EmissionColor(_Other.EmissionColor), Roughness(_Other.Roughness), Metalness(_Other.Metalness), AmbientOcclusion(_Other.AmbientOcclusion), AmbientColor(_Other.AmbientColor), ThinFilm(_Other.ThinFilm), ThinFilmIOR(_Other.ThinFilmIOR), Sheen(_Other.Sheen), SheenColor(_Other.SheenColor), ClearCoat(_Other.ClearCoat), ClearCoatColor(_Other.ClearCoatColor), ClearCoatRoughness(_Other.ClearCoatRoughness), Anisotropy(_Other.Anisotropy), AnisotropyRotation(_Other.AnisotropyRotation), Displacement(_Other.Displacement), Position(_Other.Position), Normal(_Other.Normal), Tangent(_Other.Tangent), ClearCoatNormal(_Other.ClearCoatNormal), Decal(_Other.Decal), Bump(_Other.Bump)
+{
+
+}
+
+BFW::Renderer::Frame::Frame(Frame&& _Other) noexcept : Color((Assets::BitMap&&)(_Other.Color)), Depth((Assets::Hdr&&)(_Other.Depth)), Albedo((Assets::BitMap&&)(_Other.Albedo)), SpecularColor((Assets::BitMap&&)(_Other.SpecularColor)), SpecularExponent((Assets::Hdr&&)(_Other.SpecularExponent)), EmissionColor((Assets::Hdr&&)(_Other.EmissionColor)), Roughness((Assets::BitMap&&)(_Other.Roughness)), Metalness((Assets::BitMap&&)(_Other.Metalness)), AmbientOcclusion((Assets::BitMap&&)(_Other.AmbientOcclusion)), AmbientColor((Assets::BitMap&&)(_Other.AmbientColor)), ThinFilm((Assets::Hdr&&)(_Other.ThinFilm)), ThinFilmIOR((Assets::Hdr&&)(_Other.ThinFilmIOR)), Sheen((Assets::BitMap&&)(_Other.Sheen)), SheenColor((Assets::BitMap&&)(_Other.SheenColor)), ClearCoat((Assets::BitMap&&)(_Other.ClearCoat)), ClearCoatColor((Assets::BitMap&&)(_Other.ClearCoatColor)), ClearCoatRoughness((Assets::BitMap&&)(_Other.ClearCoatRoughness)), Anisotropy((Assets::BitMap&&)(_Other.Anisotropy)), AnisotropyRotation((Assets::BitMap&&)(_Other.AnisotropyRotation)), Displacement((Assets::Hdr&&)(_Other.Displacement)), Position((Assets::Hdr&&)(_Other.Position)), Normal((Assets::BitMap&&)(_Other.Normal)), Tangent((Assets::BitMap&&)(_Other.Tangent)), ClearCoatNormal((Assets::BitMap&&)(_Other.ClearCoatNormal)), Decal((Assets::BitMap&&)(_Other.Decal)), Bump((Assets::BitMap&&)(_Other.Bump))
+{
+
+}
+
+BFW::Renderer::Frame::~Frame()
+{
+	Destroy();
+}
+
+const bool BFW::Renderer::Frame::Create(const size_t _Width, const size_t _Height, const Graphics::Context& _Context, std::mutex* _ContextMutex)
+{
+	if (!Color.Create(_Width, _Height, 3) || !Color.CreateTexture(_Context, _ContextMutex))
+	{
+		Destroy();
+		return false;
+	}
+
+	if (!Depth.Create(_Width, _Height, 1) || !Depth.CreateTexture(_Context, _ContextMutex))
+	{
+		Destroy();
+		return false;
+	}
+
+	if (!Albedo.Create(_Width, _Height, 3) || !Albedo.CreateTexture(_Context, _ContextMutex))
+	{
+		Destroy();
+		return false;
+	}
+
+	if (!SpecularColor.Create(_Width, _Height, 3) || !SpecularColor.CreateTexture(_Context, _ContextMutex))
+	{
+		Destroy();
+		return false;
+	}
+
+	if (!SpecularExponent.Create(_Width, _Height, 1) || !SpecularExponent.CreateTexture(_Context, _ContextMutex))
+	{
+		Destroy();
+		return false;
+	}
+
+	if (!EmissionColor.Create(_Width, _Height, 3) || !EmissionColor.CreateTexture(_Context, _ContextMutex))
+	{
+		Destroy();
+		return false;
+	}
+
+	if (!Roughness.Create(_Width, _Height, 1) || !Roughness.CreateTexture(_Context, _ContextMutex))
+	{
+		Destroy();
+		return false;
+	}
+
+	if (!Metalness.Create(_Width, _Height, 1) || !Metalness.CreateTexture(_Context, _ContextMutex))
+	{
+		Destroy();
+		return false;
+	}
+
+	if (!AmbientOcclusion.Create(_Width, _Height, 1) || !AmbientOcclusion.CreateTexture(_Context, _ContextMutex))
+	{
+		Destroy();
+		return false;
+	}
+
+	if (!AmbientColor.Create(_Width, _Height, 3) || !AmbientColor.CreateTexture(_Context, _ContextMutex))
+	{
+		Destroy();
+		return false;
+	}
+
+	if (!ThinFilm.Create(_Width, _Height, 1) || !ThinFilm.CreateTexture(_Context, _ContextMutex))
+	{
+		Destroy();
+		return false;
+	}
+
+	if (!ThinFilmIOR.Create(_Width, _Height, 1) || !ThinFilmIOR.CreateTexture(_Context, _ContextMutex))
+	{
+		Destroy();
+		return false;
+	}
+
+	if (!Sheen.Create(_Width, _Height, 1) || !Sheen.CreateTexture(_Context, _ContextMutex))
+	{
+		Destroy();
+		return false;
+	}
+
+	if (!SheenColor.Create(_Width, _Height, 3) || !SheenColor.CreateTexture(_Context, _ContextMutex))
+	{
+		Destroy();
+		return false;
+	}
+
+	if (!ClearCoat.Create(_Width, _Height, 1) || !ClearCoat.CreateTexture(_Context, _ContextMutex))
+	{
+		Destroy();
+		return false;
+	}
+
+	if (!ClearCoatColor.Create(_Width, _Height, 3) || !ClearCoatColor.CreateTexture(_Context, _ContextMutex))
+	{
+		Destroy();
+		return false;
+	}
+
+	if (!ClearCoatRoughness.Create(_Width, _Height, 1) || !ClearCoatRoughness.CreateTexture(_Context, _ContextMutex))
+	{
+		Destroy();
+		return false;
+	}
+
+	if (!Anisotropy.Create(_Width, _Height, 1) || !Anisotropy.CreateTexture(_Context, _ContextMutex))
+	{
+		Destroy();
+		return false;
+	}
+
+	if (!AnisotropyRotation.Create(_Width, _Height, 1) || !AnisotropyRotation.CreateTexture(_Context, _ContextMutex))
+	{
+		Destroy();
+		return false;
+	}
+
+	if (!Displacement.Create(_Width, _Height, 1) || !Displacement.CreateTexture(_Context, _ContextMutex))
+	{
+		Destroy();
+		return false;
+	}
+
+	if (!Position.Create(_Width, _Height, 3) || !Position.CreateTexture(_Context, _ContextMutex))
+	{
+		Destroy();
+		return false;
+	}
+
+	if (!Normal.Create(_Width, _Height, 3) || !Normal.CreateTexture(_Context, _ContextMutex))
+	{
+		Destroy();
+		return false;
+	}
+
+	if (!Tangent.Create(_Width, _Height, 3) || !Tangent.CreateTexture(_Context, _ContextMutex))
+	{
+		Destroy();
+		return false;
+	}
+
+	if (!ClearCoatNormal.Create(_Width, _Height, 3) || !ClearCoatNormal.CreateTexture(_Context, _ContextMutex))
+	{
+		Destroy();
+		return false;
+	}
+
+	if (!Decal.Create(_Width, _Height, 1) || !Decal.CreateTexture(_Context, _ContextMutex))
+	{
+		Destroy();
+		return false;
+	}
+
+	if (!Bump.Create(_Width, _Height, 1) || !Bump.CreateTexture(_Context, _ContextMutex))
+	{
+		Destroy();
+		return false;
+	}
+
+	return true;
+}
+
+void BFW::Renderer::Frame::Destroy()
+{
+	Color.Destroy();
+	Depth.Destroy();
+	Albedo.Destroy();
+	SpecularColor.Destroy();
+	SpecularExponent.Destroy();
+	EmissionColor.Destroy();
+	Roughness.Destroy();
+	Metalness.Destroy();
+	AmbientOcclusion.Destroy();
+	AmbientColor.Destroy();
+	ThinFilm.Destroy();
+	ThinFilmIOR.Destroy();
+	Sheen.Destroy();
+	SheenColor.Destroy();
+	ClearCoat.Destroy();
+	ClearCoatColor.Destroy();
+	ClearCoatRoughness.Destroy();
+	Anisotropy.Destroy();
+	AnisotropyRotation.Destroy();
+	Displacement.Destroy();
+	Position.Destroy();
+	Normal.Destroy();
+	Tangent.Destroy();
+	ClearCoatNormal.Destroy();
+	Decal.Destroy();
+	Bump.Destroy();
+}
+
+const BFW::Assets::BitMap& BFW::Renderer::Frame::GetColor() const
+{
+	return Color;
+}
+
+const BFW::Assets::Hdr& BFW::Renderer::Frame::GetDepth() const
+{
+	return Depth;
+}
+
+const BFW::Assets::BitMap& BFW::Renderer::Frame::GetAlbedo() const
+{
+	return Albedo;
+}
+
+const BFW::Assets::BitMap& BFW::Renderer::Frame::GetSpecularColor() const
+{
+	return SpecularColor;
+}
+
+const BFW::Assets::Hdr& BFW::Renderer::Frame::GetSpecularExponent() const
+{
+	return SpecularExponent;
+}
+
+const BFW::Assets::Hdr& BFW::Renderer::Frame::GetEmissionColor() const
+{
+	return EmissionColor;
+}
+
+const BFW::Assets::BitMap& BFW::Renderer::Frame::GetRoughness() const
+{
+	return Roughness;
+}
+
+const BFW::Assets::BitMap& BFW::Renderer::Frame::GetMetalness() const
+{
+	return Metalness;
+}
+
+const BFW::Assets::BitMap& BFW::Renderer::Frame::GetAmbientOcclusion() const
+{
+	return AmbientOcclusion;
+}
+
+const BFW::Assets::BitMap& BFW::Renderer::Frame::GetAmbientColor() const
+{
+	return AmbientColor;
+}
+
+const BFW::Assets::Hdr& BFW::Renderer::Frame::GetThinFilm() const
+{
+	return ThinFilm;
+}
+
+const BFW::Assets::Hdr& BFW::Renderer::Frame::GetThinFilmIOR() const
+{
+	return ThinFilmIOR;
+}
+
+const BFW::Assets::BitMap& BFW::Renderer::Frame::GetSheen() const
+{
+	return Sheen;
+}
+
+const BFW::Assets::BitMap& BFW::Renderer::Frame::GetSheenColor() const
+{
+	return SheenColor;
+}
+
+const BFW::Assets::BitMap& BFW::Renderer::Frame::GetClearCoat() const
+{
+	return ClearCoat;
+}
+
+const BFW::Assets::BitMap& BFW::Renderer::Frame::GetClearCoatColor() const
+{
+	return ClearCoatColor;
+}
+
+const BFW::Assets::BitMap& BFW::Renderer::Frame::GetClearCoatRoughness() const
+{
+	return ClearCoatRoughness;
+}
+
+const BFW::Assets::BitMap& BFW::Renderer::Frame::GetAnisotropy() const
+{
+	return Anisotropy;
+}
+
+const BFW::Assets::BitMap& BFW::Renderer::Frame::GetAnisotropyRotation() const
+{
+	return AnisotropyRotation;
+}
+
+const BFW::Assets::Hdr& BFW::Renderer::Frame::GetDisplacement() const
+{
+	return Displacement;
+}
+
+const BFW::Assets::BitMap& BFW::Renderer::Frame::GetNormal() const
+{
+	return Normal;
+}
+
+const BFW::Assets::BitMap& BFW::Renderer::Frame::GetTangent() const
+{
+	return Tangent;
+}
+
+const BFW::Assets::BitMap& BFW::Renderer::Frame::GetClearCoatNormal() const
+{
+	return ClearCoatNormal;
+}
+
+const BFW::Assets::BitMap& BFW::Renderer::Frame::GetDecal() const
+{
+	return Decal;
+}
+
+const BFW::Assets::BitMap& BFW::Renderer::Frame::GetBump() const
+{
+	return Bump;
+}
+
+BFW::Renderer::Frame& BFW::Renderer::Frame::operator= (const Frame& _Other)
+{
+	if (this == &_Other)
+	{
+		return *this;
+	}
+
+	Destroy();
+
+	Color = _Other.Color;
+	Depth = _Other.Depth;
+	Albedo = _Other.Albedo;
+	SpecularColor = _Other.SpecularColor;
+	SpecularExponent = _Other.SpecularExponent;
+	EmissionColor = _Other.EmissionColor;
+	Roughness = _Other.Roughness;
+	Metalness = _Other.Metalness;
+	AmbientOcclusion = _Other.AmbientOcclusion;
+	AmbientColor = _Other.AmbientColor;
+	ThinFilm = _Other.ThinFilm;
+	ThinFilmIOR = _Other.ThinFilmIOR;
+	Sheen = _Other.Sheen;
+	SheenColor = _Other.SheenColor;
+	ClearCoat = _Other.ClearCoat;
+	ClearCoatColor = _Other.ClearCoatColor;
+	ClearCoatRoughness = _Other.ClearCoatRoughness;
+	Anisotropy = _Other.Anisotropy;
+	AnisotropyRotation = _Other.AnisotropyRotation;
+	Displacement = _Other.Displacement;
+	Position = _Other.Position;
+	Normal = _Other.Normal;
+	Tangent = _Other.Tangent;
+	ClearCoatNormal = _Other.ClearCoatNormal;
+	Decal = _Other.Decal;
+	Bump = _Other.Bump;
+
+	return *this;
+}
+
+BFW::Renderer::Frame& BFW::Renderer::Frame::operator= (Frame&& _Other) noexcept
+{
+	if (this == &_Other)
+	{
+		return *this;
+	}
+
+	Destroy();
+
+	Color = (Assets::BitMap&&)(_Other.Color);
+	Depth = (Assets::Hdr&&)(_Other.Depth);
+	Albedo = (Assets::BitMap&&)(_Other.Albedo);
+	SpecularColor = (Assets::BitMap&&)(_Other.SpecularColor);
+	SpecularExponent = (Assets::Hdr&&)(_Other.SpecularExponent);
+	EmissionColor = (Assets::Hdr&&)(_Other.EmissionColor);
+	Roughness = (Assets::BitMap&&)(_Other.Roughness);
+	Metalness = (Assets::BitMap&&)(_Other.Metalness);
+	AmbientOcclusion = (Assets::BitMap&&)(_Other.AmbientOcclusion);
+	AmbientColor = (Assets::BitMap&&)(_Other.AmbientColor);
+	ThinFilm = (Assets::Hdr&&)(_Other.ThinFilm);
+	ThinFilmIOR = (Assets::Hdr&&)(_Other.ThinFilmIOR);
+	Sheen = (Assets::BitMap&&)(_Other.Sheen);
+	SheenColor = (Assets::BitMap&&)(_Other.SheenColor);
+	ClearCoat = (Assets::BitMap&&)(_Other.ClearCoat);
+	ClearCoatColor = (Assets::BitMap&&)(_Other.ClearCoatColor);
+	ClearCoatRoughness = (Assets::BitMap&&)(_Other.ClearCoatRoughness);
+	Anisotropy = (Assets::BitMap&&)(_Other.Anisotropy);
+	AnisotropyRotation = (Assets::BitMap&&)(_Other.AnisotropyRotation);
+	Displacement = (Assets::Hdr&&)(_Other.Displacement);
+	Position = (Assets::Hdr&&)(_Other.Position);
+	Normal = (Assets::BitMap&&)(_Other.Normal);
+	Tangent = (Assets::BitMap&&)(_Other.Tangent);
+	ClearCoatNormal = (Assets::BitMap&&)(_Other.ClearCoatNormal);
+	Decal = (Assets::BitMap&&)(_Other.Decal);
+	Bump = (Assets::BitMap&&)(_Other.Bump);
+
+	return *this;
+}
+
+
+
 BFW::Renderer::Queue::Queue() :
 	Mutex(new std::mutex()),
 	Defaults(),
