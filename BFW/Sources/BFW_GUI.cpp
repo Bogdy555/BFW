@@ -11,6 +11,12 @@ static std::mutex LastWndMutex;
 
 #endif
 
+#ifdef BFW_LINUX_PLATFORM
+
+static Display* GlobalDisplay = nullptr;
+
+#endif
+
 #endif
 
 
@@ -19,7 +25,19 @@ static std::mutex LastWndMutex;
 
 #ifdef BFW_WINDOWS_PLATFORM
 
-BFW::GUI::Window::Window() : Handle(NULL), WndThread(nullptr), UserData(nullptr), FullScreen(false), WndRect({ 0 }), WndPlace({ 0 }), WindowMutex(nullptr), Cursor(LoadCursor(NULL, IDC_ARROW)), Close(false), Focus(false), RawKeys(), Keys(), Tracking(false), HasMouse(false), MouseX(0), MouseY(0), KeyEvents(), LClicks(), RClicks(), MClicks(), X1Clicks(), X2Clicks(), LDblClicks(), RDblClicks(), MDblClicks(), X1DblClicks(), X2DblClicks(), WheelEvents(), HWheelEvents(), CharEvents()
+BFW::GUI::Window::Window() : Handle(NULL), WndThread(nullptr), UserData(nullptr), FullScreen(false), WndRect({ 0 }), WndPlace({ 0 }), WindowMutex(nullptr), Cursor(LoadCursor(NULL, IDC_ARROW)), Close(false), Focus(false), RawKeys(), Keys(), Tracking(false), HasMouse(false), MouseX(0), MouseY(0), KeyEvents(), LClicks(), MClicks(), RClicks(), X1Clicks(), X2Clicks(), LDblClicks(), MDblClicks(), RDblClicks(), X1DblClicks(), X2DblClicks(), WheelEvents(), HWheelEvents(), CharEvents()
+{
+	for (size_t _Index = 0; _Index < 256; _Index++)
+	{
+		RawKeys[_Index] = false;
+	}
+}
+
+#endif
+
+#ifdef BFW_LINUX_PLATFORM
+
+BFW::GUI::Window::Window() : Handle(None), WndThread(nullptr), UserData(nullptr), FullScreen(false), WindowedX(0), WindowedY(0), WindowedWidth(0), WindowedHeight(0), WindowMutex(nullptr), Cursor(None), DeleteAtom(None), Close(false), Focus(false), RawKeys(), Keys(), Tracking(false), HasMouse(false), MouseX(0), MouseY(0), KeyEvents(), LClicks(), MClicks(), RClicks(), X1Clicks(), X2Clicks(), LDblClicks(), MDblClicks(), RDblClicks(), X1DblClicks(), X2DblClicks(), WheelEvents(), HWheelEvents(), CharEvents()
 {
 	for (size_t _Index = 0; _Index < 256; _Index++)
 	{
@@ -84,6 +102,51 @@ const bool BFW::GUI::Window::Create(const uint32_t _ExStyle, const BFW_CHAR_TYPE
 
 #endif
 
+#ifdef BFW_LINUX_PLATFORM
+
+const bool BFW::GUI::Window::Create(const BFW_CHAR_TYPE* _WindowName, const int32_t _X, const int32_t _Y, const int32_t _Width, const int32_t _Height, const ::Window _ParentHandle, const ThreadInitFnc _ThreadInit, const ThreadCleanUpFnc _ThreadCleanUp, const WndInitFnc _WndInit, const WndCleanUpFnc _WndCleanUp, const WndCallbackFnc _WndCallback, void* _UserData)
+{
+	Destroy();
+
+	WindowMutex = new std::mutex;
+
+	if (!WindowMutex)
+	{
+		return false;
+	}
+
+	bool _Done = false;
+	bool _Fail = false;
+
+	WndThread = new std::thread(WndThreadFnc, std::ref(_Done), std::ref(_Fail), this, _WindowName, _X, _Y, _Width, _Height, _ParentHandle, _ThreadInit, _ThreadCleanUp, _WndInit, _WndCleanUp, _WndCallback, _UserData);
+
+	if (!WndThread)
+	{
+		delete WindowMutex;
+		WindowMutex = nullptr;
+		return false;
+	}
+
+	while (!_Done)
+	{
+		Time::Sleep(1);
+	}
+
+	if (_Fail)
+	{
+		WndThread->join();
+		delete WndThread;
+		WndThread = nullptr;
+		delete WindowMutex;
+		WindowMutex = nullptr;
+		return false;
+	}
+
+	return true;
+}
+
+#endif
+
 #ifdef BFW_WINDOWS_PLATFORM
 
 void BFW::GUI::Window::Destroy()
@@ -103,6 +166,59 @@ void BFW::GUI::Window::Destroy()
 	delete WindowMutex;
 	WindowMutex = nullptr;
 	Cursor = LoadCursor(NULL, IDC_ARROW);
+	Close = false;
+	Focus = false;
+	for (size_t _Index = 0; _Index < 256; _Index++)
+	{
+		RawKeys[_Index] = false;
+	}
+	for (size_t _Index = 0; _Index < 256; _Index++)
+	{
+		Keys[_Index].CleanState();
+	}
+	Tracking = false;
+	HasMouse = false;
+	MouseX = 0;
+	MouseY = 0;
+	KeyEvents.Clear();
+	LClicks.Clear();
+	MClicks.Clear();
+	RClicks.Clear();
+	X1Clicks.Clear();
+	X2Clicks.Clear();
+	LDblClicks.Clear();
+	MDblClicks.Clear();
+	RDblClicks.Clear();
+	X1DblClicks.Clear();
+	X2DblClicks.Clear();
+	WheelEvents.Clear();
+	HWheelEvents.Clear();
+	CharEvents.Clear();
+}
+
+#endif
+
+#ifdef BFW_LINUX_PLATFORM
+
+void BFW::GUI::Window::Destroy()
+{
+	if (!CheckOn())
+	{
+		return;
+	}
+
+	XDestroyWindow(GlobalDisplay, Handle);
+	WndThread->join();
+	delete WndThread;
+	WndThread = nullptr;
+	FullScreen = false;
+	WindowedX = 0;
+	WindowedY = 0;
+	WindowedWidth = 0;
+	WindowedHeight = 0;
+	delete WindowMutex;
+	WindowMutex = nullptr;
+	Cursor = None;
 	Close = false;
 	Focus = false;
 	for (size_t _Index = 0; _Index < 256; _Index++)
@@ -268,6 +384,31 @@ void BFW::GUI::Window::SetCursorIcon(const HCURSOR _Cursor)
 
 #endif
 
+#ifdef BFW_LINUX_PLATFORM
+
+void BFW::GUI::Window::SetCursorIcon(const ::Cursor _Cursor)
+{
+	if (!CheckOn())
+	{
+		return;
+	}
+
+	WindowMutex->lock();
+	Cursor = _Cursor;
+	WindowMutex->unlock();
+
+	if (Cursor)
+	{
+		XDefineCursor(GlobalDisplay, Handle, Cursor);
+	}
+	else
+	{
+		XUndefineCursor(GlobalDisplay, Handle);
+	}
+}
+
+#endif
+
 void BFW::GUI::Window::UpdateInputState()
 {
 	if (!CheckOn())
@@ -340,6 +481,27 @@ const bool BFW::GUI::Window::Show(const int32_t _ShowCmd)
 
 #endif
 
+#ifdef BFW_LINUX_PLATFORM
+
+const bool BFW::GUI::Window::Show(const bool _ShowCmd)
+{
+	if (!CheckOn())
+	{
+		return false;
+	}
+
+	if (_ShowCmd)
+	{
+		XMapWindow(GlobalDisplay, Handle);
+		return true;
+	}
+
+	XUnmapWindow(GlobalDisplay, Handle);
+	return true;
+}
+
+#endif
+
 #ifdef BFW_WINDOWS_PLATFORM
 
 const bool BFW::GUI::Window::UpdateContent()
@@ -359,6 +521,21 @@ const bool BFW::GUI::Window::UpdateContent()
 
 #endif
 
+#ifdef BFW_LINUX_PLATFORM
+
+const bool BFW::GUI::Window::UpdateContent()
+{
+	if (!CheckOn())
+	{
+		return false;
+	}
+
+	XClearArea(GlobalDisplay, Handle, 0, 0, 0, 0, True);
+	return true;
+}
+
+#endif
+
 #ifdef BFW_WINDOWS_PLATFORM
 
 const bool BFW::GUI::Window::CheckOn() const
@@ -368,9 +545,27 @@ const bool BFW::GUI::Window::CheckOn() const
 
 #endif
 
+#ifdef BFW_LINUX_PLATFORM
+
+const bool BFW::GUI::Window::CheckOn() const
+{
+	return Handle != None;
+}
+
+#endif
+
 #ifdef BFW_WINDOWS_PLATFORM
 
 const HWND BFW::GUI::Window::GetHandle() const
+{
+	return Handle;
+}
+
+#endif
+
+#ifdef BFW_LINUX_PLATFORM
+
+const ::Window BFW::GUI::Window::GetHandle() const
 {
 	return Handle;
 }
@@ -417,6 +612,24 @@ const HCURSOR BFW::GUI::Window::GetCursorIcon() const
 
 	WindowMutex->lock();
 	HCURSOR _Cursor = Cursor;
+	WindowMutex->unlock();
+
+	return _Cursor;
+}
+
+#endif
+
+#ifdef BFW_LINUX_PLATFORM
+
+const ::Cursor BFW::GUI::Window::GetCursorIcon() const
+{
+	if (!CheckOn())
+	{
+		return None;
+	}
+
+	WindowMutex->lock();
+	::Cursor _Cursor = Cursor;
 	WindowMutex->unlock();
 
 	return _Cursor;
@@ -790,6 +1003,70 @@ const uint64_t BFW::GUI::Window::GetRefreshRate() const
 BFW::GUI::Window::operator const HWND () const
 {
 	return Handle;
+}
+
+#endif
+
+#ifdef BFW_LINUX_PLATFORM
+
+BFW::GUI::Window::operator const ::Window () const
+{
+	return Handle;
+}
+
+#endif
+
+#ifdef BFW_WINDOWS_PLATFORM
+
+const bool BFW::GUI::Window::Init()
+{
+	return true;
+}
+
+void BFW::GUI::Window::Stop()
+{
+
+}
+
+#endif
+
+#ifdef BFW_LINUX_PLATFORM
+
+const bool BFW::GUI::Window::Init()
+{
+	if (GlobalDisplay)
+	{
+		return true;
+	}
+
+	GlobalDisplay = XOpenDisplay(NULL);
+
+	if (!GlobalDisplay)
+	{
+		return false;
+	}
+
+	return true;
+}
+
+void BFW::GUI::Window::Stop()
+{
+	if (!GlobalDisplay)
+	{
+		return;
+	}
+
+	XCloseDisplay(GlobalDisplay);
+	GlobalDisplay = nullptr;
+}
+
+#endif
+
+#ifdef BFW_LINUX_PLATFORM
+
+const Display* BFW::GUI::Window::GetDisplay()
+{
+	return GlobalDisplay;
 }
 
 #endif

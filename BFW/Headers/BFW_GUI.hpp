@@ -34,7 +34,7 @@ namespace BFW
 
 #ifdef BFW_LINUX_PLATFORM
 
-			//???
+			const bool Create(const BFW_CHAR_TYPE* _WindowName, const int32_t _X, const int32_t _Y, const int32_t _Width, const int32_t _Height, const ::Window _ParentHandle, const ThreadInitFnc _ThreadInit, const ThreadCleanUpFnc _ThreadCleanUp, const WndInitFnc _WndInit, const WndCleanUpFnc _WndCleanUp, const WndCallbackFnc _WndCallback, void* _UserData);
 
 #endif
 
@@ -49,8 +49,8 @@ namespace BFW
 
 #ifdef BFW_LINUX_PLATFORM
 
-			//???
-			//???
+			const bool GoFullScreen();
+			const bool GoWindowed();
 
 #endif
 
@@ -62,7 +62,7 @@ namespace BFW
 
 #ifdef BFW_LINUX_PLATFORM
 
-			//???
+			void SetCursorIcon(::Cursor _Cursor);
 
 #endif
 
@@ -78,7 +78,7 @@ namespace BFW
 
 #ifdef BFW_LINUX_PLATFORM
 
-			//???
+			const bool Show(const bool _ShowCmd);
 
 #endif
 
@@ -94,7 +94,7 @@ namespace BFW
 
 #ifdef BFW_LINUX_PLATFORM
 
-			//???
+			const ::Window GetHandle() const;
 
 #endif
 
@@ -111,8 +111,7 @@ namespace BFW
 
 #ifdef BFW_LINUX_PLATFORM
 
-			//???
-			//???
+			void GetWindowedRect(int32_t& _WindowedX, int32_t& _WindowedY, uint32_t& _WindowedWidth, uint32_t& _WindowedHeight) const;
 
 #endif
 
@@ -124,7 +123,7 @@ namespace BFW
 
 #ifdef BFW_LINUX_PLATFORM
 
-			//???
+			const ::Cursor GetCursorIcon() const;
 
 #endif
 
@@ -159,12 +158,21 @@ namespace BFW
 
 #ifdef BFW_LINUX_PLATFORM
 
-			//???
+			operator const ::Window() const;
 
 #endif
 
 			Window& operator= (const Window& _Other) = delete;
 			Window& operator= (Window&& _Other) noexcept = delete;
+
+			static const bool Init();
+			static void Stop();
+
+#ifdef BFW_LINUX_PLATFORM
+
+			static const Display* GetDisplay();
+
+#endif
 
 #ifdef BFW_WINDOWS_PLATFORM
 
@@ -174,15 +182,13 @@ namespace BFW
 
 #endif
 
+		private:
+
 #ifdef BFW_LINUX_PLATFORM
 
-			//???
-			//???
-			//???
+			static void HandleDefaultMessage(Window& _Wnd, const XEvent _Event);
 
 #endif
-
-		private:
 
 #ifdef BFW_WINDOWS_PLATFORM
 
@@ -192,7 +198,7 @@ namespace BFW
 
 #ifdef BFW_LINUX_PLATFORM
 
-			//???
+			static void WndThreadFnc(bool& _Done, bool& _Fail, Window* _Wnd, const BFW_CHAR_TYPE* _WindowName, const int32_t _X, const int32_t _Y, const int32_t _Width, const int32_t _Height, const ::Window _ParentHandle, const ThreadInitFnc _ThreadInit, const ThreadCleanUpFnc _ThreadCleanUp, const WndInitFnc _WndInit, const WndCleanUpFnc _WndCleanUp, const WndCallbackFnc _WndCallback, void* _UserData);
 
 #endif
 
@@ -204,7 +210,7 @@ namespace BFW
 
 #ifdef BFW_LINUX_PLATFORM
 
-			//???
+			::Window Handle;
 
 #endif
 
@@ -222,8 +228,10 @@ namespace BFW
 
 #ifdef BFW_LINUX_PLATFORM
 
-			//???
-			//???
+			int32_t WindowedX;
+			int32_t WindowedY;
+			uint32_t WindowedWidth;
+			uint32_t WindowedHeight;
 
 #endif
 
@@ -237,7 +245,13 @@ namespace BFW
 
 #ifdef BFW_LINUX_PLATFORM
 
-			//???
+			::Cursor Cursor;
+
+#endif
+
+#ifdef BFW_LINUX_PLATFORM
+
+			Atom DeleteAtom;
 
 #endif
 

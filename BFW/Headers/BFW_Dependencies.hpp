@@ -34,6 +34,8 @@
 #include <semaphore.h>
 #include <linux/joystick.h>
 #include <X11/Xlib.h>
+#include <X11/cursorfont.h>
+#include <X11/keysym.h>
 #include <GL/glx.h>
 #include <GL/gl.h>
 #include <dlfcn.h>
@@ -432,6 +434,12 @@ namespace BFW
 		typedef void (*ThreadCleanUpFnc)(void* _UserData);
 		typedef const bool (*WndInitFnc)(Window* _Wnd);
 		typedef void (*WndCleanUpFnc)(Window* _Wnd);
+
+#ifdef BFW_LINUX_PLATFORM
+
+		typedef void (*WndCallbackFnc)(Window& _Wnd, const XEvent _Event);
+
+#endif
 
 #endif
 

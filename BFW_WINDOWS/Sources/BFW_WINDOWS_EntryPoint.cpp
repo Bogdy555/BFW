@@ -28,6 +28,15 @@ int WINAPI wWinMain(_In_ HINSTANCE _hInstance, _In_opt_ HINSTANCE _hPrevInstance
 		return BFW::MultiProcessing::_UnknownErrorReturnValue;
 	}
 
+	if (!BFW::GUI::Window::Init())
+	{
+		BFW_MESSAGE_BOX_ERROR(NULL, BFW_STRING_PREFIX("Error!"), BFW_STRING_PREFIX("An unexpected error occurred!"));
+		BFW::Graphics::Stop();
+		BFW::Time::Stop();
+		BFW_DEBUG_CALL(BFW::Log::Stop());
+		return BFW::MultiProcessing::_UnknownErrorReturnValue;
+	}
+
 	BFW_WINDOWS::RunTime::Application _Application;
 
 	int32_t _ReturnValue = _Application.Run(_hInstance, _CmdLine, _ShowCmd, BFW_STRING_PREFIX("BFW_WINDOWS_Memory"), BFW_STRING_PREFIX("BFW_WINDOWS_Mutex"));
@@ -37,6 +46,7 @@ int WINAPI wWinMain(_In_ HINSTANCE _hInstance, _In_opt_ HINSTANCE _hPrevInstance
 		BFW_MESSAGE_BOX_ERROR(NULL, BFW_STRING_PREFIX("Error!"), BFW_STRING_PREFIX("An unexpected error occurred!"));
 	}
 
+	BFW::GUI::Window::Stop();
 	BFW::Graphics::Stop();
 	BFW::Time::Stop();
 	BFW_DEBUG_CALL(BFW::Log::Stop());
