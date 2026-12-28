@@ -601,6 +601,18 @@ const WINDOWPLACEMENT BFW::GUI::Window::GetWindowedPlacement() const
 
 #endif
 
+#ifdef BFW_LINUX_PLATFORM
+
+void BFW::GUI::Window::GetWindowedRect(int32_t& _WindowedX, int32_t& _WindowedY, uint32_t& _WindowedWidth, uint32_t& _WindowedHeight) const
+{
+	WindowedX = _WindowedX;
+	WindowedY = _WindowedY;
+	WindowedWidth = _WindowedWidth;
+	WindowedHeight = _WindowedHeight;
+}
+
+#endif
+
 #ifdef BFW_WINDOWS_PLATFORM
 
 const HCURSOR BFW::GUI::Window::GetCursorIcon() const
