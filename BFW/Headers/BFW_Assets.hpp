@@ -472,8 +472,8 @@ namespace BFW
 
 			void GenerateUnitQuad();
 			void GenerateUnitCube();
-			const bool CreateMesh(const Graphics::Context& _Context, std::mutex* _ContextMutex);
 			void Destroy();
+			const bool CreateMesh(const Graphics::Context& _Context, std::mutex* _ContextMutex);
 
 			Mesh& operator= (const Mesh& _Other);
 			Mesh& operator= (Mesh&& _Other) noexcept;

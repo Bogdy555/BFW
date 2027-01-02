@@ -916,6 +916,29 @@ void BFW::Assets::Mesh::GenerateUnitCube()
 	TriangleIBO.EmplaceBack(TriangleIndexData(33, 34, 35));
 }
 
+void BFW::Assets::Mesh::Destroy()
+{
+	MaterialName = BFW_STRING_PREFIX("");
+	TriangleVBO.Clear();
+	TriangleIBO.Clear();
+	LineVBO.Clear();
+	LineIBO.Clear();
+
+	if (Context)
+	{
+		ContextMutex->lock();
+		Context->Bind();
+		GPUTriangleVBO.Destroy();
+		GPUTriangleIBO.Destroy();
+		GPULineVBO.Destroy();
+		GPULineIBO.Destroy();
+		Context->Unbind();
+		ContextMutex->unlock();
+	}
+	Context = nullptr;
+	ContextMutex = nullptr;
+}
+
 const bool BFW::Assets::Mesh::CreateMesh(const Graphics::Context& _Context, std::mutex* _ContextMutex)
 {
 	if (Context)
@@ -1001,29 +1024,6 @@ const bool BFW::Assets::Mesh::CreateMesh(const Graphics::Context& _Context, std:
 	ContextMutex = _ContextMutex;
 
 	return true;
-}
-
-void BFW::Assets::Mesh::Destroy()
-{
-	MaterialName = BFW_STRING_PREFIX("");
-	TriangleVBO.Clear();
-	TriangleIBO.Clear();
-	LineVBO.Clear();
-	LineIBO.Clear();
-
-	if (Context)
-	{
-		ContextMutex->lock();
-		Context->Bind();
-		GPUTriangleVBO.Destroy();
-		GPUTriangleIBO.Destroy();
-		GPULineVBO.Destroy();
-		GPULineIBO.Destroy();
-		Context->Unbind();
-		ContextMutex->unlock();
-	}
-	Context = nullptr;
-	ContextMutex = nullptr;
 }
 
 BFW::Assets::Mesh& BFW::Assets::Mesh::operator= (const Mesh& _Other)
