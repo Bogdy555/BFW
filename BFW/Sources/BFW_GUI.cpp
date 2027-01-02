@@ -1017,6 +1017,37 @@ const bool BFW::GUI::Window::GetClientSize(size_t& _Width, size_t& _Height) cons
 	return true;
 }
 
+#endif
+
+#ifdef BFW_LINUX_PLATFORM
+
+const bool BFW::GUI::Window::GetClientSize(size_t& _Width, size_t& _Height) const
+{
+	_Width = 0;
+	_Height = 0;
+
+	if (!CheckOn())
+	{
+		return false;
+	}
+
+	XWindowAttributes _Attributes;
+
+	if (!XGetWindowAttributes(GlobalDisplay, Handle, &_Attributes))
+	{
+		return false;
+	}
+
+	_Width = (size_t)(_Attributes.width);
+	_Height = (size_t)(_Attributes.height);
+
+	return true;
+}
+
+#endif
+
+#ifdef BFW_WINDOWS_PLATFORM
+
 const bool BFW::GUI::Window::GetWindowSize(size_t& _Width, size_t& _Height) const
 {
 	_Width = 0;
@@ -1039,6 +1070,10 @@ const bool BFW::GUI::Window::GetWindowSize(size_t& _Width, size_t& _Height) cons
 
 	return true;
 }
+
+#endif
+
+#ifdef BFW_WINDOWS_PLATFORM
 
 const uint64_t BFW::GUI::Window::GetRefreshRate() const
 {
@@ -1079,29 +1114,6 @@ const uint64_t BFW::GUI::Window::GetRefreshRate() const
 
 #ifdef BFW_LINUX_PLATFORM
 
-const bool BFW::GUI::Window::GetClientSize(size_t& _Width, size_t& _Height) const
-{
-	_Width = 0;
-	_Height = 0;
-
-	if (!CheckOn())
-	{
-		return false;
-	}
-
-	XWindowAttributes _Attributes;
-
-	if (!XGetWindowAttributes(GlobalDisplay, Handle, &_Attributes))
-	{
-		return false;
-	}
-
-	_Width = (size_t)(_Attributes.width);
-	_Height = (size_t)(_Attributes.height);
-
-	return true;
-}
-
 const uint64_t BFW::GUI::Window::GetRefreshRate() const
 {
 	if (!CheckOn())
@@ -1109,9 +1121,9 @@ const uint64_t BFW::GUI::Window::GetRefreshRate() const
 		return 0;
 	}
 
+	...;
 
-
-	return 0;
+	return ...;
 }
 
 #endif

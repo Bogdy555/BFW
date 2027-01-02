@@ -13,7 +13,7 @@ Linker=g++
 Files="BFW_LINUX_EntryPoint BFW_LINUX_RunTime_Application BFW_LINUX_RunTime_MainMenu"
 Headers="BFW_LINUX BFW_LINUX_Dependencies BFW_LINUX_Macros BFW_LINUX_Resources BFW_LINUX_RunTime"
 CompileFlags="-Wall -Wno-unused-variable -std=c++20 -static-libstdc++ -static-libgcc -I./BFW/Headers/ -DBFW_LINUX_PLATFORM -DBFW_LITTLE_ENDIAN -DBFW_LINK_STATIC"
-LinkFlags="-static-libstdc++ -static-libgcc -rdynamic -L./Binaries/BFW_STATIC/Linux/$Configuration/$Platform/ -lBFW_STATIC -lX11 -lGL"
+LinkFlags="-static-libstdc++ -static-libgcc -rdynamic -L./Binaries/BFW_STATIC/Linux/$Configuration/$Platform/ -lBFW_STATIC -lX11 -lXrandr -lGL"
 
 if [ "$Configuration" == "Debug" ]; then
 	CompileFlags="$CompileFlags -g -O0 -DBFW_DEBUG"
