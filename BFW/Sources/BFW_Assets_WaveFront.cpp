@@ -97,7 +97,7 @@ static const bool WaveFrontLoadPath(const BFW_CHAR_TYPE* _Path, const BFW_CHAR_T
 	return true;
 }
 
-static const bool WaveFrontSaveString(BFW_STRING_STREAM_TYPE_A& _Stream, const BFW_STRING_TYPE& _String, bool _Quotes = false)
+static const bool WaveFrontSaveString(BFW_STRING_STREAM_TYPE_A& _Stream, const BFW_STRING_VIEW_TYPE& _String, bool _Quotes = false)
 {
 	bool _Error = false;
 
@@ -573,7 +573,7 @@ static const bool MaterialLibLoadMap(const BFW_CHAR_TYPE* _Path, const BFW_CHAR_
 	return true;
 }
 
-static const bool MaterialLibSaveMap(BFW_STRING_STREAM_TYPE_A& _Stream, const BFW_CHAR_TYPE_A* _Type, const BFW::Assets::TextureSettings& _TextureSettings, const BFW_STRING_TYPE& _Path)
+static const bool MaterialLibSaveMap(BFW_STRING_STREAM_TYPE_A& _Stream, const BFW_CHAR_TYPE_A* _Type, const BFW::Assets::TextureSettings& _TextureSettings, const BFW_STRING_VIEW_TYPE& _Path)
 {
 	if (_Path.size() == 0)
 	{

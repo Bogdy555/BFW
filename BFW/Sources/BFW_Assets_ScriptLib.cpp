@@ -422,7 +422,7 @@ const bool BFW::Assets::ScriptLib::Start()
 
 #ifdef BFW_WINDOWS_PLATFORM
 
-		void* (*Get)(HMODULE _Handle, const BFW_STRING_TYPE& _NameSpace) = [](HMODULE _Handle, const BFW_STRING_TYPE& _NameSpace) -> void*
+		void* (*_Get)(HMODULE _Handle, const BFW_STRING_TYPE& _NameSpace) = [](HMODULE _Handle, const BFW_STRING_TYPE& _NameSpace) -> void*
 			{
 				bool _Error = false;
 
@@ -440,7 +440,7 @@ const bool BFW::Assets::ScriptLib::Start()
 
 #ifdef BFW_LINUX_PLATFORM
 
-		void* (*Get)(void* _Handle, const BFW_STRING_TYPE& _NameSpace) = [](void* _Handle, const BFW_STRING_TYPE& _NameSpace) -> void*
+		void* (*_Get)(void* _Handle, const BFW_STRING_TYPE& _NameSpace) = [](void* _Handle, const BFW_STRING_TYPE& _NameSpace) -> void*
 			{
 				bool _Error = false;
 
@@ -458,7 +458,7 @@ const bool BFW::Assets::ScriptLib::Start()
 
 #ifdef BFW_ESP32_PLATFORM
 
-		void* (*Get)(Trie<void*>& _Handle, const BFW_STRING_TYPE& _NameSpace) = [](Trie<void*>& _Handle, const BFW_STRING_TYPE& _NameSpace) -> void*
+		void* (*_Get)(Trie<void*>& _Handle, const BFW_STRING_TYPE& _NameSpace) = [](Trie<void*>& _Handle, const BFW_STRING_TYPE& _NameSpace) -> void*
 			{
 				void** _Result = _Handle.GetData(_NameSpace.c_str());
 
@@ -472,7 +472,7 @@ const bool BFW::Assets::ScriptLib::Start()
 
 #endif
 
-		Script* _Script = (Script*)(Get(Handle, NameSpaces[_Index]));
+		Script* _Script = (Script*)(_Get(Handle, NameSpaces[_Index]));
 
 		if (!_Script)
 		{
