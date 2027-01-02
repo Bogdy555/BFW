@@ -104,19 +104,6 @@ namespace BFW
 
 #ifdef BFW_WINDOWS_PLATFORM
 
-			const RECT GetWindowedRect() const;
-			const WINDOWPLACEMENT GetWindowedPlacement() const;
-
-#endif
-
-#ifdef BFW_LINUX_PLATFORM
-
-			void GetWindowedRect(int32_t& _WindowedX, int32_t& _WindowedY, uint32_t& _WindowedWidth, uint32_t& _WindowedHeight) const;
-
-#endif
-
-#ifdef BFW_WINDOWS_PLATFORM
-
 			const HCURSOR GetCursorIcon() const;
 
 #endif
@@ -147,7 +134,13 @@ namespace BFW
 			const Vector<BFW_CHAR_TYPE> GetCharEvents() const;
 
 			const bool GetClientSize(size_t& _Width, size_t& _Height) const;
+
+#ifdef BFW_WINDOWS_PLATFORM
+
 			const bool GetWindowSize(size_t& _Width, size_t& _Height) const;
+
+#endif
+
 			const uint64_t GetRefreshRate() const;
 
 #ifdef BFW_WINDOWS_PLATFORM
@@ -184,12 +177,6 @@ namespace BFW
 
 		private:
 
-#ifdef BFW_LINUX_PLATFORM
-
-			static void HandleDefaultMessage(Window& _Wnd, const XEvent _Event);
-
-#endif
-
 #ifdef BFW_WINDOWS_PLATFORM
 
 			static void WndThreadFnc(bool& _Done, bool& _Fail, Window* _Wnd, const uint32_t _ExStyle, const BFW_CHAR_TYPE* _ClassName, const BFW_CHAR_TYPE* _WindowName, const uint32_t _Style, const int32_t _X, const int32_t _Y, const int32_t _Width, const int32_t _Height, const HWND _ParentHandle, const HMENU _MenuHandle, const HINSTANCE _InstanceHandle, void* _Param, const HACCEL _AccelHandle, const ThreadInitFnc _ThreadInit, const ThreadCleanUpFnc _ThreadCleanUp, const WndInitFnc _WndInit, const WndCleanUpFnc _WndCleanUp, void* _UserData);
@@ -223,15 +210,6 @@ namespace BFW
 
 			RECT WndRect;
 			WINDOWPLACEMENT WndPlace;
-
-#endif
-
-#ifdef BFW_LINUX_PLATFORM
-
-			int32_t WindowedX;
-			int32_t WindowedY;
-			uint32_t WindowedWidth;
-			uint32_t WindowedHeight;
 
 #endif
 

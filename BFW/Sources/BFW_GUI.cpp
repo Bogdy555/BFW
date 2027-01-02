@@ -37,7 +37,7 @@ BFW::GUI::Window::Window() : Handle(NULL), WndThread(nullptr), UserData(nullptr)
 
 #ifdef BFW_LINUX_PLATFORM
 
-BFW::GUI::Window::Window() : Handle(None), WndThread(nullptr), UserData(nullptr), FullScreen(false), WindowedX(0), WindowedY(0), WindowedWidth(0), WindowedHeight(0), WindowMutex(nullptr), Cursor(None), DeleteAtom(None), Close(false), Focus(false), RawKeys(), Keys(), Tracking(false), HasMouse(false), MouseX(0), MouseY(0), KeyEvents(), LClicks(), MClicks(), RClicks(), X1Clicks(), X2Clicks(), LDblClicks(), MDblClicks(), RDblClicks(), X1DblClicks(), X2DblClicks(), WheelEvents(), HWheelEvents(), CharEvents()
+BFW::GUI::Window::Window() : Handle(None), WndThread(nullptr), UserData(nullptr), FullScreen(false), WindowMutex(nullptr), Cursor(None), DeleteAtom(None), Close(false), Focus(false), RawKeys(), Keys(), Tracking(false), HasMouse(false), MouseX(0), MouseY(0), KeyEvents(), LClicks(), MClicks(), RClicks(), X1Clicks(), X2Clicks(), LDblClicks(), MDblClicks(), RDblClicks(), X1DblClicks(), X2DblClicks(), WheelEvents(), HWheelEvents(), CharEvents()
 {
 	for (size_t _Index = 0; _Index < 256; _Index++)
 	{
@@ -212,10 +212,6 @@ void BFW::GUI::Window::Destroy()
 	delete WndThread;
 	WndThread = nullptr;
 	FullScreen = false;
-	WindowedX = 0;
-	WindowedY = 0;
-	WindowedWidth = 0;
-	WindowedHeight = 0;
 	delete WindowMutex;
 	WindowMutex = nullptr;
 	Cursor = None;
@@ -380,9 +376,36 @@ const bool BFW::GUI::Window::GoFullScreen()
 		return true;
 	}
 
-	...;
+	Atom _WmState = XInternAtom(GlobalDisplay, "_NET_WM_STATE", False);
 
-	...;
+	if (_WmState == None)
+	{
+		return false;
+	}
+
+	Atom _WmFullscreen = XInternAtom(GlobalDisplay, "_NET_WM_STATE_FULLSCREEN", False);
+
+	if (_WmFullscreen == None)
+	{
+		return false;
+	}
+
+	XEvent _Event = { 0 };
+
+	_Event.type = ClientMessage;
+	_Event.xclient.window = Handle;
+	_Event.xclient.message_type = _WmState;
+	_Event.xclient.format = 32;
+	_Event.xclient.data.l[0] = 1;
+	_Event.xclient.data.l[1] = _WmFullscreen;
+	_Event.xclient.data.l[2] = 0;
+	_Event.xclient.data.l[3] = 1;
+	_Event.xclient.data.l[4] = 0;
+
+	if (!XSendEvent(GlobalDisplay, Handle, False, SubstructureRedirectMask | SubstructureNotifyMask, &_Event))
+	{
+		return false;
+	}
 
 	FullScreen = true;
 
@@ -401,13 +424,35 @@ const bool BFW::GUI::Window::GoWindowed()
 		return true;
 	}
 
-	...;
+	Atom _WmState = XInternAtom(GlobalDisplay, "_NET_WM_STATE", False);
+
+	if (_WmState == None)
+	{
+		return false;
+	}
+
+	Atom _WmFullscreen = XInternAtom(GlobalDisplay, "_NET_WM_STATE_FULLSCREEN", False);
+
+	if (_WmFullscreen == None)
+	{
+		return false;
+	}
+
+	XEvent _Event = { 0 };
+
+	_Event.type = ClientMessage;
+	_Event.xclient.window = Handle;
+	_Event.xclient.message_type = _WmState;
+	_Event.xclient.format = 32;
+	_Event.xclient.data.l[0] = 0;
+	_Event.xclient.data.l[1] = _WmFullscreen;
+	_Event.xclient.data.l[2] = 0;
+	_Event.xclient.data.l[3] = 1;
+	_Event.xclient.data.l[4] = 0;
+
+	XSendEvent(GlobalDisplay, Handle, False, SubstructureRedirectMask | SubstructureNotifyMask, &_Event);
 
 	FullScreen = false;
-	WindowedX = 0;
-	WindowedY = 0;
-	WindowedWidth = 0;
-	WindowedHeight = 0;
 
 	return true;
 }
@@ -634,32 +679,6 @@ const bool BFW::GUI::Window::IsFullScreen() const
 {
 	return FullScreen;
 }
-
-#ifdef BFW_WINDOWS_PLATFORM
-
-const RECT BFW::GUI::Window::GetWindowedRect() const
-{
-	return WndRect;
-}
-
-const WINDOWPLACEMENT BFW::GUI::Window::GetWindowedPlacement() const
-{
-	return WndPlace;
-}
-
-#endif
-
-#ifdef BFW_LINUX_PLATFORM
-
-void BFW::GUI::Window::GetWindowedRect(int32_t& _WindowedX, int32_t& _WindowedY, uint32_t& _WindowedWidth, uint32_t& _WindowedHeight) const
-{
-	_WindowedX = WindowedX;
-	_WindowedY = WindowedY;
-	_WindowedWidth = WindowedWidth;
-	_WindowedHeight = WindowedHeight;
-}
-
-#endif
 
 #ifdef BFW_WINDOWS_PLATFORM
 
@@ -1054,6 +1073,45 @@ const uint64_t BFW::GUI::Window::GetRefreshRate() const
 	}
 
 	return (uint64_t)(_DevMode.dmDisplayFrequency);
+}
+
+#endif
+
+#ifdef BFW_LINUX_PLATFORM
+
+const bool BFW::GUI::Window::GetClientSize(size_t& _Width, size_t& _Height) const
+{
+	_Width = 0;
+	_Height = 0;
+
+	if (!CheckOn())
+	{
+		return false;
+	}
+
+	XWindowAttributes _Attributes;
+
+	if (!XGetWindowAttributes(GlobalDisplay, Handle, &_Attributes))
+	{
+		return false;
+	}
+
+	_Width = (size_t)(_Attributes.width);
+	_Height = (size_t)(_Attributes.height);
+
+	return true;
+}
+
+const uint64_t BFW::GUI::Window::GetRefreshRate() const
+{
+	if (!CheckOn())
+	{
+		return 0;
+	}
+
+
+
+	return 0;
 }
 
 #endif
@@ -1790,6 +1848,89 @@ void BFW::GUI::Window::WndThreadFnc(bool& _Done, bool& _Fail, Window* _Wnd, cons
 	if (_AccelHandle)
 	{
 		DestroyAcceleratorTable(_AccelHandle);
+	}
+}
+
+#endif
+
+#ifdef BFW_LINUX_PLATFORM
+
+void BFW::GUI::Window::WndThreadFnc(bool& _Done, bool& _Fail, Window* _Wnd, const BFW_CHAR_TYPE* _WindowName, const int32_t _X, const int32_t _Y, const int32_t _Width, const int32_t _Height, const ::Window _ParentHandle, const ThreadInitFnc _ThreadInit, const ThreadCleanUpFnc _ThreadCleanUp, const WndInitFnc _WndInit, const WndCleanUpFnc _WndCleanUp, const WndCallbackFnc _WndCallback, void* _UserData)
+{
+	if (_ThreadInit)
+	{
+		if (!_ThreadInit(_UserData))
+		{
+			_Fail = true;
+			_Done = true;
+
+			return;
+		}
+	}
+
+	_Wnd->UserData = _UserData;
+
+	_Wnd->Handle = ;
+
+	if (!_Wnd->Handle)
+	{
+		_Wnd->UserData = nullptr;
+
+		if (_ThreadCleanUp)
+		{
+			_ThreadCleanUp(_UserData);
+		}
+
+		_Fail = true;
+		_Done = true;
+
+		return;
+	}
+
+	if (_WndInit)
+	{
+		if (!_WndInit(_Wnd))
+		{
+			XDestroyWindow(_Wnd->Handle);
+			_Wnd->Handle = NULL;
+			_Wnd->UserData = nullptr;
+
+			if (_ThreadCleanUp)
+			{
+				_ThreadCleanUp(_UserData);
+			}
+
+			_Fail = true;
+			_Done = true;
+
+			return;
+		}
+	}
+
+	XEvenet _Event = { 0 };
+
+	_Fail = false;
+	_Done = true;
+
+	while (true)
+	{
+		XNextEvent(GlobalDisplay, Handle);
+
+		//...;
+	}
+
+	_Wnd->Handle = None;
+
+	if (_WndCleanUp)
+	{
+		_WndCleanUp(_Wnd);
+	}
+
+	_Wnd->UserData = nullptr;
+
+	if (_ThreadCleanUp)
+	{
+		_ThreadCleanUp(_UserData);
 	}
 }
 
