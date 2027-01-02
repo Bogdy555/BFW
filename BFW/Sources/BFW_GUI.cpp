@@ -366,6 +366,54 @@ const bool BFW::GUI::Window::GoWindowed(const uint32_t _Style, const HWND _Inser
 
 #endif
 
+#ifdef BFW_LINUX_PLATFORM
+
+const bool BFW::GUI::Window::GoFullScreen()
+{
+	if (!CheckOn())
+	{
+		return false;
+	}
+
+	if (FullScreen)
+	{
+		return true;
+	}
+
+	...;
+
+	...;
+
+	FullScreen = true;
+
+	return true;
+}
+
+const bool BFW::GUI::Window::GoWindowed()
+{
+	if (!CheckOn())
+	{
+		return false;
+	}
+
+	if (!FullScreen)
+	{
+		return true;
+	}
+
+	...;
+
+	FullScreen = false;
+	WindowedX = 0;
+	WindowedY = 0;
+	WindowedWidth = 0;
+	WindowedHeight = 0;
+
+	return true;
+}
+
+#endif
+
 #ifdef BFW_WINDOWS_PLATFORM
 
 void BFW::GUI::Window::SetCursorIcon(const HCURSOR _Cursor)
@@ -605,10 +653,10 @@ const WINDOWPLACEMENT BFW::GUI::Window::GetWindowedPlacement() const
 
 void BFW::GUI::Window::GetWindowedRect(int32_t& _WindowedX, int32_t& _WindowedY, uint32_t& _WindowedWidth, uint32_t& _WindowedHeight) const
 {
-	WindowedX = _WindowedX;
-	WindowedY = _WindowedY;
-	WindowedWidth = _WindowedWidth;
-	WindowedHeight = _WindowedHeight;
+	_WindowedX = WindowedX;
+	_WindowedY = WindowedY;
+	_WindowedWidth = WindowedWidth;
+	_WindowedHeight = WindowedHeight;
 }
 
 #endif

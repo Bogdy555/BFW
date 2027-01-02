@@ -16,8 +16,6 @@ namespace BFW
 
 #if defined BFW_WINDOWS_PLATFORM || defined BFW_LINUX_PLATFORM
 
-#ifdef BFW_WINDOWS_PLATFORM
-
 		enum BFW_API KeyIds : const uint8_t
 		{
 			_MouseLKeyId = 1,
@@ -194,17 +192,6 @@ namespace BFW
 			_ProgramAttention1KeyId = 253,
 			_OEMClearKeyId = 254
 		};
-
-#endif
-
-#ifdef BFW_LINUX_PLATFORM
-
-		enum BFW_API KeyIds : const uint8_t
-		{
-
-		};
-
-#endif
 
 #endif
 
